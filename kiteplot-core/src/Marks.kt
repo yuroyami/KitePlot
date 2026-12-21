@@ -229,6 +229,22 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.vec
         yEnd = { y(it).toDouble() + dy(it) * scale }, arrow = true, style = style)
 }
 
+/**
+ * An OHLC bar for each row: a line from [low] to [high], a tick to the left at [open] and a tick to the right
+ * at [close]. The bar takes [up] when close is at or above open, and [down] when it is below.
+ */
+public inline fun <T, reified X, reified V : Number> CartesianScope.ohlc(
+    data: List<T>, noinline x: (T) -> X, noinline open: (T) -> V, noinline high: (T) -> V, noinline low: (T) -> V, noinline close: (T) -> V,
+    up: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0x26A69A),
+    down: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0xEF5350),
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    candlestick(data, x, open, high, low, close, up, down) {
+        ohlc = true
+        style()
+    }
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},

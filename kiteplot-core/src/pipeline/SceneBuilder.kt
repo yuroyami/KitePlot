@@ -707,6 +707,18 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val (pts, starts) = wicks.getOrPut(color) { ArrayList<Float>() to ArrayList() }
             starts += pts.size / 2
             pts += buf[0]; pts += buf[1]; pts += buf[2]; pts += buf[3]
+            if (layer.spec.ohlc) {
+                val wickTop = min(pts[pts.size - 3], pts[pts.size - 1]); val wickBottom = max(pts[pts.size - 3], pts[pts.size - 1])
+                val x0 = pts[pts.size - 4]
+                coords.forward(uu, plot.y.positionOf(o), lay.panel, buf, 0)
+                coords.forward(uu, plot.y.positionOf(c), lay.panel, buf, 2)
+                starts += pts.size / 2
+                pts += x0 - half; pts += buf[1]; pts += x0; pts += buf[1]
+                starts += pts.size / 2
+                pts += x0; pts += buf[3]; pts += x0 + half; pts += buf[3]
+                if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(x0 - half, wickTop, x0 + half, wickBottom), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                continue
+            }
             coords.forward(uu, plot.y.positionOf(o), lay.panel, buf, 0)
             coords.forward(uu, plot.y.positionOf(c), lay.panel, buf, 2)
             val top = min(buf[1], buf[3]); var bottom = max(buf[1], buf[3])
@@ -716,7 +728,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(buf[0] - half, top, buf[0] + half, bottom), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
         }
         val out = ArrayList<SceneItem>()
-        for ((color, w) in wicks) out += PolylineBatch(w.first.toFloatArray(), w.second.toIntArray(), stroke(PlotColor(color), 1f))
+        val wickWidth = if (layer.spec.ohlc) layer.spec.lineWidth ?: 1.5f else 1f
+        for ((color, w) in wicks) out += PolylineBatch(w.first.toFloatArray(), w.second.toIntArray(), stroke(PlotColor(color), wickWidth))
         if (rects.isNotEmpty()) out += RectBatch(rects.toFloatArray(), fills.toIntArray())
         return out
     }

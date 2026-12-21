@@ -14,6 +14,7 @@ import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.ohlc
 import io.github.yuroyami.kiteplot.vector
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.contour
@@ -142,6 +143,7 @@ class GalleryTest {
         val ohlc = List(40) { d -> val o = price; val c = o + stockRnd.nextDouble(-3.0, 3.2); price = c
             listOf(d.toDouble(), o, maxOf(o, c) + stockRnd.nextDouble(0.0, 1.5), minOf(o, c) - stockRnd.nextDouble(0.0, 1.5), c) }
         save("candlestick", plot { candlestick(ohlc, x = { it[0] }, open = { it[1] }, high = { it[2] }, low = { it[3] }, close = { it[4] }) })
+        save("ohlc", plot { ohlc(ohlc, x = { it[0] }, open = { it[1] }, high = { it[2] }, low = { it[3] }, close = { it[4] }) })
         val field = (-6..6).flatMap { i -> (-4..4).map { j -> i.toDouble() to j.toDouble() } }
         save("vector", plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.12) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })

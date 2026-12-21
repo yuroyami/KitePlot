@@ -117,6 +117,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 	public final fun getArrow ()Z
 	public final fun getName ()Ljava/lang/String;
+	public final fun getOhlc ()Z
 	public final fun getPieLabels ()Lio/github/yuroyami/kiteplot/PieLabels;
 	public final fun getShowInLegend ()Z
 	public final fun group (Lkotlin/jvm/functions/Function1;)V
@@ -126,6 +127,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun lineWidth (F)V
 	public final fun setArrow (Z)V
 	public final fun setName (Ljava/lang/String;)V
+	public final fun setOhlc (Z)V
 	public final fun setPieLabels (Lio/github/yuroyami/kiteplot/PieLabels;)V
 	public final fun setScaled (Lio/github/yuroyami/kiteplot/Aes;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/ScaleKind;)V
 	public final fun setShowInLegend (Z)V

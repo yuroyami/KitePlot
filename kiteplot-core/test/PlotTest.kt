@@ -360,4 +360,26 @@ class PlotTest {
         }
         assertTrue(outside.layers.none { it.id == "legend" && it.items.isNotEmpty() }, "outside labels replace the legend")
     }
+
+    @Test
+    fun ohlcBarsDrawALineAndTwoTicksPerRowAndNoBodies() {
+        data class Bar(val day: Int, val o: Double, val h: Double, val l: Double, val c: Double)
+        val bars = listOf(Bar(1, 10.0, 12.0, 9.0, 11.0), Bar(2, 11.0, 11.5, 8.0, 9.0))
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(plot { ohlc(bars, x = { it.day }, open = { it.o }, high = { it.h }, low = { it.l }, close = { it.c }) }, 300f, 200f)
+        val marks = scene.layers.first { it.id == "marks" }.items
+        assertTrue(marks.none { it is RectBatch })
+        val batches = marks.filterIsInstance<PolylineBatch>()
+        assertEquals(6, batches.sumOf { it.starts.size }, "a line and two ticks for each of two days")
+        val down = batches.single { (it.stroke.color.argb and 0xFFFFFF) == 0xEF5350 }
+        // Points 0 and 1 are the line from low to high. Points 2 and 3 are the open tick, which ends at the line.
+        // Points 4 and 5 are the close tick, which starts at the line.
+        val p = down.points
+        assertEquals(p[5], p[7]); assertEquals(p[0], p[6], 0.01f)
+        assertEquals(p[9], p[11]); assertEquals(p[0], p[8], 0.01f)
+        assertTrue(p[4] < p[0] && p[10] > p[0], "the open tick points left and the close tick points right")
+        assertTrue(p[9] > p[5], "the close tick of a down day sits lower than the open tick")
+        val hit = assertNotNull(pipeline.nearest(p[0], (p[1] + p[3]) / 2))
+        assertTrue("open 11" in hit.text, hit.text)
+    }
 }

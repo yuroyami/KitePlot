@@ -260,13 +260,15 @@ public class LayerSpec internal constructor(
     internal val pieLabels: PieLabels = PieLabels.None,
     /** For contour lines: true writes the level on each line. */
     internal val lineLabels: Boolean = false,
+    /** For a candlestick: true draws OHLC ticks instead of bodies. */
+    internal val ohlc: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
         other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
-        other.pieLabels == pieLabels && other.lineLabels == lineLabels
+        other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
