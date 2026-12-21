@@ -93,4 +93,19 @@ class TweenTest {
         val samples = (0..100).map { Motion.fastOutSlowIn(it / 100.0) }
         assertTrue(samples.zipWithNext().all { (a, b) -> b >= a })
     }
+
+    @Test
+    fun ticksFadeBetweenTheEndsAndSharedTicksStayOpaque() {
+        val xs = listOf(0.0, 1.0, 2.0)
+        val small = plot { line(xs, x = { it }, y = { it * 5 }) }
+        val big = plot { line(xs, x = { it }, y = { it * 500 }) }
+        val pipeline = io.github.yuroyami.kiteplot.pipeline.PlotPipeline()
+        fun labels(progress: Double) = pipeline.tween(small, big, progress, 400f, 300f).layers.first { it.id == "text" }.items
+            .filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>()
+        val mid = labels(0.5)
+        val faded = mid.filter { it.style.color.alpha < 255 }.map { it.text }
+        assertTrue(faded.any { it == "10" } && faded.any { it == "200" }, "faded labels $faded")
+        assertTrue(mid.first { it.text == "0" && it.x < 60f }.style.color.alpha == 255, "the shared 0 stays opaque")
+        assertTrue(labels(0.0).none { it.style.color.alpha < 255 })
+    }
 }

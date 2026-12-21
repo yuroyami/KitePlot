@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.pipeline
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.guide.TickFade
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
@@ -133,8 +134,24 @@ public class PlotPipeline(
         val a = build(from, dark)
         val b = build(to, dark)
         val mixed = ViewStage.apply(Tween.between(a, b, progress), view, rules)
-        return writer.write(mixed, layoutEngine.layout(mixed, width, height), pixelScale)
+        val lay = layoutEngine.layout(mixed, width, height)
+        // Ticks of both ends, merged by label: shared ticks slide, the others fade out or in.
+        val endsKey = listOf(a, b, view, rules, width, height)
+        if (tweenEndsFor != endsKey) {
+            tweenEnds = layoutEngine.layout(ViewStage.apply(a, view, rules), width, height) to
+                layoutEngine.layout(ViewStage.apply(b, view, rules), width, height)
+            tweenEndsFor = endsKey
+        }
+        val (la, lb) = tweenEnds!!
+        val faded = lay.withTicks(
+            TickFade.merge(la.bottomTicks, lb.bottomTicks, lay.bottomScale, progress),
+            TickFade.merge(la.leftTicks, lb.leftTicks, lay.leftScale, progress),
+        )
+        return writer.write(mixed, faded, pixelScale)
     }
+
+    private var tweenEndsFor: List<Any>? = null
+    private var tweenEnds: Pair<LayoutResult, LayoutResult>? = null
 
     private fun build(spec: PlotSpec, dark: Boolean): BuiltPlot {
         val key = spec to (spec.theme ?: fallbackTheme ?: Theme.default(dark))

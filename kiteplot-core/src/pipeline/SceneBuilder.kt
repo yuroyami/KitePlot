@@ -68,7 +68,12 @@ internal class LayoutResult(
     val compact: Boolean,
     val xTitle: String?,
     val yTitle: String?,
-)
+) {
+    fun withTicks(bottom: AxisTicks?, left: AxisTicks?): LayoutResult = LayoutResult(
+        width, height, panel, coords, bottomScale, leftScale, bottom, left, rotateBottom, legend, legendPosition, legendBox,
+        compact, xTitle, yTitle,
+    )
+}
 
 private val TOP_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)
 private val TOP_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Top)
@@ -291,6 +296,13 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     // Guides.
 
+    // A tick line that fades during an animation, in its own batch with its own alpha.
+    private fun fadedLine(x0: Float, y0: Float, x1: Float, y1: Float, color: PlotColor, a: Float, width: Float, dash: FloatArray?): SceneItem =
+        PolylineBatch(floatArrayOf(x0, y0, x1, y1), intArrayOf(0), stroke(color.withAlpha(color.alpha / 255f * a), width, dash))
+
+    private fun faded(style: TextStyle, a: Float): TextStyle =
+        if (a >= 1f) style else TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * a), style.weight, style.family, style.italic)
+
     private fun snap(v: Float): Float = floor(v) + 0.5f
 
     private fun grid(plot: BuiltPlot, lay: LayoutResult): List<SceneItem> {
@@ -320,17 +332,28 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         if (!theme.gridMajor.visible) return out
         val pts = ArrayList<Float>()
         val starts = ArrayList<Int>()
-        lay.bottomTicks?.positions?.forEach { u ->
-            val x = snap((panel.left + u * panel.width).toFloat())
-            starts += pts.size / 2
-            pts += x; pts += panel.top; pts += x; pts += panel.bottom
+        val g = theme.gridMajor
+        lay.bottomTicks?.let { ticks ->
+            for (i in ticks.positions.indices) {
+                val x = snap((panel.left + ticks.positions[i] * panel.width).toFloat())
+                val a = ticks.alphaAt(i)
+                if (a < 1f) out += fadedLine(x, panel.top, x, panel.bottom, g.color, a, g.width, g.dash) else {
+                    starts += pts.size / 2
+                    pts += x; pts += panel.top; pts += x; pts += panel.bottom
+                }
+            }
         }
-        lay.leftTicks?.positions?.forEach { v ->
-            val y = snap((panel.bottom - v * panel.height).toFloat())
-            starts += pts.size / 2
-            pts += panel.left; pts += y; pts += panel.right; pts += y
+        lay.leftTicks?.let { ticks ->
+            for (i in ticks.positions.indices) {
+                val y = snap((panel.bottom - ticks.positions[i] * panel.height).toFloat())
+                val a = ticks.alphaAt(i)
+                if (a < 1f) out += fadedLine(panel.left, y, panel.right, y, g.color, a, g.width, g.dash) else {
+                    starts += pts.size / 2
+                    pts += panel.left; pts += y; pts += panel.right; pts += y
+                }
+            }
         }
-        if (starts.isNotEmpty()) out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(theme.gridMajor.color, theme.gridMajor.width, theme.gridMajor.dash))
+        if (starts.isNotEmpty()) out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(g.color, g.width, g.dash))
         return out
     }
 
@@ -362,15 +385,26 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             pts += x; pts += panel.top; pts += x; pts += panel.bottom
         }
         if (theme.tick.visible && tl > 0f) {
-            lay.bottomTicks?.positions?.forEach { u ->
-                val x = snap((panel.left + u * panel.width).toFloat())
-                starts += pts.size / 2
-                pts += x; pts += panel.bottom; pts += x; pts += panel.bottom + tl
+            val c = theme.axisLine
+            lay.bottomTicks?.let { ticks ->
+                for (i in ticks.positions.indices) {
+                    val x = snap((panel.left + ticks.positions[i] * panel.width).toFloat())
+                    val a = ticks.alphaAt(i)
+                    if (a < 1f) out += fadedLine(x, panel.bottom, x, panel.bottom + tl, c.color, a, c.width, null) else {
+                        starts += pts.size / 2
+                        pts += x; pts += panel.bottom; pts += x; pts += panel.bottom + tl
+                    }
+                }
             }
-            lay.leftTicks?.positions?.forEach { v ->
-                val y = snap((panel.bottom - v * panel.height).toFloat())
-                starts += pts.size / 2
-                pts += panel.left - tl; pts += y; pts += panel.left; pts += y
+            lay.leftTicks?.let { ticks ->
+                for (i in ticks.positions.indices) {
+                    val y = snap((panel.bottom - ticks.positions[i] * panel.height).toFloat())
+                    val a = ticks.alphaAt(i)
+                    if (a < 1f) out += fadedLine(panel.left - tl, y, panel.left, y, c.color, a, c.width, null) else {
+                        starts += pts.size / 2
+                        pts += panel.left - tl; pts += y; pts += panel.left; pts += y
+                    }
+                }
             }
         }
         if (starts.isNotEmpty()) out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(theme.axisLine.color, theme.axisLine.width))
@@ -395,10 +429,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         lay.bottomTicks?.let { ticks ->
             for (i in ticks.positions.indices) {
                 val x = (panel.left + ticks.positions[i] * panel.width).toFloat()
+                val style = faded(t.tickLabel, ticks.alphaAt(i))
                 out += if (lay.rotateBottom) {
-                    TextRun(ticks.labels[i], x, panel.bottom + tl + 4f, t.tickLabel, TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Middle), rotation = -45f)
+                    TextRun(ticks.labels[i], x, panel.bottom + tl + 4f, style, TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Middle), rotation = -45f)
                 } else {
-                    TextRun(ticks.labels[i], x, panel.bottom + tl + 3f, t.tickLabel, TextAnchor.TopCenter)
+                    TextRun(ticks.labels[i], x, panel.bottom + tl + 3f, style, TextAnchor.TopCenter)
                 }
             }
             ticks.context?.let { out += TextRun(it, panel.right, panel.bottom + tl + 4f + layout.h("0", t.tickLabel) + 2f, t.tickLabel, TOP_END) }
@@ -406,7 +441,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         lay.leftTicks?.let { ticks ->
             for (i in ticks.positions.indices) {
                 val yy = (panel.bottom - ticks.positions[i] * panel.height).toFloat()
-                out += TextRun(ticks.labels[i], panel.left - tl - 4f, yy, t.tickLabel, TextAnchor.MiddleEnd)
+                out += TextRun(ticks.labels[i], panel.left - tl - 4f, yy, faded(t.tickLabel, ticks.alphaAt(i)), TextAnchor.MiddleEnd)
             }
         }
         lay.xTitle?.let { if (lay.bottomTicks != null) out += TextRun(it, (panel.left + panel.right) / 2, panel.bottom + tl + 4f + bottomLabelHeight(lay, t.tickLabel) + 4f, t.axisTitle, TextAnchor.TopCenter) }
