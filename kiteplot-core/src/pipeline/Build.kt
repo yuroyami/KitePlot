@@ -511,8 +511,13 @@ internal object Builder {
             if (rows.size < 3 || gx.min() == gx.max()) continue
             val gy = DoubleArray(rows.size) { yv[rows[it]] }
             val fit = if (stat.method == io.github.yuroyami.kiteplot.SmoothMethod.Linear) io.github.yuroyami.kiteplot.stat.LinearFit(gx, gy) else null
+            // A group too small for the degree, with its band, is left out.
+            val poly = if (stat.method == io.github.yuroyami.kiteplot.SmoothMethod.Polynomial) {
+                if (rows.size < stat.degree + 2 || gx.distinct().size < stat.degree + 1) continue
+                io.github.yuroyami.kiteplot.stat.PolyFit(gx, gy, stat.degree)
+            } else null
             // A window too small for a quadratic falls back to a local line.
-            val loess = if (fit == null) {
+            val loess = if (fit == null && poly == null) {
                 val q = kotlin.math.floor(rows.size * stat.span).toInt()
                 if (q < 2) continue
                 io.github.yuroyami.kiteplot.stat.Loess(gx, gy, stat.span, if (q >= 3) 2 else 1)
@@ -520,8 +525,8 @@ internal object Builder {
             val from = gx.min(); val to = gx.max()
             for (k in 0 until stat.points) {
                 val x = from + (to - from) * k / (stat.points - 1)
-                xs += x; ys += fit?.at(x) ?: loess!!.at(x)
-                val band = stat.level?.let { fit?.band(x, it) }
+                xs += x; ys += fit?.at(x) ?: poly?.at(x) ?: loess!!.at(x)
+                val band = stat.level?.let { fit?.band(x, it) ?: poly?.band(x, it) }
                 lo += band?.first ?: Double.NaN; hi += band?.second ?: Double.NaN
                 ids += g; keys += cats?.get(rows[0])
             }

@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.scene.PolylineBatch
 import io.github.yuroyami.kiteplot.stat.LinearFit
 import io.github.yuroyami.kiteplot.stat.Loess
 import io.github.yuroyami.kiteplot.stat.Normal
+import io.github.yuroyami.kiteplot.stat.PolyFit
 import io.github.yuroyami.kiteplot.stat.StudentT
 import kotlin.math.abs
 import kotlin.test.Test
@@ -107,5 +108,27 @@ class RegressionTest {
         ).layers.single()
         close(quad.at(1.0), built.y!!.numbers!!.first())
         assertEquals(null, built.yMin, "a loess curve has no band")
+    }
+
+    @Test
+    fun aPolynomialFitAndItsBandMatchTheReferenceAndDegreeOneMatchesTheLine() {
+        val fit = PolyFit(doubleArrayOf(0.0, 1.0, 2.0, 3.0, 4.0), doubleArrayOf(1.1, 1.9, 5.2, 9.8, 17.1), 2)
+        for ((x, f, lo, hi) in listOf(
+            listOf(0.5, 1.2903571428571494, 0.658058668602927, 1.9226556171113718),
+            listOf(2.0, 4.977142857142873, 4.304709815339413, 5.649575898946333),
+            listOf(5.0, 26.139999999999997, 24.070632982412285, 28.20936701758771),
+        )) {
+            close(f, fit.at(x))
+            val (a, b) = fit.band(x)
+            close(lo, a); close(hi, b)
+        }
+        val xs = doubleArrayOf(1.0, 2.0, 4.0, 7.0)
+        val ys = doubleArrayOf(2.3, 2.9, 5.1, 7.4)
+        val line = LinearFit(xs, ys)
+        val poly = PolyFit(xs, ys, 1)
+        for (x in doubleArrayOf(0.0, 3.0, 8.0)) {
+            close(line.at(x), poly.at(x))
+            close(line.band(x).first, poly.band(x).first); close(line.band(x).second, poly.band(x).second)
+        }
     }
 }

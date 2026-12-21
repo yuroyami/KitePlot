@@ -269,3 +269,88 @@ public class Loess(xs: DoubleArray, ys: DoubleArray, public val span: Double = 0
         return s
     }
 }
+
+/**
+ * A least squares polynomial of [degree] through ([xs], [ys]), with a confidence band for the mean. Pairs with
+ * a missing value are left out. It needs at least degree + 2 pairs and degree + 1 different x values.
+ */
+public class PolyFit(xs: DoubleArray, ys: DoubleArray, public val degree: Int) {
+    private val center: Double
+    private val scale: Double
+    private val beta: DoubleArray
+    private val inverse: Array<DoubleArray>
+
+    /** The standard error of the residuals. */
+    public val residualError: Double
+
+    /** The number of pairs used. */
+    public val count: Int
+
+    init {
+        require(degree >= 1) { "degree must be 1 or more, got $degree" }
+        require(xs.size == ys.size) { "x and y must have the same size, got ${xs.size} and ${ys.size}" }
+        val keep = xs.indices.filter { xs[it].isFinite() && ys[it].isFinite() }
+        count = keep.size
+        val p = degree + 1
+        require(count >= p + 1) { "a degree $degree fit with a band needs at least ${p + 1} pairs, got $count" }
+        require(keep.map { xs[it] }.distinct().size >= p) { "a degree $degree fit needs at least $p different x values" }
+        // x is centered and scaled to about -1..1 so that its powers stay well conditioned.
+        center = keep.sumOf { xs[it] } / count
+        scale = keep.maxOf { abs(xs[it] - center) }.takeIf { it > 0.0 } ?: 1.0
+        val a = Array(p) { DoubleArray(p) }
+        val b = DoubleArray(p)
+        val row = DoubleArray(p)
+        for (i in keep) {
+            powers(xs[i], row)
+            for (r in 0 until p) { b[r] += row[r] * ys[i]; for (c in 0 until p) a[r][c] += row[r] * row[c] }
+        }
+        inverse = invert(a)
+        beta = DoubleArray(p) { r -> (0 until p).sumOf { c -> inverse[r][c] * b[c] } }
+        residualError = sqrt(keep.sumOf { val e = ys[it] - at(xs[it]); e * e } / (count - p))
+    }
+
+    /** The fitted value at [x]. */
+    public fun at(x: Double): Double {
+        val row = DoubleArray(degree + 1)
+        powers(x, row)
+        return row.indices.sumOf { beta[it] * row[it] }
+    }
+
+    /** The confidence band of the mean at [x] for [level], with the t distribution on n - degree - 1 degrees of freedom. */
+    public fun band(x: Double, level: Double = 0.95): Pair<Double, Double> {
+        require(level > 0.0 && level < 1.0) { "level must be between 0 and 1, got $level" }
+        val p = degree + 1
+        val row = DoubleArray(p)
+        powers(x, row)
+        var q = 0.0
+        for (r in 0 until p) for (c in 0 until p) q += row[r] * inverse[r][c] * row[c]
+        val t = StudentT.quantile(1 - (1 - level) / 2, (count - p).toDouble())
+        val f = at(x)
+        val half = t * residualError * sqrt(q)
+        return (f - half) to (f + half)
+    }
+
+    private fun powers(x: Double, out: DoubleArray) {
+        val u = (x - center) / scale
+        var v = 1.0
+        for (k in out.indices) { out[k] = v; v *= u }
+    }
+
+    // Gauss-Jordan inversion with partial pivoting.
+    private fun invert(m: Array<DoubleArray>): Array<DoubleArray> {
+        val k = m.size
+        val a = Array(k) { r -> DoubleArray(2 * k) { c -> if (c < k) m[r][c] else if (c - k == r) 1.0 else 0.0 } }
+        for (col in 0 until k) {
+            val piv = (col until k).maxBy { abs(a[it][col]) }
+            require(abs(a[piv][col]) > 1e-300) { "the fit is singular" }
+            val tmp = a[col]; a[col] = a[piv]; a[piv] = tmp
+            val f = a[col][col]
+            for (c in 0 until 2 * k) a[col][c] /= f
+            for (r in 0 until k) if (r != col) {
+                val g = a[r][col]
+                if (g != 0.0) for (c in 0 until 2 * k) a[r][c] -= g * a[col][c]
+            }
+        }
+        return Array(k) { r -> DoubleArray(k) { c -> a[r][c + k] } }
+    }
+}

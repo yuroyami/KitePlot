@@ -149,9 +149,11 @@ internal sealed class StatSpec {
     }
 
     /** A fit of y on x per group. A linear fit has a confidence band at [level], or none when null. */
-    class Smooth(val level: Double?, val points: Int, val method: SmoothMethod = SmoothMethod.Linear, val span: Double = 0.75) : StatSpec() {
+    class Smooth(
+        val level: Double?, val points: Int, val method: SmoothMethod = SmoothMethod.Linear, val span: Double = 0.75, val degree: Int = 2,
+    ) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Smooth && other.level == level && other.points == points &&
-            other.method == method && other.span == span
+            other.method == method && other.span == span && other.degree == degree
         override fun hashCode(): Int = ((level?.hashCode() ?: 0) * 31 + points) * 31 + method.hashCode()
     }
 
@@ -406,6 +408,9 @@ public enum class SmoothMethod {
 
     /** A LOESS curve: local quadratic fits with tricube weights. It has no band yet. */
     Loess,
+
+    /** A least squares polynomial of the degree that [smooth] gets, with a confidence band. */
+    Polynomial,
 }
 
 /** The center and the interval that [summary] draws for each category. */
