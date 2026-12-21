@@ -1,0 +1,36 @@
+public final class io/github/yuroyami/kiteplot/test/GoldenImages {
+	public static final field Companion Lio/github/yuroyami/kiteplot/test/GoldenImages$Companion;
+	public static final field RECORD_VARIABLE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;ZILkotlinx/io/files/FileSystem;)V
+	public synthetic fun <init> (Ljava/lang/String;ZILkotlinx/io/files/FileSystem;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun assertMatches (Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/Scene;F)V
+	public static synthetic fun assertMatches$default (Lio/github/yuroyami/kiteplot/test/GoldenImages;Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/Scene;FILjava/lang/Object;)V
+	public final fun getDirectory ()Ljava/lang/String;
+	public final fun getRecord ()Z
+	public final fun getTolerance ()I
+}
+
+public final class io/github/yuroyami/kiteplot/test/GoldenImages$Companion {
+}
+
+public final class io/github/yuroyami/kiteplot/test/GoldenImagesJvmKt {
+	public static final fun fromEnvironment (Lio/github/yuroyami/kiteplot/test/GoldenImages$Companion;Ljava/lang/String;I)Lio/github/yuroyami/kiteplot/test/GoldenImages;
+	public static synthetic fun fromEnvironment$default (Lio/github/yuroyami/kiteplot/test/GoldenImages$Companion;Ljava/lang/String;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/test/GoldenImages;
+}
+
+public final class io/github/yuroyami/kiteplot/test/SceneAssertionsKt {
+	public static final fun assertSceneDump (Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/Scene;)V
+}
+
+public final class io/github/yuroyami/kiteplot/test/SceneInspector {
+	public fun <init> (Lio/github/yuroyami/kiteplot/scene/Scene;)V
+	public final fun all ()Ljava/util/List;
+	public final fun anchorAt (FF)Lio/github/yuroyami/kiteplot/scene/SemanticAnchor;
+	public final fun anchorsWithRole (Ljava/lang/String;)Ljava/util/List;
+	public final fun getAnchors ()Ljava/util/List;
+	public final fun getLayerIds ()Ljava/util/List;
+	public final fun getScene ()Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun getTexts ()Ljava/util/List;
+	public final fun layer (Ljava/lang/String;)Ljava/util/List;
+}
+

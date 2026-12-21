@@ -1,6 +1,6 @@
 /* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
 
-package io.github.yuroyami.kiteplot.render.raster
+package io.github.yuroyami.kiteplot.test
 
 import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
@@ -25,14 +25,18 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.DatePeriod
 
-/** Writes sample plots to build/gallery as PNG files, for a person to look at. */
+/**
+ * Sample plots checked against golden images in `goldens`. Each golden image is a PNG of 40 KB or less at 400 by
+ * 300. Set KITEPLOT_RECORD_GOLDENS=1 to record them again after a change that is meant to change pixels.
+ */
 @OptIn(ExperimentalKitePlotApi::class)
 class GalleryTest {
-    private val out = File("build/gallery").apply { mkdirs() }
+    private val goldens = GoldenImages.fromEnvironment("goldens")
 
     private fun save(name: String, spec: PlotSpec, dark: Boolean = false) {
-        val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f, dark), pixelScale = 1.5f, background = null)
-        File(out, "$name.png").writeBytes(png)
+        goldens.assertMatches(name, spec.toScene(400f, 300f, dark))
+        val size = File("goldens/$name.png").length()
+        assertTrue(size <= 40_000, "golden image $name is $size bytes")
     }
 
     @Test
@@ -65,6 +69,5 @@ class GalleryTest {
             line(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
             point(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
         })
-        assertTrue(File(out, "line.png").length() > 0)
     }
 }

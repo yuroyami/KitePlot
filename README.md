@@ -32,6 +32,7 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 | `kiteplot-core` | The core in plain Kotlin: data, scales, ticks, labels, color, the plot grammar, the scene and text measuring. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
 | `kiteplot-render-raster` | Draws a scene into pixels and PNG files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
+| `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |
 
 ## Build
 

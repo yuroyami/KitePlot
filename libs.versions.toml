@@ -4,11 +4,15 @@
 # Time zones and civil dates for time scales and time labels.
 kotlinxDatetime = "0.9.0"
 
+# Files for golden images in the test kit.
+kotlinxIo = "0.9.3"
+
 # Kite libraries: the raster surface and the image encoders.
 kitecanvas = "0.3.0"
 imagekodec = "0.5.0"
 
 [libraries] ######################################################################################
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
+kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinxIo" }
 kitecanvas-vector = { module = "io.github.yuroyami:kitecanvas-vector", version.ref = "kitecanvas" }
 imagekodec = { module = "io.github.yuroyami:imagekodec", version.ref = "imagekodec" }
