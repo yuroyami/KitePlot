@@ -60,16 +60,24 @@ public class PathItem(public val path: ScenePath, public val fill: PlotColor? = 
  * the next line, or to the end.
  */
 @ExperimentalKitePlotApi
-public class PolylineBatch(public val points: FloatArray, public val starts: IntArray, public val stroke: Stroke) : SceneItem() {
+public class PolylineBatch(
+    public val points: FloatArray,
+    public val starts: IntArray,
+    public val stroke: Stroke,
+    /** The number of points in use. [points] can be longer, as when a live plot reuses its buffers. */
+    public val pointCount: Int = points.size / 2,
+    /** The number of lines in use. [starts] can be longer. */
+    public val lineCount: Int = starts.size,
+) : SceneItem() {
     init {
         require(points.size % 2 == 0) { "points must hold x, y pairs" }
-        require(starts.isEmpty() || starts[0] == 0) { "the first line must start at point 0" }
+        require(pointCount in 0..points.size / 2) { "pointCount must be between 0 and ${points.size / 2}, got $pointCount" }
+        require(lineCount in 0..starts.size) { "lineCount must be between 0 and ${starts.size}, got $lineCount" }
+        require(lineCount == 0 || starts[0] == 0) { "the first line must start at point 0" }
     }
 
-    public val pointCount: Int get() = points.size / 2
-
     /** The number of points in line [index]. */
-    public fun lineLength(index: Int): Int = (if (index + 1 < starts.size) starts[index + 1] else pointCount) - starts[index]
+    public fun lineLength(index: Int): Int = (if (index + 1 < lineCount) starts[index + 1] else pointCount) - starts[index]
 }
 
 /** One line with a color per point, blended along each segment. */

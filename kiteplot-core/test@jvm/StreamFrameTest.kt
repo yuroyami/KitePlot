@@ -30,7 +30,24 @@ class StreamFrameTest {
         val ms = (System.nanoTime() - start) / 1e6 / frames
         val bytes = (beans.getThreadAllocatedBytes(id) - before) / frames
         println("live frame of 8 streams: $bytes bytes, $ms ms")
-        // Each frame rebuilds the plot today. The ceiling catches growth until the frame path allocates nothing.
-        assertTrue(bytes < 512 * 1024, "$bytes bytes per frame")
+        // The stream lines reuse their buffers. What is left is the axes, which move with the window in each frame.
+        assertTrue(bytes < 64 * 1024, "$bytes bytes per frame")
+    }
+
+    @Test
+    fun streamLinesReuseThreeSetsOfBuffersInTurn() {
+        val ring = TimeSeriesRing(10_000, 1)
+        var t = 0L
+        val one = FloatArray(1)
+        fun push() = repeat(50) { one[0] = (t % 40).toFloat(); ring.append(t++, one, 0) }
+        repeat(20) { push() }
+        val spec = plot { stream(ring, window = 1_000, channel = 0) }
+        val pipeline = PlotPipeline()
+        fun line() = pipeline.scene(spec, 400f, 200f).layers.first { it.id == "marks" }.items
+            .filterIsInstance<io.github.yuroyami.kiteplot.scene.PolylineBatch>().single()
+        val frames = List(6) { push(); line() }
+        assertTrue(frames[0].points === frames[3].points && frames[1].points === frames[4].points, "every third frame reuses a buffer")
+        assertTrue(frames[0].points !== frames[1].points && frames[1].points !== frames[2].points, "the scene before stays as it was drawn")
+        assertTrue(frames[5].pointCount in 1..frames[5].points.size / 2)
     }
 }

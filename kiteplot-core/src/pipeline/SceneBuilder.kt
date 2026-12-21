@@ -341,8 +341,34 @@ internal fun colorbarLabels(bar: ColorChannel.Continuous): List<Pair<Double, Str
 internal class SceneWriter(private val layout: LayoutEngine, private val lodThreshold: Int = M4.THRESHOLD) {
     private var pixelScale = 1f
 
+    // The buffers of stream layers, kept between frames so a live frame does not allocate them again. Each
+    // stream layer rotates through three sets, so a scene stays valid while the next two are written: a host
+    // can draw one scene while it computes the next.
+    private class StreamBuffers {
+        var lo = FloatArray(0)
+        var hi = FloatArray(0)
+        var points = FloatArray(0)
+        var starts = IntArray(0)
+        var stroke: Stroke? = null
+    }
+    private val streamBuffers = ArrayList<Array<StreamBuffers>>()
+    private var streamFrame = 0
+    private var streamIndex = 0
+
+    private fun nextStreamBuffers(bins: Int): StreamBuffers {
+        if (streamIndex == streamBuffers.size) streamBuffers += Array(3) { StreamBuffers() }
+        val b = streamBuffers[streamIndex++][streamFrame % 3]
+        if (b.lo.size < bins) {
+            b.lo = FloatArray(bins); b.hi = FloatArray(bins)
+            b.points = FloatArray(bins * 4); b.starts = IntArray(bins)
+        }
+        return b
+    }
+
     fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float): Scene {
         this.pixelScale = pixelScale
+        streamFrame++
+        streamIndex = 0
         val theme = plot.theme
         val t = theme.typography
         val panel = lay.panel
@@ -1052,14 +1078,17 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val grid = StreamBins.align(floor(from).toLong(), kotlin.math.ceil(t1).toLong() + 1, count)
         val fromT = grid.from
         val step = grid.width.toDouble()
-        val lo = FloatArray(grid.count)
-        val hi = FloatArray(grid.count)
+        val out = nextStreamBuffers(grid.count)
+        val lo = out.lo
+        val hi = out.hi
         s.ring.minMax(s.channel, fromT, fromT + grid.width * grid.count, grid.count, lo, hi)
         val now = layer.streamNow.toDouble()
         val gap = s.window / 20.0
-        val pts = ArrayList<Float>(count * 4)
-        val starts = ArrayList<Int>()
-        val buf = FloatArray(2)
+        val pts = out.points
+        val starts = out.starts
+        var used = 0
+        var lines = 0
+        val buf = streamPoint
         var open = false
         var oldPart = true
         for (b in 0 until grid.count) {
@@ -1077,17 +1106,21 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (lo[b].isNaN()) { open = false; continue }
             val u = plot.x.positionOf(t)
             if (u < -0.01 || u > 1.01) { open = false; continue }
-            if (!open) { starts += pts.size / 2; open = true }
+            if (!open) { starts[lines++] = used / 2; open = true }
             lay.coords.forward(u, plot.y.positionOf(lo[b].toDouble()), panel, buf, 0)
-            pts += buf[0]; pts += buf[1]
+            pts[used++] = buf[0]; pts[used++] = buf[1]
             if (hi[b] != lo[b]) {
                 lay.coords.forward(u, plot.y.positionOf(hi[b].toDouble()), panel, buf, 0)
-                pts += buf[0]; pts += buf[1]
+                pts[used++] = buf[0]; pts[used++] = buf[1]
             }
         }
-        if (starts.isEmpty()) return emptyList()
-        return listOf(PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(layer.seriesColor, layer.spec.lineWidth ?: plot.theme.lineWidth)))
+        if (lines == 0) return emptyList()
+        val width = layer.spec.lineWidth ?: plot.theme.lineWidth
+        val stroke = out.stroke?.takeIf { it.color == layer.seriesColor && it.width == width } ?: stroke(layer.seriesColor, width).also { out.stroke = it }
+        return listOf(PolylineBatch(pts, starts, stroke, used / 2, lines))
     }
+
+    private val streamPoint = FloatArray(2)
 
     // The two edges of a tile on one axis, as positions. Category tiles fill their whole step, so cells touch.
     private fun tileSpan(scale: PositionScale, r: Resolved, i: Int, lo: DoubleArray?, hi: DoubleArray?, out: DoubleArray): Boolean {

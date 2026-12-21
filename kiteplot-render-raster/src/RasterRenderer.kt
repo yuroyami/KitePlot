@@ -120,7 +120,7 @@ private class Painter(private val surface: RasterSurface) {
             }
             is PolylineBatch -> {
                 val b = KitePath.Builder()
-                for (line in item.starts.indices) {
+                for (line in 0 until item.lineCount) {
                     val start = item.starts[line]
                     val n = item.lineLength(line)
                     for (i in 0 until n) {

@@ -35,8 +35,8 @@ internal object SceneDump {
                     item.fill?.let { append(" fill=").append(it.toHex()) }
                     item.stroke?.let { append(" stroke=").append(stroke(it)) }
                 }
-                is PolylineBatch -> append("polylines lines=").append(item.starts.size).append(" points=").append(item.pointCount)
-                    .append(bounds(item.points)).append(" stroke=").append(stroke(item.stroke))
+                is PolylineBatch -> append("polylines lines=").append(item.lineCount).append(" points=").append(item.pointCount)
+                    .append(bounds(item.points, item.pointCount * 2)).append(" stroke=").append(stroke(item.stroke))
                 is GradientPolyline -> append("gradient-line points=").append(item.colors.size).append(bounds(item.points))
                     .append(" width=").append(n(item.width)).append(" colors=").append(colors(item.colors))
                 is PointBatch -> {
@@ -90,11 +90,11 @@ internal object SceneDump {
         s.dash?.let { d -> append(" dash=").append(d.joinToString(",") { n(it) }) }
     }
 
-    private fun bounds(xy: FloatArray): String {
-        if (xy.isEmpty()) return ""
+    private fun bounds(xy: FloatArray, size: Int = xy.size): String {
+        if (size == 0) return ""
         var l = Float.POSITIVE_INFINITY; var t = Float.POSITIVE_INFINITY
         var r = Float.NEGATIVE_INFINITY; var b = Float.NEGATIVE_INFINITY
-        for (i in xy.indices step 2) {
+        for (i in 0 until size step 2) {
             l = minOf(l, xy[i]); r = maxOf(r, xy[i]); t = minOf(t, xy[i + 1]); b = maxOf(b, xy[i + 1])
         }
         return " bounds=" + rect(SceneRect(l, t, r, b))

@@ -164,7 +164,7 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         if (item.pointCount == 0) return
         val d = StringBuilder()
         val p = item.points
-        for (line in item.starts.indices) {
+        for (line in 0 until item.lineCount) {
             val start = item.starts[line]
             val end = start + item.lineLength(line)
             if (end - start < 2) continue

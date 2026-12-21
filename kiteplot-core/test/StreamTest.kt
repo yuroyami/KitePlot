@@ -30,7 +30,7 @@ class StreamTest {
         assertFalse(spec.isEmpty)
         val pipeline = PlotPipeline()
         val first = pipeline.scene(spec, 400f, 300f)
-        assertTrue(first.line().points.size > 100)
+        assertTrue(first.line().pointCount > 50)
         assertTrue("9,000" in first.xLabels() || "9000" in first.xLabels(), "labels ${first.xLabels()}")
         pipeline.scene(spec, 400f, 300f)
         assertEquals(1, pipeline.buildRuns, "no new sample, no new build")
@@ -48,9 +48,9 @@ class StreamTest {
         val scene = pipeline.scene(plot { stream(ring, window = 1_000, mode = StreamMode.Sweep) }, 400f, 300f)
         // The window is 2,000 to 3,000: new samples up to 2,500, then a gap, then the old samples from 1,550.
         val line = scene.line()
-        assertEquals(2, line.starts.size, "two parts")
+        assertEquals(2, line.lineCount, "two parts")
         val panel = pipeline.panel!!
-        val xs = (0 until line.points.size / 2).map { line.points[it * 2] }
+        val xs = (0 until line.pointCount).map { line.points[it * 2] }
         val split = line.starts[1]
         // The old part comes first in time, so it is the first line.
         assertTrue(xs.take(split).min() > panel.left + panel.width * 0.53f, "old part starts after the gap")
