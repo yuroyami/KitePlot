@@ -129,31 +129,35 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
     }
 }
 
-/** A plain description of row [i] of [layer], for tooltips and screen readers. */
+/** The value of row [i] of [r] as text: a number, a date, a category or "missing". */
 @OptIn(ExperimentalTime::class)
+internal fun valueText(r: Resolved?, scale: PositionScale, i: Int): String = when (r?.kind) {
+    ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else NumberFormat.significant(4).format(it) }
+    ScaleKind.Time -> r.epochMillis!![i].let { ms -> if (ms == Long.MIN_VALUE) "missing" else timeText(ms, scale) }
+    ScaleKind.Category -> r.categories!![i] ?: "missing"
+    null -> ""
+}
+
+/** An epoch time as a date, or a date and time when it is not midnight, in the zone of [scale]. */
+@OptIn(ExperimentalTime::class)
+internal fun timeText(epochMillis: Long, scale: PositionScale): String {
+    val zone = (scale as? PositionScale.Time)?.scale?.zone ?: TimeZone.UTC
+    val t = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone)
+    return if (t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0) t.date.toString() else t.toString()
+}
+
+/** A plain description of row [i] of [layer], for tooltips and screen readers. */
 internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
-    fun value(r: Resolved?, scale: PositionScale): String = when (r?.kind) {
-        ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else NumberFormat.significant(4).format(it) }
-        ScaleKind.Time -> r.epochMillis!![i].let { ms ->
-            if (ms == Long.MIN_VALUE) "missing" else {
-                val zone = (scale as? PositionScale.Time)?.scale?.zone ?: TimeZone.UTC
-                val t = Instant.fromEpochMilliseconds(ms).toLocalDateTime(zone)
-                if (t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0) t.date.toString() else t.toString()
-            }
-        }
-        ScaleKind.Category -> r.categories!![i] ?: "missing"
-        null -> ""
-    }
     val parts = ArrayList<String>()
     layer.colorKeys?.categories?.get(i)?.let { parts += it }
-    parts += value(layer.x, plot.x)
+    parts += valueText(layer.x, plot.x, i)
     val lower = layer.yMin?.get(i)
     val upper = layer.y?.numbers?.get(i)
     // A stacked row shows its own value, not the top of the stack.
     parts += if (layer.spec.position is PositionSpec.Stack && lower != null && upper != null && lower.isFinite() && upper.isFinite()) {
         NumberFormat.significant(4).format(upper - lower)
     } else {
-        value(layer.y, plot.y)
+        valueText(layer.y, plot.y, i)
     }
     return "${layer.spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"
 }

@@ -124,19 +124,12 @@ public class PlotPipeline(
         return HitTester(p, l, sc)
     }
 
-    /** A plain-language summary of the last plot for screen readers. */
-    public fun summary(): String {
-        val b = built ?: return "Empty plot."
-        b.spec.description?.let { return it }
-        val parts = ArrayList<String>()
-        parts += (b.spec.title ?: "Plot") + "."
-        for (layer in b.layers) {
-            val kind = layer.spec.mark.name.lowercase()
-            parts += "${layer.spec.name.replaceFirstChar { it.uppercase() }}: $kind with ${layer.n} ${if (layer.n == 1) "value" else "values"}."
-        }
-        b.diagnostics.summary()?.let { parts += "$it." }
-        return parts.joinToString(" ")
-    }
+    /**
+     * A plain-language summary of the last plot for screen readers: the type, the title, the series, the axis
+     * ranges, the trend, extremes and last value of each series, and the values the plot does not show. The
+     * description of the spec replaces it when there is one.
+     */
+    public fun summary(): String = viewed?.let { Summary.of(it) } ?: "Empty plot."
 }
 
 /** The scene of this spec, built once with a new [PlotPipeline]. */
