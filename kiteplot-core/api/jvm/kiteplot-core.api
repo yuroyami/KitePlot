@@ -47,6 +47,13 @@ public final class io/github/yuroyami/kiteplot/BinOutput : java/lang/Enum {
 	public static fun values ()[Lio/github/yuroyami/kiteplot/BinOutput;
 }
 
+public final class io/github/yuroyami/kiteplot/BulletBand {
+	public fun <init> (Ljava/lang/String;DI)V
+	public final fun getEnd ()D
+	public final fun getMeasure ()Ljava/lang/String;
+	public final fun getShade ()I
+}
+
 public final class io/github/yuroyami/kiteplot/CartesianScope : io/github/yuroyami/kiteplot/PlotScope {
 	public final fun equalAspect ()V
 	public final fun flip ()V
@@ -316,6 +323,7 @@ public final class io/github/yuroyami/kiteplot/PolarScope : io/github/yuroyami/k
 }
 
 public final class io/github/yuroyami/kiteplot/RecipesKt {
+	public static final fun bullet (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static final fun calendarHeatmap (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun calendarHeatmap$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun dumbbell (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;)V
@@ -324,12 +332,20 @@ public final class io/github/yuroyami/kiteplot/RecipesKt {
 	public static synthetic fun errorEllipse$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DLkotlin/jvm/functions/Function1;IILjava/lang/Object;)V
 	public static final fun funnel (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun funnel$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun gauge-JolC7yo (Lio/github/yuroyami/kiteplot/CartesianScope;DDDLjava/lang/String;I)V
+	public static synthetic fun gauge-JolC7yo$default (Lio/github/yuroyami/kiteplot/CartesianScope;DDDLjava/lang/String;IILjava/lang/Object;)V
 	public static final fun implicit (Lio/github/yuroyami/kiteplot/CartesianScope;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;DILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
 	public static synthetic fun implicit$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;DILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public static final fun lollipop (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun lollipop$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun parametric (Lio/github/yuroyami/kiteplot/CartesianScope;DDILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun parametric$default (Lio/github/yuroyami/kiteplot/CartesianScope;DDILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun raincloud (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/Double;I)V
+	public static synthetic fun raincloud$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/Double;IILjava/lang/Object;)V
+	public static final fun ridgeline (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DLjava/lang/Double;)V
+	public static synthetic fun ridgeline$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DLjava/lang/Double;ILjava/lang/Object;)V
+	public static final fun rose (Lio/github/yuroyami/kiteplot/PolarScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun rose$default (Lio/github/yuroyami/kiteplot/PolarScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun slope (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static final fun slopeField (Lio/github/yuroyami/kiteplot/CartesianScope;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
 	public static synthetic fun slopeField$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
@@ -337,6 +353,14 @@ public final class io/github/yuroyami/kiteplot/RecipesKt {
 	public static synthetic fun strip$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun waterfall-VmLE4YU (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;III)V
 	public static synthetic fun waterfall-VmLE4YU$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;IIIILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/Ridge {
+	public fun <init> (Ljava/lang/String;DDD)V
+	public final fun getBase ()D
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTop ()D
+	public final fun getX ()D
 }
 
 public final class io/github/yuroyami/kiteplot/ScaleKind : java/lang/Enum {
@@ -1618,6 +1642,8 @@ public final class io/github/yuroyami/kiteplot/scene/MarkerShape$Companion {
 	public final fun getPlus-YdzUSzM ()Ljava/lang/String;
 	public final fun getSquare-YdzUSzM ()Ljava/lang/String;
 	public final fun getStar-YdzUSzM ()Ljava/lang/String;
+	public final fun getTick-YdzUSzM ()Ljava/lang/String;
+	public final fun getTickHorizontal-YdzUSzM ()Ljava/lang/String;
 	public final fun getTriangleDown-YdzUSzM ()Ljava/lang/String;
 	public final fun getTriangleUp-YdzUSzM ()Ljava/lang/String;
 }

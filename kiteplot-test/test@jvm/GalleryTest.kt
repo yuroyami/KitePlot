@@ -14,6 +14,11 @@ import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.rose
+import io.github.yuroyami.kiteplot.gauge
+import io.github.yuroyami.kiteplot.bullet
+import io.github.yuroyami.kiteplot.raincloud
+import io.github.yuroyami.kiteplot.ridgeline
 import io.github.yuroyami.kiteplot.calendarHeatmap
 import io.github.yuroyami.kiteplot.errorEllipse
 import io.github.yuroyami.kiteplot.implicit
@@ -214,6 +219,20 @@ class GalleryTest {
         })
         val calRnd = Random(5)
         save("calendar", plot { calendarHeatmap(List(182) { day(it) to (calRnd.nextDouble() * 8 + if (day(it).dayOfWeek.ordinal >= 5) 0.0 else 4.0) }, date = { it.first }, value = { it.second }) })
+        val ridgeRnd = Random(53)
+        val ridgeMonths = listOf("Jan", "Mar", "May", "Jul", "Sep", "Nov")
+        val monthTemps = ridgeMonths.flatMapIndexed { m, name -> List(80) { name to 4 + 18 * kotlin.math.sin(kotlin.math.PI * m / 5.0) + ridgeRnd.nextDouble(-6.0, 6.0) + ridgeRnd.nextDouble(-3.0, 3.0) } }
+        save("ridgeline", plot { ridgeline(monthTemps, group = { it.first }, value = { it.second }) })
+        save("raincloud", plot { raincloud(monthTemps.filter { it.first in setOf("Jan", "May", "Sep") }, group = { it.first }, value = { it.second }) })
+        save("bullet", plot {
+            bullet(listOf(Triple("Revenue", 270.0, 250.0), Triple("Profit", 22.0, 26.0).let { Triple(it.first, it.second * 10, it.third * 10) }, Triple("Orders", 160.0, 200.0)),
+                measure = { it.first }, value = { it.second }, target = { it.third }, ranges = { listOf(150, 225, 300) })
+        })
+        save("gauge", plot { gauge(68.0) })
+        val winds = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+        val roseRnd = Random(61)
+        save("rose", polarPlot { rose(winds.flatMap { d -> listOf("calm", "breeze", "gale").map { Triple(d, it, roseRnd.nextDouble(1.0, 12.0)) } },
+            direction = { it.first }, value = { it.third }, group = { it.second }) })
         save("vector", plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.12) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
         save("contourf", plot {

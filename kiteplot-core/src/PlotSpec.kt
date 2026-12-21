@@ -344,6 +344,7 @@ public class AxisSpec internal constructor(
 
     @PublishedApi
     internal fun reversed(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed = true, visible)
+    internal fun withTransform(t: ScaleTransform): AxisSpec = AxisSpec(title, t, min, max, includeZero, reversed, visible)
     internal fun hidden(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible = false)
 
     internal companion object {

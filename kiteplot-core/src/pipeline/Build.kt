@@ -1048,10 +1048,12 @@ internal object Builder {
                     if ((isX && layer.spec.mark == MarkKind.VRule) || (!isX && layer.spec.mark == MarkKind.HRule)) builder.add(v)
                 }
                 val fills = layers.any { it.spec.mark == MarkKind.Bar || it.spec.mark == MarkKind.Area || it.spec.stat is StatSpec.Density }
+                // A log scale cannot hold zero. A square root scale can, so its bars also start at zero.
+                val zeroFits = transform == ScaleTransform.Linear || transform == ScaleTransform.Sqrt
                 val zero = axis.includeZero ?: when (role) {
-                    PolarRole.Radius -> transform == ScaleTransform.Linear
+                    PolarRole.Radius -> zeroFits
                     PolarRole.Angle -> false
-                    null -> !isX && fills && transform == ScaleTransform.Linear
+                    null -> !isX && fills && zeroFits
                 }
                 // An angle must close the circle exactly, and a radius must reach the rim.
                 // A heatmap fills the panel to its edges.

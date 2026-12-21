@@ -750,7 +750,9 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             }
             b.close()
             val color = PlotColor(layer.colors.getOrElse(run.first()) { layer.seriesColor.argb })
-            out += PathItem(b.build(), fill = color.withAlpha(color.alpha / 255f * 0.35f), stroke = stroke(color, layer.spec.lineWidth ?: 1.2f))
+            // A see-through fill by default. An alpha that the layer sets is already in the color, so it fills as it is.
+            val fill = if (Aes.Alpha in layer.spec.channels) color else color.withAlpha(color.alpha / 255f * 0.35f)
+            out += PathItem(b.build(), fill = fill, stroke = stroke(color, layer.spec.lineWidth ?: 1.2f))
         }
         return out
     }

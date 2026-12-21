@@ -3,6 +3,10 @@
 package io.github.yuroyami.kiteplot
 
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.stat.Distribution
+import io.github.yuroyami.kiteplot.stat.Kde
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -229,7 +233,6 @@ public fun <T> CartesianScope.errorEllipse(
     addLayer(MarkKind.Polygon, rows, null, rowChannel<Triple<String, Double, Double>>({ it.second }, ScaleKind.Continuous),
         rowChannel<Triple<String, Double, Double>>({ it.third }, ScaleKind.Continuous), {
             if (group != null) colorBy { it.first } else this.group { it.first }
-            alpha(0.25f)
         })
 }
 
@@ -247,3 +250,162 @@ public fun <T> CartesianScope.calendarHeatmap(data: List<T>, date: (T) -> LocalD
 
 // An enum keeps its order on a category axis, so the weekdays run from Monday whatever the first date is.
 internal enum class Weekday { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
+
+@PublishedApi
+internal class Ridge(val name: String, val x: Double, val base: Double, val top: Double)
+
+// The density of each group on one grid, scaled so the highest peak of all groups is [height] rows tall.
+// The first group gets the top row. A group with fewer than 2 finite values is left out.
+private fun <T> ridges(data: List<T>, group: (T) -> Any?, value: (T) -> Number, height: Double, lift: Double, bandwidth: Double?): List<Ridge> {
+    val groups = LinkedHashMap<String, MutableList<Double>>()
+    for (row in data) {
+        val v = value(row).toDouble()
+        if (v.isFinite()) groups.getOrPut(group(row).toString()) { ArrayList() } += v
+    }
+    val kept = groups.filter { it.value.size >= 2 }
+    if (kept.isEmpty()) return emptyList()
+    val kdes = kept.mapValues { Kde(it.value.toDoubleArray(), bandwidth) }
+    val lo = kdes.values.minOf { it.min - 3 * it.bandwidth }
+    val hi = kdes.values.maxOf { it.max + 3 * it.bandwidth }
+    val curves = kdes.mapValues { it.value.sample(lo, hi, 200) }
+    val peak = curves.values.maxOf { c -> c.second.max() }
+    val out = ArrayList<Ridge>()
+    for ((g, name) in curves.keys.withIndex()) {
+        val (px, py) = curves.getValue(name)
+        val base = (curves.size - 1 - g).toDouble() + lift
+        for (k in px.indices) out += Ridge(name, px[k], base, base + py[k] / peak * height)
+    }
+    return out
+}
+
+/**
+ * A ridgeline chart: the density of [value] for each [group], one above the other, the first group at the top.
+ * The tallest peak is [overlap] rows tall, so ridges above 1 overlap. The legend names the groups, and the y
+ * axis is hidden on top of any axis settings.
+ */
+public fun <T> CartesianScope.ridgeline(
+    data: List<T>, group: (T) -> Any?, value: (T) -> Number, overlap: Double = 1.6, bandwidth: Double? = null,
+) {
+    require(overlap > 0) { "overlap must be above 0, got $overlap" }
+    val rows = ridges(data, group, value, overlap, 0.0, bandwidth)
+    addLayer(MarkKind.Area, rows, null, rowChannel<Ridge>({ it.x }, ScaleKind.Continuous), rowChannel<Ridge>({ it.top }, ScaleKind.Continuous), {
+        yMin { it.base }
+        colorBy { it.name }
+        alpha(0.85f)
+    })
+    yAxisForRecipe = { it.hidden() }
+}
+
+/**
+ * A raincloud chart: for each [group], a half density (the cloud), a box plot and the values as dots below it
+ * (the rain), the first group at the top. The legend names the groups, and the y axis is hidden on top of any
+ * axis settings.
+ */
+public fun <T> CartesianScope.raincloud(data: List<T>, group: (T) -> Any?, value: (T) -> Number, bandwidth: Double? = null, seed: Int = 1) {
+    val clouds = ridges(data, group, value, 0.6, 0.12, bandwidth)
+    val names = clouds.map { it.name }.distinct()
+    val rowOf = names.withIndex().associate { it.value to (names.size - 1 - it.index).toDouble() }
+    addLayer(MarkKind.Area, clouds, null, rowChannel<Ridge>({ it.x }, ScaleKind.Continuous), rowChannel<Ridge>({ it.top }, ScaleKind.Continuous), {
+        yMin { it.base }
+        colorBy { it.name }
+        alpha(0.8f)
+    })
+    val values = data.mapNotNull { row -> val v = value(row).toDouble(); val n = group(row).toString(); if (v.isFinite() && n in rowOf) n to v else null }
+    val boxes = names.map { n -> n to Distribution.box(values.filter { it.first == n }.map { it.second }.toDoubleArray()) }
+    val ink = PlotColor.rgb(0x424242)
+    // The whiskers, then the box as a thick line over them, then the median as a white tick.
+    addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ it.second.low }, ScaleKind.Continuous),
+        rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), {
+            xEnd { it.second.high }; yEnd { rowOf.getValue(it.first) }; color(ink); showInLegend = false
+        })
+    addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ it.second.q1 }, ScaleKind.Continuous),
+        rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), {
+            xEnd { it.second.q3 }; yEnd { rowOf.getValue(it.first) }; color(ink); lineWidth = 7f; showInLegend = false
+        })
+    addLayer(MarkKind.Point, boxes, null, rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ it.second.median }, ScaleKind.Continuous),
+        rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), {
+            color(PlotColor.rgb(0xFFFFFF)); shape(MarkerShape.Tick); size(7f); showInLegend = false
+        })
+    val rnd = kotlin.random.Random(seed)
+    val rain = values.map { Triple(it.first, it.second, rowOf.getValue(it.first) - 0.12 - rnd.nextDouble() * 0.14) }
+    addLayer(MarkKind.Point, rain, null, rowChannel<Triple<String, Double, Double>>({ it.second }, ScaleKind.Continuous),
+        rowChannel<Triple<String, Double, Double>>({ it.third }, ScaleKind.Continuous), {
+            colorBy { it.first }; size(2.5f); alpha(0.7f); showInLegend = false
+        })
+    yAxisForRecipe = { it.hidden() }
+}
+
+@PublishedApi
+internal class BulletBand(val measure: String, val end: Double, val shade: Int)
+
+/**
+ * A bullet chart: for each [measure], gray bands that end at each of [ranges] (such as poor, fair and good), a
+ * dark bar up to [value] and a tick at [target]. The bars run sideways with the first measure at the top: it
+ * flips the plot and reverses the measure axis, on top of any axis settings.
+ */
+public fun <T> CartesianScope.bullet(
+    data: List<T>, measure: (T) -> Any?, value: (T) -> Number, target: (T) -> Number, ranges: (T) -> List<Number>,
+) {
+    val shades = intArrayOf(0xBDBDBD, 0xD6D6D6, 0xE8E8E8, 0xF2F2F2)
+    val bands = data.flatMap { row ->
+        val ends = ranges(row).map { it.toDouble() }.filter { it.isFinite() }.sortedDescending()
+        // The widest band first, so each narrower one draws over it in a darker gray.
+        ends.mapIndexed { k, e -> BulletBand(measure(row).toString(), e, shades[(ends.size - 1 - k).coerceAtMost(shades.size - 1)]) }
+    }
+    addLayer(MarkKind.Bar, bands, null, rowChannel<BulletBand>({ it.measure }, ScaleKind.Category), rowChannel<BulletBand>({ it.end }, ScaleKind.Continuous), {
+        color { PlotColor.rgb(it.shade) }
+        showInLegend = false
+    })
+    addLayer(MarkKind.Range, data, null, rowChannel(measure, ScaleKind.Category), rowChannel<T>({ Double.NaN }, ScaleKind.Continuous), {
+        yMin { 0.0 }; yMax { value(it).toDouble() }; capWidth = 0f; lineWidth = 8f
+        color(PlotColor.rgb(0x37474F)); showInLegend = false
+    })
+    addLayer(MarkKind.Point, data, null, rowChannel(measure, ScaleKind.Category), rowChannel<T>({ target(it).toDouble() }, ScaleKind.Continuous), {
+        shape(MarkerShape.Tick); size(20f); color(PlotColor.rgb(0x000000)); showInLegend = false
+    })
+    flip()
+    xAxisForRecipe = { it.reversed() }
+}
+
+/**
+ * A gauge: an arc of 240 degrees from [min] to [max], filled up to [value], with the value as text in the
+ * middle. It hides both axes and keeps the aspect equal, on top of any axis settings.
+ */
+public fun CartesianScope.gauge(value: Double, min: Double = 0.0, max: Double = 100.0, label: String? = null, track: PlotColor = PlotColor.rgb(0xE0E0E0)) {
+    require(max > min) { "max must be above min, got $min and $max" }
+    val f = ((value - min) / (max - min)).coerceIn(0.0, 1.0)
+    // Angles in degrees, counterclockwise from 3 o'clock: the arc starts at 210 and runs clockwise to -30.
+    fun arc(from: Double, to: Double): List<DoubleArray> {
+        val steps = maxOf(2, ((from - to) / 2).toInt())
+        val outer = List(steps + 1) { val a = Math2.rad(from + (to - from) * it / steps); doubleArrayOf(cos(a), sin(a)) }
+        val inner = outer.reversed().map { doubleArrayOf(it[0] * 0.72, it[1] * 0.72) }
+        return outer + inner
+    }
+    addLayer(MarkKind.Polygon, arc(210.0, -30.0), null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), {
+        color(track); alpha(1f); showInLegend = false
+    })
+    if (f > 0) addLayer(MarkKind.Polygon, arc(210.0, 210.0 - 240 * f), null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous),
+        rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), { alpha(1f); showInLegend = false })
+    val text = label ?: io.github.yuroyami.kiteplot.format.NumberFormat.compact().format(value)
+    addLayer(MarkKind.Text, listOf(text), null, rowChannel<String>({ 0.0 }, ScaleKind.Continuous), rowChannel<String>({ 0.0 }, ScaleKind.Continuous), {
+        label { it }; size(28f); showInLegend = false
+    })
+    equalAspect()
+    xAxisForRecipe = { it.hidden() }
+    yAxisForRecipe = { it.hidden() }
+}
+
+private object Math2 {
+    fun rad(deg: Double): Double = deg * kotlin.math.PI / 180
+}
+
+/**
+ * A rose chart (a Nightingale chart): a wedge per [direction], with the area, not the radius, in proportion to
+ * [value]. With [group], the wedges stack by group. It puts a square root on the radius axis.
+ */
+public fun <T> PolarScope.rose(data: List<T>, direction: (T) -> Any?, value: (T) -> Number, group: ((T) -> Any?)? = null) {
+    addLayer(MarkKind.Bar, data, null, rowChannel(direction, ScaleKind.Category), rowChannel<T>({ value(it).toDouble() }, ScaleKind.Continuous), {
+        if (group != null) { colorBy { group(it)?.toString() }; stack() }
+    })
+    yAxisForRecipe = { it.withTransform(ScaleTransform.Sqrt) }
+}

@@ -122,4 +122,53 @@ class RecipesTest {
         assertTrue(spec.y.reversed)
         assertEquals(21, marks(spec).filterIsInstance<RectBatch>().single().fills.size, "one tile per day")
     }
+
+    @Test
+    fun ridgesStackFromTheTopAndTheTallestPeakHasTheOverlapHeight() {
+        val rows = List(60) { (if (it % 2 == 0) "a" else "b") to (it % 7).toDouble() + if (it % 2 == 0) 0.0 else 3.0 }
+        val spec = plot { ridgeline(rows, group = { it.first }, value = { it.second }, overlap = 1.5) }
+        val layer = Builder.build(spec, Theme.KiteLight).layers.single()
+        val first = (0 until layer.n).filter { layer.colorKeys!!.categories!![it] == "a" }
+        assertTrue(first.all { layer.yMin!![it] == 1.0 }, "the first group sits on the top row")
+        val tallest = (0 until layer.n).maxOf { layer.y!!.numbers!![it] - layer.yMin!![it] }
+        assertEquals(1.5, tallest, 1e-9)
+        assertTrue(!spec.y.visible)
+    }
+
+    @Test
+    fun aRaincloudHasACloudABoxAndRainPerGroup() {
+        val rows = List(40) { (if (it < 20) "a" else "b") to it.toDouble() }
+        val built = Builder.build(plot { raincloud(rows, group = { it.first }, value = { it.second }) }, Theme.KiteLight)
+        assertEquals(5, built.layers.size, "cloud, whiskers, box, median and rain")
+        val rain = built.layers.last()
+        assertEquals(40, rain.n)
+        assertTrue((0 until rain.n).all { val y = rain.y!!.numbers!![it]; val row = if (it < 20) 1.0 else 0.0; y < row - 0.11 && y > row - 0.27 }, "the rain falls under its box")
+        val box = built.layers[2]
+        assertEquals(io.github.yuroyami.kiteplot.stat.Distribution.quantile(DoubleArray(20) { it.toDouble() }, 0.25), box.x!!.numbers!![0], 1e-12)
+    }
+
+    @Test
+    fun aBulletDrawsBandsWidestFirstAndAGaugeFillsItsShare() {
+        val spec = plot { bullet(listOf("Revenue" to 270.0), measure = { it.first }, value = { it.second }, target = { 250.0 }, ranges = { listOf(150, 225, 300) }) }
+        val bands = Builder.build(spec, Theme.KiteLight).layers.first()
+        assertEquals(listOf(300.0, 225.0, 150.0), bands.y!!.numbers!!.toList())
+        assertTrue(spec.x.reversed, "bullets run sideways with the first measure at the top")
+        val fills = marks(spec).filterIsInstance<RectBatch>().first().fills.map { it and 0xFFFFFF }
+        assertEquals(listOf(0xE8E8E8, 0xD6D6D6, 0xBDBDBD), fills, "each narrower band is darker")
+        val paths = marks(plot { gauge(25.0) }).filterIsInstance<io.github.yuroyami.kiteplot.scene.PathItem>()
+        assertTrue(paths.isNotEmpty() && paths.all { it.fill!!.alpha == 255 }, "a polygon with an alpha of 1 fills solid")
+        val gauge = Builder.build(plot { gauge(25.0) }, Theme.KiteLight)
+        val arc = gauge.layers[1]
+        // A quarter of 240 degrees: the filled arc ends at 150 degrees, on the outer radius.
+        val last = (0 until arc.n).first { kotlin.math.abs(kotlin.math.hypot(arc.x!!.numbers!![it], arc.y!!.numbers!![it]) - 1.0) < 1e-9 &&
+            it + 1 < arc.n && kotlin.math.abs(kotlin.math.hypot(arc.x!!.numbers!![it + 1], arc.y!!.numbers!![it + 1]) - 0.72) < 1e-9 }
+        assertEquals(150.0, kotlin.math.atan2(arc.y!!.numbers!![last], arc.x!!.numbers!![last]) * 180 / kotlin.math.PI, 1e-9)
+    }
+
+    @Test
+    fun aRoseScalesTheRadiusBySquareRootSoTheAreaFollowsTheValue() {
+        val spec = polarPlot { rose(listOf("N" to 4.0, "E" to 1.0), direction = { it.first }, value = { it.second }) }
+        val built = Builder.build(spec, Theme.KiteLight)
+        assertEquals(2.0 * built.y.positionOf(1.0), built.y.positionOf(4.0), 1e-9, "four times the value is twice the radius")
+    }
 }

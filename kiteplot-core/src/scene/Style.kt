@@ -48,6 +48,8 @@ public value class MarkerShape(public val name: String) {
         val plus = doubleArrayOf(-w, -h, w, -h, w, -w, h, -w, h, w, w, w, w, h, -w, h, -w, w, -h, w, -h, -w, -w, -w)
         return when (name) {
             "square" -> doubleArrayOf(-0.45, -0.45, 0.45, -0.45, 0.45, 0.45, -0.45, 0.45)
+            "tick" -> doubleArrayOf(-0.08, -h, 0.08, -h, 0.08, h, -0.08, h)
+            "tick-horizontal" -> doubleArrayOf(-h, -0.08, h, -0.08, h, 0.08, -h, 0.08)
             "diamond" -> doubleArrayOf(0.0, -h, h, 0.0, 0.0, h, -h, 0.0)
             "triangle-up" -> doubleArrayOf(0.0, -h, h, 0.4, -h, 0.4)
             "triangle-down" -> doubleArrayOf(0.0, h, h, -0.4, -h, -0.4)
@@ -78,6 +80,12 @@ public value class MarkerShape(public val name: String) {
         public val Cross: MarkerShape = MarkerShape("cross")
         public val Plus: MarkerShape = MarkerShape("plus")
         public val Star: MarkerShape = MarkerShape("star")
+
+        /** A thin upright bar, such as the target mark of a bullet chart. */
+        public val Tick: MarkerShape = MarkerShape("tick")
+
+        /** A thin flat bar. */
+        public val TickHorizontal: MarkerShape = MarkerShape("tick-horizontal")
 
         /** A different shape for each series, so series differ without color. */
         public val Cycle: List<MarkerShape> = listOf(Circle, Square, TriangleUp, Diamond, Cross, TriangleDown, Plus, Star)
