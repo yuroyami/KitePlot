@@ -453,9 +453,20 @@ public enum class ColorNorm {
     EqualHistogram,
 }
 
-internal class RasterSpec(val grid: ValueGrid, val norm: ColorNorm, val smooth: Boolean) {
-    override fun equals(other: Any?): Boolean = other is RasterSpec && other.grid == grid && other.norm == norm && other.smooth == smooth
-    override fun hashCode(): Int = grid.hashCode() * 31 + norm.hashCode()
+/**
+ * A grid drawn as one image. A value [grid] goes through the color scale. An [image] holds ARGB pixels as they
+ * are, row 0 at the lowest y, and then [grid] is null.
+ */
+internal class RasterSpec(
+    val grid: ValueGrid?, val norm: ColorNorm, val smooth: Boolean,
+    val image: IntArray? = null, val imageColumns: Int = 0, val imageRows: Int = 0,
+) {
+    val columns: Int get() = grid?.columns ?: imageColumns
+    val rows: Int get() = grid?.rows ?: imageRows
+
+    override fun equals(other: Any?): Boolean = other is RasterSpec && other.grid == grid && other.norm == norm && other.smooth == smooth &&
+        other.image.contentEquals(image) && other.imageColumns == imageColumns
+    override fun hashCode(): Int = (grid?.hashCode() ?: (imageColumns * 31 + imageRows)) * 31 + norm.hashCode()
 }
 
 /** The curve that [smooth] fits. */

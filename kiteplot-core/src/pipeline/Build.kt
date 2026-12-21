@@ -292,7 +292,9 @@ internal object Builder {
             if (step != null) layer.extentX = doubleArrayOf(sorted.first() - step / 2, sorted.last() + step / 2)
         }
         (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { layer.colorKeys = resolveChannel(it, spec, n, "color", diag) }
-        spec.raster?.let { r -> layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) }
+        spec.raster?.let { r ->
+            if (r.grid != null) layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) else layer.rasterPixels = r.image
+        }
         (spec.channels[Aes.Label] as? ChannelSpec.Literal)?.let { ch ->
             layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.toString() }
         }
@@ -1120,7 +1122,7 @@ internal object Builder {
             }
             if (alpha < 1f) layer.seriesColor = layer.seriesColor.withAlpha(alpha)
             val raster = layer.spec.raster
-            if (raster != null && channel is ColorChannel.Continuous) layer.rasterPixels = colorGrid(raster.grid, channel.scale, alpha)
+            if (raster?.grid != null && channel is ColorChannel.Continuous) layer.rasterPixels = colorGrid(raster.grid, channel.scale, alpha)
         }
         return channel
     }
@@ -1130,7 +1132,7 @@ internal object Builder {
         var lo = Float.POSITIVE_INFINITY
         var hi = Float.NEGATIVE_INFINITY
         val positive = r.norm == ColorNorm.Log
-        for (v in r.grid.values) if (v.isFinite() && (!positive || v > 0f)) { if (v < lo) lo = v; if (v > hi) hi = v }
+        for (v in r.grid!!.values) if (v.isFinite() && (!positive || v > 0f)) { if (v < lo) lo = v; if (v > hi) hi = v }
         return if (lo > hi) doubleArrayOf(Double.NaN, Double.NaN) else doubleArrayOf(lo.toDouble(), hi.toDouble())
     }
 

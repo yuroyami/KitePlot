@@ -418,6 +418,30 @@ public fun CartesianScope.raster(
 }
 
 /**
+ * A picture placed over [x] and [y] in data units, such as a map under its points. [pixels] holds [width] times
+ * [height] colors as 0xAARRGGBB, row by row from the top row of the picture. [smooth] blends neighbor pixels
+ * when the picture is scaled up. The axes must be linear.
+ */
+public fun CartesianScope.image(
+    pixels: IntArray, width: Int, height: Int,
+    x: ClosedFloatingPointRange<Double> = 0.0..width.toDouble(),
+    y: ClosedFloatingPointRange<Double> = 0.0..height.toDouble(),
+    smooth: Boolean = true,
+    style: LayerScope<TableRow>.() -> Unit = {},
+) {
+    require(width > 0 && height > 0) { "an image needs at least one pixel, got $width × $height" }
+    require(pixels.size == width * height) { "pixels must hold $width × $height colors, got ${pixels.size}" }
+    // The raster path keeps row 0 at the lowest y, so the rows turn over here, once.
+    val bottomUp = IntArray(pixels.size) { pixels[(height - 1 - it / width) * width + it % width] }
+    val table = DataTable.of(
+        "x" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
+        "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
+    )
+    addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), style,
+        raster = RasterSpec(null, ColorNorm.Linear, smooth, bottomUp, width, height))
+}
+
+/**
  * A live line of one [channel] of [ring]. The x axis shows the last [window] of time, in the time unit of the
  * ring. The y axis grows at once when a value leaves it, and shrinks when the values stay under half of it for
  * two seconds. Each bin of two device pixels draws the min and max of its samples, so no peak is lost.

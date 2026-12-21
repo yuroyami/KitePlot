@@ -1136,9 +1136,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val pixels = layer.rasterPixels ?: return emptyList()
         val xr = layer.x?.numbers ?: return emptyList()
         val yr = layer.y?.numbers ?: return emptyList()
-        val grid = spec.grid
-        val cols = grid.columns
-        val rows = grid.rows
+        val cols = spec.columns
+        val rows = spec.rows
         // The visible range of cells, from the positions of the grid edges.
         val u0 = plot.x.positionOf(xr[0]); val u1 = plot.x.positionOf(xr[1])
         val v0 = plot.y.positionOf(yr[0]); val v1 = plot.y.positionOf(yr[1])

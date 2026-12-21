@@ -149,4 +149,19 @@ class HeatmapTest {
         val mesh = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TriangleMesh>().single()
         assertEquals(layer.n * 4, mesh.triangleCount)
     }
+
+    @Test
+    fun anImageKeepsItsTopRowAtTheTopAndHasNoColorbar() {
+        // Red top left, green top right, blue bottom left, white bottom right.
+        val px = intArrayOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt(), 0xFF0000FF.toInt(), 0xFFFFFFFF.toInt())
+        val scene = io.github.yuroyami.kiteplot.pipeline.PlotPipeline().scene(plot { image(px, 2, 2) }, 300f, 300f)
+        val img = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.RasterImage>().single()
+        assertEquals(px.toList(), img.pixels.toList())
+        assertTrue(scene.layers.none { it.id == "legend" }, "an image has no colorbar")
+        fun width(spec: io.github.yuroyami.kiteplot.PlotSpec) = io.github.yuroyami.kiteplot.pipeline.PlotPipeline().scene(spec, 300f, 300f)
+            .layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.RasterImage>().single().destination.width
+        val alone = width(plot { image(px, 2, 2, x = 10.0..14.0, y = 0.0..1.0) })
+        val half = width(plot { image(px, 2, 2, x = 10.0..14.0, y = 0.0..1.0); point(listOf(18.0 to 0.5), x = { it.first }, y = { it.second }) })
+        assertTrue(half in alone * 0.4f..alone * 0.6f, "the picture covers its data range: $half of $alone")
+    }
 }

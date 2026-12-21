@@ -156,7 +156,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
 
     // The grid cell under the pointer. Its key is the layer name and the cell index, row times columns plus column.
     private fun cellAt(layer: BuiltLayer, px: Float, py: Float): PlotHit? {
-        val spec = layer.spec.raster ?: return null
+        val spec = layer.spec.raster?.takeIf { it.grid != null } ?: return null
         val coords = lay.coords as? Cartesian ?: return null
         if (coords.flip) return null
         val xr = layer.x?.numbers ?: return null
@@ -169,7 +169,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         val fx = (u - u0) / (u1 - u0)
         val fy = (v - v0) / (v1 - v0)
         if (u !in 0.0..1.0 || v !in 0.0..1.0 || fx !in 0.0..1.0 || fy !in 0.0..1.0) return null
-        val grid = spec.grid
+        val grid = spec.grid!!
         val c = (fx * grid.columns).toInt().coerceAtMost(grid.columns - 1)
         val r = (fy * grid.rows).toInt().coerceAtMost(grid.rows - 1)
         val f = NumberFormat.significant(4)

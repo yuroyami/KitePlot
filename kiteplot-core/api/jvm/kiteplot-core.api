@@ -216,6 +216,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static final fun histogramStat (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun hline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun hline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun image (Lio/github/yuroyami/kiteplot/CartesianScope;[IIILkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;ZLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun image$default (Lio/github/yuroyami/kiteplot/CartesianScope;[IIILkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun line (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun line$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun pieLayer (Lio/github/yuroyami/kiteplot/PolarScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;ILjava/lang/String;Lio/github/yuroyami/kiteplot/PieLabels;Lkotlin/jvm/functions/Function1;)V
