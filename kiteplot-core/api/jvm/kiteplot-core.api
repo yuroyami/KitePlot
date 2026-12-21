@@ -1846,11 +1846,21 @@ public final class io/github/yuroyami/kiteplot/stat/LinearFit {
 }
 
 public final class io/github/yuroyami/kiteplot/stat/Loess {
+	public static final field BAND_LIMIT I
+	public static final field Companion Lio/github/yuroyami/kiteplot/stat/Loess$Companion;
 	public fun <init> ([D[DDI)V
 	public synthetic fun <init> ([D[DDIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun at (D)D
+	public final fun band (DD)Lkotlin/Pair;
+	public static synthetic fun band$default (Lio/github/yuroyami/kiteplot/stat/Loess;DDILjava/lang/Object;)Lkotlin/Pair;
 	public final fun getDegree ()I
+	public final fun getDegreesOfFreedom ()Ljava/lang/Double;
+	public final fun getResidualError ()Ljava/lang/Double;
 	public final fun getSpan ()D
+	public final fun standardError (D)Ljava/lang/Double;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/Loess$Companion {
 }
 
 public final class io/github/yuroyami/kiteplot/stat/Normal {

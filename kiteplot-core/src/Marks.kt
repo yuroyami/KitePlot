@@ -77,7 +77,7 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
 /**
  * A fitted curve of y on x. By default it is a least squares line with a shaded confidence band for the mean
  * at [level]. Set [level] to null for the line alone. [SmoothMethod.Loess] fits a LOESS curve over windows of
- * [span] times the rows, with no band. [SmoothMethod.Polynomial] fits a polynomial of [degree], with a band.
+ * [span] times the rows, with a band up to 600 rows per group. [SmoothMethod.Polynomial] fits a polynomial of [degree], with a band.
  * With colorBy or group, each group gets its own curve. A group needs at
  * least 3 rows with two different x values.
  */
@@ -422,7 +422,7 @@ internal fun smoothStat(level: Double?, method: SmoothMethod, span: Double, degr
     require(level == null || (level > 0.0 && level < 1.0)) { "level must be between 0 and 1, got $level" }
     require(span > 0.0 && span <= 1.0) { "span must be above 0 and at most 1, got $span" }
     require(degree >= 1) { "degree must be 1 or more, got $degree" }
-    return StatSpec.Smooth(if (method == SmoothMethod.Loess) null else level, 100, method, span, degree)
+    return StatSpec.Smooth(level, 100, method, span, degree)
 }
 
 @PublishedApi

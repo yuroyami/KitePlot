@@ -107,7 +107,8 @@ class RegressionTest {
             io.github.yuroyami.kiteplot.theme.Theme.KiteLight,
         ).layers.single()
         close(quad.at(1.0), built.y!!.numbers!!.first())
-        assertEquals(null, built.yMin, "a loess curve has no band")
+        val curve = built.y!!.numbers!!
+        for (i in 0 until built.n) assertTrue(built.yMin!![i] < curve[i] && curve[i] < built.yMax!![i], "the band wraps the curve at row $i")
     }
 
     @Test
@@ -130,5 +131,27 @@ class RegressionTest {
             close(line.at(x), poly.at(x))
             close(line.band(x).first, poly.band(x).first); close(line.band(x).second, poly.band(x).second)
         }
+    }
+
+    @Test
+    fun theLoessBandMatchesTheExactStatisticsOfR() {
+        val xs = doubleArrayOf(0.0, 0.5, 1.1, 1.9, 2.4, 3.0, 3.7, 4.1, 4.8, 5.5, 6.1, 7.0)
+        val ys = doubleArrayOf(1.2, 1.9, 2.1, 3.5, 3.1, 4.4, 4.0, 5.2, 4.9, 6.3, 6.0, 7.4)
+        val fit = Loess(xs, ys)
+        close(0.4778469818225318, fit.residualError!!)
+        close(6.876120494870864, fit.degreesOfFreedom!!)
+        for ((x, f, se) in listOf(
+            Triple(0.3, 1.5491460990124228, 0.3017068312511843),
+            Triple(2.0, 3.2006830941235305, 0.27277064186592026),
+            Triple(4.5, 5.061446085540047, 0.2826817895774907),
+            Triple(6.8, 7.092032301728378, 0.36916662637940467),
+        )) {
+            close(f, fit.at(x)); close(se, fit.standardError(x)!!)
+            val (lo, hi) = fit.band(x)!!
+            close(f, (lo + hi) / 2)
+            close(StudentT.quantile(0.975, 6.876120494870864) * se, (hi - lo) / 2)
+        }
+        val big = DoubleArray(Loess.BAND_LIMIT + 1) { it.toDouble() }
+        assertEquals(null, Loess(big, DoubleArray(big.size) { kotlin.math.sin(it / 50.0) }).band(10.0), "too many pairs for the exact band")
     }
 }

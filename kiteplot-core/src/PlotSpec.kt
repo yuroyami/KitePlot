@@ -423,7 +423,7 @@ public enum class SmoothMethod {
     /** A least squares line, with a confidence band. */
     Linear,
 
-    /** A LOESS curve: local quadratic fits with tricube weights. It has no band yet. */
+    /** A LOESS curve: local quadratic fits with tricube weights. It has a band up to 600 rows per group. */
     Loess,
 
     /** A least squares polynomial of the degree that [smooth] gets, with a confidence band. */

@@ -228,22 +228,97 @@ public class Loess(xs: DoubleArray, ys: DoubleArray, public val span: Double = 0
 
     /** The curve at [at]. NaN when the window has too few distinct points. */
     public fun at(at: Double): Double {
+        val l = weights(at) ?: return Double.NaN
+        var f = 0.0
+        for (j in l.indices) f += l[j] * y[j]
+        return f
+    }
+
+    // R loess with statistics = "exact": the residual error over delta1 = trace((I - L)'(I - L)), and the lookup
+    // degrees of freedom delta1^2 / delta2 with delta2 = trace(((I - L)'(I - L))^2). L is the n x n smoother.
+    private val stats: DoubleArray? by lazy {
+        val n = x.size
+        if (n > BAND_LIMIT) return@lazy null
+        val il = Array(n) { i -> (weights(x[i]) ?: return@lazy null).also { row -> for (j in 0 until n) row[j] = -row[j]; row[i] += 1.0 } }
+        var rss = 0.0
+        for (i in 0 until n) { var r = 0.0; for (j in 0 until n) r += il[i][j] * y[j]; rss += r * r }
+        // m = (I - L)'(I - L) is symmetric, so delta2 is the sum of its squared entries.
+        var d1 = 0.0
+        var d2 = 0.0
+        val col = DoubleArray(n)
+        for (a in 0 until n) {
+            for (b in a until n) {
+                var m = 0.0
+                for (k in 0 until n) m += il[k][a] * il[k][b]
+                col[b] = m
+            }
+            d1 += col[a]
+            d2 += col[a] * col[a]
+            for (b in a + 1 until n) d2 += 2 * col[b] * col[b]
+        }
+        doubleArrayOf(sqrt(rss / d1), d1 * d1 / d2)
+    }
+
+    /** The residual standard error, as R reports it. Null above [BAND_LIMIT] pairs. */
+    public val residualError: Double? get() = stats?.get(0)
+
+    /** The lookup degrees of freedom of the band. Null above [BAND_LIMIT] pairs. */
+    public val degreesOfFreedom: Double? get() = stats?.get(1)
+
+    /** The standard error of the curve at [at]. Null above [BAND_LIMIT] pairs or where the curve is NaN. */
+    public fun standardError(at: Double): Double? {
+        val s = residualError ?: return null
+        val l = weights(at) ?: return null
+        var sum = 0.0
+        for (v in l) sum += v * v
+        return s * sqrt(sum)
+    }
+
+    /**
+     * The confidence band of the curve at [at] for [level], as R `predict(se = TRUE)` gives it with exact
+     * statistics. Null above [BAND_LIMIT] pairs, where the exact traces cost too much.
+     */
+    public fun band(at: Double, level: Double = 0.95): Pair<Double, Double>? {
+        require(level > 0.0 && level < 1.0) { "level must be between 0 and 1, got $level" }
+        val se = standardError(at) ?: return null
+        val df = degreesOfFreedom ?: return null
+        val t = StudentT.quantile(1 - (1 - level) / 2, df)
+        val f = at(at)
+        return (f - t * se) to (f + t * se)
+    }
+
+    // The weight of each y in the curve at [at]: the first row of (X'WX)^-1 X'W. Null when the window is singular.
+    private fun weights(at: Double): DoubleArray? {
         val dist = DoubleArray(x.size) { abs(x[it] - at) }.also { it.sort() }
         val h = dist[q - 1]
         val k = degree + 1
         val a = Array(k) { DoubleArray(k) }
-        val b = DoubleArray(k)
+        val w = DoubleArray(x.size)
         for (i in x.indices) {
             val d = abs(x[i] - at)
             if (h <= 0.0 || d >= h) continue
             val u = d / h
-            val w = (1 - u * u * u).let { it * it * it }
+            w[i] = (1 - u * u * u).let { it * it * it }
             val t = x[i] - at
             var pr = 1.0
             val pows = DoubleArray(2 * k - 1) { if (it == 0) 1.0 else { pr *= t; pr } }
-            for (r in 0 until k) { b[r] += w * y[i] * pows[r]; for (c in 0 until k) a[r][c] += w * pows[r + c] }
+            for (r in 0 until k) for (c in 0 until k) a[r][c] += w[i] * pows[r + c]
         }
-        return solve(a, b)?.get(0) ?: Double.NaN
+        val c = solve(a, DoubleArray(k) { if (it == 0) 1.0 else 0.0 }) ?: return null
+        return DoubleArray(x.size) { i ->
+            if (w[i] == 0.0) 0.0 else {
+                val t = x[i] - at
+                var v = 0.0
+                var p = 1.0
+                for (r in 0 until k) { v += c[r] * p; p *= t }
+                w[i] * v
+            }
+        }
+    }
+
+    public companion object {
+        /** The most pairs for which [band] works. The exact traces take time that grows with the cube of the pairs. */
+        public const val BAND_LIMIT: Int = 600
     }
 
     // Gaussian elimination with partial pivoting. Null when the system is singular.
