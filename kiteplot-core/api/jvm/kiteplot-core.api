@@ -1,4 +1,280 @@
+public final class io/github/yuroyami/kiteplot/Aes : java/lang/Enum {
+	public static final field Alpha Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Color Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Group Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Label Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Shape Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Size Lio/github/yuroyami/kiteplot/Aes;
+	public static final field X Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Y Lio/github/yuroyami/kiteplot/Aes;
+	public static final field YMin Lio/github/yuroyami/kiteplot/Aes;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/Aes;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/Aes;
+}
+
+public final class io/github/yuroyami/kiteplot/AxisScope {
+	public final fun getIncludeZero ()Ljava/lang/Boolean;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun hide ()V
+	public final fun limits (Ljava/lang/Double;Ljava/lang/Double;)V
+	public final fun log (D)V
+	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/AxisScope;DILjava/lang/Object;)V
+	public final fun reverse ()V
+	public final fun setIncludeZero (Ljava/lang/Boolean;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun sqrt ()V
+	public final fun transform (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;)V
+}
+
+public final class io/github/yuroyami/kiteplot/AxisSpec {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/BinOutput : java/lang/Enum {
+	public static final field Count Lio/github/yuroyami/kiteplot/BinOutput;
+	public static final field Density Lio/github/yuroyami/kiteplot/BinOutput;
+	public static final field Probability Lio/github/yuroyami/kiteplot/BinOutput;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/BinOutput;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/BinOutput;
+}
+
+public final class io/github/yuroyami/kiteplot/CartesianScope : io/github/yuroyami/kiteplot/PlotScope {
+	public final fun equalAspect ()V
+	public final fun flip ()V
+	public final fun xAxis (Lkotlin/jvm/functions/Function1;)V
+	public final fun yAxis (Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract class io/github/yuroyami/kiteplot/ChannelSpec {
+}
+
+public final class io/github/yuroyami/kiteplot/ChannelSpec$Constant : io/github/yuroyami/kiteplot/ChannelSpec {
+	public fun <init> (Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/ChannelSpec$Literal : io/github/yuroyami/kiteplot/ChannelSpec {
+	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRead ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/ChannelSpec$Scaled : io/github/yuroyami/kiteplot/ChannelSpec {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lio/github/yuroyami/kiteplot/ScaleKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getKind ()Lio/github/yuroyami/kiteplot/ScaleKind;
+	public final fun getRead ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/Curve : java/lang/Enum {
+	public static final field Linear Lio/github/yuroyami/kiteplot/Curve;
+	public static final field Monotone Lio/github/yuroyami/kiteplot/Curve;
+	public static final field StepAfter Lio/github/yuroyami/kiteplot/Curve;
+	public static final field StepBefore Lio/github/yuroyami/kiteplot/Curve;
+	public static final field StepMiddle Lio/github/yuroyami/kiteplot/Curve;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/Curve;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/Curve;
+}
+
 public abstract interface annotation class io/github/yuroyami/kiteplot/ExperimentalKitePlotApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/github/yuroyami/kiteplot/KitePlotDsl : java/lang/annotation/Annotation {
+}
+
+public final class io/github/yuroyami/kiteplot/LayerScope {
+	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
+	public final fun alpha (F)V
+	public final fun color (Lkotlin/jvm/functions/Function1;)V
+	public final fun color-SL427v8 (I)V
+	public final fun cornerRadius (F)V
+	public final fun curve (Lio/github/yuroyami/kiteplot/Curve;)V
+	public final fun dash ([F)V
+	public final fun dodge (F)V
+	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun getShowInLegend ()Z
+	public final fun group (Lkotlin/jvm/functions/Function1;)V
+	public final fun jitter (FFI)V
+	public static synthetic fun jitter$default (Lio/github/yuroyami/kiteplot/LayerScope;FFIILjava/lang/Object;)V
+	public final fun label (Lkotlin/jvm/functions/Function1;)V
+	public final fun lineWidth (F)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setScaled (Lio/github/yuroyami/kiteplot/Aes;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/ScaleKind;)V
+	public final fun setShowInLegend (Z)V
+	public final fun shape--_C5wFU (Ljava/lang/String;)V
+	public final fun size (F)V
+	public final fun stack (Z)V
+	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/LayerScope;ZILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/LayerSpec {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/LegendPosition : java/lang/Enum {
+	public static final field Auto Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static final field Bottom Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static final field Inside Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static final field None Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static final field Right Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static final field Top Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/LegendPosition;
+}
+
+public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
+	public static final field Area Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Bar Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Function Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field HRule Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Line Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Point Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field VRule Lio/github/yuroyami/kiteplot/MarkKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/MarkKind;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/MarkKind;
+}
+
+public final class io/github/yuroyami/kiteplot/MarksKt {
+	public static final fun area (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun area$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun bar (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun bar$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun countStat ()Lio/github/yuroyami/kiteplot/StatSpec;
+	public static final fun function (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun function$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun histogramStat (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;)Lio/github/yuroyami/kiteplot/StatSpec;
+	public static final fun hline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun hline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun line (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun line$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun pieLayer (Lio/github/yuroyami/kiteplot/PolarScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;)V
+	public static final fun point (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun vline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun vline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/PlotDslKt {
+	public static final fun colorBy (Lio/github/yuroyami/kiteplot/LayerScope;Ljava/lang/String;)V
+	public static final fun plot (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/PlotSpec;
+	public static final fun polarPlot (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/PlotSpec;
+	public static final fun rowChannel (Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/ScaleKind;)Lio/github/yuroyami/kiteplot/ChannelSpec;
+	public static final fun sizeBy (Lio/github/yuroyami/kiteplot/LayerScope;Ljava/lang/String;)V
+}
+
+public abstract class io/github/yuroyami/kiteplot/PlotScope {
+	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;)V
+	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;ILjava/lang/Object;)V
+	public final fun getCaption ()Ljava/lang/String;
+	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getLegend ()Lio/github/yuroyami/kiteplot/LegendPosition;
+	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun setCaption (Ljava/lang/String;)V
+	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setLegend (Lio/github/yuroyami/kiteplot/LegendPosition;)V
+	public final fun setSubtitle (Ljava/lang/String;)V
+	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class io/github/yuroyami/kiteplot/PlotSpec {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaption ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getLayers ()Ljava/util/List;
+	public final fun getLegend ()Lio/github/yuroyami/kiteplot/LegendPosition;
+	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getX ()Lio/github/yuroyami/kiteplot/AxisSpec;
+	public final fun getY ()Lio/github/yuroyami/kiteplot/AxisSpec;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/PlotSpecException : java/lang/IllegalArgumentException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class io/github/yuroyami/kiteplot/PlotSpecKt {
+	public static final fun scaleKindOf (Lkotlin/reflect/KClass;)Lio/github/yuroyami/kiteplot/ScaleKind;
+}
+
+public final class io/github/yuroyami/kiteplot/PolarScope : io/github/yuroyami/kiteplot/PlotScope {
+	public final fun angleAxis (Lkotlin/jvm/functions/Function1;)V
+	public final fun getClockwise ()Z
+	public final fun getInnerRadius ()D
+	public final fun getStartAngle ()D
+	public final fun radiusAxis (Lkotlin/jvm/functions/Function1;)V
+	public final fun setClockwise (Z)V
+	public final fun setInnerRadius (D)V
+	public final fun setStartAngle (D)V
+}
+
+public final class io/github/yuroyami/kiteplot/ScaleKind : java/lang/Enum {
+	public static final field Category Lio/github/yuroyami/kiteplot/ScaleKind;
+	public static final field Continuous Lio/github/yuroyami/kiteplot/ScaleKind;
+	public static final field Time Lio/github/yuroyami/kiteplot/ScaleKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/ScaleKind;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/ScaleKind;
+}
+
+public abstract class io/github/yuroyami/kiteplot/StatSpec {
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Bin : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/BinOutput;Z)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBinWidth ()Ljava/lang/Double;
+	public final fun getBins ()Ljava/lang/Integer;
+	public final fun getCumulative ()Z
+	public final fun getOutput ()Lio/github/yuroyami/kiteplot/BinOutput;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Count : io/github/yuroyami/kiteplot/StatSpec {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Count;
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Identity : io/github/yuroyami/kiteplot/StatSpec {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Identity;
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Sample : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/Double;Ljava/lang/Double;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getF ()Lkotlin/jvm/functions/Function1;
+	public final fun getFrom ()Ljava/lang/Double;
+	public final fun getPoints ()I
+	public final fun getTo ()Ljava/lang/Double;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/TableRow {
+	public final fun get (Ljava/lang/String;)Ljava/lang/Object;
+	public final fun getIndex ()I
 }
 
 public final class io/github/yuroyami/kiteplot/color/ColorScale {
@@ -162,6 +438,56 @@ public final class io/github/yuroyami/kiteplot/color/PlotColor$Companion {
 	public final fun of-6k5voqI (IIII)I
 	public static synthetic fun of-6k5voqI$default (Lio/github/yuroyami/kiteplot/color/PlotColor$Companion;IIIIILjava/lang/Object;)I
 	public final fun rgb-Cjlztxs (I)I
+}
+
+public final class io/github/yuroyami/kiteplot/coord/Cartesian : io/github/yuroyami/kiteplot/coord/Coordinates {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun forward (DDLio/github/yuroyami/kiteplot/scene/SceneRect;[FI)V
+	public final fun getFlip ()Z
+	public fun hashCode ()I
+	public fun inverse (FFLio/github/yuroyami/kiteplot/scene/SceneRect;)[D
+	public fun isLinear ()Z
+	public fun line (DDDDLio/github/yuroyami/kiteplot/scene/SceneRect;FLkotlin/jvm/functions/Function2;)V
+}
+
+public abstract interface class io/github/yuroyami/kiteplot/coord/Coordinates {
+	public static final field Companion Lio/github/yuroyami/kiteplot/coord/Coordinates$Companion;
+	public static final field DEFAULT_TOLERANCE F
+	public abstract fun forward (DDLio/github/yuroyami/kiteplot/scene/SceneRect;[FI)V
+	public abstract fun inverse (FFLio/github/yuroyami/kiteplot/scene/SceneRect;)[D
+	public abstract fun isLinear ()Z
+	public fun line (DDDDLio/github/yuroyami/kiteplot/scene/SceneRect;FLkotlin/jvm/functions/Function2;)V
+}
+
+public final class io/github/yuroyami/kiteplot/coord/Coordinates$Companion {
+	public static final field DEFAULT_TOLERANCE F
+}
+
+public final class io/github/yuroyami/kiteplot/coord/Coordinates$DefaultImpls {
+	public static fun line (Lio/github/yuroyami/kiteplot/coord/Coordinates;DDDDLio/github/yuroyami/kiteplot/scene/SceneRect;FLkotlin/jvm/functions/Function2;)V
+}
+
+public final class io/github/yuroyami/kiteplot/coord/Polar : io/github/yuroyami/kiteplot/coord/Coordinates {
+	public fun <init> ()V
+	public fun <init> (DZDZ)V
+	public synthetic fun <init> (DZDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun angle (D)D
+	public final fun centerX (Lio/github/yuroyami/kiteplot/scene/SceneRect;)F
+	public final fun centerY (Lio/github/yuroyami/kiteplot/scene/SceneRect;)F
+	public fun equals (Ljava/lang/Object;)Z
+	public fun forward (DDLio/github/yuroyami/kiteplot/scene/SceneRect;[FI)V
+	public final fun getClockwise ()Z
+	public final fun getInnerRadius ()D
+	public final fun getStartDegrees ()D
+	public final fun getThetaFromV ()Z
+	public fun hashCode ()I
+	public fun inverse (FFLio/github/yuroyami/kiteplot/scene/SceneRect;)[D
+	public fun isLinear ()Z
+	public fun line (DDDDLio/github/yuroyami/kiteplot/scene/SceneRect;FLkotlin/jvm/functions/Function2;)V
+	public final fun radius (Lio/github/yuroyami/kiteplot/scene/SceneRect;)F
 }
 
 public final class io/github/yuroyami/kiteplot/data/BooleanColumn : io/github/yuroyami/kiteplot/data/Column {
@@ -441,6 +767,58 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
 	public final fun getContext ()Ljava/lang/String;
 	public final fun getLabels ()Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/DropReason : java/lang/Enum {
+	public static final field Infinite Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public static final field Missing Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public static final field OutOfLimits Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public static final field OutOfScale Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public static final field WrongType Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/DroppedValues {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/pipeline/DropReason;I)V
+	public final fun getChannel ()Ljava/lang/String;
+	public final fun getCount ()I
+	public final fun getLayer ()Ljava/lang/String;
+	public final fun getReason ()Lio/github/yuroyami/kiteplot/pipeline/DropReason;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics {
+	public static final field Companion Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun getDropped ()Ljava/util/List;
+	public final fun getDroppedCount ()I
+	public final fun summary ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companion {
+	public final fun getNone ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBuildRuns ()I
+	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
+	public final fun getLayoutRuns ()I
+	public final fun getMissingCodePoints ()Ljava/util/Set;
+	public final fun getSceneRuns ()I
+	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZ)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun summary ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/PlotPipelineKt {
+	public static final fun toScene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }
 
 public final class io/github/yuroyami/kiteplot/scale/AxisBreaks : io/github/yuroyami/kiteplot/scale/ScaleTransform {
@@ -973,6 +1351,38 @@ public final class io/github/yuroyami/kiteplot/scene/TriangleMesh : io/github/yu
 	public final fun getVertices ()[F
 }
 
+public final class io/github/yuroyami/kiteplot/stat/BinResult {
+	public fun <init> ([D[I)V
+	public final fun getBinCount ()I
+	public final fun getCounts ()[I
+	public final fun getEdges ()[D
+}
+
+public final class io/github/yuroyami/kiteplot/stat/BinRule : java/lang/Enum {
+	public static final field FreedmanDiaconis Lio/github/yuroyami/kiteplot/stat/BinRule;
+	public static final field Scott Lio/github/yuroyami/kiteplot/stat/BinRule;
+	public static final field Sturges Lio/github/yuroyami/kiteplot/stat/BinRule;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/stat/BinRule;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/stat/BinRule;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/Bins {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/Bins;
+	public final fun allIntegers ([D)Z
+	public final fun compute ([DI)Lio/github/yuroyami/kiteplot/stat/BinResult;
+	public final fun compute ([DLio/github/yuroyami/kiteplot/stat/BinRule;)Lio/github/yuroyami/kiteplot/stat/BinResult;
+	public static synthetic fun compute$default (Lio/github/yuroyami/kiteplot/stat/Bins;[DLio/github/yuroyami/kiteplot/stat/BinRule;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/stat/BinResult;
+	public final fun integers ([DI)Lio/github/yuroyami/kiteplot/stat/BinResult;
+	public static synthetic fun integers$default (Lio/github/yuroyami/kiteplot/stat/Bins;[DIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/stat/BinResult;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/FunctionSampler {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/FunctionSampler;
+	public final fun sample (Lkotlin/jvm/functions/Function1;DDI)Lkotlin/Pair;
+	public static synthetic fun sample$default (Lio/github/yuroyami/kiteplot/stat/FunctionSampler;Lkotlin/jvm/functions/Function1;DDIILjava/lang/Object;)Lkotlin/Pair;
+}
+
 public final class io/github/yuroyami/kiteplot/text/CachingTextShaper : io/github/yuroyami/kiteplot/text/TextShaper {
 	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;I)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -1002,5 +1412,89 @@ public abstract interface class io/github/yuroyami/kiteplot/text/TextShaper {
 public final class io/github/yuroyami/kiteplot/text/TextShaper$Companion {
 	public final fun getMonospace ()Lio/github/yuroyami/kiteplot/text/TextShaper;
 	public final fun monospace (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/text/TextShaper;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/LineElement {
+	public static final field Companion Lio/github/yuroyami/kiteplot/theme/LineElement$Companion;
+	public synthetic fun <init> (IF[FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IF[FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-jlUnMC4 (IF[F)Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public static synthetic fun copy-jlUnMC4$default (Lio/github/yuroyami/kiteplot/theme/LineElement;IF[FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public final fun getColor-OfHxvy0 ()I
+	public final fun getDash ()[F
+	public final fun getVisible ()Z
+	public final fun getWidth ()F
+}
+
+public final class io/github/yuroyami/kiteplot/theme/LineElement$Companion {
+	public final fun getNone ()Lio/github/yuroyami/kiteplot/theme/LineElement;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/Theme {
+	public static final field Companion Lio/github/yuroyami/kiteplot/theme/Theme$Companion;
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-aQjrH1k (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZ)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public static synthetic fun copy-aQjrH1k$default (Lio/github/yuroyami/kiteplot/theme/Theme;Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getAxisLine ()Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public final fun getBackground-OfHxvy0 ()I
+	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getGridMajor ()Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public final fun getGridMinor ()Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public final fun getLineWidth ()F
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPalette ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getPanelBackground-OfHxvy0 ()I
+	public final fun getPointSize ()F
+	public final fun getShapes ()Ljava/util/List;
+	public final fun getSpacing ()F
+	public final fun getTick ()Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public final fun getTickLength ()F
+	public final fun getTypography ()Lio/github/yuroyami/kiteplot/theme/Typography;
+	public final fun isDark ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/Theme$Companion {
+	public final fun default (Z)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getKiteDark ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getKiteLight ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getMinimal ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getPresentation ()Lio/github/yuroyami/kiteplot/theme/Theme;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/ThemeReport {
+	public fun <init> (Ljava/util/List;)V
+	public final fun getPasses ()Z
+	public final fun getProblems ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/ThemeValidator {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/theme/ThemeValidator;
+	public static final field MARK_CONTRAST D
+	public static final field TEXT_CONTRAST D
+	public final fun contrast-xNR3bk8 (II)D
+	public final fun inkOn-rCx0hA8 (I)I
+	public final fun validate (Lio/github/yuroyami/kiteplot/theme/Theme;I)Lio/github/yuroyami/kiteplot/theme/ThemeReport;
+	public static synthetic fun validate$default (Lio/github/yuroyami/kiteplot/theme/ThemeValidator;Lio/github/yuroyami/kiteplot/theme/Theme;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/ThemeReport;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/Typography {
+	public static final field Companion Lio/github/yuroyami/kiteplot/theme/Typography$Companion;
+	public fun <init> (Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;)V
+	public final fun getAnnotation ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getAxisTitle ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getCaption ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getDataLabel ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getLegend ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getSubtitle ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getTickLabel ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getTitle ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getTooltip ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+}
+
+public final class io/github/yuroyami/kiteplot/theme/Typography$Companion {
+	public final fun of-4taDdOc (IIF)Lio/github/yuroyami/kiteplot/theme/Typography;
+	public static synthetic fun of-4taDdOc$default (Lio/github/yuroyami/kiteplot/theme/Typography$Companion;IIFILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Typography;
 }
 

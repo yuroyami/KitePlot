@@ -1,0 +1,149 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.data.DataTable
+
+// Each inline function only captures the types of its accessors and passes them on, so the inline bodies hold
+// no logic.
+
+/** A point for each row. */
+public inline fun <T, reified X, reified Y> CartesianScope.point(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A line through the rows in x order. A missing y value breaks the line. */
+public inline fun <T, reified X, reified Y> CartesianScope.line(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A filled area from zero, or from [LayerScope.yMin], up to y. */
+public inline fun <T, reified X, reified Y> CartesianScope.area(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Area, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A bar for each row, from zero to y. Use [LayerScope.stack] or [LayerScope.dodge] for groups. */
+public inline fun <T, reified X, reified Y> CartesianScope.bar(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A text label for each row. Set the text with [LayerScope.label]. */
+public inline fun <T, reified X, reified Y> CartesianScope.text(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Text, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A histogram of x. [bins] null picks the count by the Freedman-Diaconis rule. */
+public inline fun <T, reified X : Number> CartesianScope.histogram(
+    data: List<T>,
+    noinline x: (T) -> X,
+    bins: Int? = null,
+    output: BinOutput = BinOutput.Count,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, style, histogramStat(bins, output))
+}
+
+/** A bar for each category of x, as high as the number of rows in it. */
+public inline fun <T, reified X> CartesianScope.countBar(
+    data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), null, style, countStat())
+}
+
+/** The curve y = [f] (x), sampled where it bends. With no [from] and [to], it spans the x range of the plot. */
+public fun CartesianScope.function(
+    from: Double? = null, to: Double? = null, points: Int = 400, style: LayerScope<Double>.() -> Unit = {}, f: (Double) -> Double,
+) {
+    addLayer(MarkKind.Function, null, null, null, null, style, StatSpec.Sample(f, from, to, points))
+}
+
+/** A horizontal reference line at [y]. */
+public fun CartesianScope.hline(y: Double, style: LayerScope<Nothing>.() -> Unit = {}) {
+    addLayer(MarkKind.HRule, null, null, null, null, style, ruleValue = y)
+}
+
+/** A vertical reference line at [x]. */
+public fun CartesianScope.vline(x: Double, style: LayerScope<Nothing>.() -> Unit = {}) {
+    addLayer(MarkKind.VRule, null, null, null, null, style, ruleValue = x)
+}
+
+// The table forms name columns. A spec built only from column names can be written as JSON later.
+
+/** A point for each row of [table]. */
+public fun CartesianScope.point(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Point, null, table, columnChannel(table, x), columnChannel(table, y), style)
+}
+
+/** A line through the rows of [table]. */
+public fun CartesianScope.line(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Line, null, table, columnChannel(table, x), columnChannel(table, y), style)
+}
+
+/** An area under the rows of [table]. */
+public fun CartesianScope.area(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Area, null, table, columnChannel(table, x), columnChannel(table, y), style)
+}
+
+/** A bar for each row of [table]. */
+public fun CartesianScope.bar(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Bar, null, table, columnChannel(table, x), columnChannel(table, y), style)
+}
+
+// Polar marks.
+
+/** A wedge for each row: x picks the angle band and y the radius. */
+public inline fun <T, reified X, reified Y> PolarScope.bar(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A closed line around the center, as in a radar chart. */
+public inline fun <T, reified X, reified Y> PolarScope.line(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/** A point for each row. */
+public inline fun <T, reified X, reified Y> PolarScope.point(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+}
+
+/**
+ * A pie: one wedge per row, sized by [value] and colored by [category]. Set [PolarScope.innerRadius] for a
+ * donut.
+ */
+public inline fun <T, reified V : Number, reified C> PolarScope.pie(
+    data: List<T>, noinline value: (T) -> V, noinline category: (T) -> C, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    pieLayer(data, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), style)
+}
+
+@PublishedApi
+internal fun <T> PolarScope.pieLayer(data: List<T>, value: ChannelSpec, category: ChannelSpec, style: LayerScope<T>.() -> Unit) {
+    thetaFromY = true
+    addLayer(MarkKind.Bar, data, null, ChannelSpec.Constant(""), value, {
+        style()
+        channels[Aes.Color] = category
+        stack(normalize = true)
+    })
+}
+
+@PublishedApi
+internal fun histogramStat(bins: Int?, output: BinOutput): StatSpec = StatSpec.Bin(bins, null, output, cumulative = false)
+
+@PublishedApi
+internal fun countStat(): StatSpec = StatSpec.Count

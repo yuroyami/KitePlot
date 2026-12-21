@@ -1,0 +1,271 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.coord.Coordinates
+import io.github.yuroyami.kiteplot.coord.Polar
+import io.github.yuroyami.kiteplot.data.Columns
+import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.pipeline.toScene
+import io.github.yuroyami.kiteplot.scene.PathItem
+import io.github.yuroyami.kiteplot.scene.PointBatch
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.RectBatch
+import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.SceneItem
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.TextRun
+import io.github.yuroyami.kiteplot.stat.Bins
+import io.github.yuroyami.kiteplot.theme.Theme
+import io.github.yuroyami.kiteplot.theme.ThemeValidator
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
+
+@OptIn(ExperimentalKitePlotApi::class)
+class PlotTest {
+    private class Day(val date: LocalDate, val steps: Int?)
+
+    private enum class Month { Jan, Feb, Mar, Apr }
+
+    private class Sale(val month: Month, val region: String, val amount: Double)
+
+    private val days = (1..14).map { Day(LocalDate(2026, 3, it), 4000 + it * 350) }
+
+    private fun Scene.items(): List<SceneItem> = layers.flatMap { it.items }
+    private fun Scene.layer(id: String): List<SceneItem> = layers.first { it.id == id }.items
+    private fun Scene.texts(): List<String> = items().filterIsInstance<TextRun>().map { it.text }
+
+    @Test
+    fun aOneLineChartDrawsALineWithDateTicks() {
+        val scene = plot { line(days, x = { it.date }, y = { it.steps }) }.toScene(600f, 400f)
+        val line = scene.layer("marks").filterIsInstance<PolylineBatch>().single()
+        assertEquals(14, line.pointCount)
+        assertTrue(scene.texts().any { it == "Mar 2026" }, "the context label is missing: ${scene.texts()}")
+        // Every coordinate is finite and inside the plot.
+        line.points.forEach { assertTrue(it.isFinite() && it in 0f..600f) }
+    }
+
+    @Test
+    fun barsFollowEnumOrderAndStackAroundZero() {
+        val sales = listOf(
+            Sale(Month.Mar, "North", 5.0), Sale(Month.Jan, "North", 3.0), Sale(Month.Feb, "North", -2.0),
+            Sale(Month.Jan, "South", 4.0), Sale(Month.Feb, "South", 6.0), Sale(Month.Mar, "South", -1.0),
+        )
+        val spec = plot {
+            bar(sales, x = { it.month }, y = { it.amount }) {
+                colorBy { it.region }
+                stack()
+            }
+        }
+        val scene = spec.toScene(600f, 400f)
+        val labels = scene.texts()
+        // Months stay in enum order, not in order of first appearance or alphabetical order.
+        assertEquals(listOf("Jan", "Feb", "Mar"), labels.filter { it in setOf("Jan", "Feb", "Mar") })
+        assertTrue("North" in labels && "South" in labels, "the legend is missing")
+        val rects = scene.layer("marks").filterIsInstance<RectBatch>().single()
+        assertEquals(6, rects.count)
+        // In February, North is -2 and South is +6: they sit on opposite sides of the zero line.
+        val feb = (0 until rects.count).map { i -> rects.rects[i * 4 + 1] to rects.rects[i * 4 + 3] }
+        val tops = feb.map { it.first }.sorted()
+        assertTrue(tops.first() < tops.last())
+    }
+
+    @Test
+    fun aScaleClashNamesBothLayers() {
+        val error = assertFailsWith<PlotSpecException> {
+            plot {
+                line(days, x = { it.date }, y = { it.steps }) { name = "steps" }
+                point(listOf(1.0, 2.0), x = { it }, y = { it }) { name = "numbers" }
+            }.toScene(400f, 300f)
+        }
+        val message = error.message!!
+        assertTrue("'steps'" in message && "'numbers'" in message, message)
+    }
+
+    @Test
+    fun specsFromTheSameInputAreEqual() {
+        fun build() = plot {
+            title = "Steps"
+            line(days, x = Day::date, y = Day::steps)
+        }
+        assertEquals(build(), build())
+    }
+
+    @Test
+    fun missingValuesAreCountedAndReported() {
+        val withGaps = days.mapIndexed { i, d -> if (i in setOf(2, 5, 9)) Day(d.date, null) else d }
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(plot { line(withGaps, x = { it.date }, y = { it.steps }) }, 500f, 300f)
+        assertEquals("3 missing values not shown", pipeline.diagnostics.summary())
+        assertTrue("3 missing values not shown" in pipeline.summary())
+        // The gaps break the line into four runs.
+        assertEquals(4, scene.layer("marks").filterIsInstance<PolylineBatch>().single().starts.size)
+    }
+
+    @Test
+    fun zeroOnALogScaleIsDroppedAndReported() {
+        val pipeline = PlotPipeline()
+        pipeline.scene(plot {
+            point(listOf(0.0, 1.0, 10.0, 100.0), x = { it }, y = { it })
+            yAxis { log() }
+        }, 400f, 300f)
+        assertEquals(1, pipeline.diagnostics.dropped.single().count)
+    }
+
+    @Test
+    fun stagesRunOnlyWhenTheirInputsChange() {
+        val pipeline = PlotPipeline()
+        val spec = plot { line(days, x = { it.date }, y = { it.steps }) }
+        pipeline.scene(spec, 400f, 300f)
+        pipeline.scene(spec, 400f, 300f)
+        assertEquals(1, pipeline.buildRuns)
+        assertEquals(1, pipeline.layoutRuns)
+        assertEquals(1, pipeline.sceneRuns)
+        pipeline.scene(spec, 500f, 300f)
+        assertEquals(1, pipeline.buildRuns)
+        assertEquals(2, pipeline.layoutRuns)
+    }
+
+    @Test
+    fun edgeCasesNeverCrashAndStayFinite() {
+        val cases: List<List<Double?>> = listOf(emptyList(), listOf(5.0), listOf(3.0, 3.0, 3.0), listOf(Double.NaN, 1.0, null, 2.0))
+        for (values in cases) {
+            val numeric = plot {
+                line(values, x = { it }, y = { it })
+                point(values.indices.toList(), x = { it }, y = { values[it] })
+            }
+            val bars = plot { bar(values.indices.map { "c$it" }, x = { it }, y = { values[it.drop(1).toInt()] }) }
+            for (spec in listOf(numeric, bars)) for (theme in listOf(Theme.KiteLight, Theme.KiteDark)) {
+                val scene = PlotPipeline().scene(spec, 300f, 200f, dark = theme.isDark)
+                for (item in scene.items()) when (item) {
+                    is PolylineBatch -> item.points.forEach { assertTrue(it.isFinite(), "line point for $values") }
+                    is PointBatch -> item.points.forEach { assertTrue(it.isFinite(), "point for $values") }
+                    is RectBatch -> item.rects.forEach { assertTrue(it.isFinite(), "rect for $values") }
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theTableFormUsesColumnNamesAsAxisTitles() {
+        val table = DataTable.of(
+            "hour" to Columns.doubles((0..23).toList()) { it },
+            "load" to Columns.doubles((0..23).toList()) { 40 + 30 * sin(it / 24.0 * 2 * PI) },
+        )
+        val scene = plot { line(table, x = "hour", y = "load") }.toScene(500f, 300f)
+        val texts = scene.texts()
+        assertTrue("hour" in texts && "load" in texts, texts.toString())
+        assertFailsWith<PlotSpecException> { plot { line(table, x = "hour", y = "missing") } }
+    }
+
+    @Test
+    fun labelsNeverOverlapAndStayInside() {
+        val words = listOf("alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliett", "kilo", "lima")
+        for (width in listOf(160f, 320f, 640f)) {
+            val scene = plot { bar(words, x = { it }, y = { it.length }) }.toScene(width, 240f)
+            val runs = scene.layer("text").filterIsInstance<TextRun>().filter { it.rotation == 0f && it.text in words }
+            val boxes = runs.map { r -> val w = r.text.length * 0.6f * r.style.size; SceneRect(r.x - w / 2, r.y, r.x + w / 2, r.y + r.style.size) }
+            for (i in boxes.indices) for (j in 0 until i) {
+                val a = boxes[i]; val b = boxes[j]
+                assertFalse(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, "labels overlap at width $width")
+            }
+            boxes.forEach { assertTrue(it.left >= -1f && it.right <= width + 1f, "a label leaves the plot at width $width") }
+        }
+    }
+
+    @Test
+    fun histogramsOfIntegersCenterOnTheIntegers() {
+        val r = Bins.integers(doubleArrayOf(1.0, 2.0, 2.0, 3.0, 3.0, 3.0))
+        assertEquals(listOf(0.5, 1.5, 2.5, 3.5), r.edges.toList())
+        assertEquals(listOf(1, 2, 3), r.counts.toList())
+        val fd = Bins.compute(DoubleArray(100) { it * 0.37 })
+        assertEquals(100, fd.counts.sum())
+        assertEquals(0.0, fd.edges.first())
+        assertEquals(99 * 0.37, fd.edges.last())
+    }
+
+    @Test
+    fun polarRoundTripsAndLinesFollowTheArc() {
+        val polar = Polar(startDegrees = 30.0, innerRadius = 0.2)
+        val panel = SceneRect(0f, 0f, 200f, 200f)
+        val buf = FloatArray(2)
+        for (u in listOf(0.1, 0.4, 0.75)) for (v in listOf(0.0, 0.5, 1.0)) {
+            polar.forward(u, v, panel, buf, 0)
+            val back = polar.inverse(buf[0], buf[1], panel)!!
+            assertEquals(u, back[0], 1e-4)
+            assertEquals(v, back[1], 1e-4)
+        }
+        // A data line at a fixed radius is a circle arc: every point stays within 0.25 of the radius.
+        val radius = 100f * (0.2f + 0.8f * 0.6f)
+        polar.line(0.0, 0.6, 0.5, 0.6, panel, Coordinates.DEFAULT_TOLERANCE) { x, y ->
+            assertTrue(abs(hypot(x - 100f, y - 100f) - radius) <= 0.25f + 1e-3f)
+        }
+        assertEquals(1.0, cos(0.0))
+    }
+
+    @Test
+    fun aPieHasOneWedgePerRow() {
+        val spec = polarPlot {
+            innerRadius = 0.5
+            pie(listOf("a" to 1.0, "b" to 2.0, "c" to 3.0), value = { it.second }, category = { it.first })
+        }
+        val scene = spec.toScene(300f, 300f)
+        val wedges = scene.layer("marks").filterIsInstance<PathItem>()
+        assertEquals(3, wedges.size)
+        val bounds = wedges.map { it.path.bounds()!! }
+        val cx = (bounds.minOf { it.left } + bounds.maxOf { it.right }) / 2
+        val cy = (bounds.minOf { it.top } + bounds.maxOf { it.bottom }) / 2
+        val outer = (bounds.maxOf { it.right } - bounds.minOf { it.left }) / 2
+        // No wedge edge cuts into the donut hole, so the inner edge is an arc and not a chord.
+        var nearest = Float.MAX_VALUE
+        for (w in wedges) w.path.forEach { verb, pts ->
+            for (k in 0 until verb.pointCount) nearest = minOf(nearest, hypot(pts[2 * k] - cx, pts[2 * k + 1] - cy))
+        }
+        assertTrue(nearest >= outer * 0.5f - 1f, "a wedge reaches $nearest into a hole of ${outer * 0.5f}")
+        // The wedges close the circle, so the ring reaches the top.
+        assertTrue(bounds.minOf { it.top } <= cy - outer + 1f, "the ring does not reach the top")
+    }
+
+    @Test
+    fun aRadarDrawsStraightChordsAndClosesTheLoop() {
+        val scores = listOf("speed" to 3.0, "power" to 4.0, "range" to 5.0, "cost" to 3.0, "size" to 4.0, "noise" to 5.0)
+        val scene = polarPlot { line(scores, x = { it.first }, y = { it.second }) }.toScene(300f, 300f)
+        val line = scene.layer("marks").filterIsInstance<PolylineBatch>().single()
+        assertEquals(7, line.pointCount)
+        assertEquals(line.points[0], line.points[12])
+        assertEquals(line.points[1], line.points[13])
+    }
+
+    @Test
+    fun bundledThemesPassTheValidator() {
+        for (theme in listOf(Theme.KiteLight, Theme.KiteDark, Theme.Presentation)) {
+            assertTrue(ThemeValidator.validate(theme, 1).passes, "$theme with one series: ${ThemeValidator.validate(theme, 1)}")
+            assertTrue(ThemeValidator.validate(theme, 10).passes, "$theme with ten series: ${ThemeValidator.validate(theme, 10)}")
+        }
+        assertEquals(PlotColor.White, ThemeValidator.inkOn(PlotColor.rgb(0x2C29E2)))
+        assertEquals(PlotColor.Black, ThemeValidator.inkOn(PlotColor.rgb(0xEEFC38)))
+    }
+
+    @Test
+    fun twoSeriesGetALegendAndOneSeriesDoesNot() {
+        val one = plot { line(days, x = { it.date }, y = { it.steps }) { name = "steps" } }.toScene(600f, 300f)
+        assertTrue(one.layers.none { it.id == "legend" })
+        val two = plot {
+            line(days, x = { it.date }, y = { it.steps }) { name = "steps" }
+            line(days, x = { it.date }, y = { (it.steps ?: 0) / 2 }) { name = "half" }
+        }.toScene(600f, 300f)
+        assertTrue(two.layers.any { it.id == "legend" })
+    }
+}

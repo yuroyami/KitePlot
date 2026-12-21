@@ -1,0 +1,819 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.ChannelSpec
+import io.github.yuroyami.kiteplot.CoordSpec
+import io.github.yuroyami.kiteplot.Curve
+import io.github.yuroyami.kiteplot.LegendPosition
+import io.github.yuroyami.kiteplot.MarkKind
+import io.github.yuroyami.kiteplot.PositionSpec
+import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.coord.Cartesian
+import io.github.yuroyami.kiteplot.coord.Coordinates
+import io.github.yuroyami.kiteplot.coord.Polar
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.guide.AxisGuide
+import io.github.yuroyami.kiteplot.guide.AxisTicks
+import io.github.yuroyami.kiteplot.scene.Layer
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.scene.PathItem
+import io.github.yuroyami.kiteplot.scene.PointBatch
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.RasterImage
+import io.github.yuroyami.kiteplot.scene.RectBatch
+import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.SceneItem
+import io.github.yuroyami.kiteplot.scene.ScenePath
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.SemanticAnchor
+import io.github.yuroyami.kiteplot.scene.Stroke
+import io.github.yuroyami.kiteplot.scene.TextAnchor
+import io.github.yuroyami.kiteplot.scene.TextRun
+import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.text.TextShaper
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.random.Random
+
+/** One row of a legend. */
+internal class LegendEntry(val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float)
+
+internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorChannel.Continuous?) {
+    val isEmpty: Boolean get() = entries.isEmpty() && colorbar == null
+}
+
+/** The output of the layout stage. */
+internal class LayoutResult(
+    val width: Float,
+    val height: Float,
+    val panel: SceneRect,
+    val coords: Coordinates,
+    val bottomScale: PositionScale?,
+    val leftScale: PositionScale?,
+    val bottomTicks: AxisTicks?,
+    val leftTicks: AxisTicks?,
+    val rotateBottom: Boolean,
+    val legend: LegendModel,
+    val legendPosition: LegendPosition,
+    val legendBox: SceneRect?,
+    val compact: Boolean,
+    val xTitle: String?,
+    val yTitle: String?,
+)
+
+private val TOP_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)
+private val TOP_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Top)
+private val BOTTOM_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Bottom)
+
+/** Measures text, places panels, axes and the legend. Margins grow in at most three passes. */
+internal class LayoutEngine(private val shaper: TextShaper) {
+    fun layout(plot: BuiltPlot, width: Float, height: Float): LayoutResult {
+        val theme = plot.theme
+        val t = theme.typography
+        val s = theme.spacing
+        val compact = width < 200f || height < 120f
+        val coords: Coordinates = when (val c = plot.spec.coord) {
+            is CoordSpec.Cartesian -> Cartesian(c.flip)
+            is CoordSpec.Polar -> Polar(c.startDegrees, c.clockwise, c.innerRadius, c.thetaFromY)
+        }
+        val flip = (plot.spec.coord as? CoordSpec.Cartesian)?.flip == true
+        val polar = coords is Polar
+
+        var top = s
+        plot.spec.title?.let { top += h(it, t.title) + s / 2 }
+        plot.spec.subtitle?.let { top += h(it, t.subtitle) + s / 2 }
+        var bottom = height - s
+        plot.spec.caption?.let { bottom -= h(it, t.caption) + s / 2 }
+
+        val legend = legendModel(plot)
+        val position = when {
+            legend.isEmpty || plot.spec.legend == LegendPosition.None -> LegendPosition.None
+            plot.spec.legend == LegendPosition.Auto -> if (compact || width < 360f) LegendPosition.Bottom else LegendPosition.Right
+            else -> plot.spec.legend
+        }
+        var right = width - s
+        var legendBox: SceneRect? = null
+        when (position) {
+            LegendPosition.Right -> {
+                val (lw, lh) = legendSize(legend, t.legend, vertical = true, maxWidth = width / 3)
+                right -= lw + s
+                legendBox = SceneRect(right + s, top, right + s + lw, top + lh)
+            }
+            LegendPosition.Bottom -> {
+                val (lw, lh) = legendSize(legend, t.legend, vertical = false, maxWidth = width - 2 * s)
+                bottom -= lh + s
+                legendBox = SceneRect(s, bottom + s, s + lw, bottom + s + lh)
+            }
+            LegendPosition.Top -> {
+                val (lw, lh) = legendSize(legend, t.legend, vertical = false, maxWidth = width - 2 * s)
+                legendBox = SceneRect(s, top, s + lw, top + lh)
+                top += lh + s
+            }
+            else -> Unit
+        }
+
+        val xTitle = if (compact) null else plot.spec.x.title ?: defaultTitle(plot, Aes.X)
+        val yTitle = if (compact) null else plot.spec.y.title ?: defaultTitle(plot, Aes.Y)
+        val bottomScale = if (polar) null else if (flip) plot.y else plot.x
+        val leftScale = if (polar) null else if (flip) plot.x else plot.y
+        val bottomTitle = if (flip) yTitle else xTitle
+        val leftTitle = if (flip) xTitle else yTitle
+        val bottomVisible = !polar && (if (flip) plot.spec.y.visible else plot.spec.x.visible)
+        val leftVisible = !polar && (if (flip) plot.spec.x.visible else plot.spec.y.visible)
+        val tickLen = theme.tickLength
+        val labelH = h("0", t.tickLabel)
+
+        var leftLabelW = 0f
+        var bottomLabelH = if (bottomVisible) labelH else 0f
+        var rotate = false
+        var maxBottomCount = Int.MAX_VALUE
+        var panel = SceneRect(0f, 0f, 1f, 1f)
+        var bt: AxisTicks? = null
+        var lt: AxisTicks? = null
+        if (polar) {
+            val pad = labelH + s
+            panel = square(SceneRect(s + pad, top + pad, right - pad, bottom - pad))
+        } else {
+            val leftTitleW = if (leftTitle != null) h(leftTitle, t.axisTitle) + s / 2 else 0f
+            val bottomTitleH = if (bottomTitle != null) h(bottomTitle, t.axisTitle) + s / 2 else 0f
+            repeat(3) {
+                panel = SceneRect(
+                    s + leftTitleW + (if (leftVisible) leftLabelW + tickLen + 4f else 0f),
+                    top + labelH / 2,
+                    right - s,
+                    bottom - bottomTitleH - (if (bottomVisible) bottomLabelH + tickLen + 4f else 0f),
+                )
+                if (panel.width < 10f || panel.height < 10f) return@repeat
+                bt = if (bottomVisible) AxisGuide.ticks(bottomScale!!, panel.width, true, maxBottomCount) else null
+                lt = if (leftVisible) AxisGuide.ticks(leftScale!!, panel.height, false) else null
+                val newLeft = lt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
+                var newBottom = if (bottomVisible) labelH else 0f
+                val b = bt
+                if (b != null && bottomScale is PositionScale.Category && b.labels.isNotEmpty()) {
+                    val step = panel.width / b.labels.size
+                    val widest = b.labels.maxOf { w(it, t.tickLabel) }
+                    if (widest > step * 0.9f) {
+                        rotate = true
+                        newBottom = widest * 0.71f + labelH * 0.71f
+                        // Rotated labels still collide: keep every k-th one.
+                        if (labelH * 1.5f > step) maxBottomCount = max(1, floor(panel.width / (labelH * 1.6f)).toInt())
+                    }
+                }
+                b?.context?.let { newBottom += labelH + 2f }
+                if (newLeft <= leftLabelW && newBottom <= bottomLabelH && it > 0) return@repeat
+                leftLabelW = max(leftLabelW, newLeft)
+                bottomLabelH = max(bottomLabelH, newBottom)
+            }
+            if ((plot.spec.coord as? CoordSpec.Cartesian)?.equalAspect == true) panel = equalAspect(panel, plot)
+        }
+        if (position == LegendPosition.Inside) {
+            val (lw, lh) = legendSize(legend, t.legend, vertical = true, maxWidth = panel.width / 2)
+            legendBox = SceneRect(panel.right - lw - s, panel.top + s, panel.right - s, panel.top + s + lh)
+        }
+        return LayoutResult(
+            width, height, panel, coords, bottomScale, leftScale, bt, lt, rotate, legend, position, legendBox, compact,
+            bottomTitle, leftTitle,
+        )
+    }
+
+    private fun square(r: SceneRect): SceneRect {
+        val side = max(1f, min(r.width, r.height))
+        val cx = (r.left + r.right) / 2
+        val cy = (r.top + r.bottom) / 2
+        return SceneRect(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2)
+    }
+
+    private fun equalAspect(panel: SceneRect, plot: BuiltPlot): SceneRect {
+        val x = (plot.x as? PositionScale.Continuous)?.scale?.domain?.span ?: return panel
+        val y = (plot.y as? PositionScale.Continuous)?.scale?.domain?.span ?: return panel
+        val unit = min(panel.width / x, panel.height / y).toFloat()
+        val w = (x * unit).toFloat()
+        val hh = (y * unit).toFloat()
+        val cx = (panel.left + panel.right) / 2
+        val cy = (panel.top + panel.bottom) / 2
+        return SceneRect(cx - w / 2, cy - hh / 2, cx + w / 2, cy + hh / 2)
+    }
+
+    private fun defaultTitle(plot: BuiltPlot, aes: Aes): String? =
+        plot.spec.layers.firstNotNullOfOrNull { (it.channels[aes] as? ChannelSpec.Scaled)?.column }
+
+    fun legendSize(legend: LegendModel, style: TextStyle, vertical: Boolean, maxWidth: Float): Pair<Float, Float> {
+        val row = max(h("Ag", style), 14f) + 4f
+        if (legend.colorbar != null) {
+            val labels = colorbarLabels(legend.colorbar)
+            return (12f + 6f + labels.maxOf { w(it.second, style) }) to 160f
+        }
+        if (vertical) {
+            val wMax = legend.entries.maxOfOrNull { 18f + 6f + w(it.label, style) } ?: 0f
+            return min(wMax, maxWidth) to row * legend.entries.size
+        }
+        var x = 0f
+        var rows = 1
+        var widest = 0f
+        for (e in legend.entries) {
+            val ew = 18f + 6f + w(e.label, style) + 12f
+            if (x + ew > maxWidth && x > 0f) { rows++; x = 0f }
+            x += ew
+            widest = max(widest, x)
+        }
+        return widest to row * rows
+    }
+
+    private fun legendModel(plot: BuiltPlot): LegendModel {
+        val entries = ArrayList<LegendEntry>()
+        val theme = plot.theme
+        val keyed = plot.color as? ColorChannel.Keyed
+        if (keyed != null) {
+            val layer = plot.layers.first { it.colorKeys != null }
+            for (level in keyed.levels) {
+                entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.mark, MarkerShape.Circle, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
+            }
+        }
+        for (layer in plot.layers) {
+            if (!layer.spec.showInLegend || layer.colorKeys != null) continue
+            val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
+            entries += LegendEntry(layer.spec.name, layer.seriesColor, layer.spec.mark, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
+        }
+        val bar = plot.color as? ColorChannel.Continuous
+        // One unnamed series needs no legend.
+        val show = bar != null || keyed != null || entries.size >= 2
+        return LegendModel(if (show) entries else emptyList(), bar)
+    }
+
+    fun w(text: String, style: TextStyle): Float = shaper.measure(text, style).width
+    fun h(text: String, style: TextStyle): Float = shaper.measure(text, style).height
+}
+
+internal fun colorbarLabels(bar: ColorChannel.Continuous): List<Pair<Double, String>> {
+    val d = bar.domain
+    val values = listOf(d.low, (d.low + d.high) / 2, d.high)
+    val labels = NumberFormat.significant(3).let { f -> values.map { f.format(it) } }
+    return values.zip(labels)
+}
+
+/** Turns a built plot and its layout into a scene. */
+internal class SceneWriter(private val layout: LayoutEngine) {
+    fun write(plot: BuiltPlot, lay: LayoutResult): Scene {
+        val theme = plot.theme
+        val t = theme.typography
+        val panel = lay.panel
+        val layers = ArrayList<Layer>()
+
+        val bg = ArrayList<SceneItem>()
+        if (theme.background.alpha > 0) bg += RectBatch(floatArrayOf(0f, 0f, lay.width, lay.height), intArrayOf(theme.background.argb))
+        if (theme.panelBackground.alpha > 0) bg += RectBatch(floatArrayOf(panel.left, panel.top, panel.right, panel.bottom), intArrayOf(theme.panelBackground.argb))
+        layers += Layer("background", bg)
+
+        layers += Layer("grid", grid(plot, lay))
+        val marks = ArrayList<SceneItem>()
+        val anchors = ArrayList<SceneItem>()
+        for (layer in plot.layers) marks += geometry(plot, layer, lay, anchors)
+        layers += Layer("marks", marks, clip = if (lay.coords is Polar) null else panel)
+        layers += Layer("axes", axes(plot, lay))
+        layers += Layer("text", texts(plot, lay))
+        if (lay.legendBox != null) layers += Layer("legend", legend(plot, lay))
+        layers += Layer("semantics", anchors)
+        return Scene(lay.width, lay.height, layers)
+    }
+
+    // Guides.
+
+    private fun snap(v: Float): Float = floor(v) + 0.5f
+
+    private fun grid(plot: BuiltPlot, lay: LayoutResult): List<SceneItem> {
+        val theme = plot.theme
+        val panel = lay.panel
+        val out = ArrayList<SceneItem>()
+        val coords = lay.coords
+        if (coords is Polar) {
+            if (coords.thetaFromV || !theme.gridMajor.visible) return out
+            val rings = AxisGuide.ticks(plot.y, coords.radius(panel), false)
+            val pts = ArrayList<Float>()
+            val starts = ArrayList<Int>()
+            for (v in rings.positions) {
+                starts += pts.size / 2
+                circle(coords, panel, v, pts)
+            }
+            val spokes = AxisGuide.ticks(plot.x, (coords.radius(panel) * 6.28f), true)
+            val buf = FloatArray(4)
+            for (u in spokes.positions) {
+                starts += pts.size / 2
+                coords.forward(u, 0.0, panel, buf, 0); coords.forward(u, 1.0, panel, buf, 2)
+                pts += buf[0]; pts += buf[1]; pts += buf[2]; pts += buf[3]
+            }
+            if (starts.isNotEmpty()) out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(theme.gridMajor.color, theme.gridMajor.width))
+            return out
+        }
+        if (!theme.gridMajor.visible) return out
+        val pts = ArrayList<Float>()
+        val starts = ArrayList<Int>()
+        lay.bottomTicks?.positions?.forEach { u ->
+            val x = snap((panel.left + u * panel.width).toFloat())
+            starts += pts.size / 2
+            pts += x; pts += panel.top; pts += x; pts += panel.bottom
+        }
+        lay.leftTicks?.positions?.forEach { v ->
+            val y = snap((panel.bottom - v * panel.height).toFloat())
+            starts += pts.size / 2
+            pts += panel.left; pts += y; pts += panel.right; pts += y
+        }
+        if (starts.isNotEmpty()) out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(theme.gridMajor.color, theme.gridMajor.width, theme.gridMajor.dash))
+        return out
+    }
+
+    private fun circle(coords: Polar, panel: SceneRect, v: Double, pts: MutableList<Float>) {
+        val buf = FloatArray(2)
+        val n = 96
+        for (i in 0..n) {
+            coords.forward(i.toDouble() / n, v, panel, buf, 0)
+            pts += buf[0]; pts += buf[1]
+        }
+    }
+
+    private fun axes(plot: BuiltPlot, lay: LayoutResult): List<SceneItem> {
+        val theme = plot.theme
+        val panel = lay.panel
+        val out = ArrayList<SceneItem>()
+        if (lay.coords is Polar) return out
+        val pts = ArrayList<Float>()
+        val starts = ArrayList<Int>()
+        val tl = theme.tickLength
+        if (lay.bottomTicks != null && theme.axisLine.visible) {
+            starts += pts.size / 2
+            val y = snap(panel.bottom)
+            pts += panel.left; pts += y; pts += panel.right; pts += y
+        }
+        if (lay.leftTicks != null && theme.axisLine.visible) {
+            starts += pts.size / 2
+            val x = snap(panel.left)
+            pts += x; pts += panel.top; pts += x; pts += panel.bottom
+        }
+        if (theme.tick.visible && tl > 0f) {
+            lay.bottomTicks?.positions?.forEach { u ->
+                val x = snap((panel.left + u * panel.width).toFloat())
+                starts += pts.size / 2
+                pts += x; pts += panel.bottom; pts += x; pts += panel.bottom + tl
+            }
+            lay.leftTicks?.positions?.forEach { v ->
+                val y = snap((panel.bottom - v * panel.height).toFloat())
+                starts += pts.size / 2
+                pts += panel.left - tl; pts += y; pts += panel.left; pts += y
+            }
+        }
+        if (starts.isNotEmpty()) out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(theme.axisLine.color, theme.axisLine.width))
+        return out
+    }
+
+    private fun texts(plot: BuiltPlot, lay: LayoutResult): List<SceneItem> {
+        val theme = plot.theme
+        val t = theme.typography
+        val s = theme.spacing
+        val panel = lay.panel
+        val out = ArrayList<SceneItem>()
+        var y = s
+        plot.spec.title?.let {
+            out += TextRun(it, s, y, t.title, TOP_START)
+            y += layout.h(it, t.title) + s / 2
+        }
+        plot.spec.subtitle?.let { out += TextRun(it, s, y, t.subtitle, TOP_START) }
+        plot.spec.caption?.let { out += TextRun(it, s, lay.height - s, t.caption, BOTTOM_START) }
+
+        val tl = plot.theme.tickLength
+        lay.bottomTicks?.let { ticks ->
+            for (i in ticks.positions.indices) {
+                val x = (panel.left + ticks.positions[i] * panel.width).toFloat()
+                out += if (lay.rotateBottom) {
+                    TextRun(ticks.labels[i], x, panel.bottom + tl + 4f, t.tickLabel, TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Middle), rotation = -45f)
+                } else {
+                    TextRun(ticks.labels[i], x, panel.bottom + tl + 3f, t.tickLabel, TextAnchor.TopCenter)
+                }
+            }
+            ticks.context?.let { out += TextRun(it, panel.right, panel.bottom + tl + 4f + layout.h("0", t.tickLabel) + 2f, t.tickLabel, TOP_END) }
+        }
+        lay.leftTicks?.let { ticks ->
+            for (i in ticks.positions.indices) {
+                val yy = (panel.bottom - ticks.positions[i] * panel.height).toFloat()
+                out += TextRun(ticks.labels[i], panel.left - tl - 4f, yy, t.tickLabel, TextAnchor.MiddleEnd)
+            }
+        }
+        lay.xTitle?.let { if (lay.bottomTicks != null) out += TextRun(it, (panel.left + panel.right) / 2, panel.bottom + tl + 4f + bottomLabelHeight(lay, t.tickLabel) + 4f, t.axisTitle, TextAnchor.TopCenter) }
+        lay.yTitle?.let { if (lay.leftTicks != null) out += TextRun(it, s, (panel.top + panel.bottom) / 2, t.axisTitle, TextAnchor.TopCenter, rotation = -90f) }
+
+        val coords = lay.coords
+        if (coords is Polar && !coords.thetaFromV) {
+            // Angle labels around the circle.
+            val spokes = AxisGuide.ticks(plot.x, coords.radius(panel) * 6.28f, true)
+            val buf = FloatArray(2)
+            for (i in spokes.positions.indices) {
+                coords.forward(spokes.positions[i], 1.0, panel, buf, 0)
+                val cx = coords.centerX(panel)
+                val cy = coords.centerY(panel)
+                val dx = buf[0] - cx
+                val dy = buf[1] - cy
+                val len = kotlin.math.hypot(dx, dy).coerceAtLeast(1f)
+                out += TextRun(spokes.labels[i], buf[0] + dx / len * 10f, buf[1] + dy / len * 10f, t.tickLabel, TextAnchor.Center)
+            }
+        }
+        return out
+    }
+
+    private fun bottomLabelHeight(lay: LayoutResult, style: TextStyle): Float {
+        val ticks = lay.bottomTicks ?: return 0f
+        val base = layout.h("0", style)
+        if (!lay.rotateBottom) return base + (if (ticks.context != null) base + 2f else 0f)
+        val widest = ticks.labels.maxOfOrNull { layout.w(it, style) } ?: 0f
+        return widest * 0.71f + base * 0.71f
+    }
+
+    private fun legend(plot: BuiltPlot, lay: LayoutResult): List<SceneItem> {
+        val box = lay.legendBox ?: return emptyList()
+        val theme = plot.theme
+        val style = theme.typography.legend
+        val out = ArrayList<SceneItem>()
+        val row = max(layout.h("Ag", style), 14f) + 4f
+        lay.legend.colorbar?.let { bar ->
+            val n = 64
+            val pixels = IntArray(n) { i -> bar.scale.colormap.map(1.0 - (i + 0.5) / n).argb }
+            out += RasterImage(pixels, 1, n, SceneRect(box.left, box.top, box.left + 12f, box.bottom), smooth = true)
+            for ((v, label) in colorbarLabels(bar)) {
+                val p = ((v - bar.domain.low) / bar.domain.span).toFloat()
+                out += TextRun(label, box.left + 18f, box.bottom - p * box.height, style, TextAnchor.MiddleStart)
+            }
+            return out
+        }
+        var x = box.left
+        var y = box.top
+        val vertical = lay.legendPosition == LegendPosition.Right || lay.legendPosition == LegendPosition.Inside
+        for (e in lay.legend.entries) {
+            val ew = 18f + 6f + layout.w(e.label, style) + 12f
+            if (!vertical && x + ew > box.left + box.width + 1f && x > box.left) {
+                x = box.left
+                y += row
+            }
+            val cy = y + row / 2
+            out += key(e, x, cy, theme.pointSize)
+            out += TextRun(e.label, x + 24f, cy, style, TextAnchor.MiddleStart)
+            if (vertical) y += row else x += ew
+        }
+        return out
+    }
+
+    // A legend key draws the mark itself, so it always matches: a dashed line stays dashed.
+    private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
+        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule ->
+            PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(e.color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
+        MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(e.color.argb))
+        MarkKind.Bar, MarkKind.Area -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(e.color.argb), floatArrayOf(2f))
+    }
+
+    // Marks.
+
+    private fun geometry(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val spec = layer.spec
+        return when (spec.mark) {
+            MarkKind.Point -> points(plot, layer, lay, anchors)
+            MarkKind.Line, MarkKind.Function -> lines(plot, layer, lay)
+            MarkKind.Area -> areas(plot, layer, lay)
+            MarkKind.Bar -> bars(plot, layer, lay, anchors)
+            MarkKind.Text -> labels(plot, layer, lay)
+            MarkKind.HRule, MarkKind.VRule -> rule(plot, layer, lay)
+        }
+    }
+
+    private fun u(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double = layer.x?.let { plot.x.position(it, i) } ?: Double.NaN
+    private fun v(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double = layer.y?.let { plot.y.position(it, i) } ?: Double.NaN
+
+    private fun jitter(layer: BuiltLayer, plot: BuiltPlot): Pair<DoubleArray, DoubleArray>? {
+        val j = layer.spec.position as? PositionSpec.Jitter ?: return null
+        val rnd = Random(j.seed)
+        val bandX = (plot.x as? PositionScale.Category)?.band?.step ?: 0.02
+        val bandY = (plot.y as? PositionScale.Category)?.band?.step ?: 0.02
+        return DoubleArray(layer.n) { (rnd.nextDouble() - 0.5) * j.width * bandX } to DoubleArray(layer.n) { (rnd.nextDouble() - 0.5) * j.height * bandY }
+    }
+
+    private fun points(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val buf = FloatArray(2)
+        val xy = ArrayList<Float>()
+        val fills = ArrayList<Int>()
+        val sizes = ArrayList<Float>()
+        val jit = jitter(layer, plot)
+        val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
+        val perRowSize = layer.sizes?.takeIf { it.size == layer.n && layer.n > 1 }
+        for (i in 0 until layer.n) {
+            var uu = u(plot, layer, i)
+            var vv = v(plot, layer, i)
+            if (!uu.isFinite() || !vv.isFinite()) continue
+            jit?.let { uu += it.first[i]; vv += it.second[i] }
+            lay.coords.forward(uu, vv, lay.panel, buf, 0)
+            xy += buf[0]; xy += buf[1]
+            fills += layer.colors[i]
+            val size = perRowSize?.get(i) ?: layer.sizes?.get(0) ?: plot.theme.pointSize
+            sizes += size
+            if (anchors.size < MAX_ANCHORS) {
+                anchors += SemanticAnchor(SceneRect(buf[0] - size / 2, buf[1] - size / 2, buf[0] + size / 2, buf[1] + size / 2), "point", describe(layer, i), "${layer.spec.name}#$i")
+            }
+        }
+        if (fills.isEmpty()) return emptyList()
+        val uniformSize = sizes.distinct().size == 1
+        val uniformFill = fills.distinct().size == 1
+        return listOf(
+            PointBatch(
+                shape, xy.toFloatArray(),
+                if (uniformSize) floatArrayOf(sizes[0]) else sizes.toFloatArray(),
+                if (uniformFill) intArrayOf(fills[0]) else fills.toIntArray(),
+            ),
+        )
+    }
+
+    /** The rows of each group, in x order. */
+    private fun groupsInOrder(plot: BuiltPlot, layer: BuiltLayer): List<IntArray> {
+        val byGroup = (0 until layer.n).groupBy { layer.groups.getOrElse(it) { 0 } }
+        return byGroup.values.map { rows ->
+            rows.sortedBy { i -> u(plot, layer, i).let { if (it.isNaN()) Double.MAX_VALUE else it } }.toIntArray()
+        }
+    }
+
+    private fun lines(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val out = ArrayList<SceneItem>()
+        val width = layer.spec.lineWidth ?: plot.theme.lineWidth
+        val closed = radarAngles(plot, lay) && layer.spec.mark == MarkKind.Line
+        for (rows in groupsInOrder(plot, layer)) {
+            val pts = ArrayList<Float>()
+            val starts = ArrayList<Int>()
+            // A missing value breaks the line into runs.
+            val run = ArrayList<Int>()
+            fun flush() {
+                if (run.size >= 2) {
+                    starts += pts.size / 2
+                    path(plot, layer, lay, run, layer.spec.curve, pts)
+                }
+                run.clear()
+            }
+            for (i in rows) {
+                if (u(plot, layer, i).isFinite() && v(plot, layer, i).isFinite()) run += i else flush()
+            }
+            if (closed && run.size >= 3 && run.size == rows.size) run += run[0]
+            flush()
+            if (starts.isEmpty()) continue
+            val color = PlotColor(layer.colors.getOrElse(rows.first()) { layer.seriesColor.argb })
+            out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), Stroke(color, width, dash = layer.spec.dash, join = io.github.yuroyami.kiteplot.scene.LineJoin.Round, cap = io.github.yuroyami.kiteplot.scene.LineCap.Round))
+        }
+        return out
+    }
+
+    // Writes the screen points of a run of rows into [pts], following [curve].
+    private fun path(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, run: List<Int>, curve: Curve, pts: MutableList<Float>) {
+        val us = DoubleArray(run.size) { u(plot, layer, run[it]) }
+        val vs = DoubleArray(run.size) { v(plot, layer, run[it]) }
+        val buf = FloatArray(2)
+        lay.coords.forward(us[0], vs[0], lay.panel, buf, 0)
+        pts += buf[0]; pts += buf[1]
+        val emit: (Float, Float) -> Unit = { x, y -> pts += x; pts += y }
+        val chords = radarAngles(plot, lay)
+        fun seg(u0: Double, v0: Double, u1: Double, v1: Double) {
+            if (chords) {
+                lay.coords.forward(u1, v1, lay.panel, buf, 0)
+                emit(buf[0], buf[1])
+            } else {
+                lay.coords.line(u0, v0, u1, v1, lay.panel, Coordinates.DEFAULT_TOLERANCE, emit)
+            }
+        }
+        when (curve) {
+            Curve.Linear -> for (k in 1 until run.size) seg(us[k - 1], vs[k - 1], us[k], vs[k])
+            Curve.StepAfter -> for (k in 1 until run.size) { seg(us[k - 1], vs[k - 1], us[k], vs[k - 1]); seg(us[k], vs[k - 1], us[k], vs[k]) }
+            Curve.StepBefore -> for (k in 1 until run.size) { seg(us[k - 1], vs[k - 1], us[k - 1], vs[k]); seg(us[k - 1], vs[k], us[k], vs[k]) }
+            Curve.StepMiddle -> for (k in 1 until run.size) {
+                val m = (us[k - 1] + us[k]) / 2
+                seg(us[k - 1], vs[k - 1], m, vs[k - 1]); seg(m, vs[k - 1], m, vs[k]); seg(m, vs[k], us[k], vs[k])
+            }
+            Curve.Monotone -> {
+                val m = monotoneTangents(us, vs)
+                for (k in 1 until run.size) {
+                    val h = us[k] - us[k - 1]
+                    var pu = us[k - 1]
+                    var pv = vs[k - 1]
+                    for (step in 1..8) {
+                        val s = step / 8.0
+                        val h00 = 2 * s * s * s - 3 * s * s + 1
+                        val h10 = s * s * s - 2 * s * s + s
+                        val h01 = -2 * s * s * s + 3 * s * s
+                        val h11 = s * s * s - s * s
+                        val nu = us[k - 1] + h * s
+                        val nv = h00 * vs[k - 1] + h10 * h * m[k - 1] + h01 * vs[k] + h11 * h * m[k]
+                        seg(pu, pv, nu, nv)
+                        pu = nu; pv = nv
+                    }
+                }
+            }
+        }
+    }
+
+    // Category angles make a radar chart: data lines are straight chords between the spokes.
+    private fun radarAngles(plot: BuiltPlot, lay: LayoutResult): Boolean {
+        val polar = lay.coords as? Polar ?: return false
+        return (if (polar.thetaFromV) plot.y else plot.x) is PositionScale.Category
+    }
+
+    private fun areas(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val out = ArrayList<SceneItem>()
+        val stacked = layer.spec.position is PositionSpec.Stack
+        val zero = baseline(plot)
+        for (rows in groupsInOrder(plot, layer)) {
+            val run = rows.filter { u(plot, layer, it).isFinite() && v(plot, layer, it).isFinite() }
+            if (run.size < 2) continue
+            val top = ArrayList<Float>()
+            path(plot, layer, lay, run, layer.spec.curve, top)
+            val buf = FloatArray(2)
+            val b = ScenePath.Builder()
+            b.moveTo(top[0], top[1])
+            for (k in 2 until top.size step 2) b.lineTo(top[k], top[k + 1])
+            // The lower edge, right to left.
+            val lower = ArrayList<Float>()
+            for (k in run.indices.reversed()) {
+                val i = run[k]
+                val vv = layer.yMin?.get(i)?.let { plot.y.positionOf(it).coerceIn(0.0, 1.0) } ?: zero
+                lay.coords.forward(u(plot, layer, i), vv, lay.panel, buf, 0)
+                lower += buf[0]; lower += buf[1]
+            }
+            for (k in lower.indices step 2) b.lineTo(lower[k], lower[k + 1])
+            b.close()
+            val color = PlotColor(layer.colors.getOrElse(run.first()) { layer.seriesColor.argb })
+            out += PathItem(b.build(), fill = color.withAlpha(if (stacked) 0.85f else 0.3f))
+            val startsTop = intArrayOf(0)
+            out += PolylineBatch(top.toFloatArray(), startsTop, Stroke(color, layer.spec.lineWidth ?: (plot.theme.lineWidth * 0.75f)))
+        }
+        return out
+    }
+
+    private fun baseline(plot: BuiltPlot): Double = (plot.y as? PositionScale.Continuous)?.let { s ->
+        val p = s.scale.map(0.0)
+        (if (p.isFinite()) p.coerceIn(0.0, 1.0) else 0.0).let { if (s.reversed) 1.0 - it else it }
+    } ?: 0.0
+
+    private fun bars(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val zero = baseline(plot)
+        val dodge = layer.spec.position as? PositionSpec.Dodge
+        val rects = ArrayList<Float>()
+        val fills = ArrayList<Int>()
+        val wedges = ArrayList<SceneItem>()
+        val xs = layer.x ?: return emptyList()
+        val resolution = resolution(plot, layer)
+        val buf = FloatArray(4)
+        for (i in 0 until layer.n) {
+            val vTop = v(plot, layer, i)
+            if (!vTop.isFinite()) continue
+            var u0: Double
+            var u1: Double
+            val xScale = plot.x
+            when {
+                layer.xStart != null -> { u0 = xScale.positionOf(layer.xStart!![i]); u1 = xScale.positionOf(layer.xEnd!![i]) }
+                xScale is PositionScale.Category -> {
+                    val idx = xScale.indexOf(xs.categories?.get(i))
+                    if (idx < 0) continue
+                    var start = xScale.band.start(idx)
+                    var width = xScale.band.bandwidth
+                    if (dodge != null && layer.groupCount > 1) {
+                        width /= layer.groupCount
+                        start += width * layer.groups[i]
+                        val pad = width * dodge.padding
+                        start += pad / 2; width -= pad
+                    }
+                    u0 = start; u1 = start + width
+                    if (xScale.reversed) { u0 = 1 - u0; u1 = 1 - u1 }
+                }
+                else -> {
+                    val c = u(plot, layer, i)
+                    if (!c.isFinite()) continue
+                    u0 = c - resolution * 0.4; u1 = c + resolution * 0.4
+                }
+            }
+            val vBase = layer.yMin?.get(i)?.let { if (it.isFinite()) plot.y.positionOf(it).coerceIn(0.0, 1.0) else zero } ?: zero
+            val vEnd = vTop.coerceIn(-0.05, 1.05)
+            if (lay.coords is Polar) {
+                wedges += PathItem(wedge(lay, u0, u1, vBase, vEnd), fill = PlotColor(layer.colors[i]))
+                continue
+            }
+            lay.coords.forward(u0, vBase, lay.panel, buf, 0)
+            lay.coords.forward(u1, vEnd, lay.panel, buf, 2)
+            val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val tp = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
+            rects += l; rects += tp; rects += r; rects += bt
+            fills += layer.colors[i]
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", describe(layer, i), "${layer.spec.name}#$i")
+        }
+        if (wedges.isNotEmpty()) return wedges
+        if (fills.isEmpty()) return emptyList()
+        val radius = layer.spec.barRadius
+        return listOf(
+            RectBatch(
+                rects.toFloatArray(),
+                if (fills.distinct().size == 1) intArrayOf(fills[0]) else fills.toIntArray(),
+                if (radius > 0f) floatArrayOf(radius) else null,
+            ),
+        )
+    }
+
+    private fun wedge(lay: LayoutResult, u0: Double, u1: Double, v0: Double, v1: Double): ScenePath {
+        val b = ScenePath.Builder()
+        val buf = FloatArray(2)
+        lay.coords.forward(u0, v1, lay.panel, buf, 0)
+        b.moveTo(buf[0], buf[1])
+        val emit: (Float, Float) -> Unit = { x, y -> b.lineTo(x, y) }
+        val tol = Coordinates.DEFAULT_TOLERANCE
+        lay.coords.line(u0, v1, u1, v1, lay.panel, tol, emit)
+        lay.coords.line(u1, v1, u1, v0, lay.panel, tol, emit)
+        lay.coords.line(u1, v0, u0, v0, lay.panel, tol, emit)
+        // The fourth edge is curved too: the inner arc of a donut, or one point at the center of a pie.
+        lay.coords.line(u0, v0, u0, v1, lay.panel, tol, emit)
+        b.close()
+        return b.build()
+    }
+
+    // The smallest gap between neighboring x positions, for bars on a continuous or time axis.
+    private fun resolution(plot: BuiltPlot, layer: BuiltLayer): Double {
+        val ps = (0 until layer.n).map { u(plot, layer, it) }.filter { it.isFinite() }.distinct().sorted()
+        if (ps.size < 2) return 0.1
+        var best = 1.0
+        for (k in 1 until ps.size) best = min(best, ps[k] - ps[k - 1])
+        return best
+    }
+
+    private fun labels(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val out = ArrayList<SceneItem>()
+        val buf = FloatArray(2)
+        val base = plot.theme.typography.dataLabel
+        val constant = (layer.spec.channels[Aes.Color] as? ChannelSpec.Constant)?.value as? PlotColor
+        val size = (layer.spec.channels[Aes.Size] as? ChannelSpec.Constant)?.value as? Float
+        for (i in 0 until layer.n) {
+            val uu = u(plot, layer, i)
+            val vv = v(plot, layer, i)
+            if (!uu.isFinite() || !vv.isFinite()) continue
+            val text = layer.labels?.get(i) ?: continue
+            lay.coords.forward(uu, vv, lay.panel, buf, 0)
+            val style = TextStyle(size ?: base.size, constant ?: base.color, base.weight, base.family)
+            out += TextRun(text, buf[0], buf[1], style, TextAnchor.Center)
+        }
+        return out
+    }
+
+    private fun rule(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val value = layer.spec.ruleValue ?: return emptyList()
+        val color = (layer.spec.channels[Aes.Color] as? ChannelSpec.Constant)?.value as? PlotColor ?: plot.theme.typography.axisTitle.color
+        val pts = ArrayList<Float>()
+        val buf = FloatArray(2)
+        if (layer.spec.mark == MarkKind.HRule) {
+            val vv = plot.y.positionOf(value)
+            lay.coords.forward(0.0, vv, lay.panel, buf, 0)
+            pts += buf[0]; pts += buf[1]
+            lay.coords.line(0.0, vv, 1.0, vv, lay.panel, Coordinates.DEFAULT_TOLERANCE) { x, y -> pts += x; pts += y }
+        } else {
+            val uu = plot.x.positionOf(value)
+            lay.coords.forward(uu, 0.0, lay.panel, buf, 0)
+            pts += buf[0]; pts += buf[1]
+            lay.coords.line(uu, 0.0, uu, 1.0, lay.panel, Coordinates.DEFAULT_TOLERANCE) { x, y -> pts += x; pts += y }
+        }
+        return listOf(PolylineBatch(pts.toFloatArray(), intArrayOf(0), Stroke(color, layer.spec.lineWidth ?: 1f, dash = layer.spec.dash ?: floatArrayOf(4f, 3f))))
+    }
+
+    private fun describe(layer: BuiltLayer, i: Int): String {
+        fun value(r: Resolved?): String = when (r?.kind) {
+            ScaleKind.Continuous -> NumberFormat.significant(4).format(r.numbers!![i])
+            ScaleKind.Time -> r.epochMillis!![i].toString()
+            ScaleKind.Category -> r.categories!![i] ?: ""
+            null -> ""
+        }
+        return "${layer.spec.name}: ${value(layer.x)}, ${value(layer.y)}"
+    }
+
+    private fun stroke(color: PlotColor, width: Float, dash: FloatArray? = null): Stroke = Stroke(color, width, dash = dash)
+
+    private companion object {
+        const val MAX_ANCHORS = 2000
+    }
+}
+
+/** Fritsch and Carlson tangents: the curve through the points never overshoots them. */
+internal fun monotoneTangents(x: DoubleArray, y: DoubleArray): DoubleArray {
+    val n = x.size
+    val m = DoubleArray(n)
+    if (n < 2) return m
+    val d = DoubleArray(n - 1) { (y[it + 1] - y[it]) / (x[it + 1] - x[it]).let { h -> if (h == 0.0) 1e-12 else h } }
+    m[0] = d[0]
+    m[n - 1] = d[n - 2]
+    for (k in 1 until n - 1) m[k] = if (d[k - 1] * d[k] <= 0) 0.0 else (d[k - 1] + d[k]) / 2
+    for (k in 0 until n - 1) {
+        if (d[k] == 0.0) { m[k] = 0.0; m[k + 1] = 0.0; continue }
+        val a = m[k] / d[k]
+        val b = m[k + 1] / d[k]
+        val s = a * a + b * b
+        if (s > 9) {
+            val t = 3 / kotlin.math.sqrt(s)
+            m[k] = t * a * d[k]
+            m[k + 1] = t * b * d[k]
+        }
+    }
+    return m
+}

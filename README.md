@@ -11,8 +11,17 @@ direction and review of its author.</sub>
 
 ## State
 
-KitePlot is in early development. The numeric core (data, scales, ticks, labels and color), the scene model and
-PNG output are written. The plot grammar and the Compose host come next. Nothing is published to Maven Central yet.
+KitePlot is in early development. The numeric core (data, scales, ticks, labels and color), the plot grammar, the
+scene model and PNG output are written. Text in PNG output waits for a font library. The Compose host comes next.
+Nothing is published to Maven Central yet.
+
+```kotlin
+val spec = plot {
+    title = "Steps per day"
+    line(days, x = { it.date }, y = { it.steps })
+}
+val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f))
+```
 
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
@@ -20,7 +29,7 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 
 | Module | What it does | Targets |
 |---|---|---|
-| `kiteplot-core` | The core in plain Kotlin: data, scales, ticks, labels, color, the scene and text measuring. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
+| `kiteplot-core` | The core in plain Kotlin: data, scales, ticks, labels, color, the plot grammar, the scene and text measuring. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
 | `kiteplot-render-raster` | Draws a scene into pixels and PNG files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 
 ## Build

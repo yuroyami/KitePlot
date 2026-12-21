@@ -1,0 +1,574 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.AxisSpec
+import io.github.yuroyami.kiteplot.BinOutput
+import io.github.yuroyami.kiteplot.ChannelSpec
+import io.github.yuroyami.kiteplot.CoordSpec
+import io.github.yuroyami.kiteplot.LayerData
+import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.MarkKind
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.PlotSpecException
+import io.github.yuroyami.kiteplot.PositionSpec
+import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.StatSpec
+import io.github.yuroyami.kiteplot.TableRow
+import io.github.yuroyami.kiteplot.color.ColorScale
+import io.github.yuroyami.kiteplot.color.Colormap
+import io.github.yuroyami.kiteplot.color.KeyedColors
+import io.github.yuroyami.kiteplot.color.Norm
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.data.BooleanColumn
+import io.github.yuroyami.kiteplot.data.CategoryColumn
+import io.github.yuroyami.kiteplot.data.Column
+import io.github.yuroyami.kiteplot.data.DateColumn
+import io.github.yuroyami.kiteplot.data.InstantColumn
+import io.github.yuroyami.kiteplot.data.NumericColumn
+import io.github.yuroyami.kiteplot.data.cellValue
+import io.github.yuroyami.kiteplot.scale.BandScale
+import io.github.yuroyami.kiteplot.scale.ContinuousScale
+import io.github.yuroyami.kiteplot.scale.DomainBuilder
+import io.github.yuroyami.kiteplot.scale.DomainPolicy
+import io.github.yuroyami.kiteplot.scale.Interval
+import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import io.github.yuroyami.kiteplot.scale.TimeScale
+import io.github.yuroyami.kiteplot.stat.Bins
+import io.github.yuroyami.kiteplot.stat.FunctionSampler
+import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+
+/** The values of one position channel. Exactly one of the arrays is set, by [kind]. */
+internal class Resolved(
+    val kind: ScaleKind,
+    val numbers: DoubleArray? = null,
+    val epochMillis: LongArray? = null,
+    val categories: Array<String?>? = null,
+    /** The order of category levels when it is not the order of first appearance, as for enums. */
+    val order: List<String>? = null,
+) {
+    val size: Int get() = numbers?.size ?: epochMillis?.size ?: categories!!.size
+
+    fun isValid(i: Int): Boolean = when (kind) {
+        ScaleKind.Continuous -> numbers!![i].isFinite()
+        ScaleKind.Time -> epochMillis!![i] != Long.MIN_VALUE
+        ScaleKind.Category -> categories!![i] != null
+    }
+}
+
+/** One layer after its data is resolved, its stat has run and its position is applied. */
+internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
+    var n = 0
+    var x: Resolved? = null
+    var y: Resolved? = null
+
+    /** The lower edge in y units for bars, areas and stacks. Null means zero. */
+    var yMin: DoubleArray? = null
+
+    /** Bin edges in x units, for histogram bars. */
+    var xStart: DoubleArray? = null
+    var xEnd: DoubleArray? = null
+
+    /** The raw values of a scaled color channel. */
+    var colorKeys: Resolved? = null
+
+    /** The final color of each row, set when the color scale is trained. */
+    var colors: IntArray = IntArray(0)
+    var sizes: FloatArray? = null
+    var labels: Array<String?>? = null
+
+    /** The group of each row. Lines draw one per group, dodge places groups side by side. */
+    var groups: IntArray = IntArray(0)
+    var groupCount = 1
+    var seriesColor: PlotColor = PlotColor.Black
+}
+
+/** A trained position scale. */
+internal sealed class PositionScale {
+    abstract val kind: ScaleKind
+    abstract val reversed: Boolean
+
+    class Continuous(val scale: ContinuousScale, override val reversed: Boolean) : PositionScale() {
+        override val kind: ScaleKind get() = ScaleKind.Continuous
+    }
+
+    class Time(val scale: TimeScale, override val reversed: Boolean) : PositionScale() {
+        override val kind: ScaleKind get() = ScaleKind.Time
+    }
+
+    class Category(val band: BandScale, override val reversed: Boolean) : PositionScale() {
+        override val kind: ScaleKind get() = ScaleKind.Category
+        private val index = band.levels.withIndex().associate { it.value to it.index }
+        fun indexOf(level: String?): Int = level?.let { index[it] } ?: -1
+    }
+
+    /** The position from 0 to 1 of row [i] of [r], or NaN when it has none. */
+    fun position(r: Resolved, i: Int): Double {
+        val p = when (this) {
+            is Continuous -> scale.map(r.numbers!![i])
+            is Time -> r.epochMillis!![i].let { if (it == Long.MIN_VALUE) Double.NaN else scale.map(it) }
+            is Category -> indexOf(r.categories!![i]).let { if (it < 0) Double.NaN else band.center(it) }
+        }
+        return if (reversed) 1.0 - p else p
+    }
+
+    /** The position of a plain number in this scale: a value for continuous scales, an index for bands. */
+    fun positionOf(value: Double): Double {
+        val p = when (this) {
+            is Continuous -> scale.map(value)
+            is Time -> scale.map(value.toLong())
+            is Category -> band.center(value.toInt())
+        }
+        return if (reversed) 1.0 - p else p
+    }
+}
+
+/** A trained color scale. */
+internal sealed class ColorChannel {
+    class Keyed(val keys: KeyedColors, val levels: List<String>) : ColorChannel()
+    class Continuous(val scale: ColorScale, val domain: Interval) : ColorChannel()
+}
+
+/** The output of the build stage: layers with trained scales. */
+internal class BuiltPlot(
+    val spec: PlotSpec,
+    val theme: Theme,
+    val layers: List<BuiltLayer>,
+    val x: PositionScale,
+    val y: PositionScale,
+    val color: ColorChannel?,
+    val diagnostics: PlotDiagnostics,
+)
+
+/** Resolves data, runs stats and positions, and trains the scales. */
+@OptIn(ExperimentalTime::class)
+internal object Builder {
+    fun build(spec: PlotSpec, theme: Theme): BuiltPlot {
+        val diag = DiagnosticsCollector()
+        val layers = spec.layers.mapIndexed { i, layer -> resolve(layer, i, diag) }
+        checkKinds(layers, Aes.X) { it.x }
+        checkKinds(layers, Aes.Y) { it.y }
+        layers.forEach { stat(it) }
+        layers.forEach { position(it) }
+
+        val polar = spec.coord as? CoordSpec.Polar
+        val x = trainPosition(spec.x, layers, diag, isX = true, polarRole(polar, isX = true))
+        // Function layers sample over the trained x range, then y trains with their values.
+        layers.filter { it.spec.mark == MarkKind.Function }.forEach { sample(it, x) }
+        val y = trainPosition(spec.y, layers, diag, isX = false, polarRole(polar, isX = false))
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap)
+        trainSize(layers, theme)
+        return BuiltPlot(spec, theme, layers, x, y, color, diag.build())
+    }
+
+    // Resolve.
+
+    private fun resolve(spec: LayerSpec, index: Int, diag: DiagnosticsCollector): BuiltLayer {
+        val layer = BuiltLayer(spec, index)
+        val n = spec.data.size
+        layer.n = n
+        spec.channels[Aes.X]?.let { layer.x = resolveChannel(it, spec, n, "x", diag) }
+        spec.channels[Aes.Y]?.let { layer.y = resolveChannel(it, spec, n, "y", diag) }
+        spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).numbers }
+        (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { layer.colorKeys = resolveChannel(it, spec, n, "color", diag) }
+        (spec.channels[Aes.Label] as? ChannelSpec.Literal)?.let { ch ->
+            layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.toString() }
+        }
+        val groupKeys = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolveChannel(it, spec, n, "group", diag).categories }
+        val colorCats = layer.colorKeys?.categories
+        if (groupKeys != null || colorCats != null) {
+            val ids = LinkedHashMap<String, Int>()
+            layer.groups = IntArray(n) { i ->
+                val key = "${groupKeys?.get(i)}\u0000${colorCats?.get(i)}"
+                ids.getOrPut(key) { ids.size }
+            }
+            layer.groupCount = maxOf(1, ids.size)
+        } else {
+            layer.groups = IntArray(n)
+        }
+        return layer
+    }
+
+    private fun read(read: (Any?) -> Any?, data: LayerData, i: Int): Any? = when (data) {
+        is LayerData.Rows -> read(data.rows[i])
+        is LayerData.Table -> read(TableRow(data.table, i))
+        LayerData.None -> null
+    }
+
+    private fun resolveChannel(ch: ChannelSpec, layer: LayerSpec, n: Int, name: String, diag: DiagnosticsCollector): Resolved {
+        val data = layer.data
+        return when (ch) {
+            is ChannelSpec.Constant -> convert(List(n) { ch.value }, kindOfValue(ch.value), layer.name, name, diag)
+            is ChannelSpec.Literal -> convert(List(n) { read(ch.read, data, it) }, ScaleKind.Category, layer.name, name, diag)
+            is ChannelSpec.Scaled -> when {
+                ch.column != null && data is LayerData.Table -> fromColumn(data.table[ch.column], layer.name, name, diag)
+                ch.read != null -> convert(List(n) { read(ch.read, data, it) }, ch.kind ?: ScaleKind.Category, layer.name, name, diag)
+                else -> throw PlotSpecException("channel $name of layer '${layer.name}' has no data")
+            }
+        }
+    }
+
+    private fun kindOfValue(v: Any): ScaleKind = when (v) {
+        is Number -> ScaleKind.Continuous
+        is Instant, is LocalDate, is LocalDateTime -> ScaleKind.Time
+        else -> ScaleKind.Category
+    }
+
+    private fun fromColumn(column: Column, layer: String, name: String, diag: DiagnosticsCollector): Resolved {
+        val n = column.size
+        return when (column) {
+            is InstantColumn -> Resolved(ScaleKind.Time, epochMillis = LongArray(n) { i ->
+                if (column.isMissing(i)) Long.MIN_VALUE.also { diag.add(layer, name, DropReason.Missing) }
+                else column.getEpoch(i).let { v -> if (column.unit.nanos >= 1_000_000L) v * (column.unit.nanos / 1_000_000L) else v / (1_000_000L / column.unit.nanos) }
+            })
+            is DateColumn -> Resolved(ScaleKind.Time, epochMillis = LongArray(n) { i ->
+                if (column.isMissing(i)) Long.MIN_VALUE.also { diag.add(layer, name, DropReason.Missing) }
+                else column.getEpochDay(i) * 86_400_000L
+            })
+            is NumericColumn -> Resolved(ScaleKind.Continuous, numbers = DoubleArray(n) { i ->
+                column.getDouble(i).also { if (it.isNaN()) diag.add(layer, name, DropReason.Missing) else if (it.isInfinite()) diag.add(layer, name, DropReason.Infinite) }
+            })
+            is CategoryColumn, is BooleanColumn -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, layer, name, diag)
+            else -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, layer, name, diag)
+        }
+    }
+
+    private fun convert(values: List<Any?>, kind: ScaleKind, layer: String, name: String, diag: DiagnosticsCollector): Resolved =
+        when (kind) {
+            ScaleKind.Continuous -> Resolved(kind, numbers = DoubleArray(values.size) { i ->
+                when (val v = values[i]) {
+                    null -> Double.NaN.also { diag.add(layer, name, DropReason.Missing) }
+                    is Number -> v.toDouble().also {
+                        if (it.isNaN()) diag.add(layer, name, DropReason.Missing) else if (it.isInfinite()) diag.add(layer, name, DropReason.Infinite)
+                    }
+                    else -> Double.NaN.also { diag.add(layer, name, DropReason.WrongType) }
+                }
+            })
+            ScaleKind.Time -> Resolved(kind, epochMillis = LongArray(values.size) { i ->
+                when (val v = values[i]) {
+                    null -> Long.MIN_VALUE.also { diag.add(layer, name, DropReason.Missing) }
+                    is Instant -> v.toEpochMilliseconds()
+                    is LocalDate -> v.toEpochDays() * 86_400_000L
+                    // A civil date-time is kept as wall-clock time and shown in UTC, so it never moves.
+                    is LocalDateTime -> v.toInstant(TimeZone.UTC).toEpochMilliseconds()
+                    is Number -> v.toLong()
+                    else -> Long.MIN_VALUE.also { diag.add(layer, name, DropReason.WrongType) }
+                }
+            })
+            ScaleKind.Category -> {
+                // Enums keep their declaration order; other values keep the order they first appear in.
+                val firstEnum = values.firstOrNull { it != null } as? Enum<*>
+                val cats = Array(values.size) { i ->
+                    when (val v = values[i]) {
+                        null -> null.also { diag.add(layer, name, DropReason.Missing) }
+                        is Enum<*> -> v.name
+                        else -> v.toString()
+                    }
+                }
+                Resolved(kind, categories = cats, order = if (firstEnum != null) enumLevels(values) else null)
+            }
+        }
+
+    private fun enumLevels(values: List<Any?>): List<String> =
+        values.filterIsInstance<Enum<*>>().distinct().sortedBy { it.ordinal }.map { it.name }
+
+    private fun checkKinds(layers: List<BuiltLayer>, aes: Aes, get: (BuiltLayer) -> Resolved?) {
+        var first: BuiltLayer? = null
+        for (layer in layers) {
+            val r = get(layer) ?: continue
+            val f = first
+            if (f == null) {
+                first = layer
+                continue
+            }
+            val kind = get(f)!!.kind
+            if (r.kind != kind) {
+                val axis = aes.name.lowercase()
+                throw PlotSpecException(
+                    "layer '${f.spec.name}' maps $axis to ${kind.name} values, but layer '${layer.spec.name}' maps $axis " +
+                        "to ${r.kind.name} values. All layers of a plot share one $axis scale.",
+                )
+            }
+        }
+    }
+
+    // Stats.
+
+    private fun stat(layer: BuiltLayer) {
+        when (val stat = layer.spec.stat) {
+            is StatSpec.Bin -> {
+                val values = layer.x?.numbers ?: return
+                val result = when {
+                    stat.bins != null -> Bins.compute(values, stat.bins)
+                    Bins.allIntegers(values) -> Bins.integers(values)
+                    else -> Bins.compute(values)
+                }
+                val total = result.counts.sum().toDouble()
+                val k = result.binCount
+                var running = 0.0
+                val ys = DoubleArray(k) { i ->
+                    val c = result.counts[i].toDouble()
+                    val v = when (stat.output) {
+                        BinOutput.Count -> c
+                        BinOutput.Probability -> if (total > 0) c / total else 0.0
+                        BinOutput.Density -> if (total > 0) c / total / (result.edges[i + 1] - result.edges[i]) else 0.0
+                    }
+                    if (stat.cumulative) { running += v; running } else v
+                }
+                layer.n = k
+                layer.xStart = DoubleArray(k) { result.edges[it] }
+                layer.xEnd = DoubleArray(k) { result.edges[it + 1] }
+                layer.x = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { (result.edges[it] + result.edges[it + 1]) / 2 })
+                layer.y = Resolved(ScaleKind.Continuous, numbers = ys)
+                layer.groups = IntArray(k)
+                layer.groupCount = 1
+                layer.colorKeys = null
+            }
+            StatSpec.Count -> {
+                val x = layer.x ?: return
+                val keys = ArrayList<String>()
+                val counts = LinkedHashMap<String, Int>()
+                for (i in 0 until x.size) {
+                    val key = when (x.kind) {
+                        ScaleKind.Category -> x.categories!![i]
+                        ScaleKind.Continuous -> x.numbers!![i].takeIf { it.isFinite() }?.toString()
+                        ScaleKind.Time -> x.epochMillis!![i].takeIf { it != Long.MIN_VALUE }?.toString()
+                    } ?: continue
+                    if (key !in counts) keys += key
+                    counts[key] = (counts[key] ?: 0) + 1
+                }
+                val order = x.order?.filter { it in counts } ?: keys
+                layer.n = order.size
+                layer.x = Resolved(ScaleKind.Category, categories = Array(order.size) { order[it] })
+                layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(order.size) { (counts[order[it]] ?: 0).toDouble() })
+                layer.groups = IntArray(order.size)
+                layer.groupCount = 1
+                layer.colorKeys = null
+            }
+            else -> Unit
+        }
+    }
+
+    private fun sample(layer: BuiltLayer, x: PositionScale) {
+        val stat = layer.spec.stat as? StatSpec.Sample ?: return
+        val domain = (x as? PositionScale.Continuous)?.scale?.domain ?: Interval(0.0, 1.0)
+        val (xs, ys) = FunctionSampler.sample(stat.f, stat.from ?: domain.low, stat.to ?: domain.high, stat.points)
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Continuous, numbers = xs)
+        layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(ys.size) { if (ys[it].isFinite()) ys[it] else Double.NaN })
+        layer.groups = IntArray(xs.size)
+    }
+
+    // Positions.
+
+    private fun position(layer: BuiltLayer) {
+        val pos = layer.spec.position as? PositionSpec.Stack ?: return
+        val x = layer.x ?: return
+        val y = layer.y?.numbers ?: return
+        val keyOf: (Int) -> String? = { i ->
+            when (x.kind) {
+                ScaleKind.Category -> x.categories!![i]
+                ScaleKind.Continuous -> x.numbers!![i].takeIf { it.isFinite() }?.toString()
+                ScaleKind.Time -> x.epochMillis!![i].takeIf { it != Long.MIN_VALUE }?.toString()
+            }
+        }
+        // Positive and negative values stack apart, on opposite sides of zero.
+        val up = HashMap<String, Double>()
+        val down = HashMap<String, Double>()
+        val total = HashMap<String, Double>()
+        if (pos.normalize) for (i in 0 until layer.n) {
+            val k = keyOf(i) ?: continue
+            if (y[i].isFinite()) total[k] = (total[k] ?: 0.0) + kotlin.math.abs(y[i])
+        }
+        val lower = DoubleArray(layer.n)
+        val upper = DoubleArray(layer.n)
+        for (i in 0 until layer.n) {
+            val k = keyOf(i)
+            val v0 = y[i]
+            if (k == null || !v0.isFinite()) {
+                lower[i] = Double.NaN; upper[i] = Double.NaN
+                continue
+            }
+            val v = if (pos.normalize) total[k]!!.let { t -> if (t > 0) v0 / t else 0.0 } else v0
+            val side = if (v >= 0) up else down
+            val base = side[k] ?: 0.0
+            lower[i] = base
+            upper[i] = base + v
+            side[k] = base + v
+        }
+        layer.yMin = lower
+        layer.y = Resolved(ScaleKind.Continuous, numbers = upper)
+    }
+
+    // Scales.
+
+    /** The job of an axis in a polar plot: it gives the angle or the radius. Null in a cartesian plot. */
+    private enum class PolarRole { Angle, Radius }
+
+    private fun polarRole(polar: CoordSpec.Polar?, isX: Boolean): PolarRole? = when {
+        polar == null -> null
+        isX != polar.thetaFromY -> PolarRole.Angle
+        else -> PolarRole.Radius
+    }
+
+    private fun trainPosition(axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
+        val parts = layers.mapNotNull { l -> (if (isX) l.x else l.y)?.let { l to it } }
+        val kind = parts.firstOrNull()?.second?.kind ?: ScaleKind.Continuous
+        val hasBars = layers.any { it.spec.mark == MarkKind.Bar }
+        return when (kind) {
+            ScaleKind.Category -> {
+                val levels = LinkedHashSet<String>()
+                for ((_, r) in parts) {
+                    val ordered = r.order
+                    if (ordered != null) levels += ordered else r.categories!!.forEach { c -> if (c != null) levels += c }
+                }
+                val list = levels.toList()
+                val band = when {
+                    // Around a circle the first and the last level are neighbors: equal slices, no padding at the ends.
+                    role == PolarRole.Angle -> BandScale(list, paddingInner = if (hasBars) 0.1 else 0.0, paddingOuter = if (hasBars) 0.05 else 0.0)
+                    // One level across the whole radius, as in a pie.
+                    role == PolarRole.Radius && list.size <= 1 -> BandScale(list, paddingInner = 0.0, paddingOuter = 0.0)
+                    hasBars || isX -> BandScale(list, paddingInner = 0.2, paddingOuter = 0.1)
+                    else -> BandScale.points(list)
+                }
+                PositionScale.Category(band, axis.reversed)
+            }
+            ScaleKind.Time -> {
+                var lo = Long.MAX_VALUE
+                var hi = Long.MIN_VALUE
+                for ((_, r) in parts) for (v in r.epochMillis!!) if (v != Long.MIN_VALUE) { lo = minOf(lo, v); hi = maxOf(hi, v) }
+                axis.min?.let { lo = it.toLong() }
+                axis.max?.let { hi = it.toLong() }
+                if (lo > hi) { lo = 0; hi = 86_400_000L }
+                PositionScale.Time(if (lo == hi) TimeScale.around(lo, hi) else TimeScale(lo, hi), axis.reversed)
+            }
+            ScaleKind.Continuous -> {
+                val transform = axis.transform ?: ScaleTransform.Linear
+                val builder = DomainBuilder(transform)
+                for ((layer, r) in parts) {
+                    val before = builder.build().rejectedCount
+                    r.numbers!!.forEach { builder.add(it) }
+                    if (isX) {
+                        layer.xStart?.forEach { builder.add(it) }
+                        layer.xEnd?.forEach { builder.add(it) }
+                    } else {
+                        layer.yMin?.forEach { builder.add(it) }
+                    }
+                    val after = builder.build().rejectedCount
+                    if (after > before) diag.add(layer.spec.name, if (isX) "x" else "y", DropReason.OutOfScale, after - before)
+                }
+                // Reference lines widen the domain so they stay in view.
+                for (layer in layers) {
+                    val v = layer.spec.ruleValue ?: continue
+                    if ((isX && layer.spec.mark == MarkKind.VRule) || (!isX && layer.spec.mark == MarkKind.HRule)) builder.add(v)
+                }
+                val fills = layers.any { it.spec.mark == MarkKind.Bar || it.spec.mark == MarkKind.Area }
+                val zero = axis.includeZero ?: when (role) {
+                    PolarRole.Radius -> transform == ScaleTransform.Linear
+                    PolarRole.Angle -> false
+                    null -> !isX && fills && transform == ScaleTransform.Linear
+                }
+                // An angle must close the circle exactly, and a radius must reach the rim.
+                val padded = role == null && (!isX || layers.any { it.spec.mark == MarkKind.Point || it.spec.mark == MarkKind.Text })
+                val policy = DomainPolicy(includeZero = zero, padding = if (padded) 0.05 else 0.0, nice = false)
+                var domain = builder.build(policy).domain
+                // Bars start at zero with no gap under them.
+                if (zero && (role != null || (!isX && fills))) {
+                    val lowest = layers.flatMap { l -> listOfNotNull(l.y?.numbers, l.yMin).flatMap { it.asIterable() } }.filter { it.isFinite() }.minOrNull() ?: 0.0
+                    if (lowest >= 0.0) domain = Interval(0.0, domain.end)
+                }
+                domain = Interval(axis.min ?: domain.start, axis.max ?: domain.end)
+                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed)
+            }
+        }
+    }
+
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap): ColorChannel? {
+        val scaled = layers.filter { it.colorKeys != null }
+        val channel: ColorChannel? = when {
+            scaled.isEmpty() -> null
+            scaled.first().colorKeys!!.kind == ScaleKind.Category -> {
+                val levels = LinkedHashSet<String>()
+                for (l in scaled) {
+                    val ordered = l.colorKeys!!.order
+                    if (ordered != null) levels += ordered else l.colorKeys!!.categories!!.forEach { c -> if (c != null) levels += c }
+                }
+                ColorChannel.Keyed(KeyedColors(theme.palette, levels.toList()), levels.toList())
+            }
+            else -> {
+                var lo = Double.POSITIVE_INFINITY
+                var hi = Double.NEGATIVE_INFINITY
+                for (l in scaled) l.colorKeys!!.numbers?.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
+                if (lo > hi) { lo = 0.0; hi = 1.0 }
+                if (lo == hi) { lo -= 0.5; hi += 0.5 }
+                ColorChannel.Continuous(ColorScale(Norm.linear(lo, hi), colormap), Interval(lo, hi))
+            }
+        }
+        val offset = (channel as? ColorChannel.Keyed)?.levels?.size ?: 0
+        var series = 0
+        for (layer in layers) {
+            val ch = layer.spec.channels[Aes.Color]
+            val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: 1f
+            val default = theme.palette[offset + series]
+            layer.seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
+            if (ch == null) series++
+            layer.colors = IntArray(layer.n) { i ->
+                val c = when (ch) {
+                    is ChannelSpec.Constant -> ch.value as? PlotColor ?: default
+                    is ChannelSpec.Literal -> (literal(ch, layer, i) as? PlotColor) ?: default
+                    is ChannelSpec.Scaled -> when (channel) {
+                        is ColorChannel.Keyed -> layer.colorKeys?.categories?.getOrNull(i)?.let { channel.keys.colorOf(it) } ?: default
+                        is ColorChannel.Continuous -> layer.colorKeys?.numbers?.getOrNull(i)?.let { channel.scale.colorOf(it) } ?: default
+                        null -> default
+                    }
+                    null -> default
+                }
+                if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f).argb else c.argb
+            }
+            if (alpha < 1f) layer.seriesColor = layer.seriesColor.withAlpha(alpha)
+        }
+        return channel
+    }
+
+    private fun literal(ch: ChannelSpec.Literal, layer: BuiltLayer, i: Int): Any? =
+        if (i < layer.spec.data.size) read(ch.read, layer.spec.data, i) else null
+
+    private fun trainSize(layers: List<BuiltLayer>, theme: Theme) {
+        for (layer in layers) {
+            when (val ch = layer.spec.channels[Aes.Size]) {
+                is ChannelSpec.Constant -> layer.sizes = FloatArray(1) { (ch.value as? Float) ?: theme.pointSize }
+                is ChannelSpec.Scaled -> {
+                    val r = resolveSizes(ch, layer)
+                    val finite = r.filter { it.isFinite() }
+                    val lo = finite.minOrNull() ?: 0.0
+                    val hi = finite.maxOrNull() ?: 1.0
+                    // Area grows with the value, so a value twice as large looks twice as large.
+                    val minArea = (theme.pointSize * 0.6).let { it * it }
+                    val maxArea = (theme.pointSize * 3.0).let { it * it }
+                    layer.sizes = FloatArray(layer.n) { i ->
+                        val t = if (hi > lo && r[i].isFinite()) (r[i] - lo) / (hi - lo) else 0.5
+                        kotlin.math.sqrt(minArea + (maxArea - minArea) * t).toFloat()
+                    }
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    private fun resolveSizes(ch: ChannelSpec.Scaled, layer: BuiltLayer): DoubleArray {
+        val data = layer.spec.data
+        if (ch.column != null && data is LayerData.Table) {
+            val col = data.table[ch.column] as? NumericColumn ?: return DoubleArray(layer.n) { Double.NaN }
+            return DoubleArray(layer.n) { col.getDouble(it) }
+        }
+        val fn = ch.read ?: return DoubleArray(layer.n) { Double.NaN }
+        return DoubleArray(layer.n) { (read(fn, data, it) as? Number)?.toDouble() ?: Double.NaN }
+    }
+}

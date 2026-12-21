@@ -1,0 +1,263 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.color.Colormap
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.reflect.KClass
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+
+/** The kind of scale a channel needs. It comes from the type that the accessor returns. */
+public enum class ScaleKind {
+    /** Numbers. */
+    Continuous,
+
+    /** `Instant`, `LocalDate` and `LocalDateTime`. */
+    Time,
+
+    /** Anything else: strings, enums, booleans. */
+    Category,
+}
+
+/** Picks the scale kind of a type. Inline mark functions call it with their reified type. */
+@OptIn(ExperimentalTime::class)
+@PublishedApi
+internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
+    Double::class, Float::class, Int::class, Long::class, Short::class, Byte::class, Number::class -> ScaleKind.Continuous
+    Instant::class, LocalDate::class, LocalDateTime::class -> ScaleKind.Time
+    else -> ScaleKind.Category
+}
+
+/** The channels a layer can map data to. */
+@PublishedApi
+internal enum class Aes { X, Y, YMin, Color, Size, Shape, Alpha, Label, Group }
+
+/** How a layer reads one channel. */
+@PublishedApi
+internal sealed class ChannelSpec {
+    /** One value for every row. */
+    class Constant(val value: Any) : ChannelSpec() {
+        override fun equals(other: Any?): Boolean = other is Constant && other.value == value
+        override fun hashCode(): Int = value.hashCode()
+    }
+
+    /** A value per row, used as it is, with no scale and no legend. */
+    class Literal(val read: (Any?) -> Any?) : ChannelSpec() {
+        override fun equals(other: Any?): Boolean = other is Literal && other.read == read
+        override fun hashCode(): Int = read.hashCode()
+    }
+
+    /** A value per row that goes through a scale of [kind]. [column] names the column in the table form. */
+    class Scaled(val read: ((Any?) -> Any?)?, val column: String?, val kind: ScaleKind?) : ChannelSpec() {
+        override fun equals(other: Any?): Boolean =
+            other is Scaled && other.read == read && other.column == column && other.kind == kind
+
+        override fun hashCode(): Int = (read?.hashCode() ?: 0) * 31 + (column?.hashCode() ?: 0)
+    }
+}
+
+/** The data of a layer: a list of rows or a [DataTable]. */
+internal sealed class LayerData {
+    abstract val size: Int
+
+    class Rows(val rows: List<Any?>) : LayerData() {
+        override val size: Int get() = rows.size
+        override fun equals(other: Any?): Boolean = other is Rows && other.rows == rows
+        override fun hashCode(): Int = rows.hashCode()
+    }
+
+    class Table(val table: DataTable) : LayerData() {
+        override val size: Int get() = table.rowCount
+        override fun equals(other: Any?): Boolean = other is Table && other.table === table
+        override fun hashCode(): Int = table.hashCode()
+    }
+
+    /** No rows: the mark computes its own, for example a function or a reference line. */
+    object None : LayerData() {
+        override val size: Int get() = 0
+    }
+}
+
+/** The geometry a layer draws. */
+@PublishedApi
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function }
+
+/** How a line goes from one point to the next. */
+public enum class Curve {
+    Linear,
+
+    /** A smooth curve that never overshoots the data (Fritsch and Carlson). */
+    Monotone,
+
+    /** Steps that change at each point. */
+    StepAfter,
+
+    /** Steps that change halfway between points. */
+    StepMiddle,
+
+    /** Steps that change just before each point. */
+    StepBefore,
+}
+
+/** How bars or areas of different groups share space. */
+internal sealed class PositionSpec {
+    object Identity : PositionSpec()
+    class Stack(val normalize: Boolean) : PositionSpec() {
+        override fun equals(other: Any?): Boolean = other is Stack && other.normalize == normalize
+        override fun hashCode(): Int = normalize.hashCode()
+    }
+    class Dodge(val padding: Float) : PositionSpec() {
+        override fun equals(other: Any?): Boolean = other is Dodge && other.padding == padding
+        override fun hashCode(): Int = padding.hashCode()
+    }
+    class Jitter(val width: Float, val height: Float, val seed: Int) : PositionSpec() {
+        override fun equals(other: Any?): Boolean = other is Jitter && other.width == width && other.height == height && other.seed == seed
+        override fun hashCode(): Int = (width.hashCode() * 31 + height.hashCode()) * 31 + seed
+    }
+}
+
+/** How a layer changes its rows before it draws them. */
+@PublishedApi
+internal sealed class StatSpec {
+    object Identity : StatSpec()
+
+    /** Bins x into a histogram. [bins] null picks the count by the Freedman-Diaconis rule. */
+    class Bin(val bins: Int?, val binWidth: Double?, val output: BinOutput, val cumulative: Boolean) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Bin && other.bins == bins && other.binWidth == binWidth &&
+            other.output == output && other.cumulative == cumulative
+        override fun hashCode(): Int = ((bins ?: 0) * 31 + output.hashCode()) * 31 + cumulative.hashCode()
+    }
+
+    /** Counts the rows of each x category. */
+    object Count : StatSpec()
+
+    /** Samples y = f(x) over the x range. */
+    class Sample(val f: (Double) -> Double, val from: Double?, val to: Double?, val points: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Sample && other.f == f && other.from == from && other.to == to
+        override fun hashCode(): Int = f.hashCode()
+    }
+}
+
+/** What a histogram bar measures. */
+public enum class BinOutput {
+    /** The number of values in the bin. */
+    Count,
+
+    /** Count divided by the total and the bin width, so the area is 1. */
+    Density,
+
+    /** Count divided by the total. */
+    Probability,
+}
+
+/** One layer of a plot: data, a mark, channels, a stat and a position. */
+public class LayerSpec internal constructor(
+    /** The name of the layer. Legends show it, and error messages use it. */
+    public val name: String,
+    internal val mark: MarkKind,
+    internal val data: LayerData,
+    internal val channels: Map<Aes, ChannelSpec>,
+    internal val stat: StatSpec,
+    internal val position: PositionSpec,
+    internal val curve: Curve,
+    internal val lineWidth: Float?,
+    internal val dash: FloatArray?,
+    internal val barRadius: Float,
+    internal val showInLegend: Boolean,
+    /** For a rule: the value where it sits. */
+    internal val ruleValue: Double?,
+) {
+    override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
+        other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
+        other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
+        other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue
+
+    override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
+    override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
+}
+
+/** Overrides for one position scale: the transform, the domain and the axis title. */
+public class AxisSpec internal constructor(
+    public val title: String?,
+    internal val transform: ScaleTransform?,
+    internal val min: Double?,
+    internal val max: Double?,
+    internal val includeZero: Boolean?,
+    internal val reversed: Boolean,
+    internal val visible: Boolean,
+) {
+    override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
+        other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible
+
+    override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
+
+    internal companion object {
+        val Default = AxisSpec(null, null, null, null, null, reversed = false, visible = true)
+    }
+}
+
+/** Where the legend goes. */
+public enum class LegendPosition { Auto, Right, Bottom, Top, Inside, None }
+
+/** The coordinate system of a plot. */
+internal sealed class CoordSpec {
+    class Cartesian(val flip: Boolean, val equalAspect: Boolean) : CoordSpec() {
+        override fun equals(other: Any?): Boolean = other is Cartesian && other.flip == flip && other.equalAspect == equalAspect
+        override fun hashCode(): Int = flip.hashCode() * 31 + equalAspect.hashCode()
+    }
+
+    /** x maps to the angle and y to the radius, or the other way round when [thetaFromY], as in a pie. */
+    class Polar(val startDegrees: Double, val clockwise: Boolean, val innerRadius: Double, val thetaFromY: Boolean) : CoordSpec() {
+        override fun equals(other: Any?): Boolean = other is Polar && other.startDegrees == startDegrees &&
+            other.clockwise == clockwise && other.innerRadius == innerRadius && other.thetaFromY == thetaFromY
+        override fun hashCode(): Int = startDegrees.hashCode()
+    }
+}
+
+/**
+ * A plot as an immutable value. Build one with [plot] or [polarPlot] on any thread, then draw it with a
+ * renderer or a composable.
+ */
+public class PlotSpec internal constructor(
+    public val title: String?,
+    public val subtitle: String?,
+    public val caption: String?,
+    /** The theme, or null to follow the light or dark mode of the host. */
+    public val theme: Theme?,
+    public val layers: List<LayerSpec>,
+    public val x: AxisSpec,
+    public val y: AxisSpec,
+    public val legend: LegendPosition,
+    internal val coord: CoordSpec,
+    internal val colormap: Colormap?,
+    /** A text that describes the plot to screen readers. Null makes one from the data. */
+    public val description: String?,
+) {
+    override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
+        other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
+        other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description
+
+    override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
+    override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"
+}
+
+/** Thrown when a spec can not be built, for example when two layers need different kinds of x scale. */
+public class PlotSpecException(message: String) : IllegalArgumentException(message)
+
+/** Marks the DSL scopes of KitePlot, so an inner block can not call an outer scope by mistake. */
+@DslMarker
+public annotation class KitePlotDsl
+
+/** One row of a [DataTable], for the lambda form of a table layer. */
+public class TableRow internal constructor(private val table: DataTable, public val index: Int) {
+    /** The value of [column] in this row, or null when it is missing. */
+    public operator fun get(column: String): Any? = io.github.yuroyami.kiteplot.data.cellValue(table[column], index)
+}
+

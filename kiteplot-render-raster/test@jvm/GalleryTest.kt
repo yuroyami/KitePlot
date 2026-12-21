@@ -1,0 +1,70 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.render.raster
+
+import io.github.yuroyami.kiteplot.Curve
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.area
+import io.github.yuroyami.kiteplot.bar
+import io.github.yuroyami.kiteplot.function
+import io.github.yuroyami.kiteplot.hline
+import io.github.yuroyami.kiteplot.histogram
+import io.github.yuroyami.kiteplot.line
+import io.github.yuroyami.kiteplot.pie
+import io.github.yuroyami.kiteplot.pipeline.toScene
+import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.point
+import io.github.yuroyami.kiteplot.polarPlot
+import java.io.File
+import kotlin.math.sin
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import kotlinx.datetime.DatePeriod
+
+/** Writes sample plots to build/gallery as PNG files, for a person to look at. */
+@OptIn(ExperimentalKitePlotApi::class)
+class GalleryTest {
+    private val out = File("build/gallery").apply { mkdirs() }
+
+    private fun save(name: String, spec: PlotSpec, dark: Boolean = false) {
+        val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f, dark), pixelScale = 1.5f, background = null)
+        File(out, "$name.png").writeBytes(png)
+    }
+
+    @Test
+    fun writeTheGallery() {
+        val start = LocalDate(2026, 1, 1)
+        val rnd = Random(3)
+        val days = (0 until 90).map { start.plus(DatePeriod(days = it)) to 6000 + 2500 * sin(it / 9.0) + rnd.nextDouble(-800.0, 800.0) }
+        save("line", plot { line(days, x = { it.first }, y = { it.second }) { curve(Curve.Monotone) } })
+        save("line-dark", plot { line(days, x = { it.first }, y = { it.second }) }, dark = true)
+
+        val regions = listOf("North", "South", "East")
+        val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun")
+        val sales = months.flatMap { m -> regions.map { r -> Triple(m, r, rnd.nextDouble(-3.0, 12.0)) } }
+        save("bars-stacked", plot { bar(sales, x = { it.first }, y = { it.third }) { colorBy { it.second }; stack() } })
+        save("bars-dodged", plot { bar(sales, x = { it.first }, y = { it.third }) { colorBy { it.second }; dodge(); cornerRadius(3f) } })
+
+        val pts = (0 until 300).map { val x = rnd.nextDouble(0.0, 10.0); Triple(x, x * 0.8 + rnd.nextDouble(-2.0, 2.0), regions[rnd.nextInt(3)]) }
+        save("scatter", plot {
+            point(pts, x = { it.first }, y = { it.second }) { colorBy { it.third } }
+            function { it * 0.8 }
+            hline(4.0)
+        })
+        save("histogram", plot { histogram((0 until 2000).map { (0 until 12).sumOf { rnd.nextDouble() } - 6 }, x = { it }) })
+        save("area", plot { area(days, x = { it.first }, y = { it.second }) })
+        save("pie", polarPlot {
+            innerRadius = 0.55
+            pie(regions.map { it to rnd.nextDouble(1.0, 5.0) }, value = { it.second }, category = { it.first })
+        })
+        save("radar", polarPlot {
+            line(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
+            point(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
+        })
+        assertTrue(File(out, "line.png").length() > 0)
+    }
+}
