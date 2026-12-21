@@ -679,7 +679,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             for (k in lower.indices step 2) b.lineTo(lower[k], lower[k + 1])
             b.close()
             val color = PlotColor(layer.colors.getOrElse(run.first()) { layer.seriesColor.argb })
-            out += PathItem(b.build(), fill = color.withAlpha(if (stacked) 0.85f else 0.3f))
+            out += PathItem(b.build(), fill = color.withAlpha(color.alpha / 255f * (if (stacked) 0.85f else 0.3f)))
             val startsTop = intArrayOf(0)
             out += PolylineBatch(top.toFloatArray(), startsTop, Stroke(color, layer.spec.lineWidth ?: (plot.theme.lineWidth * 0.75f)))
         }

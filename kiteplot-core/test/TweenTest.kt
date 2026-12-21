@@ -1,0 +1,96 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.Motion
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.scene.PointBatch
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.RectBatch
+import io.github.yuroyami.kiteplot.scene.Scene
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalKitePlotApi::class)
+class TweenTest {
+    private fun bars(vararg rows: Pair<String, Double>) = plot { bar(rows.toList(), x = { it.first }, y = { it.second }) { name = "sales" } }
+    private fun Scene.marks() = layers.first { it.id == "marks" }.items
+
+    @Test
+    fun theEndsOfATweenAreThePlainScenes() {
+        val from = bars("a" to 2.0, "b" to 3.0)
+        val to = bars("a" to 4.0, "b" to 1.0)
+        val p = PlotPipeline()
+        assertEquals(p.scene(from, 400f, 300f).dump(), p.tween(from, to, 0.0, 400f, 300f).dump())
+        assertEquals(p.scene(to, 400f, 300f).dump(), p.tween(from, to, 1.0, 400f, 300f).dump())
+        assertEquals(2, p.buildRuns)
+    }
+
+    @Test
+    fun aBarAtHalfwayIsBetweenItsEnds() {
+        val from = bars("a" to 2.0, "b" to 3.0)
+        val to = bars("a" to 4.0, "b" to 1.0)
+        val p = PlotPipeline()
+        fun topOf(scene: Scene, i: Int) = (scene.marks().single() as RectBatch).rects[i * 4 + 1]
+        val start = p.scene(from, 400f, 300f)
+        val end = p.scene(to, 400f, 300f)
+        val mid = p.tween(from, to, 0.5, 400f, 300f)
+        for (i in 0..1) {
+            val lo = minOf(topOf(start, i), topOf(end, i))
+            val hi = maxOf(topOf(start, i), topOf(end, i))
+            assertTrue(topOf(mid, i) > lo && topOf(mid, i) < hi, "bar $i top ${topOf(mid, i)} is not between $lo and $hi")
+        }
+    }
+
+    @Test
+    fun rowsThatComeFadeInAndRowsThatGoFadeOut() {
+        val from = bars("a" to 2.0, "b" to 2.0)
+        val to = bars("b" to 2.0, "c" to 2.0)
+        val rects = PlotPipeline().tween(from, to, 0.5, 400f, 300f).marks().single() as RectBatch
+        assertEquals(3, rects.count)
+        // New rows first (b, c), then the row that leaves (a).
+        val alphas = (0 until 3).map { (rects.fills[it] ushr 24) and 0xFF }
+        assertEquals(255, alphas[0])
+        assertTrue(abs(alphas[1] - 128) <= 2 && abs(alphas[2] - 128) <= 2, "alphas $alphas")
+    }
+
+    @Test
+    fun aLineMorphsWhenItsKeysMatchAndCrossFadesWhenTheyDoNot() {
+        val xs = (0..9).map { it.toDouble() }
+        val up = plot { line(xs, x = { it }, y = { it }) { name = "trend" } }
+        val down = plot { line(xs, x = { it }, y = { 9 - it }) { name = "trend" } }
+        val shifted = plot { line(xs, x = { it + 0.5 }, y = { it }) { name = "trend" } }
+        val p = PlotPipeline()
+        val morph = p.tween(up, down, 0.5, 400f, 300f).marks().filterIsInstance<PolylineBatch>()
+        assertEquals(1, morph.size)
+        // Halfway between rising and falling, the line is flat.
+        val ys = (0 until morph[0].pointCount).map { morph[0].points[it * 2 + 1] }
+        assertTrue(ys.max() - ys.min() < 0.5f, "a morphed line spans ${ys.max() - ys.min()}")
+        val fade = p.tween(up, shifted, 0.5, 400f, 300f).marks().filterIsInstance<PolylineBatch>()
+        assertEquals(2, fade.size)
+        fade.forEach { assertTrue(abs(it.stroke.color.alpha - 128) <= 2, "alpha ${it.stroke.color.alpha}") }
+    }
+
+    @Test
+    fun colorsMoveThroughOklab() {
+        val red = PlotColor.rgb(0xD00000)
+        val blue = PlotColor.rgb(0x0000D0)
+        val from = plot { point(listOf(1.0), x = { it }, y = { it }) { name = "p"; color(red) } }
+        val to = plot { point(listOf(1.0), x = { it }, y = { it }) { name = "p"; color(blue) } }
+        val fill = (PlotPipeline().tween(from, to, 0.5, 300f, 200f).marks().single() as PointBatch).fills[0]
+        assertEquals(red.toOklab().lerp(blue.toOklab(), 0.5).toColor().argb, fill)
+    }
+
+    @Test
+    fun theEasingCurveStartsFastAndEndsSlow() {
+        assertEquals(0.0, Motion.fastOutSlowIn(0.0), 1e-9)
+        assertEquals(1.0, Motion.fastOutSlowIn(1.0), 1e-9)
+        // cubic-bezier(0.4, 0, 0.2, 1) at 0.5 is 0.775561, found by plain bisection.
+        assertEquals(0.7756, Motion.fastOutSlowIn(0.5), 1e-3)
+        val samples = (0..100).map { Motion.fastOutSlowIn(it / 100.0) }
+        assertTrue(samples.zipWithNext().all { (a, b) -> b >= a })
+    }
+}

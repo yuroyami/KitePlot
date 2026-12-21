@@ -31,7 +31,8 @@ public class PlotPipeline(
     private val layoutEngine = LayoutEngine(text)
     private val writer = SceneWriter(layoutEngine, lodThreshold)
 
-    private var builtFor: Pair<PlotSpec, Theme>? = null
+    // The last two builds, so an animation between two specs reads neither again.
+    private val builds = LinkedHashMap<Pair<PlotSpec, Theme>, BuiltPlot>()
     private var built: BuiltPlot? = null
     private var viewedFor: Triple<BuiltPlot, PlotView, ViewRules>? = null
     private var viewed: BuiltPlot? = null
@@ -73,13 +74,7 @@ public class PlotPipeline(
     ): Scene {
         require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
         require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
-        val theme = spec.theme ?: Theme.default(dark)
-        val key = spec to theme
-        if (builtFor != key) {
-            built = Builder.build(spec, theme)
-            builtFor = key
-            buildRuns++
-        }
+        built = build(spec, dark)
         val viewKey = Triple(built!!, view, rules)
         if (viewedFor != viewKey) {
             viewed = ViewStage.apply(built!!, view, rules)
@@ -96,6 +91,43 @@ public class PlotPipeline(
         if (sceneScale != pixelScale) scene = null
         sceneScale = pixelScale
         return scene ?: writer.write(b, laid!!, pixelScale).also { scene = it; sceneRuns++ }
+    }
+
+    /**
+     * The scene between [from] and [to] at [progress] from 0 to 1, for a data change animation. Pass an eased
+     * progress, for example from [io.github.yuroyami.kiteplot.interact.Motion.fastOutSlowIn]. Progress 0 is the
+     * scene of [from], and 1 the scene of [to].
+     *
+     * Frames between the ends are not cached. Both builds are, so a frame runs only view, layout and scene.
+     */
+    @ExperimentalKitePlotApi
+    public fun tween(
+        from: PlotSpec,
+        to: PlotSpec,
+        progress: Double,
+        width: Float,
+        height: Float,
+        dark: Boolean = false,
+        pixelScale: Float = 1f,
+        view: PlotView = PlotView.Initial,
+        rules: ViewRules = ViewRules.Default,
+    ): Scene {
+        if (progress >= 1.0) return scene(to, width, height, dark, pixelScale, view, rules)
+        if (progress <= 0.0) return scene(from, width, height, dark, pixelScale, view, rules)
+        val a = build(from, dark)
+        val b = build(to, dark)
+        val mixed = ViewStage.apply(Tween.between(a, b, progress), view, rules)
+        return writer.write(mixed, layoutEngine.layout(mixed, width, height), pixelScale)
+    }
+
+    private fun build(spec: PlotSpec, dark: Boolean): BuiltPlot {
+        val key = spec to (spec.theme ?: Theme.default(dark))
+        builds[key]?.let { return it }
+        val b = Builder.build(spec, key.second)
+        buildRuns++
+        builds[key] = b
+        while (builds.size > 2) builds.remove(builds.keys.first())
+        return b
     }
 
     /**

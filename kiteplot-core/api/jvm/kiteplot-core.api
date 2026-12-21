@@ -769,6 +769,13 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 	public final fun getLabels ()Ljava/util/List;
 }
 
+public final class io/github/yuroyami/kiteplot/interact/Motion {
+	public static final field DURATION_MILLIS I
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/interact/Motion;
+	public static final field MAX_STAGGER_MILLIS I
+	public final fun fastOutSlowIn (D)D
+}
+
 public abstract class io/github/yuroyami/kiteplot/interact/PlotAction {
 }
 
@@ -966,6 +973,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun summary ()Ljava/lang/String;
+	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun tween$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotPipelineKt {
