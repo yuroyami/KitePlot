@@ -1,0 +1,3 @@
+public abstract interface annotation class io/github/yuroyami/kiteplot/ExperimentalKitePlotApi : java/lang/annotation/Annotation {
+}
+
