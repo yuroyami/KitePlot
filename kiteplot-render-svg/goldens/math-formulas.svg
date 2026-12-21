@@ -1,0 +1,449 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1500" viewBox="0 0 900 1500" role="img" aria-labelledby="kp-title kp-desc">
+<title id="kp-title">Math text</title>
+<desc id="kp-desc">Text plot: Math text. 1 series. x from 0.25 to 0.75. y from −24 to 0. Text 1: no clear trend, lowest −24 at 0.25, highest 0 at 0.25.</desc>
+<defs>
+<clipPath id="kp-clip-0"><rect x="35.8" y="33.5" width="848.2" height="1458.5"/></clipPath>
+</defs>
+<g id="background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="900" height="1500"/>
+</g>
+</g>
+<g id="grid">
+<path d="M35.8 1480.5l 848.2 0M35.8 1425.5l 848.2 0M35.8 1370.5l 848.2 0M35.8 1315.5l 848.2 0M35.8 1259.5l 848.2 0M35.8 1204.5l 848.2 0M35.8 1149.5l 848.2 0M35.8 1094.5l 848.2 0M35.8 1038.5l 848.2 0M35.8 983.5l 848.2 0M35.8 928.5l 848.2 0M35.8 873.5l 848.2 0M35.8 817.5l 848.2 0M35.8 762.5l 848.2 0M35.8 707.5l 848.2 0M35.8 652.5l 848.2 0M35.8 597.5l 848.2 0M35.8 541.5l 848.2 0M35.8 486.5l 848.2 0M35.8 431.5l 848.2 0M35.8 376.5l 848.2 0M35.8 320.5l 848.2 0M35.8 265.5l 848.2 0M35.8 210.5l 848.2 0M35.8 155.5l 848.2 0M35.8 99.5l 848.2 0M35.8 44.5l 848.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="marks" clip-path="url(#kp-clip-0)">
+<g transform="matrix(1 0 0 1 241.64 103.78)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="7.26" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+</g>
+<g transform="matrix(1 0 0 1 666.07 103.1)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="6.6" y="1.98" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">i</text>
+</g>
+<g transform="matrix(1 0 0 1 241.64 158.84)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="7.26" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<text x="6.6" y="2.57" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">i</text>
+</g>
+<g transform="matrix(1 0 0 1 644.73 159.02)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">e</text>
+<text x="7.26" y="-4.62" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">i</text>
+<text x="11.88" y="-4.62" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">π</text>
+<text x="19.49" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="28.54" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="38.19" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="47.85" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+</g>
+<g transform="matrix(1 0 0 1 228.68 214.27)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">E</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">m</text>
+<text x="25.91" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">c</text>
+<text x="33.17" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+</g>
+<g transform="matrix(1 0 0 1 668.32 212.59)">
+<text x="1.32" y="-4.15" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">a</text>
+<text x="1.32" y="4.2" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">b</text>
+<path d="M0.66 -3.05l5.94 0l0 0.6l-5.94 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 231.27 267.16)">
+<text x="13.28" y="-4.7" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="1.32" y="9.37" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="10.36" y="9.37" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="19.41" y="9.37" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="26.67" y="4.75" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<path d="M0.66 -3.05l31.84 0l0 0.6l-31.84 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 665.59 269.58)">
+<path d="M0 -3.25l1.32-0.88l1.98 5.23l1.28-10.64l8.14 0" fill="none" stroke="#1f2328" stroke-width="0.67" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="5.46" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">2</text>
+</g>
+<g transform="matrix(1 0 0 1 232.06 324.44)">
+<path d="M0.55 -2.22l1.32-0.88l1.98 6.07l1.5-12.51l26.23 0" fill="none" stroke="#1f2328" stroke-width="0.67" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="6.23" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="15.28" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="24.32" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">y</text>
+<text x="-0.33" y="-3.98" font-size="5.5" font-family="sans-serif" fill="#1f2328">3</text>
+</g>
+<g transform="matrix(1 0 0 1 665.04 323.59)">
+<path d="M0 -1.28l1.32-0.88l1.98 6.91l1.72-14.37l8.8 0" fill="none" stroke="#1f2328" stroke-width="0.67" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="7.22" y="-4.15" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">a</text>
+<text x="7.22" y="4.2" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">b</text>
+<path d="M6.56 -3.05l5.94 0l0 0.6l-5.94 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 225.85 379.22)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">α</text>
+<text x="9.04" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="18.09" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">β</text>
+<text x="27.74" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="37.4" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">γ</text>
+</g>
+<g transform="matrix(1 0 0 1 644.88 379.33)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">Δ</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">t</text>
+<text x="16.26" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">≈</text>
+<text x="25.91" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="32.51" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">.</text>
+<text x="39.11" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="47.54" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">s</text>
+</g>
+<g transform="matrix(1 0 0 1 215.17 433.18)">
+<text x="2.47" y="0.96" font-size="14.85" font-family="sans-serif" fill="#1f2328">∑</text>
+<text x="4.62" y="-11.28" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="0" y="11.32" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">i</text>
+<text x="4.62" y="11.32" font-size="7.7" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="9.24" y="11.32" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="15.69" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">i</text>
+<text x="25.35" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="36.32" y="-6.08" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="40.94" y="-6.08" font-size="7.7" font-family="sans-serif" fill="#1f2328">(</text>
+<text x="45.56" y="-6.08" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="50.18" y="-6.08" font-size="7.7" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="54.8" y="-6.08" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="59.42" y="-6.08" font-size="7.7" font-family="sans-serif" fill="#1f2328">)</text>
+<text x="47.87" y="4.2" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<path d="M35.66 -3.05l29.04 0l0 0.6l-29.04 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 658.22 434.02)">
+<text x="2.47" y="0.96" font-size="14.85" font-family="sans-serif" fill="#1f2328">∏</text>
+<text x="4.62" y="-11.28" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">N</text>
+<text x="0" y="11.32" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">k</text>
+<text x="4.62" y="11.32" font-size="7.7" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="9.24" y="11.32" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="15.69" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">p</text>
+<text x="22.29" y="1.98" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">k</text>
+</g>
+<g transform="matrix(1 0 0 1 214.91 490.39)">
+<text x="0" y="1.38" font-size="16.5" font-family="sans-serif" fill="#1f2328">∫</text>
+<text x="11.44" y="-7.7" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="7.92" y="4.95" font-size="7.7" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="18.44" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="25.7" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<text x="32.71" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">d</text>
+<text x="39.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="48.96" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="59.94" y="-4.15" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="59.94" y="4.2" font-size="7.7" font-family="sans-serif" fill="#1f2328">3</text>
+<path d="M59.28 -3.05l5.94 0l0 0.6l-5.94 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 648.84 489.27)">
+<text x="0" y="1.38" font-size="16.5" font-family="sans-serif" fill="#1f2328">∮</text>
+<text x="7.92" y="4.95" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">C</text>
+<text x="14.92" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">E</text>
+<path d="M16.63 -9.68l4.95 0M20.48 -10.45l1.1 0.77l-1.1 0.77" fill="none" stroke="#1f2328" stroke-width="0.61" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="23.97" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">⋅</text>
+<text x="33.01" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">d</text>
+<text x="39.61" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">l</text>
+<path d="M41.32 -9.68l4.95 0M45.17 -10.45l1.1 0.77l-1.1 0.77" fill="none" stroke="#1f2328" stroke-width="0.61" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 207.88 544.01)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">lim</text>
+<text x="2.97" y="6.64" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="7.59" y="6.64" font-size="7.7" font-family="sans-serif" fill="#1f2328">→</text>
+<text x="12.21" y="6.64" font-size="7.7" font-family="sans-serif" fill="#1f2328">∞</text>
+<path d="M24.81 -10.58c-2.54 3.92-2.54 11.74 0 15.66" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="25.87" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="34.92" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="45.28" y="-4.15" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="45.28" y="2.5" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<path d="M44.62 -3.05l5.94 0l0 0.6l-5.94 0z" fill="#1f2328"/>
+<path d="M52.28 -10.58c2.54 3.92 2.54 11.74 0 15.66" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="55.46" y="-7.28" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="63.69" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="73.34" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">e</text>
+</g>
+<g transform="matrix(1 0 0 1 662.49 544.52)">
+<path d="M2.64 -10.58l-1.58 0l0 15.66l1.58 0" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4.84" y="-4.15" font-size="7.7" font-family="sans-serif" fill="#1f2328">∂</text>
+<text x="9.46" y="-4.15" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">f</text>
+<text x="4.84" y="4.2" font-size="7.7" font-family="sans-serif" fill="#1f2328">∂</text>
+<text x="9.46" y="4.2" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<path d="M4.18 -3.05l10.56 0l0 0.6l-10.56 0z" fill="#1f2328"/>
+<path d="M16.28 -10.58l1.58 0l0 15.66l-1.58 0" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 210.63 599.76)">
+<path d="M4.21 -9.13c-1.74 0-1.74 1.02-1.74 2.55l0 2.3c0 1.02-0.74 1.53-1.73 1.53c0.99 0 1.73 0.51 1.73 1.53l0 2.3c0 1.53 0 2.55 1.74 2.55" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4.95" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="14.61" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">∈</text>
+<text x="24.26" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">ℝ</text>
+<text x="33.92" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">:</text>
+<text x="43.57" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="53.23" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">&gt;</text>
+<text x="62.88" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+<path d="M70.23 -9.13c1.73 0 1.73 1.02 1.73 2.55l0 2.3c0 1.02 0.74 1.53 1.73 1.53c-0.99 0-1.73 0.51-1.73 1.53l0 2.3c0 1.53 0 2.55-1.73 2.55" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 665.9 599.76)">
+<path d="M1.38 -9.46l0 13.42" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="2.75" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">v</text>
+<path d="M4.46 -7.26l4.95 0M8.31 -8.03l1.1 0.77l-1.1 0.77" fill="none" stroke="#1f2328" stroke-width="0.61" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.73 -9.46l0 13.42" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 231.35 655.28)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">⟨</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">ψ</text>
+<text x="13.2" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">|</text>
+<text x="19.8" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">ϕ</text>
+<text x="26.4" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">⟩</text>
+</g>
+<g transform="matrix(1 0 0 1 650.56 656.55)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<path d="M1.71 -6.38l2.47-1.76l2.48 1.76" fill="none" stroke="#1f2328" stroke-width="0.61" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="9.04" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="18.09" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">y</text>
+<path d="M19.79 -9.41l4.95 0l0 0.61l-4.95 0z" fill="#1f2328"/>
+<text x="27.13" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="36.18" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">z</text>
+<path d="M37.88 -6.82c1.65-1.54 3.3 1.1 4.95-0.66" fill="none" stroke="#1f2328" stroke-width="0.61" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 228.29 710.8)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<path d="M4.73 -7.04c0 0.3-0.25 0.55-0.55 0.55c-0.3 0-0.55-0.25-0.55-0.55c0-0.3 0.25-0.55 0.55-0.55c0.3 0 0.55 0.25 0.55 0.55z" fill="#1f2328"/>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">−</text>
+<text x="25.91" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">k</text>
+<text x="32.51" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+</g>
+<g transform="matrix(1 0 0 1 643.73 711.9)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">θ</text>
+<path d="M3.63 -9.46c0 0.3-0.25 0.55-0.55 0.55c-0.3 0-0.55-0.25-0.55-0.55c0-0.3 0.25-0.55 0.55-0.55c0.3 0 0.55 0.25 0.55 0.55z" fill="#1f2328"/>
+<path d="M5.83 -9.46c0 0.3-0.25 0.55-0.55 0.55c-0.3 0-0.55-0.25-0.55-0.55c0-0.3 0.25-0.55 0.55-0.55c0.3 0 0.55 0.25 0.55 0.55z" fill="#1f2328"/>
+<text x="9.04" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="18.09" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">ω</text>
+<text x="25.35" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<text x="30.52" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">θ</text>
+<text x="40.17" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="49.83" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+</g>
+<g transform="matrix(1 0 0 1 241.25 767.15)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">A</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">B</text>
+<path d="M0 -9.41l13.2 0l0 0.61l-13.2 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 662.05 767.04)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">y</text>
+<text x="13.2" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">z</text>
+<path d="M0 -8.8l9.9-1.76l9.9 1.76" fill="none" stroke="#1f2328" stroke-width="0.61" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 224.75 821.02)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">ℒ</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">{</text>
+<text x="13.2" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">f</text>
+<text x="19.8" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">}</text>
+<text x="26.4" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">(</text>
+<text x="33" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">s</text>
+<text x="39.6" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">)</text>
+</g>
+<g transform="matrix(1 0 0 1 649.09 821.02)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">𝔼</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">[</text>
+<text x="13.2" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">X</text>
+<text x="19.8" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">]</text>
+<text x="29.46" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="39.11" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">μ</text>
+</g>
+<g transform="matrix(1 0 0 1 231.59 876.54)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-weight="700" fill="#1f2328">F</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">m</text>
+<text x="25.91" y="0" font-size="11" font-family="sans-serif" font-weight="700" fill="#1f2328">a</text>
+</g>
+<g transform="matrix(1 0 0 1 668.65 876.54)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">𝔤</text>
+</g>
+<g transform="matrix(1 0 0 1 219.96 931.68)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">∇</text>
+<text x="9.04" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">×</text>
+<text x="18.09" y="0" font-size="11" font-family="sans-serif" font-weight="700" fill="#1f2328">B</text>
+<text x="27.74" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="37.4" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">μ</text>
+<text x="44" y="1.98" font-size="7.7" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="49.17" y="0" font-size="11" font-family="sans-serif" font-weight="700" fill="#1f2328">J</text>
+</g>
+<g transform="matrix(1 0 0 1 623.15 932.47)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">sin</text>
+<text x="19.8" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<text x="26.8" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">θ</text>
+<text x="35.85" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="44.89" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">cos</text>
+<text x="64.69" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<text x="71.7" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">θ</text>
+<text x="81.35" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="91.01" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+</g>
+<g transform="matrix(1 0 0 1 228.84 986.92)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">log</text>
+<text x="19.8" y="1.98" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="24.42" y="1.98" font-size="7.7" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="31.42" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+</g>
+<g transform="matrix(1 0 0 1 647.93 984.81)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">max</text>
+<text x="2.97" y="6.64" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="7.59" y="6.64" font-size="7.7" font-family="sans-serif" fill="#1f2328">∈</text>
+<text x="12.21" y="6.64" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">S</text>
+<text x="21.63" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">f</text>
+<text x="28.23" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">(</text>
+<text x="34.83" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="41.43" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">)</text>
+</g>
+<g transform="matrix(1 0 0 1 215.58 1042.28)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">a</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">≤</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">b</text>
+<text x="28.97" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">≠</text>
+<text x="38.62" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">c</text>
+<text x="48.28" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">≥</text>
+<text x="57.93" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">d</text>
+</g>
+<g transform="matrix(1 0 0 1 649.95 1042.28)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">A</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">⊆</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">B</text>
+<text x="28.36" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">∪</text>
+<text x="37.4" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">C</text>
+</g>
+<g transform="matrix(1 0 0 1 234.89 1097.42)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">p</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">⇒</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">q</text>
+</g>
+<g transform="matrix(1 0 0 1 649.34 1097.53)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">f</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">:</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">X</text>
+<text x="28.97" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">→</text>
+<text x="38.62" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">Y</text>
+</g>
+<g transform="matrix(1 0 0 1 223.47 1152.77)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">∀</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">ϵ</text>
+<text x="16.26" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">&gt;</text>
+<text x="25.91" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="35.57" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">∃</text>
+<text x="42.17" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">δ</text>
+</g>
+<g transform="matrix(1 0 0 1 665.35 1152.77)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">!</text>
+</g>
+<g transform="matrix(1 0 0 1 239.89 1207.47)">
+<path d="M3.25 -11.37c-2.6 4.31-2.6 12.93 0 17.24" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="5.65" y="-4.95" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="5.65" y="4.99" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">k</text>
+<path d="M12.68 -11.37c2.6 4.31 2.6 12.93 0 17.24" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(1 0 0 1 659.61 1208.02)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="9.04" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">±</text>
+<text x="18.09" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">σ</text>
+</g>
+<g transform="matrix(1 0 0 1 216.43 1263.95)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="13.2" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">−</text>
+<text x="17.82" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">3</text>
+<text x="24.82" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">m</text>
+<text x="31.42" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">o</text>
+<text x="38.02" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">l</text>
+<text x="46.46" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">L</text>
+<text x="53.06" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">−</text>
+<text x="57.68" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+</g>
+<g transform="matrix(1 0 0 1 648.18 1263.27)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">T</text>
+<text x="9.66" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="19.31" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">3</text>
+<text x="25.91" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="32.51" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">0</text>
+<text x="40.94" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">K</text>
+</g>
+<g transform="matrix(1 0 0 1 212.51 1319.08)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">rate</text>
+<text x="29.46" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="39.11" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">k</text>
+<text x="45.71" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">[</text>
+<text x="52.31" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">A</text>
+<text x="58.91" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">]</text>
+<text x="65.51" y="-4.95" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+</g>
+<g transform="matrix(1 0 0 1 663.76 1318.16)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">σ</text>
+<text x="7.26" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<text x="6.6" y="2.57" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="11.22" y="2.57" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">y</text>
+</g>
+<g transform="matrix(1 0 0 1 228.05 1373.48)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">f</text>
+<text x="6.6" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">′′</text>
+<text x="19.8" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">(</text>
+<text x="26.4" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="33" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">)</text>
+</g>
+<g transform="matrix(1 0 0 1 640.16 1373.76)">
+<text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">a</text>
+<text x="6.6" y="1.98" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="11.22" y="1.98" font-size="7.7" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="15.84" y="1.98" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="24.07" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">=</text>
+<text x="33.72" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">a</text>
+<text x="40.32" y="1.98" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="47.94" y="0" font-size="11" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="56.98" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">d</text>
+</g>
+<g transform="matrix(1 0 0 1 239.34 1430.11)">
+<text x="2.24" y="-9.04" font-size="5.5" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="2.24" y="-4.15" font-size="5.5" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<path d="M1.78 -8.27l4.23 0l0 0.6l-4.23 0z" fill="#1f2328"/>
+<text x="6.47" y="-6.05" font-size="7.7" font-family="sans-serif" fill="#1f2328">+</text>
+<text x="11.09" y="-6.05" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<text x="1.58" y="4.2" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
+<text x="6.2" y="4.2" font-size="7.7" font-family="sans-serif" fill="#1f2328">−</text>
+<text x="10.82" y="4.2" font-size="7.7" font-family="sans-serif" fill="#1f2328">1</text>
+<path d="M0.66 -3.05l15.71 0l0 0.6l-15.71 0z" fill="#1f2328"/>
+</g>
+<g transform="matrix(1 0 0 1 664.8 1428.45)">
+<path d="M1.23 -10.58l0 15.66l1.59 0" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="4.84" y="-4.15" font-size="7.7" font-family="sans-serif" font-style="italic" fill="#1f2328">n</text>
+<text x="4.84" y="4.2" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
+<path d="M4.18 -3.05l5.94 0l0 0.6l-5.94 0z" fill="#1f2328"/>
+<path d="M13.07 -10.58l0 15.66l-1.59 0" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="axes">
+<path d="M35.5 33.5l 0 1458.5M31.8 1480.5l 4 0M31.8 1425.5l 4 0M31.8 1370.5l 4 0M31.8 1315.5l 4 0M31.8 1259.5l 4 0M31.8 1204.5l 4 0M31.8 1149.5l 4 0M31.8 1094.5l 4 0M31.8 1038.5l 4 0M31.8 983.5l 4 0M31.8 928.5l 4 0M31.8 873.5l 4 0M31.8 817.5l 4 0M31.8 762.5l 4 0M31.8 707.5l 4 0M31.8 652.5l 4 0M31.8 597.5l 4 0M31.8 541.5l 4 0M31.8 486.5l 4 0M31.8 431.5l 4 0M31.8 376.5l 4 0M31.8 320.5l 4 0M31.8 265.5l 4 0M31.8 210.5l 4 0M31.8 155.5l 4 0M31.8 99.5l 4 0M31.8 44.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Math text</text>
+<text x="27.8" y="1484.25" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−25</text>
+<text x="27.8" y="1429" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−24</text>
+<text x="27.8" y="1373.76" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−23</text>
+<text x="27.8" y="1318.51" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−22</text>
+<text x="27.8" y="1263.27" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−21</text>
+<text x="27.8" y="1208.02" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−20</text>
+<text x="27.8" y="1152.77" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−19</text>
+<text x="27.8" y="1097.53" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−18</text>
+<text x="27.8" y="1042.28" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−17</text>
+<text x="27.8" y="987.03" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−16</text>
+<text x="27.8" y="931.79" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−15</text>
+<text x="27.8" y="876.54" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−14</text>
+<text x="27.8" y="821.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−13</text>
+<text x="27.8" y="766.05" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−12</text>
+<text x="27.8" y="710.8" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−11</text>
+<text x="27.8" y="655.56" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−10</text>
+<text x="27.8" y="600.31" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−9</text>
+<text x="27.8" y="545.07" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−8</text>
+<text x="27.8" y="489.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−7</text>
+<text x="27.8" y="434.57" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−6</text>
+<text x="27.8" y="379.33" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−5</text>
+<text x="27.8" y="324.08" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−4</text>
+<text x="27.8" y="268.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−3</text>
+<text x="27.8" y="213.59" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−2</text>
+<text x="27.8" y="158.34" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−1</text>
+<text x="27.8" y="103.1" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="27.8" y="47.85" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1</text>
+</g>
+<g id="semantics">
+</g>
+</svg>

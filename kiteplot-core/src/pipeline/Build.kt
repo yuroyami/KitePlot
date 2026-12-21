@@ -286,7 +286,20 @@ internal object Builder {
         val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null)
         val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels)
         trainSize(layers, theme)
+        checkMath(spec, diag)
         return BuiltPlot(spec, theme, layers, x, y, color, diag.build(), y2 = y2)
+    }
+
+    // An unknown command in a math label draws as text, and the diagnostics name it.
+    private fun checkMath(spec: PlotSpec, diag: DiagnosticsCollector) {
+        val labels = listOf(
+            "title" to spec.title, "subtitle" to spec.subtitle, "caption" to spec.caption,
+            "x axis title" to spec.x.title, "y axis title" to spec.y.title, "second y axis title" to spec.y2?.title,
+        ) + spec.layers.map { "name of layer '${it.name}'" to it.name }
+        for ((where, label) in labels) {
+            if (label == null || !io.github.yuroyami.kiteplot.text.math.MathText.has(label)) continue
+            for (cmd in io.github.yuroyami.kiteplot.text.math.MathText.unknownCommands(label)) diag.warn("unknown math command $cmd in the $where")
+        }
     }
 
     // Resolve.

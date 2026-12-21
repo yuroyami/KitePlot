@@ -34,7 +34,7 @@ public class PlotPipeline(
      */
     densityThreshold: Int = 200_000,
 ) {
-    private val text = CachingTextShaper(shaper)
+    private val text = CachingTextShaper(io.github.yuroyami.kiteplot.text.math.MathAwareShaper(shaper))
     private val layoutEngine = LayoutEngine(text, densityThreshold)
     private val writer = SceneWriter(layoutEngine, lodThreshold)
 
@@ -244,6 +244,9 @@ public fun PlotSpec.toScene(
 
 /** One entry of a legend: the series label, its color, and whether the view hides it. */
 public class LegendItem(public val label: String, public val color: PlotColor, public val hidden: Boolean) {
+    /** [label] as plain text for display, with math parts turned into their characters. [label] stays the key. */
+    public val text: String get() = io.github.yuroyami.kiteplot.text.math.MathText.plain(label)
+
     override fun equals(other: Any?): Boolean = other is LegendItem && other.label == label && other.color == color && other.hidden == hidden
     override fun hashCode(): Int = (label.hashCode() * 31 + color.hashCode()) * 31 + hidden.hashCode()
     override fun toString(): String = "LegendItem($label${if (hidden) ", hidden" else ""})"

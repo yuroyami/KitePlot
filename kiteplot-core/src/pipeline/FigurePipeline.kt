@@ -29,7 +29,7 @@ import kotlin.math.max
  */
 @ExperimentalKitePlotApi
 public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
-    private val text = CachingTextShaper(shaper)
+    private val text = CachingTextShaper(io.github.yuroyami.kiteplot.text.math.MathAwareShaper(shaper))
     private val layoutEngine = LayoutEngine(text)
     private val writer = SceneWriter(layoutEngine, M4.THRESHOLD)
 
@@ -130,7 +130,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }
-        return Scene(width, height, layers)
+        return Scene(width, height, io.github.yuroyami.kiteplot.text.math.MathText.expand(layers, text))
     }
 
     private fun hasLegend(spec: PlotSpec, theme: Theme, width: Float, height: Float): Boolean {

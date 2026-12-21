@@ -311,6 +311,11 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun vline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
+public final class io/github/yuroyami/kiteplot/MathLabelKt {
+	public static final fun math (Ljava/lang/String;)Ljava/lang/String;
+	public static final fun plainLabel (Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/PieLabels : java/lang/Enum {
 	public static final field Inside Lio/github/yuroyami/kiteplot/PieLabels;
 	public static final field None Lio/github/yuroyami/kiteplot/PieLabels;
@@ -1378,15 +1383,18 @@ public final class io/github/yuroyami/kiteplot/pipeline/LegendItem {
 	public final fun getColor-OfHxvy0 ()I
 	public final fun getHidden ()Z
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics {
 	public static final field Companion Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companion;
-	public fun <init> (Ljava/util/List;)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getDropped ()Ljava/util/List;
 	public final fun getDroppedCount ()I
+	public final fun getWarnings ()Ljava/util/List;
 	public final fun summary ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }

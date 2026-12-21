@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.facetWrap
+import io.github.yuroyami.kiteplot.math
+import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -35,5 +37,24 @@ class FigureComposeTest {
         assertTrue(colored > 50, "only $colored colored pixels")
         val text = node.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
         assertTrue("Rain" in text && "North" in text && "South" in text, "description: $text")
+    }
+
+    @Test
+    fun aMathTitleDrawsAndReadsAsPlainText() = runComposeUiTest {
+        val spec = plot {
+            title = math("E = mc^2")
+            point(listOf(1.0 to 1.0, 2.0 to 4.0), x = { it.first }, y = { it.second })
+        }
+        setContent { Plot(spec, Modifier.size(300.dp, 200.dp).testTag("plot"), dark = false, animate = false) }
+        val root = onNodeWithTag("plot", useUnmergedTree = true).fetchSemanticsNode()
+        val texts = buildList {
+            fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                n.config.getOrNull(SemanticsProperties.ContentDescription)?.let { addAll(it) }
+                n.children.forEach(::walk)
+            }
+            walk(root)
+        }
+        assertTrue(texts.any { "E=mc^2" in it }, "descriptions: $texts")
+        assertTrue(texts.none { '\uE000' in it }, "no math marker reaches a reader")
     }
 }

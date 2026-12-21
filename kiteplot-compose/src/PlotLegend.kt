@@ -46,7 +46,7 @@ public fun PlotLegend(state: PlotState, modifier: Modifier = Modifier, vertical:
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(12.dp).background(item.color.toColor().copy(alpha = alpha), RoundedCornerShape(3.dp)))
-                BasicText(item.label, Modifier.padding(start = 6.dp), style = TextStyle(color = ink.copy(alpha = alpha), fontSize = 13.sp))
+                BasicText(item.text, Modifier.padding(start = 6.dp), style = TextStyle(color = ink.copy(alpha = alpha), fontSize = 13.sp))
             }
         }
     }

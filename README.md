@@ -43,6 +43,9 @@ heights, and insets. `facetGrid` makes one panel per pair of two levels. In Comp
 
 `secondaryY { ... }` draws its layers against a second y scale, with its axis on the right.
 
+`math("...")` marks part of any label as TeX math, for example `"Speed (" + math("m\\,s^{-1}") + ")"`. It covers
+scripts, fractions, radicals, growing delimiters, Greek letters, symbols, large operators, accents and math fonts.
+
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules

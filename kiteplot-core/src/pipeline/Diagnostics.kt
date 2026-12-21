@@ -29,7 +29,11 @@ public class DroppedValues(public val layer: String, public val channel: String,
  * What the pipeline did not draw, and why. A plot never drops a value without a report: a callback receives the
  * diagnostics, and the accessibility summary mentions them.
  */
-public class PlotDiagnostics(public val dropped: List<DroppedValues>) {
+public class PlotDiagnostics(
+    public val dropped: List<DroppedValues>,
+    /** Problems that drew nothing wrong in the data, such as an unknown command in a math label. */
+    public val warnings: List<String> = emptyList(),
+) {
     /** The number of values that were not drawn. */
     public val droppedCount: Int get() = dropped.sumOf { it.count }
 
@@ -52,6 +56,11 @@ public class PlotDiagnostics(public val dropped: List<DroppedValues>) {
 
 internal class DiagnosticsCollector {
     private val counts = LinkedHashMap<Triple<String, String, DropReason>, Int>()
+    private val warnings = ArrayList<String>()
+
+    fun warn(text: String) {
+        if (text !in warnings) warnings += text
+    }
 
     fun add(layer: String, channel: String, reason: DropReason, count: Int = 1) {
         if (count <= 0) return
@@ -60,6 +69,6 @@ internal class DiagnosticsCollector {
     }
 
     fun build(): PlotDiagnostics =
-        if (counts.isEmpty()) PlotDiagnostics.None
-        else PlotDiagnostics(counts.map { (k, n) -> DroppedValues(k.first, k.second, k.third, n) })
+        if (counts.isEmpty() && warnings.isEmpty()) PlotDiagnostics.None
+        else PlotDiagnostics(counts.map { (k, n) -> DroppedValues(k.first, k.second, k.third, n) }, warnings.toList())
 }

@@ -120,7 +120,7 @@ private val TOP_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.
 private val BOTTOM_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Bottom)
 
 /** Measures text, places panels, axes and the legend. Margins grow in at most three passes. */
-internal class LayoutEngine(private val shaper: TextShaper, private val densityThreshold: Int = DENSITY_THRESHOLD) {
+internal class LayoutEngine(internal val shaper: TextShaper, private val densityThreshold: Int = DENSITY_THRESHOLD) {
     /**
      * [minInsets] holds the smallest left, top, right and bottom margins around the panel. A figure passes the
      * widest margins of a row or a column, so the plot areas of its panels line up.
@@ -415,7 +415,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         layers += Layer("text", texts(plot, lay))
         if (lay.legendBox != null) layers += Layer("legend", legend(plot, lay, anchors))
         layers += Layer("semantics", anchors)
-        return Scene(lay.width, lay.height, layers)
+        // Math labels become glyph runs and paths only here, after the layout measured them whole.
+        return Scene(lay.width, lay.height, io.github.yuroyami.kiteplot.text.math.MathText.expand(layers, layout.shaper))
     }
 
     // Guides.

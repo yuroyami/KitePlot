@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.text.math.MathText.plain
 import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.format.NumberFormat
@@ -19,14 +20,14 @@ internal object Summary {
         // A live plot changes on each frame, so its summary names the series and not the values.
         val live = plot.layers.filter { it.spec.stream != null }
         if (live.isNotEmpty()) {
-            val names = live.joinToString(", ") { it.spec.name }
-            return "Live line plot" + (plot.spec.title?.let { ": $it." } ?: ".") + " ${live.size} series: $names."
+            val names = live.joinToString(", ") { plain(it.spec.name) }
+            return "Live line plot" + (plot.spec.title?.let { ": ${plain(it)}." } ?: ".") + " ${live.size} series: $names."
         }
         val parts = ArrayList<String>()
         val series = plot.layers.filter { it.spec.mark != MarkKind.HRule && it.spec.mark != MarkKind.VRule }
         val kinds = series.map { if (it.spec.raster?.image != null) "image" else kindName(it.spec.mark) }.distinct()
         val head = (if (kinds.size == 1) kinds[0].replaceFirstChar { it.uppercase() } else "Plot") + " plot"
-        parts += head + (plot.spec.title?.let { ": $it." } ?: ".")
+        parts += head + (plot.spec.title?.let { ": ${plain(it)}." } ?: ".")
         val count = series.sumOf { l -> l.colorKeys?.categories?.filterNotNull()?.distinct()?.size?.takeIf { it > 1 } ?: 1 }
         parts += if (count == 1) "1 series." else "$count series."
         axisRange("x", plot, plot.x, series, isX = true)?.let { parts += it }
@@ -58,7 +59,7 @@ internal object Summary {
 
     // A listener hears the range of the data, not the padded range of the axis.
     private fun axisRange(name: String, plot: BuiltPlot, scale: PositionScale, series: List<BuiltLayer>, isX: Boolean): String? {
-        val title = (if (isX) plot.spec.x.title else plot.spec.y.title)?.let { "$name ($it)" } ?: name
+        val title = (if (isX) plot.spec.x.title else plot.spec.y.title)?.let { "$name (${plain(it)})" } ?: name
         return when (scale) {
             is PositionScale.Continuous -> {
                 val values = series.flatMap { l -> (if (isX) l.x else l.y)?.numbers?.take(l.n).orEmpty() }.filter { it.isFinite() }
@@ -90,7 +91,7 @@ internal object Summary {
         parts += "lowest ${number.format(own[low])} at ${valueText(layer.x, plot.x, low)}"
         parts += "highest ${number.format(own[high])} at ${valueText(layer.x, plot.x, high)}"
         if (layer.spec.mark == MarkKind.Line || layer.spec.mark == MarkKind.Area) parts += "last ${number.format(own[last])}"
-        return "${layer.spec.name.replaceFirstChar { it.uppercase() }}: ${parts.joinToString(", ")}."
+        return "${plain(layer.spec.name).replaceFirstChar { it.uppercase() }}: ${parts.joinToString(", ")}."
     }
 
     // Rising or falling when the correlation with x is at least 0.5. Otherwise flat when the values stay within
