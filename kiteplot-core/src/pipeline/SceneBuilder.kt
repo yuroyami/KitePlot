@@ -861,7 +861,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun ranges(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         if (lay.coords is Polar) return emptyList()
         val width = layer.spec.lineWidth ?: plot.theme.lineWidth
-        val cap = 5f
+        val cap = layer.spec.capWidth
         val lines = ArrayList<Float>(); val starts = ArrayList<Int>()
         val dots = ArrayList<Float>(); val colors = ArrayList<Int>()
         val buf = FloatArray(4)
@@ -875,7 +875,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 lay.coords.forward(uu, plot.y.positionOf(hi), lay.panel, buf, 2)
                 starts += lines.size / 2
                 lines += buf[0]; lines += buf[1]; lines += buf[2]; lines += buf[3]
-                for (e in intArrayOf(0, 2)) {
+                if (cap > 0f) for (e in intArrayOf(0, 2)) {
                     starts += lines.size / 2
                     lines += buf[e] - cap; lines += buf[e + 1]; lines += buf[e] + cap; lines += buf[e + 1]
                 }

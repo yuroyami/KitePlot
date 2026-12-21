@@ -14,6 +14,13 @@ import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.funnel
+import io.github.yuroyami.kiteplot.waterfall
+import io.github.yuroyami.kiteplot.strip
+import io.github.yuroyami.kiteplot.bump
+import io.github.yuroyami.kiteplot.slope
+import io.github.yuroyami.kiteplot.dumbbell
+import io.github.yuroyami.kiteplot.lollipop
 import io.github.yuroyami.kiteplot.density2d
 import io.github.yuroyami.kiteplot.link
 import io.github.yuroyami.kiteplot.trail
@@ -162,6 +169,20 @@ class GalleryTest {
             density2d(clusters, x = { it.first }, y = { it.second }, filled = true)
             point(clusters, x = { it.first }, y = { it.second }) { size(2f) }
         })
+        val recipeRnd = Random(31)
+        val scores = listOf("Ada" to 7.5, "Bo" to 4.2, "Cy" to 9.1, "Di" to 6.0, "Ed" to 3.3, "Flo" to 8.4)
+        save("lollipop", plot { lollipop(scores, x = { it.first }, y = { it.second }) })
+        val life = listOf(Triple("Chile", 77.1, 80.7), Triple("Ghana", 58.9, 64.1), Triple("India", 63.4, 70.8), Triple("Japan", 81.1, 84.5), Triple("Peru", 71.6, 76.7))
+        save("dumbbell", plot { dumbbell(life, x = { it.first }, from = { it.second }, to = { it.third }, fromLabel = "2000", toLabel = "2020"); flip() })
+        val shares = listOf("North" to (32.0 to 41.0), "South" to (28.0 to 22.0), "East" to (25.0 to 27.0), "West" to (15.0 to 10.0))
+            .flatMap { (r, v) -> listOf(Triple("2015", v.first, r), Triple("2025", v.second, r)) }
+        save("slope", plot { slope(shares, x = { it.first }, y = { it.second }, series = { it.third }) })
+        val teams = listOf("Ash", "Birch", "Cedar", "Elm")
+        val order = listOf(listOf(0, 1, 2, 3), listOf(1, 0, 2, 3), listOf(1, 2, 0, 3), listOf(3, 2, 0, 1), listOf(3, 0, 2, 1))
+        save("bump", plot { bump(order.flatMapIndexed { week, o -> o.mapIndexed { rank, t -> Triple(week + 1, rank + 1, teams[t]) } }, x = { it.first }, rank = { it.second }, series = { it.third }) })
+        save("strip", plot { strip(List(120) { val g = it % 3; listOf("A", "B", "C")[g] to 5 + g * 1.5 + recipeRnd.nextDouble(-2.0, 2.0) }, x = { it.first }, y = { it.second }) })
+        save("waterfall", plot { waterfall(listOf("Revenue" to 420.0, "Cost of sales" to -180.0, "Wages" to -95.0, "Grants" to 30.0, "Tax" to -40.0), x = { it.first }, delta = { it.second }, total = "Profit") })
+        save("funnel", plot { funnel(listOf("Visit" to 1000.0, "Sign up" to 420.0, "Trial" to 260.0, "Paid" to 90.0), stage = { it.first }, value = { it.second }) })
         save("vector", plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.12) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
         save("contourf", plot {

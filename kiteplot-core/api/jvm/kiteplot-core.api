@@ -35,6 +35,7 @@ public final class io/github/yuroyami/kiteplot/AxisSpec {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getTitle ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun reversed ()Lio/github/yuroyami/kiteplot/AxisSpec;
 }
 
 public final class io/github/yuroyami/kiteplot/BinOutput : java/lang/Enum {
@@ -116,6 +117,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun dodge (F)V
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 	public final fun getArrow ()Z
+	public final fun getCapWidth ()F
 	public final fun getLineWidth ()Ljava/lang/Float;
 	public final fun getLink ()Lio/github/yuroyami/kiteplot/LinkShape;
 	public final fun getName ()Ljava/lang/String;
@@ -128,6 +130,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun label (Lkotlin/jvm/functions/Function1;)V
 	public final fun lineWidth (F)V
 	public final fun setArrow (Z)V
+	public final fun setCapWidth (F)V
 	public final fun setLineWidth (Ljava/lang/Float;)V
 	public final fun setLink (Lio/github/yuroyami/kiteplot/LinkShape;)V
 	public final fun setName (Ljava/lang/String;)V
@@ -263,6 +266,8 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public final fun getSubtitle ()Ljava/lang/String;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getTitle ()Ljava/lang/String;
+	public final fun getXAxisForRecipe ()Lkotlin/jvm/functions/Function1;
+	public final fun getYAxisForRecipe ()Lkotlin/jvm/functions/Function1;
 	public final fun setCaption (Ljava/lang/String;)V
 	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
 	public final fun setDescription (Ljava/lang/String;)V
@@ -270,6 +275,8 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public final fun setSubtitle (Ljava/lang/String;)V
 	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
 	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setXAxisForRecipe (Lkotlin/jvm/functions/Function1;)V
+	public final fun setYAxisForRecipe (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class io/github/yuroyami/kiteplot/PlotSpec {
@@ -306,6 +313,20 @@ public final class io/github/yuroyami/kiteplot/PolarScope : io/github/yuroyami/k
 	public final fun setClockwise (Z)V
 	public final fun setInnerRadius (D)V
 	public final fun setStartAngle (D)V
+}
+
+public final class io/github/yuroyami/kiteplot/RecipesKt {
+	public static final fun dumbbell (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun dumbbell$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public static final fun funnel (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun funnel$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun lollipop (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun lollipop$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun slope (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static final fun strip (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun strip$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun waterfall-VmLE4YU (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;III)V
+	public static synthetic fun waterfall-VmLE4YU$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;IIIILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/ScaleKind : java/lang/Enum {
@@ -523,6 +544,14 @@ public final class io/github/yuroyami/kiteplot/ValueGrid {
 
 public final class io/github/yuroyami/kiteplot/ValueGrid$Companion {
 	public final fun of (IILkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/ValueGrid;
+}
+
+public final class io/github/yuroyami/kiteplot/WaterfallStep {
+	public fun <init> (Ljava/lang/String;DDI)V
+	public final fun getEnd ()D
+	public final fun getKind ()I
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getStart ()D
 }
 
 public final class io/github/yuroyami/kiteplot/color/ColorScale {

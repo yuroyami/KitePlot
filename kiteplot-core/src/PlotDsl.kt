@@ -81,12 +81,22 @@ public abstract class PlotScope internal constructor() {
             name, mark, layerData, channels, stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
-            ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link,
+            ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
         )
     }
 
-    internal fun build(): PlotSpec =
-        PlotSpec(title, subtitle, caption, theme, layers.toList(), xAxis, yAxis, legend, coord(), colormap, description)
+    // A recipe can change one thing of an axis, such as its direction. The change applies on top of the user's
+    // own axis settings, so a later xAxis or yAxis call does not lose it.
+    @PublishedApi
+    internal var xAxisForRecipe: (AxisSpec) -> AxisSpec = { it }
+
+    @PublishedApi
+    internal var yAxisForRecipe: (AxisSpec) -> AxisSpec = { it }
+
+    internal fun build(): PlotSpec = PlotSpec(
+        title, subtitle, caption, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
+        legend, coord(), colormap, description,
+    )
 }
 
 /** The scope of [plot]. Marks for cartesian coordinates are extension functions on it. */
@@ -288,6 +298,9 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
 
     @PublishedApi
     internal var link: LinkShape? = null
+
+    @PublishedApi
+    internal var capWidth: Float = 5f
 
     /** The upper edge of an error bar, per row. */
     public inline fun <reified K> yMax(noinline read: (T) -> K) {

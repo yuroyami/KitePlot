@@ -285,6 +285,8 @@ public class LayerSpec internal constructor(
     internal val ohlc: Boolean = false,
     /** For a segment: the curve of a link, or null for a straight line. */
     internal val link: LinkShape? = null,
+    /** For an error bar: the half width of the caps in scene units. Zero draws no caps. */
+    internal val capWidth: Float = 5f,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -292,7 +294,7 @@ public class LayerSpec internal constructor(
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
-        other.link == link
+        other.link == link && other.capWidth == capWidth
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
@@ -336,6 +338,10 @@ public class AxisSpec internal constructor(
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
+
+    @PublishedApi
+    internal fun reversed(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed = true, visible)
+    internal fun hidden(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible = false)
 
     internal companion object {
         val Default = AxisSpec(null, null, null, null, null, reversed = false, visible = true)
