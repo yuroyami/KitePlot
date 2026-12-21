@@ -426,6 +426,7 @@ internal object Builder {
             is StatSpec.Contour -> contour(layer, stat)
             is StatSpec.Bin2D -> bin2d(layer, stat)
             is StatSpec.TopN -> topN(layer, stat)
+            is StatSpec.Qq -> qq(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -511,6 +512,36 @@ internal object Builder {
         layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
         layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
         if (stat.level != null) { layer.yMin = lo.toDoubleArray(); layer.yMax = hi.toDoubleArray() }
+        layer.groups = ids.toIntArray()
+        if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // The points of each group, or two points of its quartile line at the smallest and largest normal quantile.
+    private fun qq(layer: BuiltLayer, stat: StatSpec.Qq) {
+        val values = layer.y?.numbers ?: return
+        val cats = layer.colorKeys?.categories
+        val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
+        val ids = ArrayList<Int>(); val keys = ArrayList<String?>()
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g && values[it].isFinite() }
+            val n = rows.size
+            if (n < 2) continue
+            val sorted = DoubleArray(n) { values[rows[it]] }.also { it.sort() }
+            val a = if (n <= 10) 3.0 / 8 else 0.5
+            val theory = DoubleArray(n) { io.github.yuroyami.kiteplot.stat.Normal.quantile((it + 1 - a) / (n + 1 - 2 * a)) }
+            if (stat.line) {
+                val y1 = io.github.yuroyami.kiteplot.stat.Distribution.quantileOfSorted(sorted, 0.25)
+                val y2 = io.github.yuroyami.kiteplot.stat.Distribution.quantileOfSorted(sorted, 0.75)
+                val slope = (y2 - y1) / (io.github.yuroyami.kiteplot.stat.Normal.quantile(0.75) - io.github.yuroyami.kiteplot.stat.Normal.quantile(0.25))
+                val icept = y1 - slope * io.github.yuroyami.kiteplot.stat.Normal.quantile(0.25)
+                for (t in doubleArrayOf(theory.first(), theory.last())) { xs += t; ys += icept + slope * t; ids += g; keys += cats?.get(rows[0]) }
+            } else {
+                for (k in 0 until n) { xs += theory[k]; ys += sorted[k]; ids += g; keys += cats?.get(rows[0]) }
+            }
+        }
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
     }
@@ -834,8 +865,18 @@ internal object Builder {
         val offset = (channel as? ColorChannel.Keyed)?.levels?.size ?: 0
         var series = 0
         // A plot with one palette series and no color scale uses the accent of the theme.
-        val single = offset == 0 && layers.count { it.spec.channels[Aes.Color] == null } == 1
-        for (layer in layers) {
+        // A Q-Q line with no color of its own takes the colors of the points before it.
+        fun follows(l: BuiltLayer) = (l.spec.stat as? StatSpec.Qq)?.line == true && l.spec.channels[Aes.Color] == null
+        val single = offset == 0 && layers.count { it.spec.channels[Aes.Color] == null && !follows(it) } == 1
+        for ((li, layer) in layers.withIndex()) {
+            if (follows(layer) && li > 0) {
+                val lead = layers[li - 1]
+                layer.seriesColor = lead.seriesColor
+                val byKey = HashMap<String?, Int>()
+                lead.colorKeys?.categories?.let { c -> for (i in 0 until lead.n) if (c[i] !in byKey) byKey[c[i]] = lead.colors[i] }
+                layer.colors = IntArray(layer.n) { i -> byKey[layer.colorKeys?.categories?.get(i)] ?: lead.seriesColor.argb }
+                continue
+            }
             val ch = layer.spec.channels[Aes.Color]
             val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: 1f
             val default = theme.accent?.takeIf { single } ?: theme.palette[offset + series]

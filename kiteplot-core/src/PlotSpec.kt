@@ -174,6 +174,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = max * 31 + other.hashCode()
     }
 
+    /** Normal quantiles against the sorted y values per group, or the line through their quartiles when [line]. */
+    class Qq(val line: Boolean) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Qq && other.line == line
+        override fun hashCode(): Int = line.hashCode()
+    }
+
     /** The share of rows at or below each x value, per group. */
     object Ecdf : StatSpec()
 

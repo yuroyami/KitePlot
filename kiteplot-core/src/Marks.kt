@@ -116,6 +116,18 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.bin
     addLayer(MarkKind.Tile, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, bin2dStat(bins, binsY))
 }
 
+/**
+ * A normal Q-Q plot: the sorted values of y against the quantiles of a standard normal distribution. Values
+ * from a normal distribution fall on a straight line. With [line], a reference line runs through the first and
+ * third quartiles, as R `qqline` draws it. The plotting positions follow R `ppoints`.
+ */
+public inline fun <T, reified Y : Number> CartesianScope.qq(
+    data: List<T>, noinline y: (T) -> Y, line: Boolean = true, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Point, data, null, null, rowChannel(y, ScaleKind.Continuous), style, qqStat(false))
+    if (line) addLayer(MarkKind.Line, data, null, null, rowChannel(y, ScaleKind.Continuous), { style(); showInLegend = false }, qqStat(true))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -313,6 +325,9 @@ internal fun bin2dStat(binsX: Int, binsY: Int): StatSpec {
     require(binsX >= 1 && binsY >= 1) { "bins must be 1 or more, got $binsX × $binsY" }
     return StatSpec.Bin2D(binsX, binsY)
 }
+
+@PublishedApi
+internal fun qqStat(line: Boolean): StatSpec = StatSpec.Qq(line)
 
 @PublishedApi
 internal fun ecdfStat(): StatSpec = StatSpec.Ecdf

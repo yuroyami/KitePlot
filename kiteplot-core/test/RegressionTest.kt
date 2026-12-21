@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
 import io.github.yuroyami.kiteplot.stat.LinearFit
+import io.github.yuroyami.kiteplot.stat.Normal
 import io.github.yuroyami.kiteplot.stat.StudentT
 import kotlin.math.abs
 import kotlin.test.Test
@@ -60,5 +61,30 @@ class RegressionTest {
         assertTrue("band" in hit.text, hit.text)
         val bare = PlotPipeline().scene(plot { smooth(rows, x = { it.x }, y = { it.y }, level = null) }, 400f, 300f)
         assertEquals(0, bare.layers.first { it.id == "marks" }.items.filterIsInstance<PathItem>().size)
+    }
+
+    @Test
+    fun theNormalQuantileMatchesPython() {
+        val ref = listOf(
+            1e-10 to -6.361340902404057, 0.001 to -3.090232306167813, 0.025 to -1.9599639845400538, 0.3 to -0.5244005127080408,
+            0.8 to 0.8416212335729144, 0.975 to 1.9599639845400534, 0.999999 to 4.753424308817086,
+        )
+        for ((p, z) in ref) close(z, Normal.quantile(p))
+        assertEquals(0.0, Normal.quantile(0.5))
+    }
+
+    @Test
+    fun aQqPlotUsesPpointsAndTheQuartileLine() {
+        val data = listOf(2.1, 3.7, 1.2, 9.8, 4.4, 4.9, 5.0, 3.3, 6.1, 2.8, 15.2, 4.0, 3.9, 5.5, 0.4)
+        val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(plot { qq(data, y = { it }) }, io.github.yuroyami.kiteplot.theme.Theme.KiteLight)
+        val (points, line) = built.layers
+        val tx = points.x!!.numbers!!
+        close(-1.8339146358159142, tx[0]); close(-1.2815515655446006, tx[1]); close(-0.9674215661017012, tx[2])
+        assertEquals(data.sorted(), points.y!!.numbers!!.toList())
+        val lx = line.x!!.numbers!!; val ly = line.y!!.numbers!!
+        val slope = (ly[1] - ly[0]) / (lx[1] - lx[0])
+        close(1.6308624403561622, slope)
+        close(4.15, ly[0] - slope * lx[0])
+        assertEquals(false, line.spec.showInLegend)
     }
 }
