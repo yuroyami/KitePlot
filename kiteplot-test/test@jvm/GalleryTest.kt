@@ -14,6 +14,12 @@ import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.calendarHeatmap
+import io.github.yuroyami.kiteplot.errorEllipse
+import io.github.yuroyami.kiteplot.implicit
+import io.github.yuroyami.kiteplot.parametric
+import io.github.yuroyami.kiteplot.slopeField
+import io.github.yuroyami.kiteplot.gantt
 import io.github.yuroyami.kiteplot.funnel
 import io.github.yuroyami.kiteplot.waterfall
 import io.github.yuroyami.kiteplot.strip
@@ -183,6 +189,31 @@ class GalleryTest {
         save("strip", plot { strip(List(120) { val g = it % 3; listOf("A", "B", "C")[g] to 5 + g * 1.5 + recipeRnd.nextDouble(-2.0, 2.0) }, x = { it.first }, y = { it.second }) })
         save("waterfall", plot { waterfall(listOf("Revenue" to 420.0, "Cost of sales" to -180.0, "Wages" to -95.0, "Grants" to 30.0, "Tax" to -40.0), x = { it.first }, delta = { it.second }, total = "Profit") })
         save("funnel", plot { funnel(listOf("Visit" to 1000.0, "Sign up" to 420.0, "Trial" to 260.0, "Paid" to 90.0), stage = { it.first }, value = { it.second }) })
+        val d0 = kotlinx.datetime.LocalDate(2026, 3, 2)
+        fun day(n: Int) = d0.plus(n, kotlinx.datetime.DateTimeUnit.DAY)
+        val plan = listOf(Triple("Research", 0, 9), Triple("Design", 7, 18), Triple("Build", 14, 40), Triple("Test", 30, 45), Triple("Launch", 44, 48))
+        save("gantt", plot { gantt(plan, task = { it.first }, start = { day(it.second) }, end = { day(it.third) }) })
+        save("slope-field", plot {
+            slopeField(x = -3.0..3.0, y = -3.0..3.0, count = 18) { x, y -> x - y }
+            function(-3.0, 3.0) { x -> x - 1 + 2 * kotlin.math.exp(-x - 3) }
+        })
+        save("parametric", plot {
+            parametric(0.0, 2 * kotlin.math.PI, points = 600, x = { kotlin.math.sin(3 * it) }, y = { kotlin.math.sin(4 * it) })
+            equalAspect()
+        })
+        save("implicit", plot {
+            implicit(x = -2.0..2.0, y = -2.0..2.0) { x, y -> (x * x + y * y - 1).let { it * it * it } - x * x * y * y * y }
+            equalAspect()
+        })
+        val ellRnd = Random(41)
+        val iris = List(150) { val g = it % 3; val t = ellRnd.nextDouble(-1.0, 1.0); val u = ellRnd.nextDouble(-1.0, 1.0)
+            Triple(listOf("setosa", "versicolor", "virginica")[g], 5.0 + g * 0.9 + t * 0.6, 3.4 - g * 0.3 + (t * 0.5 + u * 0.4) * (0.5 + g * 0.2)) }
+        save("error-ellipse", plot {
+            errorEllipse(iris, x = { it.second }, y = { it.third }, group = { it.first })
+            point(iris, x = { it.second }, y = { it.third }) { colorBy { it.first }; size(3f) }
+        })
+        val calRnd = Random(5)
+        save("calendar", plot { calendarHeatmap(List(182) { day(it) to (calRnd.nextDouble() * 8 + if (day(it).dayOfWeek.ordinal >= 5) 0.0 else 4.0) }, date = { it.first }, value = { it.second }) })
         save("vector", plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.12) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
         save("contourf", plot {

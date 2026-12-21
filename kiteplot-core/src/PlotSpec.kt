@@ -132,6 +132,9 @@ internal sealed class PositionSpec {
 internal sealed class StatSpec {
     object Identity : StatSpec()
 
+    /** The rows as they are, drawn in row order instead of x order, as for a parametric curve. */
+    object InOrder : StatSpec()
+
     /** Bins x into a histogram. [bins] null picks the count by the Freedman-Diaconis rule. */
     class Bin(val bins: Int?, val binWidth: Double?, val output: BinOutput, val cumulative: Boolean) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Bin && other.bins == bins && other.binWidth == binWidth &&

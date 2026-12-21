@@ -160,6 +160,12 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
 }
 
 /** A trained position scale. */
+// Numbers for a bound channel such as yMin. A time becomes epoch milliseconds, which a time scale reads with
+// positionOf, and a missing time becomes NaN.
+internal fun Resolved.plainNumbers(): DoubleArray? = numbers ?: epochMillis?.let { e ->
+    DoubleArray(e.size) { if (e[it] == Long.MIN_VALUE) Double.NaN else e[it].toDouble() }
+}
+
 internal sealed class PositionScale {
     abstract val kind: ScaleKind
     abstract val reversed: Boolean
@@ -279,12 +285,12 @@ internal object Builder {
         layer.n = n
         spec.channels[Aes.X]?.let { layer.x = resolveChannel(it, spec, n, "x", diag) }
         spec.channels[Aes.Y]?.let { layer.y = resolveChannel(it, spec, n, "y", diag) }
-        spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).numbers }
-        spec.channels[Aes.YMax]?.let { ch -> layer.yMax = resolveChannel(ch, spec, n, "yMax", diag).numbers }
-        spec.channels[Aes.Open]?.let { ch -> layer.opens = resolveChannel(ch, spec, n, "open", diag).numbers }
+        spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).plainNumbers() }
+        spec.channels[Aes.YMax]?.let { ch -> layer.yMax = resolveChannel(ch, spec, n, "yMax", diag).plainNumbers() }
+        spec.channels[Aes.Open]?.let { ch -> layer.opens = resolveChannel(ch, spec, n, "open", diag).plainNumbers() }
         if (spec.mark == MarkKind.Polygon || spec.mark == MarkKind.Trail) layer.path = true
-        spec.channels[Aes.XEnd]?.let { ch -> layer.toX = resolveChannel(ch, spec, n, "xEnd", diag).numbers?.also { layer.extentX = it } }
-        spec.channels[Aes.YEnd]?.let { ch -> layer.toY = resolveChannel(ch, spec, n, "yEnd", diag).numbers?.also { layer.extentY = it } }
+        spec.channels[Aes.XEnd]?.let { ch -> layer.toX = resolveChannel(ch, spec, n, "xEnd", diag).plainNumbers()?.also { layer.extentX = it } }
+        spec.channels[Aes.YEnd]?.let { ch -> layer.toY = resolveChannel(ch, spec, n, "yEnd", diag).plainNumbers()?.also { layer.extentY = it } }
         // Candles at the ends need half a step of room so their bodies stay whole.
         if (spec.mark == MarkKind.Candle) layer.x?.numbers?.let { v ->
             val sorted = v.filter { it.isFinite() }.distinct().sorted()
@@ -452,6 +458,7 @@ internal object Builder {
             StatSpec.Ecdf -> ecdf(layer)
             is StatSpec.Contour -> contour(layer, stat)
             is StatSpec.Density2d -> density2d(layer, stat)
+            StatSpec.InOrder -> layer.path = true
             is StatSpec.Bin2D -> bin2d(layer, stat)
             is StatSpec.TopN -> topN(layer, stat)
             is StatSpec.Qq -> qq(layer, stat)
@@ -865,7 +872,8 @@ internal object Builder {
         layer.yMin = null
         layer.groups = ids.toIntArray()
         layer.groupCount = levels.size
-        layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = keys.toDoubleArray())
+        // One level is a plain line in the series color: a colorbar for one value says nothing.
+        layer.colorKeys = if (levels.size > 1) Resolved(ScaleKind.Continuous, numbers = keys.toDoubleArray()) else null
     }
 
     // Each group starts at (smallest value, 0) and steps up by 1/n at each value.
@@ -1005,7 +1013,12 @@ internal object Builder {
             ScaleKind.Time -> {
                 var lo = Long.MAX_VALUE
                 var hi = Long.MIN_VALUE
-                for ((_, r) in parts) for (v in r.epochMillis!!) if (v != Long.MIN_VALUE) { lo = minOf(lo, v); hi = maxOf(hi, v) }
+                for ((layer, r) in parts) {
+                    for (v in r.epochMillis!!) if (v != Long.MIN_VALUE) { lo = minOf(lo, v); hi = maxOf(hi, v) }
+                    // Bounds such as the start of a Gantt bar also widen the time domain.
+                    val bounds = if (isX) listOf(layer.xStart, layer.xEnd, layer.extentX) else listOf(layer.yMin, layer.yMax, layer.extentY)
+                    for (arr in bounds) arr?.forEach { if (it.isFinite()) { lo = minOf(lo, it.toLong()); hi = maxOf(hi, it.toLong()) } }
+                }
                 axis.min?.let { lo = it.toLong() }
                 axis.max?.let { hi = it.toLong() }
                 if (lo > hi) { lo = 0; hi = 86_400_000L }
@@ -1162,14 +1175,14 @@ internal object Builder {
         return out
     }
 
-    // A tile on a continuous axis spans half the smallest gap between its values on each side.
+    // A tile on a continuous or time axis spans half the smallest gap between its values on each side.
     private fun tileEdges(layer: BuiltLayer) {
-        layer.x?.numbers?.let { v ->
+        layer.x?.plainNumbers()?.let { v ->
             val half = smallestGap(v) / 2
             layer.xStart = DoubleArray(layer.n) { v[it] - half }
             layer.xEnd = DoubleArray(layer.n) { v[it] + half }
         }
-        layer.y?.numbers?.let { v ->
+        layer.y?.plainNumbers()?.let { v ->
             val half = smallestGap(v) / 2
             layer.yMin = DoubleArray(layer.n) { v[it] - half }
             layer.yMax = DoubleArray(layer.n) { v[it] + half }
