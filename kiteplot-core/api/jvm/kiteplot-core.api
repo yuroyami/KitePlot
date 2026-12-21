@@ -1642,6 +1642,8 @@ public final class io/github/yuroyami/kiteplot/theme/ThemeValidator {
 	public final fun inkOn-rCx0hA8 (I)I
 	public final fun validate (Lio/github/yuroyami/kiteplot/theme/Theme;I)Lio/github/yuroyami/kiteplot/theme/ThemeReport;
 	public static synthetic fun validate$default (Lio/github/yuroyami/kiteplot/theme/ThemeValidator;Lio/github/yuroyami/kiteplot/theme/Theme;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/ThemeReport;
+	public final fun withContrast--cjsxvA (Lio/github/yuroyami/kiteplot/color/Palette;ID)Lio/github/yuroyami/kiteplot/color/Palette;
+	public static synthetic fun withContrast--cjsxvA$default (Lio/github/yuroyami/kiteplot/theme/ThemeValidator;Lio/github/yuroyami/kiteplot/color/Palette;IDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/color/Palette;
 }
 
 public final class io/github/yuroyami/kiteplot/theme/Typography {

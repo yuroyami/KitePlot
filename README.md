@@ -34,6 +34,7 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
 | `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |
 | `kiteplot-compose` | The `Plot` composable: drawing, zoom, pan, tooltips, legend toggles, keyboard input, animation and a screen reader summary. | 7: JVM, Android, iOS, macOS, JS, wasmJs |
+| `kiteplot-compose-material3` | `MaterialPlotTheme`: plots take the colors of the Material3 color scheme. | the same 7 |
 
 ## Build
 

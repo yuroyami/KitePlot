@@ -1,0 +1,6 @@
+public final class io/github/yuroyami/kiteplot/compose/material3/MaterialPlotThemeKt {
+	public static final fun MaterialPlotTheme (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun toPlotTheme (Landroidx/compose/material3/ColorScheme;Lio/github/yuroyami/kiteplot/theme/Theme;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public static synthetic fun toPlotTheme$default (Landroidx/compose/material3/ColorScheme;Lio/github/yuroyami/kiteplot/theme/Theme;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
+}
+

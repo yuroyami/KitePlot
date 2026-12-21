@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -248,11 +249,15 @@ private fun TooltipBox(anchor: Offset, content: @Composable () -> Unit) {
 /** The default tooltip: the text of each mark, one per line. */
 @Composable
 public fun PlotTooltip(hits: List<PlotHit>, dark: Boolean = isSystemInDarkTheme()) {
-    val background = if (dark) Color(0xF0262626) else Color(0xF0FFFFFF)
-    val text = if (dark) Color(0xFFEDEDED) else Color(0xFF1A1A1A)
+    // The theme of LocalPlotTheme wins, so the tooltip matches the plot. A border sets it apart from the panel.
+    val theme = LocalPlotTheme.current
+    val background = theme?.background?.toColor()?.copy(alpha = 0.94f) ?: if (dark) Color(0xF0262626) else Color(0xF0FFFFFF)
+    val text = theme?.typography?.tooltip?.color?.toColor() ?: if (dark) Color(0xFFEDEDED) else Color(0xFF1A1A1A)
+    val edge = theme?.gridMajor?.color?.toColor() ?: if (dark) Color(0xFF3A3A3A) else Color(0xFFDDDDDD)
+    val shape = RoundedCornerShape(6.dp)
     BasicText(
         hits.joinToString("\n") { it.text },
-        Modifier.background(background, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 6.dp),
+        Modifier.background(background, shape).border(1.dp, edge, shape).padding(horizontal = 8.dp, vertical = 6.dp),
         style = TextStyle(color = text, fontSize = 12.sp),
     )
 }

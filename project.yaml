@@ -6,6 +6,7 @@ modules:
   - kiteplot-render-svg
   - kiteplot-test
   - kiteplot-compose
+  - kiteplot-compose-material3
 
 plugins:
   - //build-plugins/abi-check

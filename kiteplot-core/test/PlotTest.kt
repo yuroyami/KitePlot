@@ -268,4 +268,17 @@ class PlotTest {
         }.toScene(600f, 300f)
         assertTrue(two.layers.any { it.id == "legend" })
     }
+
+    @Test
+    fun withContrastMovesOnlyTheColorsThatLackIt() {
+        val surface = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0x211F26)
+        val palette = io.github.yuroyami.kiteplot.theme.Theme.KiteDark.palette
+        val fixed = io.github.yuroyami.kiteplot.theme.ThemeValidator.withContrast(palette, surface)
+        for ((before, after) in palette.colors.zip(fixed.colors)) {
+            val c = io.github.yuroyami.kiteplot.theme.ThemeValidator.contrast(after, surface)
+            assertTrue(c >= 3.0, "contrast $c")
+            if (io.github.yuroyami.kiteplot.theme.ThemeValidator.contrast(before, surface) >= 3.0) assertEquals(before, after)
+            else assertTrue(after.toOklab().l > before.toOklab().l, "lighter on a dark surface")
+        }
+    }
 }

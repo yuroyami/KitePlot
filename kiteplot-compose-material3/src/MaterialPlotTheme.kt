@@ -1,0 +1,48 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.compose.material3
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.luminance
+import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
+import io.github.yuroyami.kiteplot.compose.toPlotColor
+import io.github.yuroyami.kiteplot.theme.Theme
+import io.github.yuroyami.kiteplot.theme.ThemeValidator
+import io.github.yuroyami.kiteplot.theme.Typography
+
+/**
+ * A plot theme from this color scheme. The background, text, axes and grid follow the scheme. The series
+ * colors stay those of [base], because its palette is checked for color blindness. A series color that has
+ * less than 3 to 1 contrast against the surface becomes darker or lighter until it has enough.
+ *
+ * @param base the theme to start from. The default is the Kite theme that matches the lightness of the surface.
+ */
+public fun ColorScheme.toPlotTheme(base: Theme = Theme.default(surface.luminance() < 0.5f)): Theme {
+    val dark = surface.luminance() < 0.5f
+    val outline = outline.toPlotColor()
+    val grid = outlineVariant.toPlotColor()
+    return base.copy(
+        name = "Material",
+        background = surface.toPlotColor(),
+        panelBackground = surface.toPlotColor(),
+        typography = Typography.of(onSurface.toPlotColor(), onSurfaceVariant.toPlotColor()),
+        axisLine = base.axisLine.copy(color = outline),
+        tick = base.tick.copy(color = outline),
+        gridMajor = base.gridMajor.copy(color = grid),
+        gridMinor = base.gridMinor.copy(color = grid.withAlpha(0.5f)),
+        palette = ThemeValidator.withContrast(base.palette, surface.toPlotColor()),
+        isDark = dark,
+    )
+}
+
+/** Gives every plot in [content] the colors of [MaterialTheme], unless its spec sets a theme. */
+@Composable
+public fun MaterialPlotTheme(content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val theme = remember(scheme) { scheme.toPlotTheme() }
+    CompositionLocalProvider(LocalPlotTheme provides theme, content = content)
+}

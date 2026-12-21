@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.theme
 
 import io.github.yuroyami.kiteplot.color.Colormap
+import io.github.yuroyami.kiteplot.color.Oklab
 import io.github.yuroyami.kiteplot.color.Palette
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.FontWeight
@@ -203,6 +204,27 @@ public object ThemeValidator {
             if (c < MARK_CONTRAST) problems += "series color $i ${color.toHex()} has contrast ${fmt(c)}, below 3"
         }
         return ThemeReport(problems)
+    }
+
+    /**
+     * [palette] with each color that has less than [minimum] contrast against [background] moved in OKLab
+     * lightness until it has enough: darker on a light background, lighter on a dark one. Hue and chroma stay.
+     * Colors that pass are not changed.
+     */
+    public fun withContrast(palette: Palette, background: PlotColor, minimum: Double = MARK_CONTRAST): Palette {
+        val lighten = luminance(background) < 0.18
+        val colors = palette.colors.map { c ->
+            if (contrast(c, background) >= minimum) return@map c
+            val lab = c.toOklab()
+            var l = lab.l
+            var out = c
+            while (contrast(out, background) < minimum && l in 0.0..1.0) {
+                l += if (lighten) 0.005 else -0.005
+                out = Oklab(l.coerceIn(0.0, 1.0), lab.a, lab.b).toColor(c.alpha)
+            }
+            out
+        }
+        return if (colors == palette.colors) palette else Palette(palette.name, colors)
     }
 
     /** The WCAG contrast ratio of two opaque colors, from 1 to 21. */
