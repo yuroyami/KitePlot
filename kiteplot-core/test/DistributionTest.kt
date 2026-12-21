@@ -106,4 +106,26 @@ class DistributionTest {
         val hit = assertNotNull(pipeline.nearest(dot[0], dot[1]))
         assertTrue("median 4" in hit.text, hit.text)
     }
+
+    @Test
+    fun summaryGivesTheMeanWithItsIntervalAndErrorbarDrawsWhiskers() {
+        val rows = listOf("A" to 1.0, "A" to 2.0, "A" to 4.0, "B" to 5.0)
+        fun layer(interval: SummaryInterval) =
+            Builder.build(plot { summary(rows, x = { it.first }, y = { it.second }, interval = interval) }, Theme.KiteLight).layers.single()
+        val ci = layer(SummaryInterval.ConfidenceInterval)
+        close(2.3333333333333335, ci.y!!.numbers!![0])
+        close(-1.4612497002634264, ci.yMin!![0]); close(6.127916366930093, ci.yMax!![0])
+        assertTrue(ci.yMin!![1].isNaN(), "one value has no interval")
+        close(2.3333333333333335 + 1.5275252316519468, layer(SummaryInterval.StandardDeviation).yMax!![0])
+        close(2.3333333333333335 - 0.881917103688197, layer(SummaryInterval.StandardError).yMin!![0])
+        assertEquals(2.0, layer(SummaryInterval.Quartiles).y!!.numbers!![0])
+
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(plot { errorbar(rows, x = { it.first }, y = { it.second }, low = { it.second - 1 }, high = { it.second + 1 }) }, 300f, 300f)
+        val marks = scene.layers.first { it.id == "marks" }.items
+        assertEquals(12, marks.filterIsInstance<PolylineBatch>().single().starts.size, "a whisker and two caps per row")
+        val dot = marks.filterIsInstance<PointBatch>().single().points
+        val hit = assertNotNull(pipeline.nearest(dot[0], dot[1]))
+        assertTrue("band 0 to 2" in hit.text, hit.text)
+    }
 }

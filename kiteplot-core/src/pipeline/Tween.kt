@@ -28,7 +28,8 @@ internal object Tween {
         for (nb in b.layers) {
             // Grids do not morph: the new one shows at once.
             if (nb.spec.mark == MarkKind.Raster || nb.spec.mark == MarkKind.Tile || nb.spec.mark == MarkKind.Stream ||
-                nb.spec.mark == MarkKind.Box || nb.spec.mark == MarkKind.Violin
+                nb.spec.mark == MarkKind.Box || nb.spec.mark == MarkKind.Violin ||
+                nb.spec.mark == MarkKind.Range
             ) { layers += nb; continue }
             val la = old[nb.spec.name]
             when {

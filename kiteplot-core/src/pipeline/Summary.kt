@@ -47,6 +47,7 @@ internal object Summary {
         MarkKind.Stream -> "live line"
         MarkKind.Box -> "box"
         MarkKind.Violin -> "violin"
+        MarkKind.Range -> "error bar"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

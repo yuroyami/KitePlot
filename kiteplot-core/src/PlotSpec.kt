@@ -37,7 +37,7 @@ internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
 
 /** The channels a layer can map data to. */
 @PublishedApi
-internal enum class Aes { X, Y, YMin, Color, Size, Shape, Alpha, Label, Group }
+internal enum class Aes { X, Y, YMin, YMax, Color, Size, Shape, Alpha, Label, Group }
 
 /** How a layer reads one channel. */
 @PublishedApi
@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -178,6 +178,12 @@ internal sealed class StatSpec {
     class Qq(val line: Boolean) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Qq && other.line == line
         override fun hashCode(): Int = line.hashCode()
+    }
+
+    /** The center and the interval of y for each x category. */
+    class Summary(val interval: SummaryInterval) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Summary && other.interval == interval
+        override fun hashCode(): Int = interval.hashCode()
     }
 
     /** The share of rows at or below each x value, per group. */
@@ -373,6 +379,21 @@ public enum class ColorNorm {
 internal class RasterSpec(val grid: ValueGrid, val norm: ColorNorm, val smooth: Boolean) {
     override fun equals(other: Any?): Boolean = other is RasterSpec && other.grid == grid && other.norm == norm && other.smooth == smooth
     override fun hashCode(): Int = grid.hashCode() * 31 + norm.hashCode()
+}
+
+/** The center and the interval that [summary] draws for each category. */
+public enum class SummaryInterval {
+    /** The mean, with a 95% confidence interval from the t distribution with n - 1 degrees of freedom. */
+    ConfidenceInterval,
+
+    /** The mean, plus and minus one standard error. */
+    StandardError,
+
+    /** The mean, plus and minus one sample standard deviation. */
+    StandardDeviation,
+
+    /** The median, from the first to the third quartile. */
+    Quartiles,
 }
 
 /** How a [stream] moves when new samples arrive. */

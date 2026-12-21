@@ -26,6 +26,7 @@ import io.github.yuroyami.kiteplot.polarPlot
 import io.github.yuroyami.kiteplot.qq
 import io.github.yuroyami.kiteplot.raster
 import io.github.yuroyami.kiteplot.smooth
+import io.github.yuroyami.kiteplot.summary
 import io.github.yuroyami.kiteplot.tile
 import io.github.yuroyami.kiteplot.violin
 import java.io.File
@@ -96,6 +97,10 @@ class GalleryTest {
             smooth(dose, x = { it.second }, y = { it.third }) { colorBy { it.first } }
         })
         save("qq", plot { qq(trial.filter { it.first == "Dose A" }, y = { it.second }) })
+        save("summary", plot {
+            point(trial, x = { it.first }, y = { it.second }) { jitter(width = 0.25f); alpha(0.35f) }
+            summary(trial, x = { it.first }, y = { it.second })
+        })
         save("violin", plot { violin(trial, x = { it.first }, y = { it.second }) })
         save("ecdf", plot { ecdf(trial, x = { it.second }) { colorBy { it.first } } })
         save("density", plot { density(trial, x = { it.second }) { colorBy { it.first } } })

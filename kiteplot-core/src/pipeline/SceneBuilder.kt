@@ -572,7 +572,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun keyShape(e: LegendEntry, color: PlotColor, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
-        MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
+        MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
         MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
@@ -592,7 +592,46 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Stream -> stream(plot, layer, lay)
             MarkKind.Box -> boxes(plot, layer, lay, anchors)
             MarkKind.Violin -> violins(plot, layer, lay, anchors)
+            MarkKind.Range -> ranges(plot, layer, lay, anchors)
         }
+    }
+
+    // A vertical whisker from yMin to yMax with caps, and a point at y on top of it.
+    private fun ranges(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        if (lay.coords is Polar) return emptyList()
+        val width = layer.spec.lineWidth ?: plot.theme.lineWidth
+        val cap = 5f
+        val lines = ArrayList<Float>(); val starts = ArrayList<Int>()
+        val dots = ArrayList<Float>(); val colors = ArrayList<Int>()
+        val buf = FloatArray(4)
+        for (i in 0 until layer.n) {
+            val uu = u(plot, layer, i)
+            val vv = v(plot, layer, i)
+            if (!uu.isFinite() || uu !in 0.0..1.0) continue
+            val lo = layer.yMin?.get(i); val hi = layer.yMax?.get(i)
+            if (lo != null && hi != null && lo.isFinite() && hi.isFinite()) {
+                lay.coords.forward(uu, plot.y.positionOf(lo), lay.panel, buf, 0)
+                lay.coords.forward(uu, plot.y.positionOf(hi), lay.panel, buf, 2)
+                starts += lines.size / 2
+                lines += buf[0]; lines += buf[1]; lines += buf[2]; lines += buf[3]
+                for (e in intArrayOf(0, 2)) {
+                    starts += lines.size / 2
+                    lines += buf[e] - cap; lines += buf[e + 1]; lines += buf[e] + cap; lines += buf[e + 1]
+                }
+            }
+            if (!vv.isFinite()) continue
+            lay.coords.forward(uu, vv, lay.panel, buf, 0)
+            dots += buf[0]; dots += buf[1]
+            colors += layer.colors.getOrElse(i) { layer.seriesColor.argb }
+            if (anchors.size < MAX_ANCHORS) {
+                val r = plot.theme.pointSize + 3f
+                anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            }
+        }
+        val out = ArrayList<SceneItem>()
+        if (lines.isNotEmpty()) out += PolylineBatch(lines.toFloatArray(), starts.toIntArray(), stroke(layer.seriesColor, width))
+        if (dots.isNotEmpty()) out += PointBatch(MarkerShape.Circle, dots.toFloatArray(), floatArrayOf(plot.theme.pointSize), colors.toIntArray())
+        return out
     }
 
     // Each violin is as wide as 80% of its band at its highest density. A bar spans the quartiles and a dot marks the median.

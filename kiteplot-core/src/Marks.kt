@@ -128,6 +128,29 @@ public inline fun <T, reified Y : Number> CartesianScope.qq(
     if (line) addLayer(MarkKind.Line, data, null, null, rowChannel(y, ScaleKind.Continuous), { style(); showInLegend = false }, qqStat(true))
 }
 
+/** A point at y with a vertical error bar from [low] to [high], for each row. */
+public inline fun <T, reified X, reified Y : Number, reified L : Number, reified H : Number> CartesianScope.errorbar(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline low: (T) -> L, noinline high: (T) -> H,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Range, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), {
+        yMin(low)
+        yMax(high)
+        style()
+    })
+}
+
+/**
+ * A point with an error bar for each category of x: by default the mean of y with its 95% confidence interval.
+ * [interval] picks another center and interval, such as the median with the quartiles.
+ */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.summary(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, interval: SummaryInterval = SummaryInterval.ConfidenceInterval,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, summaryStat(interval))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -328,6 +351,9 @@ internal fun bin2dStat(binsX: Int, binsY: Int): StatSpec {
 
 @PublishedApi
 internal fun qqStat(line: Boolean): StatSpec = StatSpec.Qq(line)
+
+@PublishedApi
+internal fun summaryStat(interval: SummaryInterval): StatSpec = StatSpec.Summary(interval)
 
 @PublishedApi
 internal fun ecdfStat(): StatSpec = StatSpec.Ecdf

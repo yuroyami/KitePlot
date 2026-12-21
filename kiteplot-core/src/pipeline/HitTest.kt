@@ -49,7 +49,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
                 MarkKind.Bar, MarkKind.Tile, MarkKind.Box, MarkKind.Violin -> barAt(layer, px, py)
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
-                MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text -> nearestRow(layer, px, py, radius)
+                MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range -> nearestRow(layer, px, py, radius)
                 MarkKind.HRule, MarkKind.VRule -> null
             }
             if (hit != null && (best == null || hit.distance < best.distance)) best = hit
@@ -225,9 +225,9 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     } else {
         valueText(layer.y, plot.y, i)
     }
-    // A line with a band, such as a fit, also shows the band.
+    // A line with a band, such as a fit, or an error bar also shows the interval.
     val top = layer.yMax?.get(i)
-    if (layer.spec.mark == MarkKind.Line && lower != null && top != null && lower.isFinite() && top.isFinite()) {
+    if ((layer.spec.mark == MarkKind.Line || layer.spec.mark == MarkKind.Range) && lower != null && top != null && lower.isFinite() && top.isFinite()) {
         val f = NumberFormat.significant(4)
         parts += "band ${f.format(lower)} to ${f.format(top)}"
     }

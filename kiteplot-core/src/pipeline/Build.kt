@@ -15,6 +15,7 @@ import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.StatSpec
+import io.github.yuroyami.kiteplot.SummaryInterval
 import io.github.yuroyami.kiteplot.TableRow
 import io.github.yuroyami.kiteplot.color.ColorScale
 import io.github.yuroyami.kiteplot.color.Colormap
@@ -266,6 +267,7 @@ internal object Builder {
         spec.channels[Aes.X]?.let { layer.x = resolveChannel(it, spec, n, "x", diag) }
         spec.channels[Aes.Y]?.let { layer.y = resolveChannel(it, spec, n, "y", diag) }
         spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).numbers }
+        spec.channels[Aes.YMax]?.let { ch -> layer.yMax = resolveChannel(ch, spec, n, "yMax", diag).numbers }
         (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { layer.colorKeys = resolveChannel(it, spec, n, "color", diag) }
         spec.raster?.let { r -> layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) }
         (spec.channels[Aes.Label] as? ChannelSpec.Literal)?.let { ch ->
@@ -427,6 +429,7 @@ internal object Builder {
             is StatSpec.Bin2D -> bin2d(layer, stat)
             is StatSpec.TopN -> topN(layer, stat)
             is StatSpec.Qq -> qq(layer, stat)
+            is StatSpec.Summary -> summary(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -514,6 +517,47 @@ internal object Builder {
         if (stat.level != null) { layer.yMin = lo.toDoubleArray(); layer.yMax = hi.toDoubleArray() }
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One row per category: the center as y and the interval as yMin and yMax. One value gives no interval.
+    private fun summary(layer: BuiltLayer, stat: StatSpec.Summary) {
+        val x = layer.x ?: return
+        val y = layer.y?.numbers ?: return
+        val byKey = LinkedHashMap<String, MutableList<Double>>()
+        for (i in 0 until layer.n) {
+            val key = x.categories?.get(i) ?: continue
+            if (y[i].isFinite()) byKey.getOrPut(key) { ArrayList() } += y[i]
+        }
+        val keys = x.order?.filter { it in byKey } ?: byKey.keys.toList()
+        val k = keys.size
+        val mid = DoubleArray(k); val lo = DoubleArray(k); val hi = DoubleArray(k)
+        for ((j, key) in keys.withIndex()) {
+            val v = byKey[key]!!.toDoubleArray()
+            val n = v.size
+            if (stat.interval == SummaryInterval.Quartiles) {
+                val b = io.github.yuroyami.kiteplot.stat.Distribution.box(v)
+                mid[j] = b.median; lo[j] = b.q1; hi[j] = b.q3
+                continue
+            }
+            val mean = v.average()
+            mid[j] = mean
+            if (n < 2) { lo[j] = Double.NaN; hi[j] = Double.NaN; continue }
+            val sd = kotlin.math.sqrt(v.sumOf { (it - mean) * (it - mean) } / (n - 1))
+            val half = when (stat.interval) {
+                SummaryInterval.ConfidenceInterval -> io.github.yuroyami.kiteplot.stat.StudentT.quantile(0.975, (n - 1).toDouble()) * sd / kotlin.math.sqrt(n.toDouble())
+                SummaryInterval.StandardError -> sd / kotlin.math.sqrt(n.toDouble())
+                SummaryInterval.StandardDeviation -> sd
+                SummaryInterval.Quartiles -> 0.0
+            }
+            lo[j] = mean - half; hi[j] = mean + half
+        }
+        layer.n = k
+        layer.x = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = x.order)
+        layer.y = Resolved(ScaleKind.Continuous, numbers = mid)
+        layer.yMin = lo; layer.yMax = hi
+        layer.groups = IntArray(k)
+        layer.groupCount = 1
+        layer.colorKeys = null
     }
 
     // The points of each group, or two points of its quartile line at the smallest and largest normal quantile.
