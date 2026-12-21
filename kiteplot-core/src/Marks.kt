@@ -121,17 +121,19 @@ public fun CartesianScope.raster(
  * A live line of one [channel] of [ring]. The x axis shows the last [window] of time, in the time unit of the
  * ring. The y axis grows at once when a value leaves it, and shrinks when the values stay under half of it for
  * two seconds. Each bin of two device pixels draws the min and max of its samples, so no peak is lost.
+ * A [trigger] holds the window still on a level crossing, and then [mode] has no effect.
  */
 public fun CartesianScope.stream(
     ring: io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing,
     window: Long,
     channel: Int = 0,
     mode: StreamMode = StreamMode.Scroll,
+    trigger: StreamTrigger? = null,
     style: LayerScope<Nothing>.() -> Unit = {},
 ) {
     require(window > 0) { "window must be positive, got $window" }
     require(channel in 0 until ring.channels) { "the ring has ${ring.channels} channels, got channel $channel" }
-    addLayer(MarkKind.Stream, null, null, null, null, style, stream = StreamSpec(ring, channel, window, mode))
+    addLayer(MarkKind.Stream, null, null, null, null, style, stream = StreamSpec(ring, channel, window, mode, trigger))
 }
 
 // The table forms name columns. A spec built only from column names can be written as JSON later.

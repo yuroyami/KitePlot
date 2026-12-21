@@ -81,4 +81,40 @@ class StreamTest {
         r.update(-1f, 1f, 2_300)
         assertEquals(-1.0 to 1.0, r.lo to r.hi, "shrinks after two seconds")
     }
+
+    // A sine with a period of 200 samples rises through 0 at each multiple of 200 and falls at 100 past it.
+    private fun center(spec: PlotSpec, live: io.github.yuroyami.kiteplot.pipeline.LiveState): Long {
+        val x = io.github.yuroyami.kiteplot.pipeline.Builder.build(spec, io.github.yuroyami.kiteplot.theme.Theme.KiteLight, live).layers[0].x!!.numbers!!
+        return ((x[0] + x[1]) / 2).toLong()
+    }
+
+    private fun near(expected: Long, actual: Long) = assertTrue(kotlin.math.abs(expected - actual) <= 1, "expected $expected, got $actual")
+
+    @Test
+    fun aTriggerCentersTheWindowOnTheLastCrossingAndHonorsTheHoldoff() {
+        val ring = TimeSeriesRing(5_000)
+        fun fill(until: Long) { for (t in ring.count until until) ring.append(t, sin(2 * kotlin.math.PI * t / 200).toFloat()) }
+        fill(3_000)
+        val live = io.github.yuroyami.kiteplot.pipeline.LiveState()
+        val rising = plot { stream(ring, window = 400, trigger = StreamTrigger(0f)) }
+        // The newest sample is 2,999, so the crossing must be at 2,799 or before, to fill the right half.
+        near(2_600, center(rising, live))
+        fill(3_100)
+        near(2_800, center(rising, live))
+
+        val held = io.github.yuroyami.kiteplot.pipeline.LiveState()
+        val slow = plot { stream(ring, window = 400, trigger = StreamTrigger(0f, holdoff = 1_000)) }
+        near(2_800, center(slow, held))
+        fill(3_500)
+        near(2_800, center(slow, held))
+        // At 4,000 samples the latest usable crossing is 3,600: under 2,800 + 1,000, so the view holds.
+        fill(4_000)
+        near(2_800, center(slow, held))
+        fill(4_300)
+        near(4_000, center(slow, held))
+
+        val falling = plot { stream(ring, window = 400, trigger = StreamTrigger(0f, rising = false)) }
+        // The newest sample is 4,299, so the last falling crossing at 4,099 or before is 4,100 - 200 = 3,900.
+        near(3_900, center(falling, io.github.yuroyami.kiteplot.pipeline.LiveState()))
+    }
 }

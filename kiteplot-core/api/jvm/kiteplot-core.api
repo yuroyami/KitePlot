@@ -181,8 +181,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun raster (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun raster$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public static final fun stream (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun stream$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun stream (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun stream$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun tileLayer (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;)V
 	public static final fun vline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun vline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
@@ -297,6 +297,16 @@ public final class io/github/yuroyami/kiteplot/StreamMode : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/StreamMode;
 	public static fun values ()[Lio/github/yuroyami/kiteplot/StreamMode;
+}
+
+public final class io/github/yuroyami/kiteplot/StreamTrigger {
+	public fun <init> (FZJ)V
+	public synthetic fun <init> (FZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHoldoff ()J
+	public final fun getLevel ()F
+	public final fun getRising ()Z
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/TableRow {

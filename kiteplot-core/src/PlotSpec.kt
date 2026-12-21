@@ -336,10 +336,28 @@ public enum class StreamMode {
     Sweep,
 }
 
-// The ring compares by identity: the same ring with new samples is the same spec.
-internal class StreamSpec(val ring: io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing, val channel: Int, val window: Long, val mode: StreamMode) {
+/**
+ * Holds a [stream] still on a level crossing, as an oscilloscope does. The window centers on the last time
+ * the values cross [level] upward, or downward when [rising] is false. Two triggers are at least [holdoff]
+ * apart, in the time unit of the ring. With no new crossing, the view stays where it is.
+ */
+public class StreamTrigger(public val level: Float, public val rising: Boolean = true, public val holdoff: Long = 0) {
     override fun equals(other: Any?): Boolean =
-        other is StreamSpec && other.ring === ring && other.channel == channel && other.window == window && other.mode == mode
+        other is StreamTrigger && other.level == level && other.rising == rising && other.holdoff == holdoff
+
+    override fun hashCode(): Int = (level.hashCode() * 31 + rising.hashCode()) * 31 + holdoff.hashCode()
+}
+
+// The ring compares by identity: the same ring with new samples is the same spec.
+internal class StreamSpec(
+    val ring: io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing,
+    val channel: Int,
+    val window: Long,
+    val mode: StreamMode,
+    val trigger: StreamTrigger? = null,
+) {
+    override fun equals(other: Any?): Boolean = other is StreamSpec && other.ring === ring && other.channel == channel &&
+        other.window == window && other.mode == mode && other.trigger == trigger
 
     override fun hashCode(): Int = (ring.hashCode() * 31 + channel) * 31 + window.hashCode()
 }

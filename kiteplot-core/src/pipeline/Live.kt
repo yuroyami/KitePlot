@@ -12,6 +12,7 @@ internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
     var pausedAt: Long? = null
 
     private val ranges = HashMap<String, AutoRange>()
+    private val triggers = HashMap<String, Long>()
     private val scratchLo = FloatArray(1)
     private val scratchHi = FloatArray(1)
 
@@ -23,9 +24,17 @@ internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
             val end = ring.count
             if (end == 0L) continue
             val now = pausedAt ?: ring.timeAt(end - 1)
-            val x0 = when (s.mode) {
-                StreamMode.Scroll -> now - s.window
-                StreamMode.Sweep -> floorDiv(now, s.window) * s.window
+            val trigger = s.trigger
+            val x0 = when {
+                trigger != null -> {
+                    val last = triggers[layer.spec.name]
+                    val found = findTrigger(s, trigger, now - s.window / 2, last)
+                    val at = found ?: last ?: (now - s.window / 2)
+                    if (found != null) triggers[layer.spec.name] = found
+                    at - s.window / 2
+                }
+                s.mode == StreamMode.Scroll -> now - s.window
+                else -> floorDiv(now, s.window) * s.window
             }
             val x1 = x0 + s.window
             ring.minMax(s.channel, now - s.window, now + 1, 1, scratchLo, scratchHi)
@@ -37,6 +46,24 @@ internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
             layer.x = Resolved(ScaleKind.Continuous, numbers = doubleArrayOf(x0.toDouble(), x1.toDouble()))
             layer.y = Resolved(ScaleKind.Continuous, numbers = doubleArrayOf(range.lo, range.hi))
         }
+    }
+
+    // The time of the last crossing at or before [latest], and after [last] plus the holdoff. Null when none.
+    private fun findTrigger(s: io.github.yuroyami.kiteplot.StreamSpec, t: io.github.yuroyami.kiteplot.StreamTrigger, latest: Long, last: Long?): Long? {
+        val ring = s.ring
+        val first = ring.seqAt(Long.MIN_VALUE)
+        var seq = ring.seqAt(latest + 1) - 1
+        val earliest = if (last != null) last + maxOf(1L, t.holdoff) else Long.MIN_VALUE
+        while (seq > first) {
+            val time = ring.timeAt(seq)
+            if (time < earliest) return null
+            val a = ring.valueAt(seq - 1, s.channel)
+            val b = ring.valueAt(seq, s.channel)
+            val crosses = if (t.rising) a < t.level && b >= t.level else a > t.level && b <= t.level
+            if (crosses) return time
+            seq--
+        }
+        return null
     }
 
     /** A number that changes when a stream gets new samples or the pause moves. */
