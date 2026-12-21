@@ -322,4 +322,23 @@ class PlotTest {
         val hit = assertNotNull(pipeline.nearest((r[4] + r[6]) / 2, (r[5] + r[7]) / 2))
         assertTrue("open 11, high 11.5, low 8, close 9" in hit.text, hit.text)
     }
+
+    @Test
+    fun segmentsDrawOneLineEachAndArrowsAddAHeadInsideTheScale() {
+        val rows = listOf(doubleArrayOf(0.0, 0.0, 1.0, 0.0), doubleArrayOf(0.0, 1.0, 0.0, 3.0))
+        val pipeline = PlotPipeline()
+        val plain = pipeline.scene(plot { segment(rows, x = { it[0] }, y = { it[1] }, xEnd = { it[2] }, yEnd = { it[3] }) }, 300f, 300f)
+        val marks = plain.layers.first { it.id == "marks" }.items
+        assertEquals(2, marks.filterIsInstance<PolylineBatch>().sumOf { it.starts.size })
+        assertTrue(marks.none { it is PathItem }, "no heads without arrow")
+        // The end at y = 3 is in the y range, so it is not cut off.
+        val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(plot { segment(rows, x = { it[0] }, y = { it[1] }, xEnd = { it[2] }, yEnd = { it[3] }) }, io.github.yuroyami.kiteplot.theme.Theme.KiteLight)
+        assertTrue(built.y.positionOf(3.0) <= 1.0 + 1e-9, "end position ${built.y.positionOf(3.0)}")
+
+        val field = (0..4).flatMap { i -> (0..4).map { j -> i.toDouble() to j.toDouble() } }
+        val arrows = pipeline.scene(plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.1) }, 300f, 300f)
+        val heads = arrows.layers.first { it.id == "marks" }.items.filterIsInstance<PathItem>()
+        assertEquals(1, heads.size, "one path of heads per color")
+        assertTrue(heads.single().fill != null)
+    }
 }

@@ -7,7 +7,9 @@ public final class io/github/yuroyami/kiteplot/Aes : java/lang/Enum {
 	public static final field Shape Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Size Lio/github/yuroyami/kiteplot/Aes;
 	public static final field X Lio/github/yuroyami/kiteplot/Aes;
+	public static final field XEnd Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Y Lio/github/yuroyami/kiteplot/Aes;
+	public static final field YEnd Lio/github/yuroyami/kiteplot/Aes;
 	public static final field YMax Lio/github/yuroyami/kiteplot/Aes;
 	public static final field YMin Lio/github/yuroyami/kiteplot/Aes;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -113,6 +115,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun dash ([F)V
 	public final fun dodge (F)V
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
+	public final fun getArrow ()Z
 	public final fun getName ()Ljava/lang/String;
 	public final fun getShowInLegend ()Z
 	public final fun group (Lkotlin/jvm/functions/Function1;)V
@@ -120,6 +123,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public static synthetic fun jitter$default (Lio/github/yuroyami/kiteplot/LayerScope;FFIILjava/lang/Object;)V
 	public final fun label (Lkotlin/jvm/functions/Function1;)V
 	public final fun lineWidth (F)V
+	public final fun setArrow (Z)V
 	public final fun setName (Ljava/lang/String;)V
 	public final fun setScaled (Lio/github/yuroyami/kiteplot/Aes;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/ScaleKind;)V
 	public final fun setShowInLegend (Z)V
@@ -164,6 +168,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Polygon Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Range Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Raster Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Segment Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Tile Lio/github/yuroyami/kiteplot/MarkKind;

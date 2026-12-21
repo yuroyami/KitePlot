@@ -37,7 +37,7 @@ internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
 
 /** The channels a layer can map data to. */
 @PublishedApi
-internal enum class Aes { X, Y, YMin, YMax, Open, Color, Size, Shape, Alpha, Label, Group }
+internal enum class Aes { X, Y, YMin, YMax, Open, XEnd, YEnd, Color, Size, Shape, Alpha, Label, Group }
 
 /** How a layer reads one channel. */
 @PublishedApi
@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -254,12 +254,14 @@ public class LayerSpec internal constructor(
     internal val raster: RasterSpec? = null,
     /** For a stream: the ring, the channel, the window and the mode. */
     internal val stream: StreamSpec? = null,
+    /** For a segment: true draws an arrowhead at the end. */
+    internal val arrow: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
         other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
-        other.raster == raster && other.stream == stream
+        other.raster == raster && other.stream == stream && other.arrow == arrow
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"

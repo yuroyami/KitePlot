@@ -570,7 +570,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float, dim: Float): SceneItem = keyShape(e, e.color.withAlpha(e.color.alpha / 255f * dim), x, cy, pointSize)
 
     private fun keyShape(e: LegendEntry, color: PlotColor, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
-        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
+        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream, MarkKind.Segment ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
         MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex, MarkKind.Mesh, MarkKind.Polygon, MarkKind.Candle -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
@@ -597,7 +597,47 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Mesh -> meshes(plot, layer, lay)
             MarkKind.Polygon -> polygons(plot, layer, lay)
             MarkKind.Candle -> candles(plot, layer, lay, anchors)
+            MarkKind.Segment -> segments(plot, layer, lay)
         }
+    }
+
+    // One straight line per row, per color, with a filled arrowhead when the spec asks for one.
+    private fun segments(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val toX = layer.toX ?: return emptyList()
+        val toY = layer.toY ?: return emptyList()
+        val width = layer.spec.lineWidth ?: 1.2f
+        val lines = LinkedHashMap<Int, Pair<ArrayList<Float>, ArrayList<Int>>>()
+        val heads = LinkedHashMap<Int, ScenePath.Builder>()
+        val buf = FloatArray(4)
+        for (i in 0 until layer.n) {
+            val u0 = u(plot, layer, i); val v0 = v(plot, layer, i)
+            val u1 = plot.x.positionOf(toX[i]); val v1 = plot.y.positionOf(toY[i])
+            if (!u0.isFinite() || !v0.isFinite() || !u1.isFinite() || !v1.isFinite()) continue
+            lay.coords.forward(u0, v0, lay.panel, buf, 0)
+            lay.coords.forward(u1, v1, lay.panel, buf, 2)
+            val dx = buf[2] - buf[0]; val dy = buf[3] - buf[1]
+            val length = kotlin.math.hypot(dx, dy)
+            if (length < 0.01f) continue
+            val color = layer.colors.getOrElse(i) { layer.seriesColor.argb }
+            var endX = buf[2]; var endY = buf[3]
+            if (layer.spec.arrow) {
+                // The head is 3 + 2.5 line widths long, and never more than half the arrow.
+                val head = min(3f + 2.5f * width, length / 2)
+                val ux = dx / length; val uy = dy / length
+                endX -= ux * head; endY -= uy * head
+                val half = head * 0.45f
+                heads.getOrPut(color) { ScenePath.Builder() }.apply {
+                    moveTo(buf[2], buf[3]); lineTo(endX - uy * half, endY + ux * half); lineTo(endX + uy * half, endY - ux * half); close()
+                }
+            }
+            val (pts, starts) = lines.getOrPut(color) { ArrayList<Float>() to ArrayList() }
+            starts += pts.size / 2
+            pts += buf[0]; pts += buf[1]; pts += endX; pts += endY
+        }
+        val out = ArrayList<SceneItem>()
+        for ((color, w) in lines) out += PolylineBatch(w.first.toFloatArray(), w.second.toIntArray(), stroke(PlotColor(color), width, layer.spec.dash))
+        for ((color, b) in heads) out += PathItem(b.build(), fill = PlotColor(color))
+        return out
     }
 
     // One filled, outlined shape per group, through its rows in row order.

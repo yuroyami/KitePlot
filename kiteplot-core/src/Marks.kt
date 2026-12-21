@@ -202,6 +202,31 @@ public inline fun <T, reified X, reified V : Number> CartesianScope.candlestick(
     })
 }
 
+/** A straight line from (x, y) to ([xEnd], [yEnd]) for each row, with an arrowhead at the end when [arrow] is true. */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.segment(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline xEnd: (T) -> X, noinline yEnd: (T) -> Y,
+    arrow: Boolean = false, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Segment, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), {
+        xEnd(xEnd)
+        yEnd(yEnd)
+        this.arrow = arrow
+        style()
+    })
+}
+
+/**
+ * An arrow for each row from (x, y) along ([dx], [dy]) times [scale]: a quiver plot of a vector field. Pick
+ * [scale] so the longest arrows do not cross their neighbors.
+ */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.vector(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline dx: (T) -> Double, noinline dy: (T) -> Double,
+    scale: Double = 1.0, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    segment(data, x = { x(it).toDouble() }, y = { y(it).toDouble() }, xEnd = { x(it).toDouble() + dx(it) * scale },
+        yEnd = { y(it).toDouble() + dy(it) * scale }, arrow = true, style = style)
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},

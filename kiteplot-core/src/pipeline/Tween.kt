@@ -30,7 +30,8 @@ internal object Tween {
             if (nb.spec.mark == MarkKind.Raster || nb.spec.mark == MarkKind.Tile || nb.spec.mark == MarkKind.Stream ||
                 nb.spec.mark == MarkKind.Box || nb.spec.mark == MarkKind.Violin ||
                 nb.spec.mark == MarkKind.Range || nb.spec.mark == MarkKind.Hex ||
-                nb.spec.mark == MarkKind.Mesh || nb.spec.mark == MarkKind.Polygon || nb.spec.mark == MarkKind.Candle
+                nb.spec.mark == MarkKind.Mesh || nb.spec.mark == MarkKind.Polygon || nb.spec.mark == MarkKind.Candle ||
+                    nb.spec.mark == MarkKind.Segment
             ) { layers += nb; continue }
             val la = old[nb.spec.name]
             when {
@@ -175,6 +176,8 @@ internal object Tween {
         out.hexSize = layer.hexSize
         out.meshes = layer.meshes
         out.opens = layer.opens
+        out.toX = layer.toX
+        out.toY = layer.toY
         out.extentX = layer.extentX
         out.extentY = layer.extentY
         out.rasterPixels = layer.rasterPixels

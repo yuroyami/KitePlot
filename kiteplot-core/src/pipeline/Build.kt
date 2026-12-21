@@ -101,6 +101,10 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var rasterPixels: IntArray? = null
 
     /** Bin edges in x units, for histogram bars. */
+    /** For a segment: the end of each row. */
+    var toX: DoubleArray? = null
+    var toY: DoubleArray? = null
+
     /** For a candlestick: the open value of each row. */
     var opens: DoubleArray? = null
 
@@ -279,6 +283,8 @@ internal object Builder {
         spec.channels[Aes.YMax]?.let { ch -> layer.yMax = resolveChannel(ch, spec, n, "yMax", diag).numbers }
         spec.channels[Aes.Open]?.let { ch -> layer.opens = resolveChannel(ch, spec, n, "open", diag).numbers }
         if (spec.mark == MarkKind.Polygon) layer.path = true
+        spec.channels[Aes.XEnd]?.let { ch -> layer.toX = resolveChannel(ch, spec, n, "xEnd", diag).numbers?.also { layer.extentX = it } }
+        spec.channels[Aes.YEnd]?.let { ch -> layer.toY = resolveChannel(ch, spec, n, "yEnd", diag).numbers?.also { layer.extentY = it } }
         // Candles at the ends need half a step of room so their bodies stay whole.
         if (spec.mark == MarkKind.Candle) layer.x?.numbers?.let { v ->
             val sorted = v.filter { it.isFinite() }.distinct().sorted()
