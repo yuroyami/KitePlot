@@ -42,7 +42,10 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /** One row of a legend. */
-internal class LegendEntry(val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float)
+internal class LegendEntry(val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float) {
+    /** A hidden series keeps its legend entry, dimmed, so it can be shown again. */
+    var hidden: Boolean = false
+}
 
 internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorChannel.Continuous?) {
     val isEmpty: Boolean get() = entries.isEmpty() && colorbar == null
@@ -240,6 +243,7 @@ internal class LayoutEngine(private val shaper: TextShaper) {
             val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
             entries += LegendEntry(layer.spec.name, layer.seriesColor, layer.spec.mark, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
         }
+        for (e in entries) e.hidden = e.label in plot.hidden
         val bar = plot.color as? ColorChannel.Continuous
         // One unnamed series needs no legend.
         val show = bar != null || keyed != null || entries.size >= 2
@@ -460,19 +464,22 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 y += row
             }
             val cy = y + row / 2
-            out += key(e, x, cy, theme.pointSize)
-            out += TextRun(e.label, x + 24f, cy, style, TextAnchor.MiddleStart)
+            val dim = if (e.hidden) 0.3f else 1f
+            out += key(e, x, cy, theme.pointSize, dim)
+            out += TextRun(e.label, x + 24f, cy, if (e.hidden) TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * dim), style.weight, style.family, style.italic) else style, TextAnchor.MiddleStart)
             if (vertical) y += row else x += ew
         }
         return out
     }
 
     // A legend key draws the mark itself, so it always matches: a dashed line stays dashed.
-    private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
+    private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float, dim: Float): SceneItem = keyShape(e, e.color.withAlpha(e.color.alpha / 255f * dim), x, cy, pointSize)
+
+    private fun keyShape(e: LegendEntry, color: PlotColor, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule ->
-            PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(e.color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
-        MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(e.color.argb))
-        MarkKind.Bar, MarkKind.Area -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(e.color.argb), floatArrayOf(2f))
+            PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
+        MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
+        MarkKind.Bar, MarkKind.Area -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -489,7 +496,10 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         }
     }
 
-    private fun u(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double = layer.x?.let { plot.x.position(it, i) } ?: Double.NaN
+    // A row of a hidden series has no position, so lines break there and points and bars skip it.
+    private fun u(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double =
+        if (plot.isHidden(layer, i)) Double.NaN else layer.x?.let { plot.x.position(it, i) } ?: Double.NaN
+
     private fun v(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double = layer.y?.let { plot.y.position(it, i) } ?: Double.NaN
 
     private fun jitter(layer: BuiltLayer, plot: BuiltPlot): Pair<DoubleArray, DoubleArray>? {
@@ -513,13 +523,15 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             var vv = v(plot, layer, i)
             if (!uu.isFinite() || !vv.isFinite()) continue
             jit?.let { uu += it.first[i]; vv += it.second[i] }
+            // Points well outside a zoomed panel are not drawn and get no anchor.
+            if (uu < -OUTSIDE || uu > 1 + OUTSIDE || vv < -OUTSIDE || vv > 1 + OUTSIDE) continue
             lay.coords.forward(uu, vv, lay.panel, buf, 0)
             xy += buf[0]; xy += buf[1]
             fills += layer.colors[i]
             val size = perRowSize?.get(i) ?: layer.sizes?.get(0) ?: plot.theme.pointSize
             sizes += size
             if (anchors.size < MAX_ANCHORS) {
-                anchors += SemanticAnchor(SceneRect(buf[0] - size / 2, buf[1] - size / 2, buf[0] + size / 2, buf[1] + size / 2), "point", describe(layer, i), "${layer.spec.name}#$i")
+                anchors += SemanticAnchor(SceneRect(buf[0] - size / 2, buf[1] - size / 2, buf[0] + size / 2, buf[1] + size / 2), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
             }
         }
         if (fills.isEmpty()) return emptyList()
@@ -577,8 +589,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         if (layer.n <= lodThreshold || layer.groupCount > 1 || plot.x.reversed) return null
         val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: return null
         val xr = layer.x ?: return null
-        val sorted = layer.xSorted ?: isSorted(xr, layer.n).also { layer.xSorted = it }
-        if (!sorted) return null
+        if (!layer.sortedX()) return null
         val index = layer.lodIndex ?: MinMaxIndex(ys).also { layer.lodIndex = it }
         // Screen pixel s = scale × (a + b × u). Column edges sit where s is a whole number.
         val p = lay.panel
@@ -589,12 +600,6 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val firstEdge = (firstPixel / ps - a) / b
         val step = 1.0 / (ps * kotlin.math.abs(b))
         return M4.select(layer.n, { i -> plot.x.position(xr, i) }, index, firstEdge, step)
-    }
-
-    private fun isSorted(r: Resolved, n: Int): Boolean {
-        r.numbers?.let { v -> for (i in 0 until n) if (v[i].isNaN() || (i > 0 && v[i] < v[i - 1])) return false; return true }
-        r.epochMillis?.let { v -> for (i in 0 until n) if (v[i] == Long.MIN_VALUE || (i > 0 && v[i] < v[i - 1])) return false; return true }
-        return false
     }
 
     // Writes the screen points of a run of rows into [pts], following [curve].
@@ -714,7 +719,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                         val pad = width * dodge.padding
                         start += pad / 2; width -= pad
                     }
-                    u0 = start; u1 = start + width
+                    u0 = xScale.toWindow(start); u1 = xScale.toWindow(start + width)
                     if (xScale.reversed) { u0 = 1 - u0; u1 = 1 - u1 }
                 }
                 else -> {
@@ -734,7 +739,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val tp = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
             rects += l; rects += tp; rects += r; rects += bt
             fills += layer.colors[i]
-            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", describe(layer, i), "${layer.spec.name}#$i")
+            if (anchors.size < MAX_ANCHORS && r >= lay.panel.left && l <= lay.panel.right) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
         }
         if (wedges.isNotEmpty()) return wedges
         if (fills.isEmpty()) return emptyList()
@@ -810,20 +815,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         return listOf(PolylineBatch(pts.toFloatArray(), intArrayOf(0), Stroke(color, layer.spec.lineWidth ?: 1f, dash = layer.spec.dash ?: floatArrayOf(4f, 3f))))
     }
 
-    private fun describe(layer: BuiltLayer, i: Int): String {
-        fun value(r: Resolved?): String = when (r?.kind) {
-            ScaleKind.Continuous -> NumberFormat.significant(4).format(r.numbers!![i])
-            ScaleKind.Time -> r.epochMillis!![i].toString()
-            ScaleKind.Category -> r.categories!![i] ?: ""
-            null -> ""
-        }
-        return "${layer.spec.name}: ${value(layer.x)}, ${value(layer.y)}"
-    }
-
     private fun stroke(color: PlotColor, width: Float, dash: FloatArray? = null): Stroke = Stroke(color, width, dash = dash)
 
     private companion object {
         const val MAX_ANCHORS = 2000
+        const val OUTSIDE = 0.05
 
         // One M4 column per pixel is exact only for thin lines with no antialiasing. With four, an antialiased
         // stroke differs from the full line by less than one pixel, measured in the raster tests.

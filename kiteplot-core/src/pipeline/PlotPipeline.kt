@@ -4,6 +4,8 @@ package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
@@ -11,11 +13,12 @@ import io.github.yuroyami.kiteplot.text.TextShaper
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
- * Turns a [PlotSpec] into a [Scene] in cached stages: build (data, stats, positions, scales), layout (text,
- * ticks, panels) and scene. Each stage runs again only when its own inputs change:
+ * Turns a [PlotSpec] into a [Scene] in cached stages: build (data, stats, positions, scales), view (zoom,
+ * hidden series), layout (text, ticks, panels) and scene. Each stage runs again only when its own inputs change:
  * - a new spec or theme runs every stage,
+ * - a new [PlotView] runs view, layout and scene, so a pan does not read the data again,
  * - a new size runs layout and scene,
- * - the same spec, theme and size reuse the last scene.
+ * - the same inputs reuse the last scene.
  *
  * A pipeline is not thread-safe. The Compose host runs it off the main thread and keeps the latest result.
  */
@@ -30,6 +33,8 @@ public class PlotPipeline(
 
     private var builtFor: Pair<PlotSpec, Theme>? = null
     private var built: BuiltPlot? = null
+    private var viewedFor: Triple<BuiltPlot, PlotView, ViewRules>? = null
+    private var viewed: BuiltPlot? = null
     private var laidFor: Triple<BuiltPlot, Float, Float>? = null
     private var laid: LayoutResult? = null
     private var sceneScale = 0f
@@ -57,7 +62,15 @@ public class PlotPipeline(
      *   layers need different kinds of x scale.
      */
     @ExperimentalKitePlotApi
-    public fun scene(spec: PlotSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): Scene {
+    public fun scene(
+        spec: PlotSpec,
+        width: Float,
+        height: Float,
+        dark: Boolean = false,
+        pixelScale: Float = 1f,
+        view: PlotView = PlotView.Initial,
+        rules: ViewRules = ViewRules.Default,
+    ): Scene {
         require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
         require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
         val theme = spec.theme ?: Theme.default(dark)
@@ -67,7 +80,12 @@ public class PlotPipeline(
             builtFor = key
             buildRuns++
         }
-        val b = built!!
+        val viewKey = Triple(built!!, view, rules)
+        if (viewedFor != viewKey) {
+            viewed = ViewStage.apply(built!!, view, rules)
+            viewedFor = viewKey
+        }
+        val b = viewed!!
         val layoutKey = Triple(b, width, height)
         if (laidFor != layoutKey) {
             laid = layoutEngine.layout(b, width, height)
@@ -78,6 +96,32 @@ public class PlotPipeline(
         if (sceneScale != pixelScale) scene = null
         sceneScale = pixelScale
         return scene ?: writer.write(b, laid!!, pixelScale).also { scene = it; sceneRuns++ }
+    }
+
+    /**
+     * The mark nearest to the scene point ([x], [y]) in the last scene, within [radius] scene units. A bar is hit
+     * when the point is inside it.
+     *
+     * When [previous] is still within [radius], it stays the result unless another mark is [hysteresis] units
+     * closer. So the target does not flicker between two marks at almost the same distance.
+     */
+    public fun nearest(x: Float, y: Float, radius: Float = 24f, previous: PlotHit? = null, hysteresis: Float = 2f): PlotHit? {
+        val tester = tester() ?: return null
+        val hit = tester.nearest(x, y, radius) ?: return null
+        if (previous == null || previous.key == hit.key) return hit
+        val kept = tester.nearest(previous.x, previous.y, 0.5f)?.takeIf { it.key == previous.key } ?: return hit
+        val keptDistance = kotlin.math.hypot(kept.x - x, kept.y - y)
+        return if (keptDistance <= radius && hit.distance > keptDistance - hysteresis) PlotHit(kept.key, kept.series, kept.row, kept.x, kept.y, keptDistance, kept.text) else hit
+    }
+
+    /** For each shown series, the row nearest to scene x [x] in the last scene: the rows of a shared tooltip. */
+    public fun atX(x: Float): List<PlotHit> = tester()?.atX(x) ?: emptyList()
+
+    private fun tester(): HitTester? {
+        val p = viewed ?: return null
+        val l = laid ?: return null
+        val sc = scene ?: return null
+        return HitTester(p, l, sc)
     }
 
     /** A plain-language summary of the last plot for screen readers. */

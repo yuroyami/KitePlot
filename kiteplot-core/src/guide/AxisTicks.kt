@@ -27,10 +27,12 @@ internal object AxisGuide {
         val target = minOf(maxCount, Ticks.targetCount(length.toDouble(), horizontal)).coerceAtLeast(2)
         return when (scale) {
             is PositionScale.Category -> {
-                val n = scale.band.levels.size
+                // Only levels inside the zoom window get a tick.
+                val visible = scale.band.levels.indices.filter { scale.positionOf(it.toDouble()) in -EPS..1 + EPS }
+                val n = visible.size
                 // Keep every k-th label when the axis is too short for all of them.
                 val k = if (n > maxCount && maxCount > 0) (n + maxCount - 1) / maxCount else 1
-                val idx = (0 until n step k).toList()
+                val idx = (0 until n step k).map { visible[it] }
                 AxisTicks(DoubleArray(idx.size) { scale.positionOf(idx[it].toDouble()) }, idx.map { scale.band.levels[it] }, DoubleArray(0), null)
             }
             is PositionScale.Time -> {

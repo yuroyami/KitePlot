@@ -92,8 +92,17 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** The min and max pyramid over y for long lines. Built on first use and kept with the build. */
     var lodIndex: io.github.yuroyami.kiteplot.lod.MinMaxIndex? = null
 
-    /** Whether x never decreases and has no NaN. Found on first use. */
-    var xSorted: Boolean? = null
+    private var xSorted: Boolean? = null
+
+    /** Whether x never decreases and has no missing value. Found on first use and kept. */
+    fun sortedX(): Boolean = xSorted ?: findSorted().also { xSorted = it }
+
+    private fun findSorted(): Boolean {
+        val r = x ?: return false
+        r.numbers?.let { v -> for (i in 0 until n) if (v[i].isNaN() || (i > 0 && v[i] < v[i - 1])) return false; return true }
+        r.epochMillis?.let { v -> for (i in 0 until n) if (v[i] == Long.MIN_VALUE || (i > 0 && v[i] < v[i - 1])) return false; return true }
+        return false
+    }
 }
 
 /** A trained position scale. */
@@ -109,10 +118,18 @@ internal sealed class PositionScale {
         override val kind: ScaleKind get() = ScaleKind.Time
     }
 
-    class Category(val band: BandScale, override val reversed: Boolean) : PositionScale() {
+    /** A band scale. [window] is the visible part of the band range, for zoom. */
+    class Category(val band: BandScale, override val reversed: Boolean, val window: Interval = FULL) : PositionScale() {
         override val kind: ScaleKind get() = ScaleKind.Category
         private val index = band.levels.withIndex().associate { it.value to it.index }
         fun indexOf(level: String?): Int = level?.let { index[it] } ?: -1
+
+        /** A band position seen through [window]. */
+        fun toWindow(p: Double): Double = (p - window.start) / window.span
+
+        private companion object {
+            val FULL = Interval(0.0, 1.0)
+        }
     }
 
     /** The position from 0 to 1 of row [i] of [r], or NaN when it has none. */
@@ -120,7 +137,7 @@ internal sealed class PositionScale {
         val p = when (this) {
             is Continuous -> scale.map(r.numbers!![i])
             is Time -> r.epochMillis!![i].let { if (it == Long.MIN_VALUE) Double.NaN else scale.map(it) }
-            is Category -> indexOf(r.categories!![i]).let { if (it < 0) Double.NaN else band.center(it) }
+            is Category -> indexOf(r.categories!![i]).let { if (it < 0) Double.NaN else toWindow(band.center(it)) }
         }
         return if (reversed) 1.0 - p else p
     }
@@ -130,7 +147,7 @@ internal sealed class PositionScale {
         val p = when (this) {
             is Continuous -> scale.map(value)
             is Time -> scale.map(value.toLong())
-            is Category -> band.center(value.toInt())
+            is Category -> toWindow(band.center(value.toInt()))
         }
         return if (reversed) 1.0 - p else p
     }
@@ -151,7 +168,21 @@ internal class BuiltPlot(
     val y: PositionScale,
     val color: ColorChannel?,
     val diagnostics: PlotDiagnostics,
-)
+    /** Legend labels of series that the view hides: layer names or levels of a color key. */
+    val hidden: Set<String> = emptySet(),
+    val selection: Set<String> = emptySet(),
+) {
+    /** Whether row [i] of [layer] belongs to a hidden series. */
+    fun isHidden(layer: BuiltLayer, i: Int): Boolean {
+        if (hidden.isEmpty()) return false
+        if (layer.spec.name in hidden) return true
+        val level = layer.colorKeys?.categories?.get(i) ?: return false
+        return level in hidden
+    }
+
+    fun with(x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<String> = this.selection): BuiltPlot =
+        BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection)
+}
 
 /** Resolves data, runs stats and positions, and trains the scales. */
 @OptIn(ExperimentalTime::class)

@@ -769,6 +769,126 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 	public final fun getLabels ()Ljava/util/List;
 }
 
+public abstract class io/github/yuroyami/kiteplot/interact/PlotAction {
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$ClearSelection : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/interact/PlotAction$ClearSelection;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$Hover : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getKey ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$PanBy : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (DD)V
+	public final fun getDx ()D
+	public final fun getDy ()D
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$Reset : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/interact/PlotAction$Reset;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$Select : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (Ljava/util/Set;Z)V
+	public synthetic fun <init> (Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAdd ()Z
+	public final fun getKeys ()Ljava/util/Set;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$ToggleSeries : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getSeries ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$ZoomAt : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (DDD)V
+	public synthetic fun <init> (DDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFactor ()D
+	public final fun getFocusX ()D
+	public final fun getFocusY ()D
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$ZoomToBox : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (DDDD)V
+	public final fun getBottom ()D
+	public final fun getLeft ()D
+	public final fun getRight ()D
+	public final fun getTop ()D
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotView {
+	public static final field Companion Lio/github/yuroyami/kiteplot/interact/PlotView$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/Viewport;Ljava/util/Set;Ljava/lang/String;Ljava/util/Set;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/Viewport;Ljava/util/Set;Ljava/lang/String;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHidden ()Ljava/util/Set;
+	public final fun getHover ()Ljava/lang/String;
+	public final fun getSelection ()Ljava/util/Set;
+	public final fun getViewport ()Lio/github/yuroyami/kiteplot/interact/Viewport;
+	public fun hashCode ()I
+	public final fun reduce (Lio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public static synthetic fun reduce$default (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public final fun reduceAll (Ljava/util/List;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public static synthetic fun reduceAll$default (Lio/github/yuroyami/kiteplot/interact/PlotView;Ljava/util/List;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotView$Companion {
+	public final fun getInitial ()Lio/github/yuroyami/kiteplot/interact/PlotView;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/ViewRules {
+	public static final field Companion Lio/github/yuroyami/kiteplot/interact/ViewRules$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/ZoomAxes;DZZ)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/ZoomAxes;DZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAxes ()Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+	public final fun getBounded ()Z
+	public final fun getFitY ()Z
+	public final fun getMinSpan ()D
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/interact/ViewRules$Companion {
+	public final fun getDefault ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/Viewport {
+	public static final field Companion Lio/github/yuroyami/kiteplot/interact/Viewport$Companion;
+	public fun <init> ()V
+	public fun <init> (DDDD)V
+	public synthetic fun <init> (DDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getXEnd ()D
+	public final fun getXSpan ()D
+	public final fun getXStart ()D
+	public final fun getYEnd ()D
+	public final fun getYSpan ()D
+	public final fun getYStart ()D
+	public fun hashCode ()I
+	public final fun isFullX ()Z
+	public final fun isFullY ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/Viewport$Companion {
+	public final fun getFull ()Lio/github/yuroyami/kiteplot/interact/Viewport;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/ZoomAxes : java/lang/Enum {
+	public static final field Both Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+	public static final field X Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+	public static final field Y Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+}
+
 public final class io/github/yuroyami/kiteplot/lod/M4 {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/lod/M4;
 	public static final field THRESHOLD I
@@ -819,17 +939,32 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companio
 	public final fun getNone ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
 }
 
+public final class io/github/yuroyami/kiteplot/pipeline/PlotHit {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;IFFFLjava/lang/String;)V
+	public final fun getDistance ()F
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getRow ()I
+	public final fun getSeries ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getX ()F
+	public final fun getY ()F
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public fun <init> ()V
 	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;I)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun atX (F)Ljava/util/List;
 	public final fun getBuildRuns ()I
 	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
 	public final fun getLayoutRuns ()I
 	public final fun getMissingCodePoints ()Ljava/util/Set;
 	public final fun getSceneRuns ()I
-	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZF)Lio/github/yuroyami/kiteplot/scene/Scene;
-	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun summary ()Ljava/lang/String;
 }
 
