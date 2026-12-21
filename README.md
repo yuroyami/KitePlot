@@ -46,6 +46,18 @@ heights, and insets. `facetGrid` makes one panel per pair of two levels. In Comp
 `math("...")` marks part of any label as TeX math, for example `"Speed (" + math("m\\,s^{-1}") + ")"`. It covers
 scripts, fractions, radicals, growing delimiters, Greek letters, symbols, large operators, accents and math fonts.
 
+A mark of your own draws each row with your code. KitePlot still places the rows, trains the scales, and gives
+each row a color, a legend key, a hit test and screen reader text. `drawBehindPanel { }` and `drawAbovePanel { }`
+draw at data positions through `at(x, y)`. Both show on screen and in every export.
+
+```kotlin
+val barb = markOf<Wind>("wind barb") {
+    draw { wind, x, y -> line(x, y, x + 12f * cos(wind.angle), y - 12f * sin(wind.angle)) }
+    describe { "wind ${it.speed} kn" }
+}
+val spec = plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) }
+```
+
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules

@@ -109,7 +109,22 @@ public final class io/github/yuroyami/kiteplot/Curve : java/lang/Enum {
 	public static fun values ()[Lio/github/yuroyami/kiteplot/Curve;
 }
 
+public final class io/github/yuroyami/kiteplot/CustomMark {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/CustomMarkScope {
+	public final fun describe (Lkotlin/jvm/functions/Function1;)V
+	public final fun draw (Lkotlin/jvm/functions/Function4;)V
+	public final fun hitRadius (F)V
+	public final fun legendKey (Lkotlin/jvm/functions/Function2;)V
+}
+
 public abstract interface annotation class io/github/yuroyami/kiteplot/ExperimentalKitePlotApi : java/lang/annotation/Annotation {
+}
+
+public final class io/github/yuroyami/kiteplot/ExtensionsKt {
+	public static final fun markOf (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/CustomMark;
 }
 
 public final class io/github/yuroyami/kiteplot/FacetScales : java/lang/Enum {
@@ -251,6 +266,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Bar Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Box Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Candle Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Custom Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Function Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field HRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Hex Lio/github/yuroyami/kiteplot/MarkKind;
@@ -316,6 +332,26 @@ public final class io/github/yuroyami/kiteplot/MathLabelKt {
 	public static final fun plainLabel (Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class io/github/yuroyami/kiteplot/PanelDrawScope {
+	public final fun add (Lio/github/yuroyami/kiteplot/scene/SceneItem;)V
+	public final fun at (Ljava/lang/Object;Ljava/lang/Object;)Lio/github/yuroyami/kiteplot/ScenePoint;
+	public final fun circle-1ypu4gs (FFFLio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;)V
+	public static synthetic fun circle-1ypu4gs$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;FFFLio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;ILjava/lang/Object;)V
+	public final fun getColor-OfHxvy0 ()I
+	public final fun getPanel ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun line-ySR6yN4 (FFFFIF[F)V
+	public static synthetic fun line-ySR6yN4$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;FFFFIF[FILjava/lang/Object;)V
+	public final fun path-kwuKQPU (Lio/github/yuroyami/kiteplot/scene/ScenePath;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;)V
+	public static synthetic fun path-kwuKQPU$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;Lio/github/yuroyami/kiteplot/scene/ScenePath;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;ILjava/lang/Object;)V
+	public final fun polyline--cjsxvA ([FIF)V
+	public static synthetic fun polyline--cjsxvA$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;[FIFILjava/lang/Object;)V
+	public final fun rect-kwuKQPU (Lio/github/yuroyami/kiteplot/scene/SceneRect;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;)V
+	public static synthetic fun rect-kwuKQPU$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;Lio/github/yuroyami/kiteplot/scene/SceneRect;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;ILjava/lang/Object;)V
+	public final fun text (Ljava/lang/String;FFLio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextAnchor;)V
+	public static synthetic fun text$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;Ljava/lang/String;FFLio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextAnchor;ILjava/lang/Object;)V
+}
+
 public final class io/github/yuroyami/kiteplot/PieLabels : java/lang/Enum {
 	public static final field Inside Lio/github/yuroyami/kiteplot/PieLabels;
 	public static final field None Lio/github/yuroyami/kiteplot/PieLabels;
@@ -334,8 +370,10 @@ public final class io/github/yuroyami/kiteplot/PlotDslKt {
 }
 
 public abstract class io/github/yuroyami/kiteplot/PlotScope {
-	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;)V
-	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;ILjava/lang/Object;)V
+	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;)V
+	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;ILjava/lang/Object;)V
+	public final fun drawAbovePanel (Lkotlin/jvm/functions/Function1;)V
+	public final fun drawBehindPanel (Lkotlin/jvm/functions/Function1;)V
 	public final fun getCaption ()Ljava/lang/String;
 	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getDescription ()Ljava/lang/String;
@@ -441,6 +479,13 @@ public final class io/github/yuroyami/kiteplot/ScaleKind : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/ScaleKind;
 	public static fun values ()[Lio/github/yuroyami/kiteplot/ScaleKind;
+}
+
+public final class io/github/yuroyami/kiteplot/ScenePoint {
+	public fun <init> (FF)V
+	public final fun getX ()F
+	public final fun getY ()F
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/Share : java/lang/Enum {

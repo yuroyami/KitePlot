@@ -54,6 +54,7 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
                 MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range, MarkKind.Hex, MarkKind.Segment, MarkKind.Trail -> nearestRow(layer, px, py, radius)
+                MarkKind.Custom -> nearestRow(layer, px, py, layer.spec.custom?.hitRadius ?: radius)
                 MarkKind.HRule, MarkKind.VRule, MarkKind.Mesh, MarkKind.Polygon -> null
             }
             if (hit != null && (best == null || hit.distance < best.distance)) best = hit
@@ -209,6 +210,7 @@ internal fun timeText(epochMillis: Long, scale: PositionScale): String {
 
 /** A plain description of row [i] of [layer], for tooltips and screen readers. */
 internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
+    customRow(layer, i)?.let { row -> layer.spec.custom?.describeAny(row)?.let { return it } }
     val parts = ArrayList<String>()
     layer.colorKeys?.categories?.get(i)?.let { parts += it }
     layer.opens?.getOrNull(i)?.let { o ->
@@ -244,3 +246,7 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     }
     return "${layer.spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"
 }
+
+/** Row [i] of a custom mark layer, or null for other layers. */
+internal fun customRow(layer: BuiltLayer, i: Int): Any? =
+    if (layer.spec.custom == null) null else (layer.spec.data as? io.github.yuroyami.kiteplot.LayerData.Rows)?.rows?.getOrNull(i)

@@ -35,6 +35,13 @@ public inline fun <T, reified X, reified Y> CartesianScope.bar(
     addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
 }
 
+/** One row of [data] for each item, drawn by a [CustomMark] made with [markOf]. */
+public inline fun <T, reified X, reified Y> CartesianScope.mark(
+    mark: CustomMark<T>, data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Custom, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style, custom = mark)
+}
+
 /** A text label for each row. Set the text with [LayerScope.label]. */
 public inline fun <T, reified X, reified Y> CartesianScope.text(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},

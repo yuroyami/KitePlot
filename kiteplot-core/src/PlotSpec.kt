@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Custom }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -292,6 +292,8 @@ public class LayerSpec internal constructor(
     internal val capWidth: Float = 5f,
     /** True draws the layer against the second y scale, whose axis is on the right. */
     internal val secondaryY: Boolean = false,
+    /** For a custom mark: the code that draws each row. */
+    internal val custom: CustomMark<*>? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -299,7 +301,7 @@ public class LayerSpec internal constructor(
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
-        other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY
+        other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
@@ -402,11 +404,13 @@ public class PlotSpec internal constructor(
     internal val colorLevels: List<String>? = null,
     /** The second y axis, for the layers of [CartesianScope.secondaryY]. Null when the plot has none. */
     public val y2: AxisSpec? = null,
+    /** Code that draws behind or above the marks, from drawBehindPanel and drawAbovePanel. */
+    internal val hooks: List<DrawHook> = emptyList(),
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: String? = this.title, theme: Theme? = this.theme,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2)
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks)
 
     /**
      * True when the plot has no rows to draw: it has no layers, or every data layer is empty. Function and rule
@@ -423,7 +427,7 @@ public class PlotSpec internal constructor(
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
-        other.colorLevels == colorLevels && other.y2 == y2
+        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"

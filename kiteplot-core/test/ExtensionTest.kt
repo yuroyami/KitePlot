@@ -1,0 +1,129 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.scene.Group
+import io.github.yuroyami.kiteplot.scene.PathItem
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.SemanticAnchor
+import io.github.yuroyami.kiteplot.scene.TextRun
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ExtensionTest {
+    private class Wind(val lon: Double, val lat: Double, val speedKn: Double, val fromDeg: Double)
+
+    private val winds = listOf(Wind(1.0, 1.0, 10.0, 0.0), Wind(2.0, 2.0, 25.0, 90.0), Wind(3.0, 1.5, 40.0, 225.0))
+
+    // A wind barb: a staff toward the wind, with one feather for each 10 knots.
+    private val barb = markOf<Wind>("wind barb") {
+        draw { w, x, y ->
+            val a = (90.0 - w.fromDeg) * PI / 180
+            val ex = x + 16f * cos(a).toFloat()
+            val ey = y - 16f * sin(a).toFloat()
+            line(x, y, ex, ey)
+            repeat((w.speedKn / 10).toInt()) { k ->
+                val t = 1f - k * 0.2f
+                val fx = x + (ex - x) * t
+                val fy = y + (ey - y) * t
+                line(fx, fy, fx + 6f * cos(a + PI / 3).toFloat(), fy - 6f * sin(a + PI / 3).toFloat())
+            }
+            circle(x, y, 1.5f)
+        }
+        legendKey { box -> line(box.left, box.bottom, box.right, box.top) }
+        describe { "wind ${it.speedKn.toInt()} kn from ${it.fromDeg.toInt()} degrees" }
+        hitRadius(14f)
+    }
+
+    private fun spec() = plot {
+        mark(barb, winds, x = { it.lon }, y = { it.lat }) { name = "Wind" }
+        point(listOf(1.0 to 3.0), x = { it.first }, y = { it.second }) { name = "Station" }
+    }
+
+    @Test
+    fun aWindBarbDrawsHitTestsShowsInTheLegendAndReads() {
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(spec(), 400f, 300f)
+        val marks = scene.layers.first { it.id == "marks" }.items
+        // Feathers: 1, 2 and 4, plus a staff for each row.
+        assertEquals(3 + 1 + 2 + 4, marks.filterIsInstance<PolylineBatch>().size)
+        assertEquals(3, marks.filterIsInstance<PathItem>().size, "one dot for each row")
+
+        val anchors = scene.layers.first { it.id == "semantics" }.items.filterIsInstance<SemanticAnchor>()
+        val second = anchors.single { it.key == "Wind#1" }
+        assertEquals("wind 25 kn from 90 degrees", second.label)
+        val cx = (second.bounds.left + second.bounds.right) / 2
+        val cy = (second.bounds.top + second.bounds.bottom) / 2
+        val hit = assertNotNull(pipeline.nearest(cx + 10f, cy, radius = 4f), "the hit radius of the mark wins over the host's")
+        assertEquals("Wind#1", hit.key)
+        assertEquals("wind 25 kn from 90 degrees", hit.text)
+
+        val legend = scene.layers.first { it.id == "legend" }.items
+        assertTrue(legend.filterIsInstance<Group>().single().items.single() is PolylineBatch, "the custom key draws")
+        assertTrue(legend.filterIsInstance<TextRun>().any { it.text == "Wind" })
+        val alone = PlotPipeline()
+        alone.scene(plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) }, 400f, 300f)
+        assertTrue(alone.summary().startsWith("Wind barb plot."), alone.summary())
+    }
+
+    @Test
+    fun hooksDrawBehindAndAboveTheMarksAtDataPositions() {
+        var mapped: ScenePoint? = null
+        var outside: ScenePoint? = ScenePoint(0f, 0f)
+        val spec = plot {
+            drawBehindPanel { rect(panel, fill = PlotColor(0x2000FF00)) }
+            drawAbovePanel {
+                mapped = at(2.0, 20.0)
+                outside = at("not a number", 20.0)
+                val p = at(2.0, 20.0)!!
+                text("peak", p.x, p.y - 8f)
+            }
+            line(listOf(1.0 to 10.0, 2.0 to 20.0, 3.0 to 15.0), x = { it.first }, y = { it.second })
+        }
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(spec, 400f, 300f)
+        val ids = scene.layers.map { it.id }
+        assertTrue(ids.indexOf("grid") < ids.indexOf("behind") && ids.indexOf("behind") < ids.indexOf("marks") && ids.indexOf("marks") < ids.indexOf("above"), "$ids")
+        val line = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>().single()
+        val peak = assertNotNull(mapped)
+        assertEquals(line.points[2], peak.x, 0.01f, "the hook maps data the way the line does")
+        assertEquals(line.points[3], peak.y, 0.01f)
+        assertNull(outside, "a value the scale cannot place maps to null")
+        assertEquals(PlotColor(0x2000FF00), (scene.layers.first { it.id == "behind" }.items.single() as PathItem).fill)
+        assertTrue(scene.layers.first { it.id == "above" }.items.any { it is TextRun && it.text == "peak" })
+    }
+
+    @Test
+    fun hooksPlaceCategories() {
+        var at: ScenePoint? = null
+        val spec = plot {
+            drawAbovePanel { at = at("b", 0.0) }
+            bar(listOf("a" to 1.0, "b" to 2.0, "c" to 3.0), x = { it.first }, y = { it.second })
+        }
+        val pipeline = PlotPipeline()
+        pipeline.scene(spec, 300f, 200f)
+        val p = assertNotNull(at)
+        val panel = pipeline.panel!!
+        assertEquals((panel.left + panel.right) / 2, p.x, 1f, "the middle category sits in the middle")
+    }
+
+    @Test
+    fun aPlotWithoutHooksKeepsItsLayers() {
+        val scene = PlotPipeline().scene(plot { point(listOf(1.0 to 1.0), x = { it.first }, y = { it.second }) }, 200f, 100f)
+        assertTrue(scene.layers.none { it.id == "behind" || it.id == "above" })
+    }
+
+    @Test
+    fun aMarkWithoutADrawBlockIsRefused() {
+        assertFailsWith<PlotSpecException> { markOf<Wind>("empty") { describe { "" } } }
+    }
+}

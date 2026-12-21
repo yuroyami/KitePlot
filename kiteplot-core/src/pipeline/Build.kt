@@ -1096,7 +1096,7 @@ internal object Builder {
                 // An angle must close the circle exactly, and a radius must reach the rim.
                 // A heatmap fills the panel to its edges.
                 val grids = layers.all { it.spec.mark == MarkKind.Raster || it.spec.mark == MarkKind.Tile }
-                val padded = role == null && !grids && (!isX || layers.any { it.spec.mark == MarkKind.Point || it.spec.mark == MarkKind.Text })
+                val padded = role == null && !grids && (!isX || layers.any { it.spec.mark == MarkKind.Point || it.spec.mark == MarkKind.Text || it.spec.mark == MarkKind.Custom })
                 val policy = DomainPolicy(includeZero = zero, padding = if (padded) 0.05 else 0.0, nice = false)
                 var domain = builder.build(policy).domain
                 // Bars start at zero with no gap under them.

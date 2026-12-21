@@ -32,6 +32,18 @@ public fun polarPlot(block: PolarScope.() -> Unit): PlotSpec = PolarScope().appl
 /** The settings that every plot has. */
 @KitePlotDsl
 public abstract class PlotScope internal constructor() {
+    internal val hooks = ArrayList<DrawHook>()
+
+    /** Draws behind the marks and above the grid, inside the plot area. What it draws shows on screen and in every export. */
+    public fun drawBehindPanel(block: PanelDrawScope.() -> Unit) {
+        hooks += DrawHook(above = false, block)
+    }
+
+    /** Draws above the marks, inside the plot area. What it draws shows on screen and in every export. */
+    public fun drawAbovePanel(block: PanelDrawScope.() -> Unit) {
+        hooks += DrawHook(above = true, block)
+    }
+
     public var title: String? = null
     public var subtitle: String? = null
     public var caption: String? = null
@@ -64,6 +76,7 @@ public abstract class PlotScope internal constructor() {
         ruleValue: Double? = null,
         raster: RasterSpec? = null,
         stream: StreamSpec? = null,
+        custom: CustomMark<*>? = null,
     ) {
         val scope = LayerScope<T>(table).apply(style)
         val channels = LinkedHashMap<Aes, ChannelSpec>()
@@ -82,7 +95,7 @@ public abstract class PlotScope internal constructor() {
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
-            secondaryY = addingSecondaryY,
+            secondaryY = addingSecondaryY, custom = custom,
         )
     }
 
@@ -101,6 +114,7 @@ public abstract class PlotScope internal constructor() {
     internal fun build(): PlotSpec = PlotSpec(
         title, subtitle, caption, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
         legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
+        hooks.toList(),
     )
 }
 

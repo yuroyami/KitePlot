@@ -25,7 +25,7 @@ internal object Summary {
         }
         val parts = ArrayList<String>()
         val series = plot.layers.filter { it.spec.mark != MarkKind.HRule && it.spec.mark != MarkKind.VRule }
-        val kinds = series.map { if (it.spec.raster?.image != null) "image" else kindName(it.spec.mark) }.distinct()
+        val kinds = series.map { it.spec.custom?.name ?: if (it.spec.raster?.image != null) "image" else kindName(it.spec.mark) }.distinct()
         val head = (if (kinds.size == 1) kinds[0].replaceFirstChar { it.uppercase() } else "Plot") + " plot"
         parts += head + (plot.spec.title?.let { ": ${plain(it)}." } ?: ".")
         val count = series.sumOf { l -> l.colorKeys?.categories?.filterNotNull()?.distinct()?.size?.takeIf { it > 1 } ?: 1 }
@@ -39,6 +39,7 @@ internal object Summary {
 
     private fun kindName(mark: MarkKind): String = when (mark) {
         MarkKind.Point -> "scatter"
+        MarkKind.Custom -> "custom"
         MarkKind.Line, MarkKind.Function -> "line"
         MarkKind.Area -> "area"
         MarkKind.Bar -> "bar"

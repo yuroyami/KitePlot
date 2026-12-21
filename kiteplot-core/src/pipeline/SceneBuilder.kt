@@ -49,6 +49,8 @@ import kotlin.random.Random
 /** One row of a legend. */
 internal class LegendEntry(
     val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float,
+    /** For a custom mark: the code that draws its legend key. */
+    val custom: io.github.yuroyami.kiteplot.CustomMark<*>? = null,
     /** A note after the label, such as "density". The label alone stays the key of the series. */
     val note: String? = null,
 ) {
@@ -336,7 +338,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
             entries += LegendEntry(
                 layer.spec.name, layer.seriesColor, layer.spec.mark, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth,
-                note = if (dense) "density" else null,
+                note = if (dense) "density" else null, custom = layer.spec.custom,
             )
         }
         for (e in entries) e.hidden = e.label in plot.hidden
@@ -407,16 +409,48 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         layers += Layer("background", bg)
 
         layers += Layer("grid", grid(plot, lay))
+        val clip = if (lay.coords is Polar) null else panel
+        if (plot.spec.hooks.any { !it.above }) layers += Layer("behind", hooks(plot, lay, above = false), clip = clip)
         val marks = ArrayList<SceneItem>()
         val anchors = ArrayList<SceneItem>()
         for (layer in plot.layers) marks += geometry(plot.forLayer(layer), layer, lay, anchors)
-        layers += Layer("marks", marks, clip = if (lay.coords is Polar) null else panel)
+        layers += Layer("marks", marks, clip = clip)
+        if (plot.spec.hooks.any { it.above }) layers += Layer("above", hooks(plot, lay, above = true), clip = clip)
         layers += Layer("axes", axes(plot, lay))
         layers += Layer("text", texts(plot, lay))
         if (lay.legendBox != null) layers += Layer("legend", legend(plot, lay, anchors))
         layers += Layer("semantics", anchors)
         // Math labels become glyph runs and paths only here, after the layout measured them whole.
         return Scene(lay.width, lay.height, io.github.yuroyami.kiteplot.text.math.MathText.expand(layers, layout.shaper))
+    }
+
+    private fun hooks(plot: BuiltPlot, lay: LayoutResult, above: Boolean): List<SceneItem> {
+        val out = ArrayList<SceneItem>()
+        val scope = io.github.yuroyami.kiteplot.PanelDrawScope(plot, lay.coords, lay.panel, plot.theme, out)
+        for (h in plot.spec.hooks) if (h.above == above) h.block(scope)
+        return out
+    }
+
+    // Each row of a custom mark draws with its own code, at its place and in its color.
+    private fun customMarks(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val mark = layer.spec.custom ?: return emptyList()
+        val out = ArrayList<SceneItem>()
+        val scope = io.github.yuroyami.kiteplot.PanelDrawScope(plot, lay.coords, lay.panel, plot.theme, out)
+        val buf = FloatArray(2)
+        val reach = mark.hitRadius ?: 6f
+        for (i in 0 until layer.n) {
+            val uu = u(plot, layer, i)
+            val vv = v(plot, layer, i)
+            if (!uu.isFinite() || !vv.isFinite() || plot.isHidden(layer, i)) continue
+            if (uu < -OUTSIDE || uu > 1 + OUTSIDE || vv < -OUTSIDE || vv > 1 + OUTSIDE) continue
+            lay.coords.forward(uu, vv, lay.panel, buf, 0)
+            scope.color = PlotColor(layer.colors[i])
+            mark.drawAny(scope, customRow(layer, i), buf[0], buf[1])
+            if (anchors.size < MAX_ANCHORS) {
+                anchors += SemanticAnchor(SceneRect(buf[0] - reach, buf[1] - reach, buf[0] + reach, buf[1] + reach), "mark", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            }
+        }
+        return out
     }
 
     // Guides.
@@ -658,7 +692,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             }
             val cy = y + row / 2
             val dim = if (e.hidden) 0.3f else 1f
-            out += key(e, x, cy, theme.pointSize, dim)
+            out += key(plot, lay, e, x, cy, theme.pointSize, dim)
             anchors += SemanticAnchor(SceneRect(x, y, x + ew - 12f, y + row), "legend", if (e.hidden) "${e.text}, hidden" else e.text, e.label)
             out += TextRun(e.text, x + 24f, cy, if (e.hidden) TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * dim), style.weight, style.family, style.italic) else style, TextAnchor.MiddleStart)
             if (vertical) y += row else x += ew
@@ -667,12 +701,20 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     }
 
     // A legend key draws the mark itself, so it always matches: a dashed line stays dashed.
-    private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float, dim: Float): SceneItem = keyShape(e, e.color.withAlpha(e.color.alpha / 255f * dim), x, cy, pointSize)
+    private fun key(plot: BuiltPlot, lay: LayoutResult, e: LegendEntry, x: Float, cy: Float, pointSize: Float, dim: Float): SceneItem {
+        val color = e.color.withAlpha(e.color.alpha / 255f * dim)
+        val draw = e.custom?.legendKey ?: return keyShape(e, color, x, cy, pointSize)
+        val out = ArrayList<SceneItem>()
+        val scope = io.github.yuroyami.kiteplot.PanelDrawScope(plot, lay.coords, lay.panel, plot.theme, out)
+        scope.color = color
+        scope.draw(SceneRect(x, cy - 6f, x + 18f, cy + 6f))
+        return io.github.yuroyami.kiteplot.scene.Group(out)
+    }
 
     private fun keyShape(e: LegendEntry, color: PlotColor, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream, MarkKind.Segment, MarkKind.Trail ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
-        MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
+        MarkKind.Point, MarkKind.Text, MarkKind.Range, MarkKind.Custom -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
         MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex, MarkKind.Mesh, MarkKind.Polygon, MarkKind.Candle -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
@@ -682,6 +724,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val spec = layer.spec
         return when (spec.mark) {
             MarkKind.Point -> points(plot, layer, lay, anchors)
+            MarkKind.Custom -> customMarks(plot, layer, lay, anchors)
             MarkKind.Line, MarkKind.Function -> lines(plot, layer, lay, anchors)
             MarkKind.Area -> areas(plot, layer, lay)
             MarkKind.Bar -> bars(plot, layer, lay, anchors)

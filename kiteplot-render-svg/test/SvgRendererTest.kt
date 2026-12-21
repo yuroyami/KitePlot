@@ -4,6 +4,8 @@ package io.github.yuroyami.kiteplot.render.svg
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.line
+import io.github.yuroyami.kiteplot.mark
+import io.github.yuroyami.kiteplot.markOf
 import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
@@ -79,5 +81,18 @@ class SvgRendererTest {
         assertTrue("aria-label" !in plain)
         assertEquals(3, Regex("role=\"img\" aria-label=").findAll(labelled).count())
         assertTrue("dots &lt;3" in labelled && "dots <3" !in labelled)
+    }
+
+    @Test
+    fun customMarksAndDrawHooksReachTheSvg() {
+        val star = markOf<Pair<Double, Double>>("star") {
+            draw { _, x, y -> text("*", x, y) }
+        }
+        val svg = plot {
+            drawAbovePanel { text("note above", panel.left + 4f, panel.top + 12f) }
+            mark(star, listOf(1.0 to 2.0, 2.0 to 3.0), x = { it.first }, y = { it.second })
+        }.toSvg(300f, 200f)
+        assertTrue("note above" in svg)
+        assertEquals(2, Regex(">\\*<").findAll(svg).count(), "one star for each row")
     }
 }
