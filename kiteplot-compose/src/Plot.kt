@@ -49,6 +49,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.isShiftPressed
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.Stroke as ComposeStroke
@@ -106,6 +114,10 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * @param tooltip the content of the tooltip, or null for none.
  * @param empty shown over the plot when the spec has no rows to draw, or null for nothing.
  * @param hover which marks the tooltip shows: the nearest one, or one per series at the same x.
+ * @param brush what a brush does. A brush is a drag with Shift held on a mouse, or a drag after a long press
+ *   on a touch screen.
+ * @param wheelZoom when the mouse wheel zooms. Use [WheelZoom.WithModifier] for a plot in a scrolling page, so
+ *   the wheel scrolls the page unless Ctrl or Cmd is held.
  * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
  */
 @Composable
@@ -119,6 +131,8 @@ public fun Plot(
     tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
     empty: (@Composable () -> Unit)? = { PlotEmpty(dark) },
     hover: HoverMode = HoverMode.Nearest,
+    brush: BrushMode = BrushMode.Zoom,
+    wheelZoom: WheelZoom = WheelZoom.Always,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
@@ -140,7 +154,17 @@ public fun Plot(
     Box(modifier.defaultMinSize(minWidth = 160.dp, minHeight = 120.dp)) {
         var canvas: Modifier = Modifier.fillMaxSize()
             .semantics { contentDescription = summary }
-        if (interactive) canvas = canvas.gestures(host, state, hover)
+        if (interactive) {
+            canvas = canvas.gestures(host, state, hover, brush, wheelZoom).semantics {
+                customActions = buildList {
+                    add(CustomAccessibilityAction("Reset view") { state.dispatch(PlotAction.Reset); true })
+                    for (item in state.legend) {
+                        val verb = if (item.hidden) "Show" else "Hide"
+                        add(CustomAccessibilityAction("$verb ${item.label}") { state.hide(item.label, !item.hidden); true })
+                    }
+                }
+            }
+        }
         Spacer(
             canvas.drawBehind {
                 if (size.minDimension <= 0f) return@drawBehind
@@ -164,7 +188,15 @@ public fun Plot(
                         host.summary = s
                         summary = s
                     }
-                    val m = scene.anchors().filter { it.role == "point" || it.role == "bar" }.take(MAX_MARK_NODES)
+                    val all = scene.anchors().filter { it.role == "point" || it.role == "bar" }
+                    val m = all.take(MAX_MARK_NODES)
+                    val shown = all.map { it.key to it.label }
+                    if (shown != host.shownMarks) {
+                        host.shownMarks = shown
+                        state.visibleMarks = all.map { it.toHit() }
+                    }
+                    val legend = host.pipeline.legend
+                    if (legend != state.legend) state.legend = legend
                     if (m.map { it.key } != host.marks) {
                         host.marks = m.map { it.key }
                         marks = m
@@ -206,10 +238,36 @@ public fun Plot(
     tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
     empty: (@Composable () -> Unit)? = { PlotEmpty(dark) },
     hover: HoverMode = HoverMode.Nearest,
+    brush: BrushMode = BrushMode.Zoom,
+    wheelZoom: WheelZoom = WheelZoom.Always,
     block: CartesianScope.() -> Unit,
 ) {
     val spec by remember(block) { derivedStateOf { plot(block) } }
-    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty, hover)
+    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom)
+}
+
+/** When the mouse wheel zooms a [Plot]. */
+public enum class WheelZoom {
+    /** The wheel always zooms. */
+    Always,
+
+    /** The wheel zooms only with Ctrl or Cmd held, and scrolls the page otherwise. */
+    WithModifier,
+
+    /** The wheel never zooms. */
+    Never,
+}
+
+/** What a brush on a [Plot] does. */
+public enum class BrushMode {
+    /** A brush does nothing. */
+    None,
+
+    /** The plot zooms to the box. */
+    Zoom,
+
+    /** The marks in the box become the selection. */
+    Select,
 }
 
 /** Which marks the tooltip of a [Plot] shows. */
@@ -268,6 +326,8 @@ internal class Host(val pipeline: PlotPipeline) {
     var summary: String = ""
     var marks: List<Any?> = emptyList()
     val focused = mutableStateOf(false)
+    val brushBox = mutableStateOf<Rect?>(null)
+    var shownMarks: List<Pair<Any?, String>> = emptyList()
 
     fun hitsAt(x: Float, y: Float, mode: HoverMode, previous: PlotHit?): List<PlotHit> = when (mode) {
         HoverMode.Nearest -> listOfNotNull(pipeline.nearest(x, y, previous = previous))
@@ -286,7 +346,7 @@ internal class Host(val pipeline: PlotPipeline) {
     }?.key?.toString()
 }
 
-private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode): Modifier = this
+private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, brush: BrushMode, wheelZoom: WheelZoom): Modifier = this
     .pointerInput(host, state) {
         // Two fingers always zoom and pan. One finger pans only a zoomed plot, so in the full view the drag
         // reaches a scrolling parent.
@@ -339,6 +399,9 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode): M
                 val change = event.changes.firstOrNull() ?: continue
                 when (event.type) {
                     PointerEventType.Scroll -> {
+                        val mods = event.keyboardModifiers
+                        if (wheelZoom == WheelZoom.Never) continue
+                        if (wheelZoom == WheelZoom.WithModifier && !mods.isCtrlPressed && !mods.isMetaPressed) continue
                         val panel = host.pipeline.panel ?: continue
                         val fx = ((change.position.x - panel.left * density) / (panel.width * density)).toDouble().coerceIn(0.0, 1.0)
                         val fy = ((change.position.y - panel.top * density) / (panel.height * density)).toDouble().coerceIn(0.0, 1.0)
@@ -357,6 +420,46 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode): M
                         state.dispatch(PlotAction.Hover(null))
                     }
                 }
+            }
+        }
+    }
+    .pointerInput(host, state, brush) {
+        if (brush == BrushMode.None) return@pointerInput
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            if (down.type == PointerType.Mouse) {
+                if (!currentEvent.keyboardModifiers.isShiftPressed) return@awaitEachGesture
+            } else {
+                awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+            }
+            val start = down.position
+            host.brushBox.value = Rect(start, start)
+            down.consume()
+            val ended = drag(down.id) { change ->
+                host.brushBox.value = Rect(
+                    Offset(minOf(start.x, change.position.x), minOf(start.y, change.position.y)),
+                    Offset(maxOf(start.x, change.position.x), maxOf(start.y, change.position.y)),
+                )
+                change.consume()
+            }
+            val box = host.brushBox.value
+            host.brushBox.value = null
+            val panel = host.pipeline.panel
+            if (!ended || box == null || panel == null || box.width < 4.dp.toPx() || box.height < 4.dp.toPx()) return@awaitEachGesture
+            when (brush) {
+                BrushMode.Zoom -> {
+                    fun fx(v: Float) = ((v / density - panel.left) / panel.width).toDouble().coerceIn(0.0, 1.0)
+                    fun fy(v: Float) = ((v / density - panel.top) / panel.height).toDouble().coerceIn(0.0, 1.0)
+                    state.dispatch(PlotAction.ZoomToBox(fx(box.left), fy(box.top), fx(box.right), fy(box.bottom)))
+                }
+                BrushMode.Select -> state.select(
+                    host.series().flatten().filter {
+                        val cx = (it.bounds.left + it.bounds.right) / 2 * density
+                        val cy = (it.bounds.top + it.bounds.bottom) / 2 * density
+                        box.contains(Offset(cx, cy))
+                    }.map { it.key.toString() }.toSet(),
+                )
+                BrushMode.None -> Unit
             }
         }
     }
@@ -434,8 +537,7 @@ private fun moveFocus(host: Host, state: PlotState, seriesStep: Int, markStep: I
     }
     val a = all[s][m]
     val key = a.key.toString()
-    val hit = PlotHit(key, key.substringBeforeLast('#'), key.substringAfterLast('#').toIntOrNull() ?: m,
-        (a.bounds.left + a.bounds.right) / 2, (a.bounds.top + a.bounds.bottom) / 2, 0f, a.label)
+    val hit = a.toHit()
     state.focusedMark = key
     state.hits = listOf(hit)
     state.announcement = "${a.label}, ${m + 1} of ${all[s].size}"
@@ -455,6 +557,10 @@ private fun FocusOverlay(host: Host, state: PlotState, ink: Color) {
                 }
             }
             .drawBehind {
+                host.brushBox.value?.let { box ->
+                    drawRect(ink.copy(alpha = 0.12f), box.topLeft, box.size)
+                    drawRect(ink.copy(alpha = 0.6f), box.topLeft, box.size, style = ComposeStroke(1.dp.toPx()))
+                }
                 if (!host.focused.value) return@drawBehind
                 val w = 2.dp.toPx()
                 drawRoundRect(ink, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(4.dp.toPx()), style = ComposeStroke(w))
@@ -499,5 +605,14 @@ public fun PlotTooltip(hits: List<PlotHit>, dark: Boolean = isSystemInDarkTheme(
         hits.joinToString("\n") { it.text },
         Modifier.background(background, shape).border(1.dp, edge, shape).padding(horizontal = 8.dp, vertical = 6.dp),
         style = TextStyle(color = text, fontSize = 12.sp),
+    )
+}
+
+/** This anchor as a hit, for the tooltip and the data table. */
+internal fun SemanticAnchor.toHit(): PlotHit {
+    val key = key.toString()
+    return PlotHit(
+        key, key.substringBeforeLast('#'), key.substringAfterLast('#').toIntOrNull() ?: -1,
+        (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2, 0f, label,
     )
 }

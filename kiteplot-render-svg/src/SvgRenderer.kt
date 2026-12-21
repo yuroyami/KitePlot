@@ -41,12 +41,15 @@ import kotlin.math.roundToLong
  * @param description the `<desc>` of the SVG, for example the summary of [PlotPipeline.summary].
  * @param background a color under the whole plot, or null for none.
  * @param decimals the number of decimals of coordinates.
+ * @param markLabels writes each point and bar as a labelled element, so a screen reader can read every value.
+ *   It makes the file larger, about 100 bytes per mark, up to the anchor limit of the scene.
  */
 public class SvgOptions(
     public val title: String? = null,
     public val description: String? = null,
     public val background: PlotColor? = null,
     public val decimals: Int = 2,
+    public val markLabels: Boolean = false,
 ) {
     init {
         require(decimals in 0..6) { "decimals must be from 0 to 6, got $decimals" }
@@ -146,8 +149,13 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
             is RasterImage -> image(item)
             is TextRun -> text(item)
             is Group -> group(StringBuilder(), item.clip, item.transform, item.opacity, BlendMode.Normal) { item.items.forEach(::item) }
-            // Anchors carry meaning for screen readers on screen. The SVG carries its summary in <desc>.
-            is SemanticAnchor -> Unit
+            // The SVG carries its summary in <desc>. With markLabels, each mark also gets a labelled rectangle.
+            is SemanticAnchor -> if (options.markLabels && (item.role == "point" || item.role == "bar")) {
+                val b = item.bounds
+                sink.append("<rect x=\"").append(num(b.left)).append("\" y=\"").append(num(b.top)).append("\" width=\"").append(num(b.width))
+                    .append("\" height=\"").append(num(b.height)).append("\" fill=\"none\" role=\"img\" aria-label=\"").append(escape(item.label))
+                    .append("\"><title>").append(escape(item.label)).append("</title></rect>\n")
+            }
         }
     }
 

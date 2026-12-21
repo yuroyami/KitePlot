@@ -13,6 +13,7 @@ import io.github.yuroyami.kiteplot.compose.toPlotColor
 import io.github.yuroyami.kiteplot.color.Palette
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.theme.ThemeValidator
+import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.theme.Typography
 
 /**
@@ -42,10 +43,31 @@ public fun ColorScheme.toPlotTheme(base: Theme = Theme.default(surface.luminance
     )
 }
 
-/** Gives every plot in [content] the colors of [MaterialTheme], unless its spec sets a theme. */
+/**
+ * Gives every plot in [content] the colors of [MaterialTheme], unless its spec sets a theme. Text sizes follow
+ * the Material type scale: titleMedium for the title, bodySmall for tick labels and labelLarge for the legend.
+ */
 @Composable
 public fun MaterialPlotTheme(content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val theme = remember(scheme) { scheme.toPlotTheme() }
+    val type = MaterialTheme.typography
+    val theme = remember(scheme, type) {
+        val t = scheme.toPlotTheme()
+        fun TextStyle.sized(size: androidx.compose.ui.unit.TextUnit) = if (size.isSp) TextStyle(size.value, color, weight, family, italic) else this
+        val ty = t.typography
+        t.copy(
+            typography = Typography(
+                title = ty.title.sized(type.titleMedium.fontSize),
+                subtitle = ty.subtitle.sized(type.bodyMedium.fontSize),
+                caption = ty.caption.sized(type.bodySmall.fontSize),
+                axisTitle = ty.axisTitle.sized(type.labelMedium.fontSize),
+                tickLabel = ty.tickLabel.sized(type.bodySmall.fontSize),
+                legend = ty.legend.sized(type.labelLarge.fontSize),
+                dataLabel = ty.dataLabel.sized(type.labelSmall.fontSize),
+                annotation = ty.annotation.sized(type.labelSmall.fontSize),
+                tooltip = ty.tooltip.sized(type.bodySmall.fontSize),
+            ),
+        )
+    }
     CompositionLocalProvider(LocalPlotTheme provides theme, content = content)
 }

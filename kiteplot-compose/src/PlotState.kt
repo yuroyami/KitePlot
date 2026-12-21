@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.pipeline.LegendItem
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 
 /**
@@ -31,6 +32,14 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
 
     /** The marks that the tooltip shows: under the mouse, or at the last tap. Empty hides the tooltip. */
     public var hits: List<PlotHit> by mutableStateOf(emptyList())
+        internal set
+
+    /** The legend entries of the last frame, for [PlotLegend]. */
+    public var legend: List<LegendItem> by mutableStateOf(emptyList())
+        internal set
+
+    /** The marks of the last frame, for [PlotDataTable]: the visible marks, up to the anchor limit of the core. */
+    public var visibleMarks: List<PlotHit> by mutableStateOf(emptyList())
         internal set
 
     /** The key of the mark that has keyboard focus, or null. */

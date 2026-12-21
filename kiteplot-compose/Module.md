@@ -16,6 +16,11 @@ Plot(spec, Modifier.fillMaxWidth().height(240.dp))
   each move is announced to screen readers. Home, End, Page Up and Page Down jump. Enter selects, Escape clears.
   Shift with an arrow pans, plus and minus zoom, and 0 resets. A focus ring shows the plot and the mark.
 - `hover = HoverMode.SharedX` shows one mark per series at the same x in the tooltip.
+- A brush (Shift and drag with a mouse, or a long press and drag on touch) zooms to a box, or selects the marks
+  in it with `brush = BrushMode.Select`.
+- `wheelZoom = WheelZoom.WithModifier` lets the wheel scroll a page and zoom only with Ctrl or Cmd.
+- Screen readers get custom actions: reset the view, and hide or show each series.
+- `PlotLegend(state)` places the legend anywhere. `PlotDataTable(state)` lists the shown marks as text.
 - A new spec animates from the last one, in data space. Reduced motion in the system turns this off.
 - Screen readers read a summary of the data, or the description of the spec, then one item per visible mark
   (up to 200).

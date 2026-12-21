@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
@@ -57,6 +58,10 @@ public class PlotPipeline(
 
     /** The plot panel of the last scene, in scene units: the area inside the axes. Null before the first scene. */
     public val panel: io.github.yuroyami.kiteplot.scene.SceneRect? get() = laid?.panel
+
+    /** The legend entries of the last scene, also when the spec places no legend. */
+    public val legend: List<LegendItem>
+        get() = laid?.legend?.entries?.map { LegendItem(it.label, it.color, it.hidden) } ?: emptyList()
 
     /** What the last build did not draw, and why. */
     public val diagnostics: PlotDiagnostics get() = built?.diagnostics ?: PlotDiagnostics.None
@@ -184,3 +189,10 @@ public fun PlotSpec.toScene(
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
 ): Scene = PlotPipeline(shaper).scene(this, width, height, dark, pixelScale)
+
+/** One entry of a legend: the series label, its color, and whether the view hides it. */
+public class LegendItem(public val label: String, public val color: PlotColor, public val hidden: Boolean) {
+    override fun equals(other: Any?): Boolean = other is LegendItem && other.label == label && other.color == color && other.hidden == hidden
+    override fun hashCode(): Int = (label.hashCode() * 31 + color.hashCode()) * 31 + hidden.hashCode()
+    override fun toString(): String = "LegendItem($label${if (hidden) ", hidden" else ""})"
+}

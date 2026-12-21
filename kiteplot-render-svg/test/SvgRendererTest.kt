@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.render.svg
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.line
+import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import kotlin.random.Random
@@ -67,5 +68,16 @@ class SvgRendererTest {
         val svg = plot { line((0 until n).toList(), x = { it.toDouble() }, y = { ys[it] }) }.toSvg(800f, 400f)
         println("SVG of one million points: ${svg.length} bytes")
         assertTrue(svg.length <= 2_000_000, "${svg.length} bytes")
+    }
+
+    @Test
+    fun markLabelsWriteOneLabelledElementPerMark() {
+        val spec = io.github.yuroyami.kiteplot.plot { point(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) { name = "dots <3" } }
+        val scene = spec.toScene(300f, 200f)
+        val plain = SvgRenderer.render(scene)
+        val labelled = SvgRenderer.render(scene, SvgOptions(markLabels = true))
+        assertTrue("aria-label" !in plain)
+        assertEquals(3, Regex("role=\"img\" aria-label=").findAll(labelled).count())
+        assertTrue("dots &lt;3" in labelled && "dots <3" !in labelled)
     }
 }

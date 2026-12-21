@@ -290,4 +290,76 @@ class PlotTest {
         waitForIdle()
         assertEquals(before, compositions)
     }
+
+    private fun longPressDrag(to: Offset): androidx.compose.ui.test.TouchInjectionScope.() -> Unit = {
+        down(center)
+        advanceEventTime(1000)
+        moveTo(center + to)
+        advanceEventTime(100)
+        up()
+    }
+
+    @Test
+    fun aBrushAfterALongPressZoomsToTheBox() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        onNodeWithTag("plot").performTouchInput(longPressDrag(Offset(80f, 60f)))
+        waitForIdle()
+        val v = state.view.viewport
+        assertTrue(v.xSpan < 1.0 && v.ySpan < 1.0, "viewport $v")
+    }
+
+    @Test
+    fun aSelectBrushSelectsTheMarksInTheBox() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false, brush = BrushMode.Select) }
+        onNodeWithTag("plot").performTouchInput(longPressDrag(Offset(-140f, 90f)))
+        waitForIdle()
+        assertTrue(state.view.selection.isNotEmpty(), "selection ${state.view.selection}")
+        assertTrue(state.view.viewport.isFullX, "a select brush does not zoom")
+    }
+
+    @Test
+    fun plotLegendTogglesASeriesAndTheDataTableListsMarks() = runComposeUiTest {
+        val state = PlotState()
+        setContent {
+            androidx.compose.foundation.layout.Column {
+                Plot(lines(), Modifier.size(300.dp, 200.dp), state = state, animate = false)
+                PlotLegend(state)
+                PlotDataTable(state, Modifier.size(300.dp, 200.dp))
+            }
+        }
+        waitForIdle()
+        onNodeWithText("Down").performClick()
+        waitForIdle()
+        assertEquals(setOf("Down"), state.view.hidden)
+        assertTrue(state.visibleMarks.isNotEmpty())
+        onNodeWithText(state.visibleMarks.first().text).assertExists()
+    }
+
+    @Test
+    fun withModifierTheWheelDoesNotZoomAlone() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false, wheelZoom = WheelZoom.WithModifier) }
+        onNodeWithTag("plot").performMouseInput { scroll(-3f) }
+        waitForIdle()
+        assertTrue(state.view.viewport.isFullX, "viewport ${state.view.viewport}")
+    }
+
+    @Test
+    fun screenReadersGetResetAndSeriesActions() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        waitForIdle()
+        val labels = onNodeWithTag("plot", useUnmergedTree = true).fetchSemanticsNode().let { root ->
+            buildList {
+                fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                    n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.CustomActions)?.let { a -> addAll(a.map { it.label }) }
+                    n.children.forEach(::walk)
+                }
+                walk(root)
+            }
+        }
+        assertTrue("Reset view" in labels && "Hide Up" in labels, "actions $labels")
+    }
 }

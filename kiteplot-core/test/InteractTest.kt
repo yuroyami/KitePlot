@@ -183,4 +183,11 @@ class InteractTest {
         val anchors = PlotPipeline().scene(twoNamed(), 400f, 300f).anchors().filter { it.role == "point" }
         assertEquals(setOf("A#0", "A#1", "A#2", "B#0", "B#1", "B#2"), anchors.map { it.key.toString() }.toSet())
     }
+
+    @Test
+    fun thePipelineGivesItsLegendEntries() {
+        val pipeline = PlotPipeline()
+        pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ToggleSeries("B")))
+        assertEquals(listOf("A" to false, "B" to true), pipeline.legend.map { it.label to it.hidden })
+    }
 }

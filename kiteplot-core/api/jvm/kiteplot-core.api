@@ -934,6 +934,16 @@ public final class io/github/yuroyami/kiteplot/pipeline/DroppedValues {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/yuroyami/kiteplot/pipeline/LegendItem {
+	public synthetic fun <init> (Ljava/lang/String;IZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-OfHxvy0 ()I
+	public final fun getHidden ()Z
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics {
 	public static final field Companion Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companion;
 	public fun <init> (Ljava/util/List;)V
@@ -968,6 +978,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
 	public final fun getFallbackTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getLayoutRuns ()I
+	public final fun getLegend ()Ljava/util/List;
 	public final fun getMissingCodePoints ()Ljava/util/Set;
 	public final fun getPanel ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public final fun getSceneRuns ()I

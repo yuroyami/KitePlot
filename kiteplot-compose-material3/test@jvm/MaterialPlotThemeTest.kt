@@ -44,6 +44,7 @@ class MaterialPlotThemeTest {
         }
         waitForIdle()
         assertEquals(darkColorScheme().surface.toPlotColor(), provided?.background)
+        assertEquals(androidx.compose.material3.Typography().bodySmall.fontSize.value, provided?.typography?.tickLabel?.size)
     }
 
     @Test
