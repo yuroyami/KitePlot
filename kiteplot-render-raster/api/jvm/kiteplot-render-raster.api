@@ -1,0 +1,17 @@
+public final class io/github/yuroyami/kiteplot/render/raster/RasterRenderer {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;
+	public final fun pixelScaleForPrint (FFF)F
+	public final fun render-H0Dmd9Y (Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;)Lio/github/yuroyami/kiteplot/render/raster/RasterResult;
+	public static synthetic fun render-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/render/raster/RasterResult;
+	public final fun renderToPixelBuffer-H0Dmd9Y (Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;)Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;
+	public static synthetic fun renderToPixelBuffer-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;
+	public final fun renderToPng-H0Dmd9Y (Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
+	public static synthetic fun renderToPng-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
+}
+
+public final class io/github/yuroyami/kiteplot/render/raster/RasterResult {
+	public fun <init> (Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;Ljava/util/Map;)V
+	public final fun getPixels ()Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;
+	public final fun getSkipped ()Ljava/util/Map;
+}
+

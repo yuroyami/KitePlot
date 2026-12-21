@@ -973,3 +973,34 @@ public final class io/github/yuroyami/kiteplot/scene/TriangleMesh : io/github/yu
 	public final fun getVertices ()[F
 }
 
+public final class io/github/yuroyami/kiteplot/text/CachingTextShaper : io/github/yuroyami/kiteplot/text/TextShaper {
+	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;I)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMissingCodePoints ()Ljava/util/Set;
+	public final fun getSize ()I
+	public fun measure (Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/TextStyle;)Lio/github/yuroyami/kiteplot/text/TextMetrics;
+}
+
+public final class io/github/yuroyami/kiteplot/text/TextMetrics {
+	public fun <init> (FFFLjava/util/Set;)V
+	public synthetic fun <init> (FFFLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAscent ()F
+	public final fun getDescent ()F
+	public final fun getHeight ()F
+	public final fun getMissingCodePoints ()Ljava/util/Set;
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/yuroyami/kiteplot/text/TextShaper {
+	public static final field Companion Lio/github/yuroyami/kiteplot/text/TextShaper$Companion;
+	public abstract fun measure (Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/TextStyle;)Lio/github/yuroyami/kiteplot/text/TextMetrics;
+}
+
+public final class io/github/yuroyami/kiteplot/text/TextShaper$Companion {
+	public final fun getMonospace ()Lio/github/yuroyami/kiteplot/text/TextShaper;
+	public final fun monospace (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/text/TextShaper;
+}
+

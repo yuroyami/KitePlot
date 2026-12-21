@@ -6,13 +6,13 @@ A 2D and 3D plotting library for Kotlin Multiplatform.
 direction and review of its author.</sub>
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Status](https://img.shields.io/badge/status-specification-lightgrey)](https://github.com/yuroyami/KitePlot/issues)
+[![Status](https://img.shields.io/badge/status-early%20development-lightgrey)](https://github.com/yuroyami/KitePlot/issues)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 ## State
 
-KitePlot is at the specification stage. The repository holds the build setup and one module with no plotting code.
-Nothing is published to Maven Central yet.
+KitePlot is in early development. The numeric core (data, scales, ticks, labels and color), the scene model and
+PNG output are written. The plot grammar and the Compose host come next. Nothing is published to Maven Central yet.
 
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
@@ -20,7 +20,8 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 
 | Module | What it does | Targets |
 |---|---|---|
-| `kiteplot-core` | The core in plain Kotlin. It holds only the `ExperimentalKitePlotApi` marker now. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
+| `kiteplot-core` | The core in plain Kotlin: data, scales, ticks, labels, color, the scene and text measuring. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
+| `kiteplot-render-raster` | Draws a scene into pixels and PNG files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 
 ## Build
 
