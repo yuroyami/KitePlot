@@ -1,4 +1,5 @@
-# The core of KitePlot in plain Kotlin. It holds no drawing code yet.
+# The core of KitePlot in plain Kotlin: data, scales, ticks, labels and color.
+# It has no Compose dependency, so it runs on every Kotlin target and on servers.
 product:
   type: kmp/lib
   platforms:
@@ -22,6 +23,10 @@ product:
 
 apply:
   - //library.module-template.yaml
+
+dependencies:
+  # Time zones and civil dates for time scales and time labels.
+  - $libs.kotlinx.datetime: exported
 
 settings:
   android:

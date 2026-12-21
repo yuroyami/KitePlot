@@ -1,3 +1,634 @@
 public abstract interface annotation class io/github/yuroyami/kiteplot/ExperimentalKitePlotApi : java/lang/annotation/Annotation {
 }
 
+public final class io/github/yuroyami/kiteplot/color/ColorScale {
+	public fun <init> (Lio/github/yuroyami/kiteplot/color/Norm;Lio/github/yuroyami/kiteplot/color/Colormap;)V
+	public final fun colorOf-Cjlztxs (D)I
+	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getNorm ()Lio/github/yuroyami/kiteplot/color/Norm;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Colormap {
+	public static final field Companion Lio/github/yuroyami/kiteplot/color/Colormap$Companion;
+	public final fun bands (I)Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getBad-OfHxvy0 ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOver-OfHxvy0 ()I
+	public final fun getSize ()I
+	public final fun getUnder-OfHxvy0 ()I
+	public final fun map-Cjlztxs (D)I
+	public final fun reversed ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public fun toString ()Ljava/lang/String;
+	public final fun truncated (DD)Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun withExtremes-t0JsMSE (III)Lio/github/yuroyami/kiteplot/color/Colormap;
+	public static synthetic fun withExtremes-t0JsMSE$default (Lio/github/yuroyami/kiteplot/color/Colormap;IIIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/color/Colormap;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Colormap$Companion {
+	public final fun getBlues ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getBrBG ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getCividis ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getCoolWarm ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getGreens ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getGreys ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getInferno ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getMagma ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getPiYG ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getPlasma ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getPuOr ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getRdBu ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getRdYlBu ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getReds ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getSpectral ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getTurbo ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getTwilight ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getViridis ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getYlGnBu ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getYlOrRd ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun of (Ljava/lang/String;Ljava/util/List;I)Lio/github/yuroyami/kiteplot/color/Colormap;
+	public static synthetic fun of$default (Lio/github/yuroyami/kiteplot/color/Colormap$Companion;Ljava/lang/String;Ljava/util/List;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/color/Colormap;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Cvd {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/color/Cvd;
+	public final fun minDistance (Ljava/util/List;)D
+	public final fun simulate-LxkR_NQ (ILio/github/yuroyami/kiteplot/color/CvdType;)I
+}
+
+public final class io/github/yuroyami/kiteplot/color/CvdType : java/lang/Enum {
+	public static final field Deutan Lio/github/yuroyami/kiteplot/color/CvdType;
+	public static final field Protan Lio/github/yuroyami/kiteplot/color/CvdType;
+	public static final field Tritan Lio/github/yuroyami/kiteplot/color/CvdType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/color/CvdType;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/color/CvdType;
+}
+
+public final class io/github/yuroyami/kiteplot/color/KeyedColors {
+	public fun <init> (Lio/github/yuroyami/kiteplot/color/Palette;Ljava/util/List;)V
+	public final fun colorOf-xvt_UgY (Ljava/lang/Object;)Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getPalette ()Lio/github/yuroyami/kiteplot/color/Palette;
+}
+
+public abstract class io/github/yuroyami/kiteplot/color/Norm {
+	public static final field Companion Lio/github/yuroyami/kiteplot/color/Norm$Companion;
+	public fun <init> ()V
+	public abstract fun normalize (D)D
+}
+
+public final class io/github/yuroyami/kiteplot/color/Norm$Companion {
+	public final fun equalHistogram ([DI)Lio/github/yuroyami/kiteplot/color/Norm;
+	public static synthetic fun equalHistogram$default (Lio/github/yuroyami/kiteplot/color/Norm$Companion;[DIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/color/Norm;
+	public final fun linear (DD)Lio/github/yuroyami/kiteplot/color/Norm;
+	public final fun log (DD)Lio/github/yuroyami/kiteplot/color/Norm;
+	public final fun power (DDD)Lio/github/yuroyami/kiteplot/color/Norm;
+	public final fun symlog (DDD)Lio/github/yuroyami/kiteplot/color/Norm;
+	public static synthetic fun symlog$default (Lio/github/yuroyami/kiteplot/color/Norm$Companion;DDDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/color/Norm;
+	public final fun twoSlope (DDD)Lio/github/yuroyami/kiteplot/color/Norm;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Oklab {
+	public fun <init> (DDD)V
+	public final fun distance (Lio/github/yuroyami/kiteplot/color/Oklab;)D
+	public final fun getA ()D
+	public final fun getB ()D
+	public final fun getL ()D
+	public final fun lerp (Lio/github/yuroyami/kiteplot/color/Oklab;D)Lio/github/yuroyami/kiteplot/color/Oklab;
+	public final fun toColor-Cjlztxs (I)I
+	public static synthetic fun toColor-Cjlztxs$default (Lio/github/yuroyami/kiteplot/color/Oklab;IILjava/lang/Object;)I
+	public final fun toOklch ()Lio/github/yuroyami/kiteplot/color/Oklch;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Oklch {
+	public fun <init> (DDD)V
+	public final fun getC ()D
+	public final fun getH ()D
+	public final fun getL ()D
+	public final fun toColor-Cjlztxs (I)I
+	public static synthetic fun toColor-Cjlztxs$default (Lio/github/yuroyami/kiteplot/color/Oklch;IILjava/lang/Object;)I
+	public final fun toOklab ()Lio/github/yuroyami/kiteplot/color/Oklab;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Palette {
+	public static final field Companion Lio/github/yuroyami/kiteplot/color/Palette$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun get-Cjlztxs (I)I
+	public final fun getColors ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/color/Palette$Companion {
+	public final fun getDark2 ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getKite10 ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getKite10Dark ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getOkabeIto ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getSet2 ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getTolBright ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getTolHighContrast ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getTolMuted ()Lio/github/yuroyami/kiteplot/color/Palette;
+	public final fun getTolVibrant ()Lio/github/yuroyami/kiteplot/color/Palette;
+}
+
+public final class io/github/yuroyami/kiteplot/color/PlotColor {
+	public static final field Companion Lio/github/yuroyami/kiteplot/color/PlotColor$Companion;
+	public static final synthetic fun box-impl (I)Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public static fun constructor-impl (I)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getAlpha-impl (I)I
+	public final fun getArgb ()I
+	public static final fun getBlue-impl (I)I
+	public static final fun getGreen-impl (I)I
+	public static final fun getRed-impl (I)I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun toHex-impl (I)Ljava/lang/String;
+	public static final fun toOklab-impl (I)Lio/github/yuroyami/kiteplot/color/Oklab;
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+	public static final fun withAlpha-Cjlztxs (IF)I
+}
+
+public final class io/github/yuroyami/kiteplot/color/PlotColor$Companion {
+	public final fun getBlack-OfHxvy0 ()I
+	public final fun getTransparent-OfHxvy0 ()I
+	public final fun getWhite-OfHxvy0 ()I
+	public final fun hex-Cjlztxs (Ljava/lang/String;)I
+	public final fun of-6k5voqI (IIII)I
+	public static synthetic fun of-6k5voqI$default (Lio/github/yuroyami/kiteplot/color/PlotColor$Companion;IIIIILjava/lang/Object;)I
+	public final fun rgb-Cjlztxs (I)I
+}
+
+public final class io/github/yuroyami/kiteplot/data/BooleanColumn : io/github/yuroyami/kiteplot/data/Column {
+	public fun <init> ([ZLio/github/yuroyami/kiteplot/data/Validity;)V
+	public synthetic fun <init> ([ZLio/github/yuroyami/kiteplot/data/Validity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun get (I)Z
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/CategoryColumn : io/github/yuroyami/kiteplot/data/Column {
+	public fun <init> ([ILjava/util/List;)V
+	public final fun getCode (I)I
+	public final fun getLevel (I)Ljava/lang/String;
+	public final fun getLevels ()Ljava/util/List;
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public abstract class io/github/yuroyami/kiteplot/data/Column {
+	public abstract fun getSize ()I
+	public abstract fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/ColumnStats {
+	public final fun getFiniteCount ()I
+	public final fun getHasExtent ()Z
+	public final fun getInfiniteCount ()I
+	public final fun getMax ()D
+	public final fun getMin ()D
+	public final fun getMissingCount ()I
+	public final fun getUniformStep ()Ljava/lang/Double;
+	public final fun isSorted ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/data/Columns {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/data/Columns;
+	public final fun booleans (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/BooleanColumn;
+	public final fun categories (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/CategoryColumn;
+	public final fun dates (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/DateColumn;
+	public final fun doubles (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/DoubleColumn;
+	public final fun instants (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/InstantColumn;
+	public final fun longs (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/LongColumn;
+	public final fun strings (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/data/StringColumn;
+}
+
+public final class io/github/yuroyami/kiteplot/data/DataChange {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getKind ()Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public final fun getStart ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/data/DataChange$Kind : java/lang/Enum {
+	public static final field Append Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public static final field Insert Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public static final field Remove Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public static final field Reset Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public static final field Update Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/data/DataChange$Kind;
+}
+
+public final class io/github/yuroyami/kiteplot/data/DataTable {
+	public static final field Companion Lio/github/yuroyami/kiteplot/data/DataTable$Companion;
+	public fun <init> (Ljava/util/Map;)V
+	public final fun contains (Ljava/lang/String;)Z
+	public final fun get (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/data/Column;
+	public final fun getNames ()Ljava/util/List;
+	public final fun getOrNull (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/data/Column;
+	public final fun getRowCount ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/data/DataTable$Companion {
+	public final fun of ([Lkotlin/Pair;)Lio/github/yuroyami/kiteplot/data/DataTable;
+}
+
+public final class io/github/yuroyami/kiteplot/data/DateColumn : io/github/yuroyami/kiteplot/data/NumericColumn {
+	public fun <init> ([IIILio/github/yuroyami/kiteplot/data/Validity;)V
+	public synthetic fun <init> ([IIILio/github/yuroyami/kiteplot/data/Validity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDouble (I)D
+	public final fun getEpochDay (I)I
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/DoubleColumn : io/github/yuroyami/kiteplot/data/NumericColumn {
+	public fun <init> ([DII)V
+	public synthetic fun <init> ([DIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDouble (I)D
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/EpochUnit : java/lang/Enum {
+	public static final field Days Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public static final field Microseconds Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public static final field Milliseconds Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public static final field Nanoseconds Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public static final field Seconds Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getNanos ()J
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/data/EpochUnit;
+}
+
+public final class io/github/yuroyami/kiteplot/data/FloatColumn : io/github/yuroyami/kiteplot/data/NumericColumn {
+	public fun <init> ([FII)V
+	public synthetic fun <init> ([FIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDouble (I)D
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/InstantColumn : io/github/yuroyami/kiteplot/data/NumericColumn {
+	public fun <init> ([JLio/github/yuroyami/kiteplot/data/EpochUnit;IILio/github/yuroyami/kiteplot/data/Validity;)V
+	public synthetic fun <init> ([JLio/github/yuroyami/kiteplot/data/EpochUnit;IILio/github/yuroyami/kiteplot/data/Validity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDouble (I)D
+	public final fun getEpoch (I)J
+	public fun getSize ()I
+	public final fun getUnit ()Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/IntColumn : io/github/yuroyami/kiteplot/data/NumericColumn {
+	public fun <init> ([IIILio/github/yuroyami/kiteplot/data/Validity;)V
+	public synthetic fun <init> ([IIILio/github/yuroyami/kiteplot/data/Validity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDouble (I)D
+	public final fun getInt (I)I
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/LongColumn : io/github/yuroyami/kiteplot/data/NumericColumn {
+	public fun <init> ([JIILio/github/yuroyami/kiteplot/data/Validity;)V
+	public synthetic fun <init> ([JIILio/github/yuroyami/kiteplot/data/Validity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDouble (I)D
+	public final fun getLong (I)J
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public abstract class io/github/yuroyami/kiteplot/data/NumericColumn : io/github/yuroyami/kiteplot/data/Column {
+	public abstract fun getDouble (I)D
+	public final fun getStats ()Lio/github/yuroyami/kiteplot/data/ColumnStats;
+}
+
+public final class io/github/yuroyami/kiteplot/data/ObjectColumn : io/github/yuroyami/kiteplot/data/Column {
+	public fun <init> (Ljava/util/List;)V
+	public final fun get (I)Ljava/lang/Object;
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/PlotData {
+	public fun <init> ([Ljava/lang/String;)V
+	public final fun append ([D)V
+	public final fun appendAll ([[D)V
+	public final fun changesSince (J)Ljava/util/List;
+	public final fun clear ()V
+	public final fun getColumnNames ()Ljava/util/List;
+	public final fun getRowCount ()I
+	public final fun getVersion ()J
+	public final fun insert (I[D)V
+	public final fun remove (II)V
+	public static synthetic fun remove$default (Lio/github/yuroyami/kiteplot/data/PlotData;IIILjava/lang/Object;)V
+	public final fun snapshot ()Lio/github/yuroyami/kiteplot/data/DataTable;
+	public final fun update (ILjava/lang/String;D)V
+}
+
+public final class io/github/yuroyami/kiteplot/data/StringColumn : io/github/yuroyami/kiteplot/data/Column {
+	public fun <init> (Ljava/util/List;)V
+	public final fun get (I)Ljava/lang/String;
+	public fun getSize ()I
+	public fun isMissing (I)Z
+}
+
+public final class io/github/yuroyami/kiteplot/data/Validity {
+	public fun <init> (I)V
+	public final fun getSize ()I
+	public final fun isValid (I)Z
+	public final fun missingCount ()I
+	public final fun set (IZ)V
+}
+
+public final class io/github/yuroyami/kiteplot/format/CalendarNames {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/CalendarNames$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun getShortMonths ()Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/format/CalendarNames$Companion {
+	public final fun getEnglish ()Lio/github/yuroyami/kiteplot/format/CalendarNames;
+}
+
+public final class io/github/yuroyami/kiteplot/format/Decimal : java/lang/Comparable {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/Decimal$Companion;
+	public fun compareTo (Lio/github/yuroyami/kiteplot/format/Decimal;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExponent ()I
+	public final fun getFractionDigits ()I
+	public final fun getMantissa ()J
+	public fun hashCode ()I
+	public final fun isNegative ()Z
+	public final fun toDouble ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/format/Decimal$Companion {
+	public final fun of (D)Lio/github/yuroyami/kiteplot/format/Decimal;
+	public final fun of (JI)Lio/github/yuroyami/kiteplot/format/Decimal;
+	public static synthetic fun of$default (Lio/github/yuroyami/kiteplot/format/Decimal$Companion;JIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/Decimal;
+	public final fun rounded (DI)Lio/github/yuroyami/kiteplot/format/Decimal;
+}
+
+public abstract class io/github/yuroyami/kiteplot/format/NumberFormat {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;
+	public fun <init> ()V
+	public final fun format (D)Ljava/lang/String;
+	public abstract fun format (Lio/github/yuroyami/kiteplot/format/Decimal;)Ljava/lang/String;
+	public fun formatAll (Ljava/util/List;)Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/format/NumberFormat$Companion {
+	public final fun bytes (ZLio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun bytes$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;ZLio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun compact (Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun compact$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun currency (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun currency$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun fixed (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun fixed$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun offsetFor (Ljava/util/List;)Lio/github/yuroyami/kiteplot/format/Decimal;
+	public final fun ordinal (Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun ordinal$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun percent (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun percent$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun plain (Lio/github/yuroyami/kiteplot/format/Decimal;)Ljava/lang/String;
+	public final fun scientific (Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun scientific$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun si (Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun si$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;Lio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun significant (ILio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public static synthetic fun significant$default (Lio/github/yuroyami/kiteplot/format/NumberFormat$Companion;ILio/github/yuroyami/kiteplot/format/NumberSymbols;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
+}
+
+public final class io/github/yuroyami/kiteplot/format/NumberSymbols {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/NumberSymbols$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDecimal ()Ljava/lang/String;
+	public final fun getDigits ()Ljava/lang/String;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getMinus ()Ljava/lang/String;
+	public final fun getPercent ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/format/NumberSymbols$Companion {
+	public final fun getEnglish ()Lio/github/yuroyami/kiteplot/format/NumberSymbols;
+	public final fun getPlain ()Lio/github/yuroyami/kiteplot/format/NumberSymbols;
+}
+
+public final class io/github/yuroyami/kiteplot/format/TimeFormat {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/format/TimeFormat;
+	public final fun labels (Lio/github/yuroyami/kiteplot/scale/TimeTicks;Lio/github/yuroyami/kiteplot/scale/TimeScale;Lio/github/yuroyami/kiteplot/format/CalendarNames;)Lio/github/yuroyami/kiteplot/format/TimeLabels;
+	public static synthetic fun labels$default (Lio/github/yuroyami/kiteplot/format/TimeFormat;Lio/github/yuroyami/kiteplot/scale/TimeTicks;Lio/github/yuroyami/kiteplot/scale/TimeScale;Lio/github/yuroyami/kiteplot/format/CalendarNames;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/TimeLabels;
+}
+
+public final class io/github/yuroyami/kiteplot/format/TimeLabels {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public final fun getContext ()Ljava/lang/String;
+	public final fun getLabels ()Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/AxisBreaks : io/github/yuroyami/kiteplot/scale/ScaleTransform {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun forward (D)D
+	public final fun getBreaks ()Ljava/util/List;
+	public fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun inverse (D)D
+}
+
+public final class io/github/yuroyami/kiteplot/scale/BandScale {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scale/BandScale$Companion;
+	public fun <init> (Ljava/util/List;DDD)V
+	public synthetic fun <init> (Ljava/util/List;DDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun center (I)D
+	public final fun getAlign ()D
+	public final fun getBandwidth ()D
+	public final fun getLevels ()Ljava/util/List;
+	public final fun getPaddingInner ()D
+	public final fun getPaddingOuter ()D
+	public final fun getStep ()D
+	public final fun invert (D)I
+	public final fun start (I)D
+	public final fun start (Ljava/lang/String;)D
+}
+
+public final class io/github/yuroyami/kiteplot/scale/BandScale$Companion {
+	public final fun points (Ljava/util/List;D)Lio/github/yuroyami/kiteplot/scale/BandScale;
+	public static synthetic fun points$default (Lio/github/yuroyami/kiteplot/scale/BandScale$Companion;Ljava/util/List;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/BandScale;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/ContinuousScale {
+	public fun <init> (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;Lio/github/yuroyami/kiteplot/scale/Interval;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDomain ()Lio/github/yuroyami/kiteplot/scale/Interval;
+	public final fun getTransform ()Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public fun hashCode ()I
+	public final fun invert (D)D
+	public final fun map (D)D
+	public final fun panned (D)Lio/github/yuroyami/kiteplot/scale/ContinuousScale;
+	public fun toString ()Ljava/lang/String;
+	public final fun withDomain (Lio/github/yuroyami/kiteplot/scale/Interval;)Lio/github/yuroyami/kiteplot/scale/ContinuousScale;
+	public final fun zoomed (DD)Lio/github/yuroyami/kiteplot/scale/ContinuousScale;
+	public static synthetic fun zoomed$default (Lio/github/yuroyami/kiteplot/scale/ContinuousScale;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/ContinuousScale;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/DomainBuilder {
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun add (D)V
+	public final fun add (Lio/github/yuroyami/kiteplot/data/NumericColumn;)V
+	public final fun build (Lio/github/yuroyami/kiteplot/scale/DomainPolicy;)Lio/github/yuroyami/kiteplot/scale/DomainResult;
+	public static synthetic fun build$default (Lio/github/yuroyami/kiteplot/scale/DomainBuilder;Lio/github/yuroyami/kiteplot/scale/DomainPolicy;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/DomainResult;
+	public final fun getTransform ()Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/DomainPolicy {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scale/DomainPolicy$Companion;
+	public fun <init> ()V
+	public fun <init> (ZDZ)V
+	public synthetic fun <init> (ZDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getIncludeZero ()Z
+	public final fun getNice ()Z
+	public final fun getPadding ()D
+}
+
+public final class io/github/yuroyami/kiteplot/scale/DomainPolicy$Companion {
+	public final fun getBars ()Lio/github/yuroyami/kiteplot/scale/DomainPolicy;
+	public final fun getPoints ()Lio/github/yuroyami/kiteplot/scale/DomainPolicy;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/DomainResult {
+	public fun <init> (Lio/github/yuroyami/kiteplot/scale/Interval;II)V
+	public final fun getDomain ()Lio/github/yuroyami/kiteplot/scale/Interval;
+	public final fun getMissingCount ()I
+	public final fun getRejectedCount ()I
+}
+
+public final class io/github/yuroyami/kiteplot/scale/Interval {
+	public fun <init> (DD)V
+	public final fun contains (D)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()D
+	public final fun getHigh ()D
+	public final fun getLow ()D
+	public final fun getSpan ()D
+	public final fun getStart ()D
+	public fun hashCode ()I
+	public final fun normalized ()Lio/github/yuroyami/kiteplot/scale/Interval;
+	public final fun reversed ()Lio/github/yuroyami/kiteplot/scale/Interval;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class io/github/yuroyami/kiteplot/scale/ScaleTransform {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scale/ScaleTransform$Companion;
+	public fun <init> ()V
+	public final fun accepts (D)Z
+	public abstract fun forward (D)D
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun inverse (D)D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/ScaleTransform$Companion {
+	public final fun asinh (D)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public static synthetic fun asinh$default (Lio/github/yuroyami/kiteplot/scale/ScaleTransform$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun getLinear ()Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun getLogit ()Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun getReciprocal ()Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun getSqrt ()Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun log (D)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/scale/ScaleTransform$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun power (D)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public final fun symlog (D)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+	public static synthetic fun symlog$default (Lio/github/yuroyami/kiteplot/scale/ScaleTransform$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/ScaleTransform;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/Ticks {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/scale/Ticks;
+	public final fun linear (DDIZ)Ljava/util/List;
+	public static synthetic fun linear$default (Lio/github/yuroyami/kiteplot/scale/Ticks;DDIZILjava/lang/Object;)Ljava/util/List;
+	public final fun log (DDID)Ljava/util/List;
+	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/scale/Ticks;DDIDILjava/lang/Object;)Ljava/util/List;
+	public final fun logMinor (DD)Ljava/util/List;
+	public final fun minor (Ljava/util/List;I)Ljava/util/List;
+	public static synthetic fun minor$default (Lio/github/yuroyami/kiteplot/scale/Ticks;Ljava/util/List;IILjava/lang/Object;)Ljava/util/List;
+	public final fun targetCount (DZ)I
+}
+
+public final class io/github/yuroyami/kiteplot/scale/TimeScale {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scale/TimeScale$Companion;
+	public fun <init> (JJLio/github/yuroyami/kiteplot/data/EpochUnit;Lkotlinx/datetime/TimeZone;)V
+	public synthetic fun <init> (JJLio/github/yuroyami/kiteplot/data/EpochUnit;Lkotlinx/datetime/TimeZone;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()J
+	public final fun getStart ()J
+	public final fun getUnit ()Lio/github/yuroyami/kiteplot/data/EpochUnit;
+	public final fun getZone ()Lkotlinx/datetime/TimeZone;
+	public fun hashCode ()I
+	public final fun invert (D)J
+	public final fun map (J)D
+	public fun toString ()Ljava/lang/String;
+	public final fun withDomain (JJ)Lio/github/yuroyami/kiteplot/scale/TimeScale;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/TimeScale$Companion {
+	public final fun around (JJLio/github/yuroyami/kiteplot/data/EpochUnit;Lkotlinx/datetime/TimeZone;)Lio/github/yuroyami/kiteplot/scale/TimeScale;
+	public static synthetic fun around$default (Lio/github/yuroyami/kiteplot/scale/TimeScale$Companion;JJLio/github/yuroyami/kiteplot/data/EpochUnit;Lkotlinx/datetime/TimeZone;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/TimeScale;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/TimeStep {
+	public fun <init> (Lio/github/yuroyami/kiteplot/scale/TimeUnit;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getUnit ()Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/TimeTickGenerator {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/scale/TimeTickGenerator;
+	public final fun step (Lio/github/yuroyami/kiteplot/scale/TimeScale;I)Lio/github/yuroyami/kiteplot/scale/TimeStep;
+	public final fun ticks (Lio/github/yuroyami/kiteplot/scale/TimeScale;I)Lio/github/yuroyami/kiteplot/scale/TimeTicks;
+	public static synthetic fun ticks$default (Lio/github/yuroyami/kiteplot/scale/TimeTickGenerator;Lio/github/yuroyami/kiteplot/scale/TimeScale;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scale/TimeTicks;
+}
+
+public final class io/github/yuroyami/kiteplot/scale/TimeTicks {
+	public fun <init> (Lio/github/yuroyami/kiteplot/scale/TimeStep;[J)V
+	public final fun getStep ()Lio/github/yuroyami/kiteplot/scale/TimeStep;
+	public final fun getValues ()[J
+}
+
+public final class io/github/yuroyami/kiteplot/scale/TimeUnit : java/lang/Enum {
+	public static final field Day Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Hour Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Microsecond Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Millisecond Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Minute Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Month Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Nanosecond Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Second Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Week Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static final field Year Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scale/TimeUnit;
+}
+

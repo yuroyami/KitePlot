@@ -1,4 +1,8 @@
 [versions] #######################################################################################
 # The Kotlin version is in library.module-template.yaml.
 
+# Time zones and civil dates for time scales and time labels.
+kotlinxDatetime = "0.9.0"
+
 [libraries] ######################################################################################
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }

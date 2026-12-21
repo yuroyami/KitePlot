@@ -1,0 +1,36 @@
+KitePlot
+Copyright the KitePlot authors. Licensed under the Apache License, Version 2.0.
+
+KitePlot includes color data from the following sources.
+
+Viridis, magma, inferno, plasma and cividis colormaps
+  Stéfan van der Walt, Nathaniel Smith and Eric Firing; cividis by Jamie Nuñez,
+  Ryan Anderton and Ryan Renslow. CC0 1.0 (public domain dedication).
+  The tables come from matplotlib (_cm_listed.py).
+
+Twilight colormap
+  Bastian Bechtold, from matplotlib. MIT License.
+
+Turbo colormap
+  Anton Mikhailov, Google LLC. Apache License, Version 2.0.
+
+ColorBrewer colormaps and the Set2 and Dark2 palettes
+  Cynthia Brewer, Mark Harrower and The Pennsylvania State University.
+  Apache License, Version 2.0.
+
+Cool-warm colormap
+  Kenneth Moreland. The color values are in the public domain.
+
+Okabe-Ito palette
+  Masataka Okabe and Kei Ito, "Color Universal Design" (2008).
+
+Paul Tol palettes
+  Paul Tol, "Colour Schemes" (SRON). Free to use.
+
+Color vision deficiency simulation
+  Matrices from Machado, Oliveira and Fernandes, "A Physiologically-based Model for
+  Simulation of Color Vision Deficiency", IEEE TVCG 15(6), 2009.
+
+OKLab
+  Björn Ottosson, "A perceptual color space for image processing" (2020). Public domain
+  and MIT License.
