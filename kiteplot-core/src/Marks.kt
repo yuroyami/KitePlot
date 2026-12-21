@@ -163,6 +163,17 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.hex
     addLayer(MarkKind.Hex, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, hexStat(bins))
 }
 
+/**
+ * A rolling mean: at each row, the mean of y over the last [window] rows in x order. The first window - 1 rows
+ * have no value, as in pandas `rolling(window).mean()`. A missing y breaks no window: it is left out and the
+ * window holds fewer values. With colorBy or group, each group rolls on its own.
+ */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.rolling(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, window: Int, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, rollingStat(window))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -374,6 +385,12 @@ internal fun summaryStat(interval: SummaryInterval): StatSpec = StatSpec.Summary
 internal fun hexStat(bins: Int): StatSpec {
     require(bins >= 1) { "bins must be 1 or more, got $bins" }
     return StatSpec.Hex(bins)
+}
+
+@PublishedApi
+internal fun rollingStat(window: Int): StatSpec {
+    require(window >= 1) { "window must be 1 or more, got $window" }
+    return StatSpec.Rolling(window)
 }
 
 @PublishedApi

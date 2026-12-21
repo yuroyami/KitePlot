@@ -144,4 +144,15 @@ class DistributionTest {
         val xsA = (0 until 60).map { pts[it * 2] }
         assertTrue(xsA.max() - xsA.min() > 3 * d, "spread ${xsA.max() - xsA.min()}")
     }
+
+    @Test
+    fun aRollingMeanAveragesTheLastRowsInXOrder() {
+        val rows = listOf(3 to 30.0, 1 to 10.0, 2 to 20.0, 4 to 40.0, 5 to Double.NaN, 6 to 60.0)
+        val layer = Builder.build(plot { rolling(rows, x = { it.first }, y = { it.second }, window = 3) }, Theme.KiteLight).layers.single()
+        val byX = (0 until layer.n).associate { layer.x!!.numbers!![it].toInt() to layer.y!!.numbers!![it] }
+        assertTrue(byX[1]!!.isNaN() && byX[2]!!.isNaN(), "the first window - 1 rows have no value")
+        assertEquals(20.0, byX[3]); assertEquals(30.0, byX[4])
+        assertEquals(35.0, byX[5], "a missing value is left out of its window")
+        assertEquals(50.0, byX[6])
+    }
 }

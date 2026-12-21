@@ -437,6 +437,7 @@ internal object Builder {
             is StatSpec.Qq -> qq(layer, stat)
             is StatSpec.Summary -> summary(layer, stat)
             is StatSpec.Hex -> hex(layer, stat)
+            is StatSpec.Rolling -> rolling(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -602,6 +603,27 @@ internal object Builder {
         layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // Keeps the rows and their x. Each y becomes the mean of the window that ends at its row, in x order.
+    private fun rolling(layer: BuiltLayer, stat: StatSpec.Rolling) {
+        val y = layer.y?.numbers ?: return
+        val x = layer.x ?: return
+        val out = DoubleArray(layer.n) { Double.NaN }
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g }.sortedBy { x.numbers?.get(it) ?: x.epochMillis?.get(it)?.toDouble() ?: it.toDouble() }
+            var sum = 0.0
+            var finite = 0
+            for ((k, i) in rows.withIndex()) {
+                if (y[i].isFinite()) { sum += y[i]; finite++ }
+                if (k >= stat.window) {
+                    val gone = y[rows[k - stat.window]]
+                    if (gone.isFinite()) { sum -= gone; finite-- }
+                }
+                if (k >= stat.window - 1 && finite > 0) out[i] = sum / finite
+            }
+        }
+        layer.y = Resolved(ScaleKind.Continuous, numbers = out)
     }
 
     // One row per category, in the first order of the categories, with the merged rest last.

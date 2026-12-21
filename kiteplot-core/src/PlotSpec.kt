@@ -198,6 +198,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = bins
     }
 
+    /** The mean of the last [window] values of y in x order, per group. */
+    class Rolling(val window: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Rolling && other.window == window
+        override fun hashCode(): Int = window
+    }
+
     /** The share of rows at or below each x value, per group. */
     object Ecdf : StatSpec()
 
