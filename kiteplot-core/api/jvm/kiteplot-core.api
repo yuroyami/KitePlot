@@ -170,6 +170,7 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun area$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun bar (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun bar$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun bin2dStat (II)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun boxStat (D)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun contour (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DILkotlin/jvm/functions/Function1;)V
 	public static synthetic fun contour$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
@@ -278,6 +279,14 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Bin : io/github/yuroyami
 	public final fun getBins ()Ljava/lang/Integer;
 	public final fun getCumulative ()Z
 	public final fun getOutput ()Lio/github/yuroyami/kiteplot/BinOutput;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Bin2D : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (II)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBinsX ()I
+	public final fun getBinsY ()I
 	public fun hashCode ()I
 }
 

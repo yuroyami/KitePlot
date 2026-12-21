@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
+import io.github.yuroyami.kiteplot.bin2d
 import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.contour
@@ -107,6 +108,8 @@ class GalleryTest {
             val x = c / 15.0 - 3; val y = r / 10.0 - 3
             exp(-(x - 1) * (x - 1) - y * y) - 0.7 * exp(-(x + 1) * (x + 1) - (y - 1) * (y - 1))
         }
+        val cloud = List(20_000) { val t = rnd.nextDouble(0.0, 6.28); val r = rnd.nextDouble(0.0, 1.0); (r * kotlin.math.cos(t) + rnd.nextDouble(-0.2, 0.2)) to (r * sin(t) * 0.6 + r * r) }
+        save("bin2d", plot { bin2d(cloud, x = { it.first }, y = { it.second }, bins = 40) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
     }
 }

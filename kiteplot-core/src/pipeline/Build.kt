@@ -424,6 +424,7 @@ internal object Builder {
             is StatSpec.Density -> if (layer.spec.mark == MarkKind.Violin) violin(layer, stat) else density(layer, stat)
             StatSpec.Ecdf -> ecdf(layer)
             is StatSpec.Contour -> contour(layer, stat)
+            is StatSpec.Bin2D -> bin2d(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -511,6 +512,39 @@ internal object Builder {
         if (stat.level != null) { layer.yMin = lo.toDoubleArray(); layer.yMax = hi.toDoubleArray() }
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One row per cell with at least one row in it. Empty cells stay blank.
+    private fun bin2d(layer: BuiltLayer, stat: StatSpec.Bin2D) {
+        val xv = layer.x?.numbers ?: return
+        val yv = layer.y?.numbers ?: return
+        val rows = (0 until layer.n).filter { xv[it].isFinite() && yv[it].isFinite() }
+        if (rows.isEmpty()) { layer.n = 0; return }
+        var x0 = rows.minOf { xv[it] }; var x1 = rows.maxOf { xv[it] }
+        var y0 = rows.minOf { yv[it] }; var y1 = rows.maxOf { yv[it] }
+        if (x0 == x1) { x0 -= 0.5; x1 += 0.5 }
+        if (y0 == y1) { y0 -= 0.5; y1 += 0.5 }
+        val nx = stat.binsX; val ny = stat.binsY
+        val counts = IntArray(nx * ny)
+        for (i in rows) {
+            // The top edge belongs to the last cell.
+            val cx = ((xv[i] - x0) / (x1 - x0) * nx).toInt().coerceAtMost(nx - 1)
+            val cy = ((yv[i] - y0) / (y1 - y0) * ny).toInt().coerceAtMost(ny - 1)
+            counts[cy * nx + cx]++
+        }
+        val cells = counts.indices.filter { counts[it] > 0 }
+        val k = cells.size
+        val wx = (x1 - x0) / nx; val wy = (y1 - y0) / ny
+        layer.n = k
+        layer.xStart = DoubleArray(k) { x0 + (cells[it] % nx) * wx }
+        layer.xEnd = DoubleArray(k) { x0 + (cells[it] % nx + 1) * wx }
+        layer.yMin = DoubleArray(k) { y0 + (cells[it] / nx) * wy }
+        layer.yMax = DoubleArray(k) { y0 + (cells[it] / nx + 1) * wy }
+        layer.x = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { layer.xStart!![it] + wx / 2 })
+        layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { layer.yMin!![it] + wy / 2 })
+        layer.groups = IntArray(k)
+        layer.groupCount = 1
+        layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { counts[cells[it]].toDouble() })
     }
 
     // One group per level. NaN rows break a level into its separate lines. The level drives the color.

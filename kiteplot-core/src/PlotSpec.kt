@@ -159,6 +159,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = grid.hashCode() * 31 + count
     }
 
+    /** Counts the rows in a grid of [binsX] × [binsY] equal cells over the x and y range. */
+    class Bin2D(val binsX: Int, val binsY: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Bin2D && other.binsX == binsX && other.binsY == binsY
+        override fun hashCode(): Int = binsX * 31 + binsY
+    }
+
     /** The share of rows at or below each x value, per group. */
     object Ecdf : StatSpec()
 

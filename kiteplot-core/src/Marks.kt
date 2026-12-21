@@ -105,6 +105,17 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.violin(
     addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, densityStat(bandwidth))
 }
 
+/**
+ * A 2D histogram: the x and y range is cut into a grid of equal cells, and each cell with rows in it gets the
+ * color of its count, with a colorbar. Use it for a scatter with too many points to read one by one.
+ */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.bin2d(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bins: Int = 30, binsY: Int = bins,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Tile, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, bin2dStat(bins, binsY))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -291,6 +302,12 @@ internal fun densityStat(bandwidth: Double?): StatSpec {
 internal fun smoothStat(level: Double?): StatSpec {
     require(level == null || (level > 0.0 && level < 1.0)) { "level must be between 0 and 1, got $level" }
     return StatSpec.Smooth(level, 100)
+}
+
+@PublishedApi
+internal fun bin2dStat(binsX: Int, binsY: Int): StatSpec {
+    require(binsX >= 1 && binsY >= 1) { "bins must be 1 or more, got $binsX × $binsY" }
+    return StatSpec.Bin2D(binsX, binsY)
 }
 
 @PublishedApi

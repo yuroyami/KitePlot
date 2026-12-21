@@ -106,4 +106,20 @@ class HeatmapTest {
         assertEquals(3, hit.row)
         assertTrue(hit.text.endsWith("30"), hit.text)
     }
+
+    @Test
+    fun bin2dCountsTheRowsOfEachCellAndLeavesEmptyCellsBlank() {
+        val pts = listOf(0.0 to 0.0, 0.1 to 0.1, 0.9 to 0.9, 1.0 to 1.0, 1.0 to 0.0, Double.NaN to 0.5)
+        val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(
+            plot { bin2d(pts, x = { it.first }, y = { it.second }, bins = 2) }, io.github.yuroyami.kiteplot.theme.Theme.KiteLight,
+        )
+        val layer = built.layers.single()
+        assertEquals(3, layer.n, "three of the four cells have rows")
+        val byCell = (0 until layer.n).associate { (layer.xStart!![it] to layer.yMin!![it]) to layer.colorKeys!!.numbers!![it] }
+        assertEquals(2.0, byCell[0.0 to 0.0]); assertEquals(2.0, byCell[0.5 to 0.5]); assertEquals(1.0, byCell[0.5 to 0.0])
+        val scene = PlotPipeline().scene(plot { bin2d(pts, x = { it.first }, y = { it.second }, bins = 2) }, 300f, 300f)
+        val rects = scene.layers.first { it.id == "marks" }.items.filterIsInstance<RectBatch>().single()
+        assertEquals(12, rects.rects.size)
+        assertEquals(2, rects.fills.toSet().size, "counts of 1 and 2 get two colors")
+    }
 }
