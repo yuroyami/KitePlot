@@ -423,4 +423,33 @@ class PlotTest {
         mainClock.advanceTimeByFrame()
         onNode(hasContentDescription("Live line plot", substring = true)).assertExists()
     }
+
+    @Test
+    fun aDragWhilePressedScrubsTheStreamHistoryAndReleaseGoesLive() = runComposeUiTest {
+        val ring = io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing(10_000)
+        // Low before 2,000 and high after it, with one small dip so the y range has two values.
+        for (t in 0L until 3_000L) ring.append(t, if (t < 2_000) -5f else if (t == 2_500L) 4f else 5f)
+        mainClock.autoAdvance = false
+        setContent {
+            Plot(plot { stream(ring, window = 1_000) }, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false)
+        }
+        fun frames() = repeat(3) { mainClock.advanceTimeByFrame() }
+        fun shot() = onNodeWithTag("plot").captureToImage().toPixelMap()
+        fun differ(a: androidx.compose.ui.graphics.PixelMap, b: androidx.compose.ui.graphics.PixelMap): Int {
+            var n = 0
+            for (x in 0 until a.width step 3) for (y in 0 until a.height step 3) if (a[x, y] != b[x, y]) n++
+            return n
+        }
+        frames()
+        val live = shot()
+        onNodeWithTag("plot").performTouchInput { down(center) }
+        frames()
+        assertEquals(0, differ(live, shot()), "a press alone pauses at the newest sample")
+        onNodeWithTag("plot").performTouchInput { moveBy(androidx.compose.ui.geometry.Offset(width * 0.9f, 0f)) }
+        frames()
+        assertTrue(differ(live, shot()) > 50, "the drag shows older samples")
+        onNodeWithTag("plot").performTouchInput { up() }
+        frames()
+        assertEquals(0, differ(live, shot()), "release goes back to live")
+    }
 }

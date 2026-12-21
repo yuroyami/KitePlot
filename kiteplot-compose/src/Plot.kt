@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -174,9 +173,20 @@ public fun Plot(
             // A press holds the stream still while the ring keeps filling. The release goes back to live.
             canvas = canvas.pointerInput(host) {
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    host.pressPause = host.pipeline.streamNewest
-                    waitForUpOrCancellation()
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val start = host.pipeline.streamNewest
+                    host.pressPause = start
+                    // A sideways drag while paused moves through the history. The trace follows the finger.
+                    while (start != null) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
+                        val window = host.pipeline.streamWindow ?: continue
+                        val panel = host.pipeline.panel ?: continue
+                        if (panel.width <= 0f) continue
+                        val dx = (change.position.x - down.position.x).toDp().value
+                        val earliest = minOf(start, (host.pipeline.streamOldest ?: start) + window)
+                        host.pressPause = (start - (dx / panel.width * window).toLong()).coerceIn(earliest, start)
+                    }
                     host.pressPause = null
                 }
             }

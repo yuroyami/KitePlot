@@ -84,6 +84,14 @@ public class PlotPipeline(
     public val streamNewest: Long?
         get() = built?.layers?.filter { it.spec.stream != null && it.n > 0 }?.maxOfOrNull { it.streamNow }
 
+    /** The time of the oldest sample that every stream ring of the last build still holds safely, or null. */
+    public val streamOldest: Long?
+        get() = built?.layers?.mapNotNull { l -> l.spec.stream?.ring?.takeIf { it.count > 0 } }
+            ?.maxOfOrNull { it.timeAt(it.seqAt(Long.MIN_VALUE)) }
+
+    /** The widest window of the stream layers of the last build, or null with no stream. */
+    public val streamWindow: Long? get() = built?.layers?.mapNotNull { it.spec.stream?.window }?.maxOrNull()
+
     /** The legend entries of the last scene, also when the spec places no legend. */
     public val legend: List<LegendItem>
         get() = laid?.legend?.entries?.map { LegendItem(it.label, it.color, it.hidden) } ?: emptyList()

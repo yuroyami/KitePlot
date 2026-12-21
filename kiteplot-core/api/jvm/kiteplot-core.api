@@ -1186,7 +1186,9 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun getSceneRuns ()I
 	public final fun getStreamAnimate ()Z
 	public final fun getStreamNewest ()Ljava/lang/Long;
+	public final fun getStreamOldest ()Ljava/lang/Long;
 	public final fun getStreamPausedAt ()Ljava/lang/Long;
+	public final fun getStreamWindow ()Ljava/lang/Long;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
