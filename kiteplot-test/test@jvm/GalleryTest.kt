@@ -12,6 +12,7 @@ import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.bin2d
 import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
+import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.vector
 import io.github.yuroyami.kiteplot.color.PlotColor
@@ -85,6 +86,9 @@ class GalleryTest {
             innerRadius = 0.55
             pie(regions.map { it to rnd.nextDouble(1.0, 5.0) }, value = { it.second }, category = { it.first })
         })
+        val budget = listOf("Rent" to 1200.0, "Food" to 450.0, "Transport" to 180.0, "Fun" to 160.0, "Phone" to 40.0, "Gifts" to 25.0, "Books" to 20.0)
+        save("pie-outside", polarPlot { pie(budget, value = { it.second }, category = { it.first }, labels = PieLabels.Outside) })
+        save("pie-inside", polarPlot { pie(budget, value = { it.second }, category = { it.first }, labels = PieLabels.Inside) })
         save("radar", polarPlot {
             line(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
             point(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })

@@ -117,6 +117,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 	public final fun getArrow ()Z
 	public final fun getName ()Ljava/lang/String;
+	public final fun getPieLabels ()Lio/github/yuroyami/kiteplot/PieLabels;
 	public final fun getShowInLegend ()Z
 	public final fun group (Lkotlin/jvm/functions/Function1;)V
 	public final fun jitter (FFI)V
@@ -125,6 +126,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun lineWidth (F)V
 	public final fun setArrow (Z)V
 	public final fun setName (Ljava/lang/String;)V
+	public final fun setPieLabels (Lio/github/yuroyami/kiteplot/PieLabels;)V
 	public final fun setScaled (Lio/github/yuroyami/kiteplot/Aes;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/ScaleKind;)V
 	public final fun setShowInLegend (Z)V
 	public final fun shape--_C5wFU (Ljava/lang/String;)V
@@ -199,7 +201,7 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun hline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun line (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun line$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public static final fun pieLayer (Lio/github/yuroyami/kiteplot/PolarScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;ILjava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static final fun pieLayer (Lio/github/yuroyami/kiteplot/PolarScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;ILjava/lang/String;Lio/github/yuroyami/kiteplot/PieLabels;Lkotlin/jvm/functions/Function1;)V
 	public static final fun point (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun qqStat (Z)Lio/github/yuroyami/kiteplot/StatSpec;
@@ -213,6 +215,15 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static final fun tileLayer (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;)V
 	public static final fun vline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun vline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/PieLabels : java/lang/Enum {
+	public static final field Inside Lio/github/yuroyami/kiteplot/PieLabels;
+	public static final field None Lio/github/yuroyami/kiteplot/PieLabels;
+	public static final field Outside Lio/github/yuroyami/kiteplot/PieLabels;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/PieLabels;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/PieLabels;
 }
 
 public final class io/github/yuroyami/kiteplot/PlotDslKt {

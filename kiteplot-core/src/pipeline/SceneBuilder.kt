@@ -6,6 +6,8 @@ import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.Curve
+import io.github.yuroyami.kiteplot.PieLabels
+import io.github.yuroyami.kiteplot.scene.FontWeight
 import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PositionSpec
@@ -85,6 +87,22 @@ internal class LayoutResult(
     )
 }
 
+/** How far outside the pie an outside slice label starts. */
+private const val PIE_LEADER = 22f
+
+// The label of each slice: its name and its percent of the pie.
+internal fun pieLabelTexts(layer: BuiltLayer): List<Pair<Int, String>> {
+    val cats = layer.colorKeys?.categories ?: return emptyList()
+    val lows = layer.yMin
+    val highs = layer.y?.numbers ?: return emptyList()
+    return (0 until layer.n).mapNotNull { i ->
+        val share = highs[i] - (lows?.get(i) ?: 0.0)
+        if (!share.isFinite() || share <= 0.0) return@mapNotNull null
+        val percent = if (share < 0.005) "<1%" else "${kotlin.math.round(share * 100).toInt()}%"
+        i to "${cats[i] ?: ""} $percent"
+    }
+}
+
 private val TOP_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)
 private val TOP_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Top)
 private val BOTTOM_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Bottom)
@@ -158,7 +176,10 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
         var lt: AxisTicks? = null
         if (polar) {
             val pad = labelH + s
-            panel = square(SceneRect(s + pad, top + pad, right - pad, bottom - pad))
+            // Outside slice labels need room for the widest label and its leader line on each side.
+            val sideText = plot.layers.filter { it.spec.pieLabels == PieLabels.Outside }.flatMap { pieLabelTexts(it) }
+                .maxOfOrNull { w(it.second, t.tickLabel) }?.let { it + PIE_LEADER + 4f } ?: 0f
+            panel = square(SceneRect(s + pad + sideText, top + pad + (if (sideText > 0f) labelH else 0f), right - pad - sideText, bottom - pad - (if (sideText > 0f) labelH else 0f)))
         } else {
             val leftTitleW = if (leftTitle != null) h(leftTitle, t.axisTitle) + s / 2 else 0f
             val bottomTitleH = if (bottomTitle != null) h(bottomTitle, t.axisTitle) + s / 2 else 0f
@@ -270,7 +291,7 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
     private fun legendModel(plot: BuiltPlot, density: Set<String>): LegendModel {
         val entries = ArrayList<LegendEntry>()
         val theme = plot.theme
-        val keyed = plot.color as? ColorChannel.Keyed
+        val keyed = (plot.color as? ColorChannel.Keyed)?.takeIf { plot.layers.none { it.spec.pieLabels == PieLabels.Outside } }
         if (keyed != null) {
             val layer = plot.layers.first { it.colorKeys != null }
             for (level in keyed.levels) {
@@ -1397,7 +1418,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             fills += layer.colors[i]
             if (anchors.size < MAX_ANCHORS && r >= lay.panel.left && l <= lay.panel.right) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
         }
-        if (wedges.isNotEmpty()) return wedges
+        if (wedges.isNotEmpty()) return wedges + pieLabels(plot, layer, lay)
         if (fills.isEmpty()) return emptyList()
         val radius = layer.spec.barRadius
         return listOf(
@@ -1407,6 +1428,78 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 if (radius > 0f) floatArrayOf(radius) else null,
             ),
         )
+    }
+
+    // Inside: the percent at the middle of each slice wide enough for it. Outside: the name and percent beside the
+    // pie, each side spread out so no two labels overlap, joined to its slice by a leader line.
+    private fun pieLabels(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val mode = layer.spec.pieLabels
+        val polar = lay.coords as? Polar ?: return emptyList()
+        if (mode == PieLabels.None || !polar.thetaFromV) return emptyList()
+        val style = plot.theme.typography.tickLabel
+        val texts = pieLabelTexts(layer)
+        if (texts.isEmpty()) return emptyList()
+        val cx = polar.centerX(lay.panel); val cy = polar.centerY(lay.panel); val r = polar.radius(lay.panel)
+        val lineH = layout.h("0", style)
+        val out = ArrayList<SceneItem>()
+        class Label(val i: Int, val text: String, val angle: Double, var y: Float)
+        val labels = texts.mapNotNull { (i, text) ->
+            val lo = layer.yMin?.get(i) ?: 0.0
+            val hi = layer.y?.numbers?.get(i) ?: return@mapNotNull null
+            if (!lo.isFinite() || !hi.isFinite() || hi <= lo) return@mapNotNull null
+            Label(i, text, polar.angle(plot.y.positionOf((lo + hi) / 2)), 0f)
+        }
+        if (mode == PieLabels.Inside) {
+            val inner = polar.innerRadius
+            val at = r * (inner + (1 - inner) / 2).toFloat()
+            for (l in labels) {
+                val lo = layer.yMin?.get(l.i) ?: 0.0
+                val share = (layer.y?.numbers?.get(l.i) ?: 0.0) - lo
+                val percent = l.text.substringAfterLast(' ')
+                // The arc at the label radius must hold the text with a little room.
+                if (share * 2 * kotlin.math.PI * at < layout.w(percent, style) + 6f) continue
+                val x = cx + at * kotlin.math.cos(l.angle).toFloat(); val y = cy + at * kotlin.math.sin(l.angle).toFloat()
+                val ink = io.github.yuroyami.kiteplot.theme.ThemeValidator.inkOn(PlotColor(layer.colors[l.i]))
+                out += TextRun(percent, x, y, TextStyle(style.size, ink, FontWeight.Bold, style.family), TextAnchor.Center)
+            }
+            return out
+        }
+        val leaders = ArrayList<Float>(); val starts = ArrayList<Int>()
+        for (right in listOf(true, false)) {
+            val side = labels.filter { (kotlin.math.cos(it.angle) >= 0) == right }.sortedBy { kotlin.math.sin(it.angle) }
+            for (l in side) l.y = cy + (r + 8f) * kotlin.math.sin(l.angle).toFloat()
+            // Neighbors that are closer than one line move apart by half the overlap each, inside the room
+            // above and below the pie. Then one pass down and one pass up make the spacing exact.
+            val top = lay.panel.top - lineH
+            val floor = lay.panel.bottom + lineH
+            repeat(60) {
+                for (k in 1 until side.size) {
+                    val overlap = side[k - 1].y + lineH - side[k].y
+                    if (overlap > 0f) { side[k - 1].y -= overlap / 2; side[k].y += overlap / 2 }
+                }
+                for (l in side) l.y = l.y.coerceIn(top, floor)
+            }
+            for (k in 1 until side.size) side[k].y = max(side[k].y, side[k - 1].y + lineH)
+            for (k in side.size - 2 downTo 0) side[k].y = min(side[k].y, side[k + 1].y - lineH)
+            for (l in side) {
+                val c = kotlin.math.cos(l.angle).toFloat(); val sn = kotlin.math.sin(l.angle).toFloat()
+                val sign = if (right) 1f else -1f
+                // The elbow sits on a ring just outside the pie, at the height of the label, so the line stays off
+                // the other slices after the label moved.
+                val ring = r + 8f
+                val dy = l.y - cy
+                val ex = if (abs(dy) < ring) cx + sign * kotlin.math.sqrt(ring * ring - dy * dy) else cx + ring * c
+                val tx = cx + sign * (r + PIE_LEADER)
+                starts += leaders.size / 2
+                leaders += cx + r * c; leaders += cy + r * sn
+                leaders += ex; leaders += l.y
+                leaders += tx; leaders += l.y
+                out += TextRun(l.text, tx + (if (right) 3f else -3f), l.y, style,
+                    TextAnchor(if (right) TextAnchor.Horizontal.Start else TextAnchor.Horizontal.End, TextAnchor.Vertical.Middle))
+            }
+        }
+        if (starts.isNotEmpty()) out.add(0, PolylineBatch(leaders.toFloatArray(), starts.toIntArray(), Stroke(style.color.withAlpha(0.55f), 0.8f)))
+        return out
     }
 
     private fun wedge(lay: LayoutResult, u0: Double, u1: Double, v0: Double, v1: Double): ScenePath {

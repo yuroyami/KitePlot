@@ -381,24 +381,26 @@ public inline fun <T, reified X, reified Y> PolarScope.point(
 
 /**
  * A pie: one wedge per row, sized by [value] and colored by [category]. Set [PolarScope.innerRadius] for a
- * donut.
+ * donut. [labels] puts the percents inside the slices, or the names and percents outside with leader lines.
  */
 public inline fun <T, reified V : Number, reified C> PolarScope.pie(
     data: List<T>, noinline value: (T) -> V, noinline category: (T) -> C, maxSlices: Int = 8, other: String = "Other",
-    noinline style: LayerScope<T>.() -> Unit = {},
+    labels: PieLabels = PieLabels.None, noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    pieLayer(data, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), maxSlices, other, style)
+    pieLayer(data, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), maxSlices, other, labels, style)
 }
 
 @PublishedApi
 internal fun <T> PolarScope.pieLayer(
-    data: List<T>, value: ChannelSpec, category: ChannelSpec, maxSlices: Int, other: String, style: LayerScope<T>.() -> Unit,
+    data: List<T>, value: ChannelSpec, category: ChannelSpec, maxSlices: Int, other: String, labels: PieLabels,
+    style: LayerScope<T>.() -> Unit,
 ) {
     require(maxSlices >= 2) { "maxSlices must be 2 or more, got $maxSlices" }
     thetaFromY = true
     addLayer(MarkKind.Bar, data, null, ChannelSpec.Constant(""), value, {
         style()
         channels[Aes.Color] = category
+        pieLabels = labels
         stack(normalize = true)
     }, StatSpec.TopN(maxSlices, other))
 }

@@ -256,15 +256,30 @@ public class LayerSpec internal constructor(
     internal val stream: StreamSpec? = null,
     /** For a segment: true draws an arrowhead at the end. */
     internal val arrow: Boolean = false,
+    /** For a pie: where the slices get their labels. */
+    internal val pieLabels: PieLabels = PieLabels.None,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
         other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
-        other.raster == raster && other.stream == stream && other.arrow == arrow
+        other.raster == raster && other.stream == stream && other.arrow == arrow &&
+        other.pieLabels == pieLabels
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
+}
+
+/** Where a pie labels its slices. */
+public enum class PieLabels {
+    /** No labels on the slices. The legend names them. */
+    None,
+
+    /** The percent of each slice inside it, where the text fits. The legend names the slices. */
+    Inside,
+
+    /** The name and percent of each slice outside the pie, joined to it by a leader line. There is no legend. */
+    Outside,
 }
 
 /** Overrides for one position scale: the transform, the domain and the axis title. */

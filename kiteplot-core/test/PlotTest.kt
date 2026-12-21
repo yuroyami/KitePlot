@@ -341,4 +341,23 @@ class PlotTest {
         assertEquals(1, heads.size, "one path of heads per color")
         assertTrue(heads.single().fill != null)
     }
+
+    @Test
+    fun pieLabelsShowPercentsInsideOrNamesOutsideWithoutOverlap() {
+        val shares = listOf("North" to 50.0, "South" to 30.0, "East" to 17.0, "West" to 1.0, "Isle" to 1.0, "Port" to 1.0)
+        val inside = polarPlot { pie(shares, value = { it.second }, category = { it.first }, labels = PieLabels.Inside) }.toScene(300f, 300f)
+        val insideTexts = inside.layers.first { it.id == "marks" }.items.filterIsInstance<TextRun>().map { it.text }
+        assertEquals(listOf("50%", "30%", "17%"), insideTexts, "the 1% slices are too thin for their text")
+
+        val outside = polarPlot { pie(shares, value = { it.second }, category = { it.first }, labels = PieLabels.Outside) }.toScene(400f, 300f)
+        val marks = outside.layers.first { it.id == "marks" }.items
+        val runs = marks.filterIsInstance<TextRun>()
+        assertEquals(setOf("North 50%", "South 30%", "East 17%", "West 1%", "Isle 1%", "Port 1%"), runs.map { it.text }.toSet())
+        assertEquals(6, marks.filterIsInstance<PolylineBatch>().single().starts.size, "one leader per slice")
+        for (side in runs.groupBy { it.anchor.horizontal }.values) {
+            val ys = side.map { it.y }.sorted()
+            for (k in 1 until ys.size) assertTrue(ys[k] - ys[k - 1] >= 10f, "labels overlap: $ys")
+        }
+        assertTrue(outside.layers.none { it.id == "legend" && it.items.isNotEmpty() }, "outside labels replace the legend")
+    }
 }
