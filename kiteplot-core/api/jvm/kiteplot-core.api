@@ -373,6 +373,10 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Count : io/github/yuroya
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Count;
 }
 
+public final class io/github/yuroyami/kiteplot/StatSpec$Cumulative : io/github/yuroyami/kiteplot/StatSpec {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Cumulative;
+}
+
 public final class io/github/yuroyami/kiteplot/StatSpec$Density : io/github/yuroyami/kiteplot/StatSpec {
 	public fun <init> (Ljava/lang/Double;I)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -400,6 +404,13 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Qq : io/github/yuroyami/
 	public fun <init> (Z)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLine ()Z
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Rebase : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (D)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBase ()D
 	public fun hashCode ()I
 }
 

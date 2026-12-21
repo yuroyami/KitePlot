@@ -171,4 +171,18 @@ class DistributionTest {
         val outline = marks.filterIsInstance<PolylineBatch>().first()
         assertEquals(11, (if (outline.starts.size > 1) outline.starts[1] else outline.points.size / 2) - outline.starts[0], "the notched outline has 11 points")
     }
+
+    @Test
+    fun cumulativeSumsInXOrderAndNormalizedRebasesEachGroup() {
+        val rows = listOf(Triple("a", 2, 5.0), Triple("a", 1, 10.0), Triple("a", 3, Double.NaN), Triple("a", 4, 1.0), Triple("b", 1, 4.0), Triple("b", 2, 6.0))
+        fun built(spec: io.github.yuroyami.kiteplot.PlotSpec) = Builder.build(spec, Theme.KiteLight).layers.single().let { l ->
+            (0 until l.n).associate { (rows[it].first to rows[it].second) to l.y!!.numbers!![it] }
+        }
+        val sum = built(plot { cumulative(rows, x = { it.second }, y = { it.third }) { colorBy { it.first } } })
+        assertEquals(listOf(10.0, 15.0, 15.0, 16.0), (1..4).map { sum["a" to it] })
+        assertEquals(listOf(4.0, 10.0), (1..2).map { sum["b" to it] })
+        val idx = built(plot { normalized(rows, x = { it.second }, y = { it.third }) { colorBy { it.first } } })
+        assertEquals(100.0, idx["a" to 1]); assertEquals(50.0, idx["a" to 2]); assertEquals(10.0, idx["a" to 4])
+        assertEquals(150.0, idx["b" to 2])
+    }
 }

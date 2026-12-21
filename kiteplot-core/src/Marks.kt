@@ -275,6 +275,24 @@ public inline fun <T, reified X, reified Y : Number, reified W : Number> Cartesi
     })
 }
 
+/** A running total: at each row, the sum of y over this row and all rows before it in x order, per group. A missing y adds nothing. */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.cumulative(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Cumulative)
+}
+
+/**
+ * Each group rebased to [base] at its first row in x order: y divided by that first y, times [base]. Use it
+ * to compare the growth of series on different scales, such as two prices. A group whose first y is zero
+ * draws nothing.
+ */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.normalized(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, base: Double = 100.0, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Rebase(base))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},

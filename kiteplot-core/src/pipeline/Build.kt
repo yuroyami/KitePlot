@@ -455,6 +455,11 @@ internal object Builder {
             is StatSpec.Summary -> summary(layer, stat)
             is StatSpec.Hex -> hex(layer, stat)
             is StatSpec.Rolling -> rolling(layer, stat)
+            StatSpec.Cumulative -> running(layer) { values -> var sum = 0.0; DoubleArray(values.size) { k -> if (values[k].isFinite()) sum += values[k]; sum } }
+            is StatSpec.Rebase -> running(layer) { values ->
+                val first = values.firstOrNull { it.isFinite() } ?: Double.NaN
+                DoubleArray(values.size) { k -> if (first != 0.0) values[k] / first * stat.base else Double.NaN }
+            }
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -625,6 +630,19 @@ internal object Builder {
         layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // Keeps the rows and their x. Each group's y, in x order, goes through [map].
+    private fun running(layer: BuiltLayer, map: (DoubleArray) -> DoubleArray) {
+        val y = layer.y?.numbers ?: return
+        val x = layer.x ?: return
+        val out = DoubleArray(layer.n) { Double.NaN }
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g }.sortedBy { x.numbers?.get(it) ?: x.epochMillis?.get(it)?.toDouble() ?: it.toDouble() }
+            val mapped = map(DoubleArray(rows.size) { y[rows[it]] })
+            for ((k, i) in rows.withIndex()) out[i] = mapped[k]
+        }
+        layer.y = Resolved(ScaleKind.Continuous, numbers = out)
     }
 
     // Keeps the rows and their x. Each y becomes the mean of the window that ends at its row, in x order.

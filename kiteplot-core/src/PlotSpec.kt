@@ -200,6 +200,15 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = bins
     }
 
+    /** The running total of y in x order, per group. */
+    object Cumulative : StatSpec()
+
+    /** y divided by the first finite y in x order and times [base], per group. */
+    class Rebase(val base: Double) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Rebase && other.base == base
+        override fun hashCode(): Int = base.hashCode()
+    }
+
     /** The mean of the last [window] values of y in x order, per group. */
     class Rolling(val window: Int) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Rolling && other.window == window
