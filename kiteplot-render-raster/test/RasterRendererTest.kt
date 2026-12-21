@@ -16,6 +16,7 @@ import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.scene.TriangleMesh
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -92,6 +93,17 @@ class RasterRendererTest {
         assertEquals(red.argb, p.argbAt(31, 31))
         assertEquals(blue.argb, p.argbAt(38, 31))
         assertTrue(RasterRenderer.render(scene).skipped.isEmpty())
+    }
+
+    @Test
+    fun neighborTrianglesOfOneColorLeaveNoSeam() {
+        // Two triangles that turn opposite ways share the diagonal of a square.
+        val mesh = TriangleMesh(
+            floatArrayOf(10f, 10f, 40f, 10f, 40f, 40f, 10f, 10f, 10f, 40f, 40f, 40f),
+            IntArray(6) { blue.argb },
+        )
+        val p = RasterRenderer.render(Scene(50f, 50f, listOf(Layer("mesh", listOf(mesh))))).pixels
+        for (k in 11 until 39) assertEquals(blue.argb, p.argbAt(k, k), "pixel $k, $k on the shared edge")
     }
 
     private fun fnv1a(bytes: ByteArray): Long {

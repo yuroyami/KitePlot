@@ -260,12 +260,17 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
 
     // Each triangle in the mean color of its three corners, as the raster backend draws it.
     private fun mesh(item: TriangleMesh) {
+        // One path per run of same-color triangles, so shared edges leave no seam.
         sink.append("<g>\n")
-        for (tri in 0 until item.triangleCount) {
-            val idx = IntArray(3) { k -> item.indices?.get(tri * 3 + k) ?: (tri * 3 + k) }
-            val c = PlotColor(mixAll(IntArray(3) { item.colors[idx[it]] }))
-            sink.append("<polygon points=\"").append(idx.joinToString(" ") { "${num(item.vertices[it * 2])},${num(item.vertices[it * 2 + 1])}" }).append('"')
-            fill(c)
+        item.forEachFlatRun { color, pts ->
+            sink.append("<path d=\"")
+            for (k in pts.indices step 6) {
+                sink.append('M').append(num(pts[k])).append(',').append(num(pts[k + 1]))
+                sink.append('L').append(num(pts[k + 2])).append(',').append(num(pts[k + 3]))
+                sink.append('L').append(num(pts[k + 4])).append(',').append(num(pts[k + 5])).append('Z')
+            }
+            sink.append('"')
+            fill(PlotColor(color))
             sink.append("/>\n")
         }
         sink.append("</g>\n")

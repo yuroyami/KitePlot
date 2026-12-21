@@ -49,6 +49,7 @@ internal object Summary {
         MarkKind.Violin -> "violin"
         MarkKind.Range -> "error bar"
         MarkKind.Hex -> "hexagon"
+        MarkKind.Mesh -> "filled contour"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

@@ -50,7 +50,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
                 MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range, MarkKind.Hex -> nearestRow(layer, px, py, radius)
-                MarkKind.HRule, MarkKind.VRule -> null
+                MarkKind.HRule, MarkKind.VRule, MarkKind.Mesh -> null
             }
             if (hit != null && (best == null || hit.distance < best.distance)) best = hit
         }
@@ -61,7 +61,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
     fun atX(px: Float): List<PlotHit> = plot.layers.mapNotNull { layer ->
         if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster ||
             layer.spec.mark == MarkKind.Stream || layer.spec.mark == MarkKind.Box ||
-            layer.spec.mark == MarkKind.Violin
+            layer.spec.mark == MarkKind.Violin || layer.spec.mark == MarkKind.Mesh
         ) null
         else nearestRow(layer, px, null, Float.MAX_VALUE)
     }

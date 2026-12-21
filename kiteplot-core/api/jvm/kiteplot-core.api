@@ -155,6 +155,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field HRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Hex Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Line Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Mesh Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Point Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Range Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Raster Lio/github/yuroyami/kiteplot/MarkKind;
@@ -175,8 +176,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun bar$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun bin2dStat (II)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun boxStat (D)Lio/github/yuroyami/kiteplot/StatSpec;
-	public static final fun contour (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DILkotlin/jvm/functions/Function1;)V
-	public static synthetic fun contour$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun contour (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DIZLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun contour$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DIZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun countStat ()Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun densityStat (Ljava/lang/Double;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun ecdfStat ()Lio/github/yuroyami/kiteplot/StatSpec;
@@ -312,9 +313,11 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Box : io/github/yuroyami
 }
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Contour : io/github/yuroyami/kiteplot/StatSpec {
-	public fun <init> (Lio/github/yuroyami/kiteplot/ValueGrid;DDDD[DI)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/ValueGrid;DDDD[DIZ)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/ValueGrid;DDDD[DIZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCount ()I
+	public final fun getFilled ()Z
 	public final fun getGrid ()Lio/github/yuroyami/kiteplot/ValueGrid;
 	public final fun getLevels ()[D
 	public final fun getX0 ()D
@@ -1722,6 +1725,7 @@ public final class io/github/yuroyami/kiteplot/scene/Transform$Companion {
 public final class io/github/yuroyami/kiteplot/scene/TriangleMesh : io/github/yuroyami/kiteplot/scene/SceneItem {
 	public fun <init> ([F[I[I)V
 	public synthetic fun <init> ([F[I[IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun forEachFlatRun (Lkotlin/jvm/functions/Function2;)V
 	public final fun getColors ()[I
 	public final fun getIndices ()[I
 	public final fun getTriangleCount ()I
@@ -1768,6 +1772,7 @@ public final class io/github/yuroyami/kiteplot/stat/BoxStats {
 
 public final class io/github/yuroyami/kiteplot/stat/Contours {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/Contours;
+	public final fun bands (Lio/github/yuroyami/kiteplot/ValueGrid;[D)Ljava/util/List;
 	public final fun lines (Lio/github/yuroyami/kiteplot/ValueGrid;D)Ljava/util/List;
 }
 

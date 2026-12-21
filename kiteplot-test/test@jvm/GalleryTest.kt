@@ -12,6 +12,7 @@ import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.bin2d
 import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.contour
 import io.github.yuroyami.kiteplot.density
 import io.github.yuroyami.kiteplot.ecdf
@@ -129,5 +130,9 @@ class GalleryTest {
         val pairs = List(20_000) { val a = hexRnd.nextDouble(-1.0, 1.0) + hexRnd.nextDouble(-1.0, 1.0); a to (a * a + hexRnd.nextDouble(-0.6, 0.6)) }
         save("hexbin", plot { hexbin(pairs, x = { it.first }, y = { it.second }, bins = 15) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
+        save("contourf", plot {
+            contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10, filled = true)
+            contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) { color(PlotColor.Black.withAlpha(0.4f)); lineWidth(0.8f) }
+        })
     }
 }

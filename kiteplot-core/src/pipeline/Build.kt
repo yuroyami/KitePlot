@@ -82,6 +82,9 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** For a violin: the y values and the densities of each violin, one per row. */
     var violins: Array<Pair<DoubleArray, DoubleArray>>? = null
 
+    /** For a mesh: the triangles of each row, as x, y pairs in data units, three points per triangle. */
+    var meshes: List<DoubleArray>? = null
+
     /** For hexagons: the size of a cell in x and y, in data units. */
     var hexSize: Pair<Double, Double>? = null
 
@@ -718,6 +721,22 @@ internal object Builder {
         // A value at column c sits at the center of its cell, as in a raster over the same range.
         val sx = (stat.x1 - stat.x0) / g.columns
         val sy = (stat.y1 - stat.y0) / g.rows
+        if (stat.filled) {
+            // The bands run from the smallest value through each level to the largest value.
+            val edges = (listOf(lo) + levels.toList() + listOf(hi)).distinct().toDoubleArray()
+            val tris = io.github.yuroyami.kiteplot.stat.Contours.bands(g, edges)
+            val keep = tris.indices.filter { tris[it].isNotEmpty() }
+            layer.meshes = keep.map { b -> DoubleArray(tris[b].size) { k -> if (k % 2 == 0) stat.x0 + (tris[b][k] + 0.5) * sx else stat.y0 + (tris[b][k] + 0.5) * sy } }
+            layer.n = keep.size
+            layer.x = Resolved(ScaleKind.Continuous, numbers = DoubleArray(keep.size) { stat.x0 })
+            layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(keep.size) { stat.y0 })
+            layer.extentX = doubleArrayOf(stat.x0, stat.x1)
+            layer.extentY = doubleArrayOf(stat.y0, stat.y1)
+            layer.groups = IntArray(keep.size) { it }
+            layer.groupCount = keep.size
+            layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = DoubleArray(keep.size) { (edges[keep[it]] + edges[keep[it] + 1]) / 2 })
+            return
+        }
         val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
         val keys = ArrayList<Double>(); val ids = ArrayList<Int>()
         for ((k, level) in levels.withIndex()) {

@@ -573,7 +573,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
-        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex, MarkKind.Mesh -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -594,7 +594,27 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Violin -> violins(plot, layer, lay, anchors)
             MarkKind.Range -> ranges(plot, layer, lay, anchors)
             MarkKind.Hex -> hexes(plot, layer, lay, anchors)
+            MarkKind.Mesh -> meshes(plot, layer, lay)
         }
+    }
+
+    // The triangles of every row in one mesh, each row in its own color.
+    @OptIn(io.github.yuroyami.kiteplot.ExperimentalKitePlotApi::class)
+    private fun meshes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        if (lay.coords is Polar) return emptyList()
+        val meshes = layer.meshes ?: return emptyList()
+        val verts = ArrayList<Float>(); val colors = ArrayList<Int>()
+        val buf = FloatArray(2)
+        for (i in 0 until layer.n) {
+            val m = meshes[i]
+            val color = layer.colors.getOrElse(i) { layer.seriesColor.argb }
+            for (k in m.indices step 2) {
+                lay.coords.forward(plot.x.positionOf(m[k]), plot.y.positionOf(m[k + 1]), lay.panel, buf, 0)
+                verts += buf[0]; verts += buf[1]; colors += color
+            }
+        }
+        if (verts.isEmpty()) return emptyList()
+        return listOf(io.github.yuroyami.kiteplot.scene.TriangleMesh(verts.toFloatArray(), colors.toIntArray()))
     }
 
     // Each hexagon is a fan of 4 triangles. All of them form one mesh.

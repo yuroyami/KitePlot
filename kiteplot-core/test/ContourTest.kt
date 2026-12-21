@@ -64,4 +64,22 @@ class ContourTest {
         val labels = scene.layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().map { it.text }
         assertTrue("40" in labels, "the axis reaches the grid edge: $labels")
     }
+
+    private fun area(t: DoubleArray): Double = (t.indices step 6).sumOf { k ->
+        abs((t[k + 2] - t[k]) * (t[k + 5] - t[k + 1]) - (t[k + 4] - t[k]) * (t[k + 3] - t[k + 1])) / 2
+    }
+
+    @Test
+    fun filledBandsCoverTheGridOnceAndFollowTheLevels() {
+        val levels = doubleArrayOf(0.0, 5.0, 10.0, 20.0, 30.0)
+        val bands = Contours.bands(cone, levels)
+        // 40 × 40 cells, each counted once across all bands.
+        assertTrue(abs(bands.sumOf { area(it) } - 1600.0) < 1e-6, "total ${bands.sumOf { area(it) }}")
+        // The inner band is a disk of radius 5. Straight chords about 1 cell long lose about 0.5 of its area.
+        assertTrue(abs(area(bands[0]) - kotlin.math.PI * 25) < 1.0, "inner band ${area(bands[0])}")
+        val scene = PlotPipeline().scene(plot { contour(cone, x = 0.0..41.0, y = 0.0..41.0, count = 4, filled = true) }, 300f, 300f)
+        @OptIn(ExperimentalKitePlotApi::class)
+        val mesh = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TriangleMesh>().single()
+        assertEquals(3, mesh.colors.toSet().size, "levels 10 and 20 make three bands, each in its own color")
+    }
 }

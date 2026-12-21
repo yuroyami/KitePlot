@@ -45,6 +45,60 @@ public object Contours {
         return chain(grid, level, segA, segB)
     }
 
+    /**
+     * The filled bands between consecutive [levels], as triangles in grid units: x, y pairs, three points per
+     * triangle. Band i runs from levels[i] to levels[i + 1]. Each cell splits into four triangles around its
+     * center, which takes the mean of the corners, so the fill follows the same linear surface in every band.
+     */
+    public fun bands(grid: ValueGrid, levels: DoubleArray): List<DoubleArray> {
+        val out = List(maxOf(0, levels.size - 1)) { ArrayList<Double>() }
+        val px = DoubleArray(3); val py = DoubleArray(3); val pv = DoubleArray(3)
+        for (r in 0 until grid.rows - 1) for (c in 0 until grid.columns - 1) {
+            val cx = doubleArrayOf(c.toDouble(), c + 1.0, c + 1.0, c.toDouble())
+            val cy = doubleArrayOf(r.toDouble(), r.toDouble(), r + 1.0, r + 1.0)
+            val cv = doubleArrayOf(grid[c, r].toDouble(), grid[c + 1, r].toDouble(), grid[c + 1, r + 1].toDouble(), grid[c, r + 1].toDouble())
+            if (cv.any { it.isNaN() }) continue
+            val mid = cv.average()
+            for (t in 0 until 4) {
+                val n = (t + 1) % 4
+                px[0] = cx[t]; py[0] = cy[t]; pv[0] = cv[t]
+                px[1] = cx[n]; py[1] = cy[n]; pv[1] = cv[n]
+                px[2] = c + 0.5; py[2] = r + 0.5; pv[2] = mid
+                val lo = minOf(pv[0], pv[1], pv[2]); val hi = maxOf(pv[0], pv[1], pv[2])
+                for (b in 0 until levels.size - 1) {
+                    if (levels[b + 1] < lo || levels[b] > hi) continue
+                    clipBand(px, py, pv, levels[b], levels[b + 1], out[b])
+                }
+            }
+        }
+        return out.map { it.toDoubleArray() }
+    }
+
+    // Clips one triangle to lo <= v <= hi and writes the result as a fan of triangles.
+    private fun clipBand(x: DoubleArray, y: DoubleArray, v: DoubleArray, lo: Double, hi: Double, out: MutableList<Double>) {
+        var poly = List(3) { Triple(x[it], y[it], v[it]) }
+        poly = clip(poly) { it - lo }
+        if (poly.size < 3) return
+        poly = clip(poly) { hi - it }
+        if (poly.size < 3) return
+        for (k in 1 until poly.size - 1) for (p in intArrayOf(0, k, k + 1)) { out += poly[p].first; out += poly[p].second }
+    }
+
+    // Keeps the part of a polygon where side(v) >= 0. The cut runs where v crosses the edge value.
+    private fun clip(poly: List<Triple<Double, Double, Double>>, side: (Double) -> Double): List<Triple<Double, Double, Double>> {
+        val out = ArrayList<Triple<Double, Double, Double>>(poly.size + 2)
+        for (k in poly.indices) {
+            val a = poly[k]; val b = poly[(k + 1) % poly.size]
+            val sa = side(a.third); val sb = side(b.third)
+            if (sa >= 0) out += a
+            if ((sa >= 0) != (sb >= 0)) {
+                val t = sa / (sa - sb)
+                out += Triple(a.first + (b.first - a.first) * t, a.second + (b.second - a.second) * t, a.third + (b.third - a.third) * t)
+            }
+        }
+        return out
+    }
+
     // Joins segments that share an edge into lines. An edge is shared by at most two segments.
     private fun chain(grid: ValueGrid, level: Double, segA: List<Int>, segB: List<Int>): List<DoubleArray> {
         val n = segA.size

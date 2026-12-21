@@ -162,17 +162,17 @@ private class Painter(private val surface: RasterSurface) {
                 item.stroke?.let { surface.stroke(path, m, Paint.Solid(it.color.argb), style(it)) }
             }
             is TriangleMesh -> {
-                // Flat shading: each triangle takes the mix of its vertex colors.
-                val idx = item.indices ?: IntArray(item.vertices.size / 2) { it }
-                for (t in 0 until item.triangleCount) {
-                    val a = idx[t * 3]; val b = idx[t * 3 + 1]; val c = idx[t * 3 + 2]
-                    val tri = KitePath.Builder().apply {
-                        moveTo(item.vertices[a * 2].toDouble(), item.vertices[a * 2 + 1].toDouble())
-                        lineTo(item.vertices[b * 2].toDouble(), item.vertices[b * 2 + 1].toDouble())
-                        lineTo(item.vertices[c * 2].toDouble(), item.vertices[c * 2 + 1].toDouble())
-                        close()
+                // Flat shading. A run of same-color triangles fills as one path, so shared edges leave no seam.
+                item.forEachFlatRun { color, pts ->
+                    val run = KitePath.Builder().apply {
+                        for (k in pts.indices step 6) {
+                            moveTo(pts[k].toDouble(), pts[k + 1].toDouble())
+                            lineTo(pts[k + 2].toDouble(), pts[k + 3].toDouble())
+                            lineTo(pts[k + 4].toDouble(), pts[k + 5].toDouble())
+                            close()
+                        }
                     }.build()
-                    surface.fill(tri, m, Paint.Solid(mix3(item.colors[a], item.colors[b], item.colors[c])))
+                    surface.fill(run, m, Paint.Solid(color))
                 }
             }
             is RasterImage -> {
@@ -252,7 +252,6 @@ private fun marker(name: String): KitePath = KitePath.Builder().apply {
 }.build()
 
 private fun mix(a: Int, b: Int): Int = mixN(intArrayOf(a, b))
-private fun mix3(a: Int, b: Int, c: Int): Int = mixN(intArrayOf(a, b, c))
 
 private fun mixN(colors: IntArray): Int {
     var aa = 0; var r = 0; var g = 0; var b = 0

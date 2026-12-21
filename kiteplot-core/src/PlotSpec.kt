@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -154,9 +154,10 @@ internal sealed class StatSpec {
     /** Contour lines of [grid] at [levels], or at [count] even levels when [levels] is null. */
     class Contour(
         val grid: ValueGrid, val x0: Double, val x1: Double, val y0: Double, val y1: Double, val levels: DoubleArray?, val count: Int,
+        val filled: Boolean = false,
     ) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Contour && other.grid == grid && other.x0 == x0 && other.x1 == x1 &&
-            other.y0 == y0 && other.y1 == y1 && other.levels.contentEquals(levels) && other.count == count
+            other.y0 == y0 && other.y1 == y1 && other.levels.contentEquals(levels) && other.count == count && other.filled == filled
         override fun hashCode(): Int = grid.hashCode() * 31 + count
     }
 

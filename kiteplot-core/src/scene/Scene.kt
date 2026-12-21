@@ -138,6 +138,37 @@ public class TriangleMesh(public val vertices: FloatArray, public val colors: In
     }
 
     public val triangleCount: Int get() = (indices?.size ?: (vertices.size / 2)) / 3
+
+    /**
+     * Calls [run] for each run of neighboring triangles with the same flat color (the mix of the three vertex
+     * colors), with their points as x, y pairs. Every triangle turns the same way, so a renderer can fill a run
+     * as one path with the nonzero rule and leave no seam on the shared edges.
+     */
+    public fun forEachFlatRun(run: (color: Int, points: FloatArray) -> Unit) {
+        val idx = indices
+        var color = 0
+        var pts = ArrayList<Float>()
+        for (t in 0 until triangleCount) {
+            val a = idx?.get(t * 3) ?: (t * 3)
+            var b = idx?.get(t * 3 + 1) ?: (t * 3 + 1)
+            var c = idx?.get(t * 3 + 2) ?: (t * 3 + 2)
+            val flat = mix3(colors[a], colors[b], colors[c])
+            if (pts.isNotEmpty() && flat != color) { run(color, pts.toFloatArray()); pts = ArrayList() }
+            color = flat
+            val cross = (vertices[b * 2] - vertices[a * 2]) * (vertices[c * 2 + 1] - vertices[a * 2 + 1]) -
+                (vertices[b * 2 + 1] - vertices[a * 2 + 1]) * (vertices[c * 2] - vertices[a * 2])
+            if (cross < 0) { val s = b; b = c; c = s }
+            for (v in intArrayOf(a, b, c)) { pts += vertices[v * 2]; pts += vertices[v * 2 + 1] }
+        }
+        if (pts.isNotEmpty()) run(color, pts.toFloatArray())
+    }
+
+    private fun mix3(a: Int, b: Int, c: Int): Int {
+        if (a == b && b == c) return a
+        fun ch(v: Int, s: Int) = (v ushr s) and 0xFF
+        fun avg(s: Int) = (ch(a, s) + ch(b, s) + ch(c, s) + 1) / 3
+        return (avg(24) shl 24) or (avg(16) shl 16) or (avg(8) shl 8) or avg(0)
+    }
 }
 
 /** An image of ARGB [pixels], drawn into [destination]. [smooth] picks bilinear filtering over nearest pixel. */
