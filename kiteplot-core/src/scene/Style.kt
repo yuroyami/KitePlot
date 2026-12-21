@@ -38,6 +38,37 @@ public class Stroke(
 /** The shape of a point marker. The set is open: a backend draws an unknown shape as a circle. */
 @JvmInline
 public value class MarkerShape(public val name: String) {
+    /**
+     * The outline of this marker with a diameter of 1, centered on the origin, as x, y pairs with y down. Null for
+     * a circle and for an unknown shape, which a backend draws as a circle. Every backend draws markers from it.
+     */
+    public fun polygon(): DoubleArray? {
+        val h = 0.5
+        val w = 0.15
+        val plus = doubleArrayOf(-w, -h, w, -h, w, -w, h, -w, h, w, w, w, w, h, -w, h, -w, w, -h, w, -h, -w, -w, -w)
+        return when (name) {
+            "square" -> doubleArrayOf(-0.45, -0.45, 0.45, -0.45, 0.45, 0.45, -0.45, 0.45)
+            "diamond" -> doubleArrayOf(0.0, -h, h, 0.0, 0.0, h, -h, 0.0)
+            "triangle-up" -> doubleArrayOf(0.0, -h, h, 0.4, -h, 0.4)
+            "triangle-down" -> doubleArrayOf(0.0, h, h, -0.4, -h, -0.4)
+            "plus" -> plus
+            // The plus turned by 45 degrees.
+            "cross" -> {
+                val c = 0.7071
+                DoubleArray(plus.size) { i -> if (i % 2 == 0) (plus[i] - plus[i + 1]) * c else (plus[i - 1] + plus[i]) * c }
+            }
+            "star" -> DoubleArray(20).also { xy ->
+                for (i in 0 until 10) {
+                    val r = if (i % 2 == 0) h else h * 0.45
+                    val a = -kotlin.math.PI / 2 + i * kotlin.math.PI / 5
+                    xy[i * 2] = r * kotlin.math.cos(a)
+                    xy[i * 2 + 1] = r * kotlin.math.sin(a)
+                }
+            }
+            else -> null
+        }
+    }
+
     public companion object {
         public val Circle: MarkerShape = MarkerShape("circle")
         public val Square: MarkerShape = MarkerShape("square")

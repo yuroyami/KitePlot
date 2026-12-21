@@ -20,6 +20,7 @@ import io.github.yuroyami.kiteplot.scene.GradientPolyline
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.LineCap
 import io.github.yuroyami.kiteplot.scene.LineJoin
+import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.PointBatch
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
@@ -238,37 +239,16 @@ private fun roundRect(r: SceneRect, radius: Float): KitePath {
     }.build()
 }
 
-// Marker outlines with a diameter of 1, centered on the origin. An unknown shape is a circle.
+// Marker outlines with a diameter of 1, centered on the origin, from the shared marker polygons.
 private fun marker(name: String): KitePath = KitePath.Builder().apply {
-    fun poly(vararg xy: Double) {
+    val xy = MarkerShape(name).polygon()
+    if (xy == null) {
+        arc(0.0, 0.0, 0.5, 0.0, 360.0)
+    } else {
         moveTo(xy[0], xy[1])
         for (i in 2 until xy.size step 2) lineTo(xy[i], xy[i + 1])
-        close()
     }
-    val h = 0.5
-    val w = 0.15
-    when (name) {
-        "square" -> poly(-0.45, -0.45, 0.45, -0.45, 0.45, 0.45, -0.45, 0.45)
-        "diamond" -> poly(0.0, -h, h, 0.0, 0.0, h, -h, 0.0)
-        "triangle-up" -> poly(0.0, -h, h, 0.4, -h, 0.4)
-        "triangle-down" -> poly(0.0, h, h, -0.4, -h, -0.4)
-        "plus" -> poly(-w, -h, w, -h, w, -w, h, -w, h, w, w, w, w, h, -w, h, -w, w, -h, w, -h, -w, -w, -w)
-        "cross" -> {
-            val c = 0.7071
-            val pts = doubleArrayOf(-w, -h, w, -h, w, -w, h, -w, h, w, w, w, w, h, -w, h, -w, w, -h, w, -h, -w, -w, -w)
-            poly(*DoubleArray(pts.size) { i -> if (i % 2 == 0) (pts[i] - pts[i + 1]) * c else (pts[i - 1] + pts[i]) * c })
-        }
-        "star" -> {
-            val xy = DoubleArray(20)
-            for (i in 0 until 10) {
-                val r = if (i % 2 == 0) h else h * 0.45
-                val a = -kotlin.math.PI / 2 + i * kotlin.math.PI / 5
-                xy[i * 2] = r * kotlin.math.cos(a); xy[i * 2 + 1] = r * kotlin.math.sin(a)
-            }
-            poly(*xy)
-        }
-        else -> { arc(0.0, 0.0, h, 0.0, 360.0); close() }
-    }
+    close()
 }.build()
 
 private fun mix(a: Int, b: Int): Int = mixN(intArrayOf(a, b))
