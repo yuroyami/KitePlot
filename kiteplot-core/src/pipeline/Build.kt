@@ -550,10 +550,12 @@ internal object Builder {
         }
         val offset = (channel as? ColorChannel.Keyed)?.levels?.size ?: 0
         var series = 0
+        // A plot with one palette series and no color scale uses the accent of the theme.
+        val single = offset == 0 && layers.count { it.spec.channels[Aes.Color] == null } == 1
         for (layer in layers) {
             val ch = layer.spec.channels[Aes.Color]
             val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: 1f
-            val default = theme.palette[offset + series]
+            val default = theme.accent?.takeIf { single } ?: theme.palette[offset + series]
             layer.seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
             if (ch == null) series++
             layer.colors = IntArray(layer.n) { i ->

@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.luminance
 import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
 import io.github.yuroyami.kiteplot.compose.toPlotColor
+import io.github.yuroyami.kiteplot.color.Palette
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.theme.ThemeValidator
 import io.github.yuroyami.kiteplot.theme.Typography
@@ -17,7 +18,8 @@ import io.github.yuroyami.kiteplot.theme.Typography
 /**
  * A plot theme from this color scheme. The background, text, axes and grid follow the scheme. The series
  * colors stay those of [base], because its palette is checked for color blindness. A series color that has
- * less than 3 to 1 contrast against the surface becomes darker or lighter until it has enough.
+ * less than 3 to 1 contrast against the surface becomes darker or lighter until it has enough. A plot with one
+ * series uses [ColorScheme.primary], with the same contrast rule.
  *
  * @param base the theme to start from. The default is the Kite theme that matches the lightness of the surface.
  */
@@ -35,6 +37,7 @@ public fun ColorScheme.toPlotTheme(base: Theme = Theme.default(surface.luminance
         gridMajor = base.gridMajor.copy(color = grid),
         gridMinor = base.gridMinor.copy(color = grid.withAlpha(0.5f)),
         palette = ThemeValidator.withContrast(base.palette, surface.toPlotColor()),
+        accent = ThemeValidator.withContrast(Palette("primary", listOf(primary.toPlotColor())), surface.toPlotColor()).colors[0],
         isDark = dark,
     )
 }

@@ -27,6 +27,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import io.github.yuroyami.kiteplot.CartesianScope
+import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -72,16 +81,20 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
 /**
  * Shows [spec]. Give it a size with [modifier].
  *
- * With [interactive], a pinch or the mouse wheel zooms, a drag pans a zoomed plot, a double tap resets the view, and a tap on a
- * legend entry hides or shows its series. A tap or the mouse shows a [tooltip] for the nearest mark. The arrow
- * keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
+ * With [interactive], a pinch or the mouse wheel zooms, a drag pans a zoomed plot, a double tap resets the view,
+ * and a tap on a legend entry hides or shows its series. A tap or the mouse shows a [tooltip] for the nearest
+ * mark. The arrow keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
  *
- * A new spec animates from the last one when [animate] is true. Screen readers read a summary of the data, or
- * the description of the spec when it has one.
+ * A new spec animates from the last one when [animate] is true and the system does not ask for reduced motion.
+ * Screen readers read a summary of the data, or the description of the spec, and one item per visible mark.
+ *
+ * The scene is recorded into a graphics layer. A hover or a tooltip redraws that layer, and does not draw the
+ * scene again.
  *
  * @param state the view, to read it or to change it from outside.
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param tooltip the content of the tooltip, or null for none.
+ * @param empty shown over the plot when the spec has no rows to draw, or null for nothing.
  * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
  */
 @Composable
@@ -93,21 +106,25 @@ public fun Plot(
     animate: Boolean = true,
     interactive: Boolean = true,
     tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
+    empty: (@Composable () -> Unit)? = { PlotEmpty(dark) },
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
     val theme = LocalPlotTheme.current
     val host = remember(measurer, density) { Host(PlotPipeline(ComposeTextShaper(measurer, density.density))) }
     SideEffect { host.pipeline.fallbackTheme = theme }
+    val layer = rememberGraphicsLayer()
+    val moves = animate && !reducedMotion()
 
     // A new spec starts a new progress at 0. The spec shown before it is the start of the animation.
-    val from = remember(spec) { host.shown.takeIf { animate && it != null && it != spec }.also { host.shown = spec } }
+    val from = remember(spec) { host.shown.takeIf { moves && it != null && it != spec }.also { host.shown = spec } }
     val progress = remember(spec) { Animatable(if (from == null) 1f else 0f) }
     LaunchedEffect(progress) {
         if (progress.value < 1f) progress.animateTo(1f, tween(Motion.DURATION_MILLIS, easing = LinearEasing))
     }
 
     var summary by remember { mutableStateOf("") }
+    var marks by remember { mutableStateOf(emptyList<SemanticAnchor>()) }
     Box(modifier.defaultMinSize(minWidth = 160.dp, minHeight = 120.dp)) {
         var canvas: Modifier = Modifier.fillMaxSize()
             .semantics { contentDescription = summary }
@@ -124,16 +141,28 @@ public fun Plot(
                 } else {
                     host.pipeline.scene(spec, w, h, dark, d, state.view, state.rules)
                 }
-                host.scene = scene
-                SceneDrawer(this, measurer, host.images).draw(scene)
-                // The summary changes only with the data or the view. A plain field avoids a read of the state here.
-                val s = host.pipeline.summary()
-                if (s != host.summary) {
-                    host.summary = s
-                    summary = s
+                // The pipeline returns the same scene object when nothing changed, so the layer is reused.
+                if (scene !== host.scene || size != host.size) {
+                    host.scene = scene
+                    host.size = size
+                    layer.record { SceneDrawer(this, measurer, host.images).draw(scene) }
+                    // Plain fields hold the last values, so the draw phase does not read the state it writes.
+                    val s = host.pipeline.summary()
+                    if (s != host.summary) {
+                        host.summary = s
+                        summary = s
+                    }
+                    val m = scene.anchors().filter { it.role == "point" || it.role == "bar" }.take(MAX_MARK_NODES)
+                    if (m.map { it.key } != host.marks) {
+                        host.marks = m.map { it.key }
+                        marks = m
+                    }
                 }
+                drawLayer(layer)
             },
         )
+        MarkNodes(marks, density.density)
+        if (empty != null && spec.isEmpty) empty()
         val hits = state.hits
         if (tooltip != null && hits.isNotEmpty()) {
             val first = hits.first()
@@ -142,11 +171,79 @@ public fun Plot(
     }
 }
 
+/**
+ * Shows the plot that [block] builds. A state read in [block] builds the plot again, and does not recompose
+ * the caller. Read the state in the block itself: accessors such as `y = { }` run later, so a read there is
+ * not tracked.
+ *
+ * ```kotlin
+ * Plot(Modifier.height(200.dp)) {
+ *     val shown = days.value
+ *     line(shown, x = { it.date }, y = { it.steps })
+ * }
+ * ```
+ */
+@Composable
+public fun Plot(
+    modifier: Modifier = Modifier,
+    state: PlotState = rememberPlotState(),
+    dark: Boolean = isSystemInDarkTheme(),
+    animate: Boolean = true,
+    interactive: Boolean = true,
+    tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
+    empty: (@Composable () -> Unit)? = { PlotEmpty(dark) },
+    block: CartesianScope.() -> Unit,
+) {
+    val spec by remember(block) { derivedStateOf { plot(block) } }
+    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty)
+}
+
+/** Screen readers get at most this many mark items. The summary covers the rest. */
+private const val MAX_MARK_NODES = 200
+
+/** One invisible node per mark, at its place, so a screen reader can move through the marks. */
+@Composable
+private fun MarkNodes(marks: List<SemanticAnchor>, density: Float) {
+    if (marks.isEmpty()) return
+    Layout(
+        content = {
+            for (m in marks) {
+                key(m.key) { Spacer(Modifier.semantics { contentDescription = m.label }) }
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+    ) { measurables, constraints ->
+        val placeables = measurables.mapIndexed { i, child ->
+            val b = marks[i].bounds
+            val w = ((b.right - b.left) * density).roundToInt().coerceAtLeast(1)
+            val h = ((b.bottom - b.top) * density).roundToInt().coerceAtLeast(1)
+            child.measure(Constraints.fixed(w, h))
+        }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeables.forEachIndexed { i, p ->
+                val b = marks[i].bounds
+                p.place((b.left * density).roundToInt(), (b.top * density).roundToInt())
+            }
+        }
+    }
+}
+
+/** The default empty state: a short line in the middle of the plot. */
+@Composable
+public fun PlotEmpty(dark: Boolean = isSystemInDarkTheme()) {
+    val color = LocalPlotTheme.current?.typography?.caption?.color?.toColor() ?: if (dark) Color(0xFFA0A0A0) else Color(0xFF6B6B6B)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        BasicText("No data", style = TextStyle(color = color, fontSize = 13.sp))
+    }
+}
+
 /** What a [Plot] keeps between frames, outside of Compose state. */
 internal class Host(val pipeline: PlotPipeline) {
     var shown: PlotSpec? = null
     var scene: Scene? = null
+    var size: Size = Size.Zero
     var summary: String = ""
+    var marks: List<Any?> = emptyList()
     val images = ImageCache()
 
     fun legendAt(x: Float, y: Float): String? = scene?.anchors()?.firstOrNull {

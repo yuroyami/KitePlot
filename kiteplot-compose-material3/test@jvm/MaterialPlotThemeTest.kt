@@ -7,7 +7,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
+import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.compose.toPlotColor
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.theme.ThemeValidator
@@ -16,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalKitePlotApi::class)
 class MaterialPlotThemeTest {
     @Test
     fun theDefaultSchemesGiveReadableThemes() {
@@ -42,5 +44,22 @@ class MaterialPlotThemeTest {
         }
         waitForIdle()
         assertEquals(darkColorScheme().surface.toPlotColor(), provided?.background)
+    }
+
+    @Test
+    fun aPlotWithOneSeriesUsesThePrimaryColor() {
+        val scheme = lightColorScheme()
+        val theme = scheme.toPlotTheme()
+        assertEquals(scheme.primary.toPlotColor(), theme.accent)
+        val one = io.github.yuroyami.kiteplot.plot { line(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) }
+        val two = io.github.yuroyami.kiteplot.plot {
+            line(listOf(1.0, 2.0, 3.0), x = { it }, y = { it })
+            line(listOf(1.0, 2.0, 3.0), x = { it }, y = { 4 - it })
+        }
+        fun strokes(spec: io.github.yuroyami.kiteplot.PlotSpec) = io.github.yuroyami.kiteplot.pipeline.PlotPipeline()
+            .apply { fallbackTheme = theme }.scene(spec, 300f, 200f).layers.first { it.id == "marks" }.items
+            .filterIsInstance<io.github.yuroyami.kiteplot.scene.PolylineBatch>().map { it.stroke.color }
+        assertEquals(listOf(scheme.primary.toPlotColor()), strokes(one))
+        assertEquals(theme.palette.colors.take(2), strokes(two))
     }
 }

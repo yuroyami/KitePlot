@@ -167,4 +167,14 @@ class InteractTest {
         val pipeline = PlotPipeline().apply { fallbackTheme = Theme.default(true) }
         assertEquals(dark, pipeline.scene(twoNamed(), 400f, 300f, dark = false).dump())
     }
+
+    @Test
+    fun aHoverChangeReusesTheLastScene() {
+        val pipeline = PlotPipeline()
+        val first = pipeline.scene(twoNamed(), 400f, 300f)
+        val runs = pipeline.layoutRuns to pipeline.sceneRuns
+        val hovered = pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.Hover("A#1")))
+        assertTrue(first === hovered)
+        assertEquals(runs, pipeline.layoutRuns to pipeline.sceneRuns)
+    }
 }

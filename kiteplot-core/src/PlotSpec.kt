@@ -240,6 +240,13 @@ public class PlotSpec internal constructor(
     /** A text that describes the plot to screen readers. Null makes one from the data. */
     public val description: String?,
 ) {
+    /**
+     * True when the plot has no rows to draw: it has no layers, or every data layer is empty. Function and rule
+     * layers count as content.
+     */
+    public val isEmpty: Boolean
+        get() = layers.all { it.mark != MarkKind.Function && it.mark != MarkKind.HRule && it.mark != MarkKind.VRule && it.data.size == 0 }
+
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description

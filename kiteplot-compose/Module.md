@@ -13,11 +13,23 @@ Plot(spec, Modifier.fillMaxWidth().height(240.dp))
 - A tap or the mouse shows a tooltip for the nearest mark. Pass your own `tooltip` content, or null for none.
 - A tap on a legend entry hides or shows its series.
 - The arrow keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
-- A new spec animates from the last one, in data space.
-- Screen readers read a summary of the data, or the description of the spec.
+- A new spec animates from the last one, in data space. Reduced motion in the system turns this off.
+- Screen readers read a summary of the data, or the description of the spec, then one item per visible mark
+  (up to 200).
+- A spec with no rows shows the `empty` slot, "No data" by default.
+- The scene is recorded into a graphics layer, so a hover or a tooltip does not draw the scene again.
 
-`PlotState` holds the view. Read it, change it with `dispatch`, or share one state between two plots so they zoom
-together. `LocalPlotTheme` sets the theme of plots whose spec has none.
+The DSL form builds the plot in place. A state read in the block builds it again:
+
+```kotlin
+Plot(Modifier.height(200.dp)) {
+    val shown = days.value
+    line(shown, x = { it.date }, y = { it.steps })
+}
+```
+
+`PlotState` holds the view and survives recreation through `rememberPlotState`. Read it, change it with
+`dispatch`, `zoomTo`, `animateTo`, `select` or `hide`, or share one state between two plots so they zoom together. `LocalPlotTheme` sets the theme of plots whose spec has none.
 
 One scene unit is one dp. Text sizes are in sp, so the font scale of the system applies.
 

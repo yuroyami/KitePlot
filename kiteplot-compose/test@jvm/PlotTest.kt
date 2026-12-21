@@ -18,6 +18,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -165,5 +166,66 @@ class PlotTest {
         waitForIdle()
         assertTrue(scroll.value > 0, "the column did not scroll")
         assertTrue(state.view.viewport.isFullY, "viewport ${state.view.viewport}")
+    }
+
+    @Test
+    fun eachVisibleMarkIsAScreenReaderItem() = runComposeUiTest {
+        val three = plot { point(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) { name = "dots" } }
+        setContent { Plot(three, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false) }
+        waitForIdle()
+        val items = onAllDescriptions().filter { it.startsWith("dots") || "dots" in it }
+        assertTrue(items.size >= 3, "items: ${onAllDescriptions()}")
+    }
+
+    @Test
+    fun anEmptySpecShowsTheEmptyState() = runComposeUiTest {
+        val none = plot { point(emptyList<Double>(), x = { it }, y = { it }) }
+        setContent { Plot(none, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false) }
+        onNodeWithText("No data").assertExists()
+    }
+
+    @Test
+    fun theDslFormBuildsAgainWhenAStateItReadsChanges() = runComposeUiTest {
+        var top by mutableStateOf(10.0)
+        val state = PlotState()
+        setContent {
+            Plot(Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) {
+                val t = top
+                line(xs, x = { it }, y = { it / 20 * t }) { name = "Up" }
+            }
+        }
+        waitForIdle()
+        val before = onNodeWithTag("plot").captureToImage().toPixelMap()
+        top = 1000.0
+        waitForIdle()
+        val after = onNodeWithTag("plot").captureToImage().toPixelMap()
+        assertTrue(diff(before, after) > 0, "the plot did not change")
+    }
+
+    @Test
+    fun aSavedStateComesBackWithItsViewport() {
+        val state = PlotState()
+        state.zoomTo(io.github.yuroyami.kiteplot.interact.Viewport(0.2, 0.6, 0.1, 0.9))
+        state.hide("Down")
+        state.select(setOf("Up#3"))
+        val saver = PlotState.saver()
+        val saved = with(saver) { androidx.compose.runtime.saveable.SaverScope { true }.save(state) }!!
+        val back = saver.restore(saved)!!
+        assertEquals(state.view.viewport, back.view.viewport)
+        assertEquals(setOf("Down"), back.view.hidden)
+        assertEquals(setOf("Up#3"), back.view.selection)
+    }
+
+    @Test
+    fun animateToEndsAtTheTarget() = runComposeUiTest {
+        val state = PlotState()
+        val target = io.github.yuroyami.kiteplot.interact.Viewport(0.25, 0.75, 0.0, 1.0)
+        setContent {
+            Plot(lines(), Modifier.size(300.dp, 200.dp), state = state, animate = false)
+            androidx.compose.runtime.LaunchedEffect(Unit) { state.animateTo(target) }
+        }
+        mainClock.advanceTimeBy(1000)
+        waitForIdle()
+        assertEquals(target, state.view.viewport)
     }
 }

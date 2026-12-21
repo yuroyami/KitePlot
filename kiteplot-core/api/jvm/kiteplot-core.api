@@ -210,6 +210,7 @@ public final class io/github/yuroyami/kiteplot/PlotSpec {
 	public final fun getX ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public final fun getY ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public fun hashCode ()I
+	public final fun isEmpty ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1597,9 +1598,11 @@ public final class io/github/yuroyami/kiteplot/theme/LineElement$Companion {
 
 public final class io/github/yuroyami/kiteplot/theme/Theme {
 	public static final field Companion Lio/github/yuroyami/kiteplot/theme/Theme$Companion;
-	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-aQjrH1k (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZ)Lio/github/yuroyami/kiteplot/theme/Theme;
-	public static synthetic fun copy-aQjrH1k$default (Lio/github/yuroyami/kiteplot/theme/Theme;Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-Ast5Rxc (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public static synthetic fun copy-Ast5Rxc$default (Lio/github/yuroyami/kiteplot/theme/Theme;Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getAccent-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
 	public final fun getAxisLine ()Lio/github/yuroyami/kiteplot/theme/LineElement;
 	public final fun getBackground-OfHxvy0 ()I
 	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;

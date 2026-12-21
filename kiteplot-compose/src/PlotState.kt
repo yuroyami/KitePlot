@@ -6,7 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
+import io.github.yuroyami.kiteplot.interact.Motion
+import io.github.yuroyami.kiteplot.interact.Viewport
 import androidx.compose.runtime.setValue
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -36,8 +40,59 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
             hits = emptyList()
         }
     }
+
+    /** Shows [viewport] at once. Its fractions are of the full data range: x from the left, y from the bottom. */
+    public fun zoomTo(viewport: Viewport) {
+        view = PlotView(viewport, view.selection, view.hover, view.hidden)
+        hits = emptyList()
+    }
+
+    /** Moves to [viewport] over [durationMillis], with fast out and slow in. */
+    public suspend fun animateTo(viewport: Viewport, durationMillis: Int = Motion.DURATION_MILLIS) {
+        val start = view.viewport
+        val t0 = withFrameNanos { it }
+        while (true) {
+            val t = withFrameNanos { it }
+            val f = ((t - t0) / 1e6 / durationMillis).coerceIn(0.0, 1.0)
+            val e = Motion.fastOutSlowIn(f)
+            fun mix(a: Double, b: Double) = a + (b - a) * e
+            zoomTo(if (f >= 1.0) viewport else Viewport(mix(start.xStart, viewport.xStart), mix(start.xEnd, viewport.xEnd), mix(start.yStart, viewport.yStart), mix(start.yEnd, viewport.yEnd)))
+            if (f >= 1.0) return
+        }
+    }
+
+    /** Selects the marks with [keys], the keys of [PlotHit]. */
+    public fun select(keys: Set<String>): Unit = dispatch(PlotAction.Select(keys))
+
+    /** Hides the series with the legend label [series], or shows it again when [hidden] is false. */
+    public fun hide(series: String, hidden: Boolean = true) {
+        if ((series in view.hidden) != hidden) dispatch(PlotAction.ToggleSeries(series))
+    }
+
+    public companion object {
+        /** Saves the viewport, the selection and the hidden series. The hover target and the tooltip are not saved. */
+        public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = Saver(
+            save = {
+                val v = it.view.viewport
+                listOf(v.xStart, v.xEnd, v.yStart, v.yEnd, ArrayList(it.view.selection), ArrayList(it.view.hidden))
+            },
+            restore = { saved ->
+                @Suppress("UNCHECKED_CAST")
+                PlotState(
+                    PlotView(
+                        Viewport(saved[0] as Double, saved[1] as Double, saved[2] as Double, saved[3] as Double),
+                        (saved[4] as List<String>).toSet(),
+                        null,
+                        (saved[5] as List<String>).toSet(),
+                    ),
+                    rules,
+                )
+            },
+        )
+    }
 }
 
-/** A [PlotState] that lives as long as the composition. */
+/** A [PlotState] that survives recreation, such as a screen rotation. */
 @Composable
-public fun rememberPlotState(rules: ViewRules = ViewRules.Default): PlotState = remember(rules) { PlotState(rules = rules) }
+public fun rememberPlotState(rules: ViewRules = ViewRules.Default): PlotState =
+    rememberSaveable(rules, saver = PlotState.saver(rules)) { PlotState(rules = rules) }

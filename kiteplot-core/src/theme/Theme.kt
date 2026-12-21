@@ -87,6 +87,8 @@ public class Theme(
     /** The space around the plot, between blocks and inside the legend. */
     public val spacing: Float,
     public val isDark: Boolean,
+    /** The color of a plot with one series, such as the primary color of an app. Null uses the first palette color. */
+    public val accent: PlotColor? = null,
 ) {
     public fun copy(
         name: String = this.name,
@@ -105,9 +107,10 @@ public class Theme(
         pointSize: Float = this.pointSize,
         spacing: Float = this.spacing,
         isDark: Boolean = this.isDark,
+        accent: PlotColor? = this.accent,
     ): Theme = Theme(
         name, background, panelBackground, typography, axisLine, tick, tickLength, gridMajor, gridMinor, palette,
-        colormap, shapes, lineWidth, pointSize, spacing, isDark,
+        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent,
     )
 
     override fun toString(): String = "Theme($name)"

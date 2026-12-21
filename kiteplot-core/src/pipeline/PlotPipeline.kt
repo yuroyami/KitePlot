@@ -84,9 +84,11 @@ public class PlotPipeline(
         require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
         require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
         built = build(spec, dark)
-        val viewKey = Triple(built!!, view, rules)
+        // The scene does not draw the hover target, so a hover change reuses the last scene.
+        val drawn = if (view.hover == null) view else PlotView(view.viewport, view.selection, null, view.hidden)
+        val viewKey = Triple(built!!, drawn, rules)
         if (viewedFor != viewKey) {
-            viewed = ViewStage.apply(built!!, view, rules)
+            viewed = ViewStage.apply(built!!, drawn, rules)
             viewedFor = viewKey
         }
         val b = viewed!!
