@@ -961,13 +961,49 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         return DoubleArray(layer.n) { (rnd.nextDouble() - 0.5) * j.width * bandX } to DoubleArray(layer.n) { (rnd.nextDouble() - 0.5) * j.height * bandY }
     }
 
+    // Offsets in window units. Each point takes the free sideways spot nearest the category center.
+    private fun swarm(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): Pair<DoubleArray, DoubleArray>? {
+        val sw = layer.spec.position as? PositionSpec.Swarm ?: return null
+        val coords = lay.coords as? Cartesian ?: return null
+        val side = DoubleArray(layer.n)
+        val none = DoubleArray(layer.n)
+        // The category axis runs across the screen, or down it when the plot is flipped.
+        val acrossPx = if (coords.flip) lay.panel.height.toDouble() else lay.panel.width.toDouble()
+        val alongPx = if (coords.flip) lay.panel.width.toDouble() else lay.panel.height.toDouble()
+        val d = (layer.sizes?.maxOrNull() ?: plot.theme.pointSize).toDouble() + sw.gap
+        val byCenter = (0 until layer.n).filter { u(plot, layer, it).isFinite() && v(plot, layer, it).isFinite() }.groupBy { u(plot, layer, it) }
+        for (rows in byCenter.values) {
+            val sorted = rows.sortedBy { v(plot, layer, it) }
+            val placedY = DoubleArray(sorted.size)
+            val placedX = DoubleArray(sorted.size)
+            var from = 0
+            for ((k, i) in sorted.withIndex()) {
+                val y = v(plot, layer, i) * alongPx
+                while (from < k && y - placedY[from] >= d) from++
+                // Candidate spots: the center and both sides of each close neighbor.
+                val cands = ArrayList<Double>()
+                cands += 0.0
+                for (j in from until k) {
+                    val dy = y - placedY[j]
+                    val dx = kotlin.math.sqrt(maxOf(0.0, d * d - dy * dy))
+                    cands += placedX[j] + dx; cands += placedX[j] - dx
+                }
+                cands.sortBy { kotlin.math.abs(it) }
+                val x = cands.first { c -> (from until k).all { j -> val dx = c - placedX[j]; val dy = y - placedY[j]; dx * dx + dy * dy >= d * d - 1e-6 } }
+                placedY[k] = y; placedX[k] = x
+                side[i] = x / acrossPx
+            }
+        }
+        return side to none
+    }
+
     private fun points(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         if (layer.spec.name in lay.density) return density(plot, layer, lay)
         val buf = FloatArray(2)
         val xy = ArrayList<Float>()
         val fills = ArrayList<Int>()
         val sizes = ArrayList<Float>()
-        val jit = jitter(layer, plot)
+        val jit = jitter(layer, plot) ?: swarm(plot, layer, lay)
         val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
         val perRowSize = layer.sizes?.takeIf { it.size == layer.n && layer.n > 1 }
         for (i in 0 until layer.n) {

@@ -128,4 +128,20 @@ class DistributionTest {
         val hit = assertNotNull(pipeline.nearest(dot[0], dot[1]))
         assertTrue("band 0 to 2" in hit.text, hit.text)
     }
+
+    @Test
+    fun aSwarmKeepsPointsApartAndNearTheirCategory() {
+        val rows = List(60) { "A" to (it % 7).toDouble() } + List(40) { "B" to (it % 5) * 1.5 }
+        val theme = Theme.KiteLight
+        val scene = PlotPipeline().scene(plot { point(rows, x = { it.first }, y = { it.second }) { swarm() } }, 400f, 300f)
+        val pts = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>().single().points
+        val d = theme.pointSize + 1f
+        for (a in pts.indices step 2) for (b in a + 2 until pts.size step 2) {
+            val dist = kotlin.math.hypot(pts[a] - pts[b], pts[a + 1] - pts[b + 1])
+            assertTrue(dist >= d - 0.01f, "points ${a / 2} and ${b / 2} are $dist apart")
+        }
+        // Equal values spread sideways around their category center.
+        val xsA = (0 until 60).map { pts[it * 2] }
+        assertTrue(xsA.max() - xsA.min() > 3 * d, "spread ${xsA.max() - xsA.min()}")
+    }
 }

@@ -126,6 +126,8 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun size (F)V
 	public final fun stack (Z)V
 	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/LayerScope;ZILjava/lang/Object;)V
+	public final fun swarm (F)V
+	public static synthetic fun swarm$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/LayerSpec {

@@ -117,6 +117,10 @@ internal sealed class PositionSpec {
         override fun equals(other: Any?): Boolean = other is Dodge && other.padding == padding
         override fun hashCode(): Int = padding.hashCode()
     }
+    class Swarm(val gap: Float) : PositionSpec() {
+        override fun equals(other: Any?): Boolean = other is Swarm && other.gap == gap
+        override fun hashCode(): Int = gap.hashCode()
+    }
     class Jitter(val width: Float, val height: Float, val seed: Int) : PositionSpec() {
         override fun equals(other: Any?): Boolean = other is Jitter && other.width == width && other.height == height && other.seed == seed
         override fun hashCode(): Int = (width.hashCode() * 31 + height.hashCode()) * 31 + seed

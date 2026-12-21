@@ -104,6 +104,7 @@ class GalleryTest {
             point(trial, x = { it.first }, y = { it.second }) { jitter(width = 0.25f); alpha(0.35f) }
             summary(trial, x = { it.first }, y = { it.second })
         })
+        save("beeswarm", plot { point(trial, x = { it.first }, y = { it.second }) { swarm() } })
         save("violin", plot { violin(trial, x = { it.first }, y = { it.second }) })
         save("ecdf", plot { ecdf(trial, x = { it.second }) { colorBy { it.first } } })
         val waveRnd = Random(11)

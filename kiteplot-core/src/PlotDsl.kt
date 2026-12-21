@@ -292,6 +292,15 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
         position = PositionSpec.Dodge(padding)
     }
 
+    /**
+     * Spreads the points of each category sideways so that no two overlap, nearest to the center first. This
+     * makes a beeswarm plot. [gap] is the space between points, in pixels.
+     */
+    public fun swarm(gap: Float = 1f) {
+        require(gap >= 0f) { "gap must be zero or more, got $gap" }
+        position = PositionSpec.Swarm(gap)
+    }
+
     /** Moves each point by a small random amount, the same for the same [seed], to show overlap. */
     public fun jitter(width: Float = 0.4f, height: Float = 0f, seed: Int = 1) {
         position = PositionSpec.Jitter(width, height, seed)
