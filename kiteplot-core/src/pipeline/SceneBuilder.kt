@@ -13,6 +13,8 @@ import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.coord.Coordinates
+import io.github.yuroyami.kiteplot.lod.M4
+import io.github.yuroyami.kiteplot.lod.MinMaxIndex
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.guide.AxisGuide
@@ -256,8 +258,11 @@ internal fun colorbarLabels(bar: ColorChannel.Continuous): List<Pair<Double, Str
 }
 
 /** Turns a built plot and its layout into a scene. */
-internal class SceneWriter(private val layout: LayoutEngine) {
-    fun write(plot: BuiltPlot, lay: LayoutResult): Scene {
+internal class SceneWriter(private val layout: LayoutEngine, private val lodThreshold: Int = M4.THRESHOLD) {
+    private var pixelScale = 1f
+
+    fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float): Scene {
+        this.pixelScale = pixelScale
         val theme = plot.theme
         val t = theme.typography
         val panel = lay.panel
@@ -541,7 +546,8 @@ internal class SceneWriter(private val layout: LayoutEngine) {
         val out = ArrayList<SceneItem>()
         val width = layer.spec.lineWidth ?: plot.theme.lineWidth
         val closed = radarAngles(plot, lay) && layer.spec.mark == MarkKind.Line
-        for (rows in groupsInOrder(plot, layer)) {
+        val groups = lodRows(plot, layer, lay)?.let { listOf(it) } ?: groupsInOrder(plot, layer)
+        for (rows in groups) {
             val pts = ArrayList<Float>()
             val starts = ArrayList<Int>()
             // A missing value breaks the line into runs.
@@ -563,6 +569,32 @@ internal class SceneWriter(private val layout: LayoutEngine) {
             out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), Stroke(color, width, dash = layer.spec.dash, join = io.github.yuroyami.kiteplot.scene.LineJoin.Round, cap = io.github.yuroyami.kiteplot.scene.LineCap.Round))
         }
         return out
+    }
+
+    // The rows of a long sorted line after M4, with columns on the output pixel columns. Null means draw all rows.
+    private fun lodRows(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): IntArray? {
+        val coords = lay.coords as? Cartesian ?: return null
+        if (layer.n <= lodThreshold || layer.groupCount > 1 || plot.x.reversed) return null
+        val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: return null
+        val xr = layer.x ?: return null
+        val sorted = layer.xSorted ?: isSorted(xr, layer.n).also { layer.xSorted = it }
+        if (!sorted) return null
+        val index = layer.lodIndex ?: MinMaxIndex(ys).also { layer.lodIndex = it }
+        // Screen pixel s = scale × (a + b × u). Column edges sit where s is a whole number.
+        val p = lay.panel
+        val ps = pixelScale.toDouble() * LOD_COLUMNS_PER_PIXEL
+        val a = if (coords.flip) p.bottom.toDouble() else p.left.toDouble()
+        val b = if (coords.flip) -p.height.toDouble() else p.width.toDouble()
+        val firstPixel = if (b > 0) floor(ps * a) + 1 else kotlin.math.ceil(ps * a) - 1
+        val firstEdge = (firstPixel / ps - a) / b
+        val step = 1.0 / (ps * kotlin.math.abs(b))
+        return M4.select(layer.n, { i -> plot.x.position(xr, i) }, index, firstEdge, step)
+    }
+
+    private fun isSorted(r: Resolved, n: Int): Boolean {
+        r.numbers?.let { v -> for (i in 0 until n) if (v[i].isNaN() || (i > 0 && v[i] < v[i - 1])) return false; return true }
+        r.epochMillis?.let { v -> for (i in 0 until n) if (v[i] == Long.MIN_VALUE || (i > 0 && v[i] < v[i - 1])) return false; return true }
+        return false
     }
 
     // Writes the screen points of a run of rows into [pts], following [curve].
@@ -792,6 +824,10 @@ internal class SceneWriter(private val layout: LayoutEngine) {
 
     private companion object {
         const val MAX_ANCHORS = 2000
+
+        // One M4 column per pixel is exact only for thin lines with no antialiasing. With four, an antialiased
+        // stroke differs from the full line by less than one pixel, measured in the raster tests.
+        const val LOD_COLUMNS_PER_PIXEL = 4
     }
 }
 

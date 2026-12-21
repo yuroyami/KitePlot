@@ -769,6 +769,23 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 	public final fun getLabels ()Ljava/util/List;
 }
 
+public final class io/github/yuroyami/kiteplot/lod/M4 {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/lod/M4;
+	public static final field THRESHOLD I
+	public final fun select (ILkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/lod/MinMaxIndex;DD)[I
+}
+
+public final class io/github/yuroyami/kiteplot/lod/MinMaxIndex {
+	public static final field BLOCK I
+	public static final field Companion Lio/github/yuroyami/kiteplot/lod/MinMaxIndex$Companion;
+	public static final field FANOUT I
+	public fun <init> ([D)V
+	public final fun query (II[I)V
+}
+
+public final class io/github/yuroyami/kiteplot/lod/MinMaxIndex$Companion {
+}
+
 public final class io/github/yuroyami/kiteplot/pipeline/DropReason : java/lang/Enum {
 	public static final field Infinite Lio/github/yuroyami/kiteplot/pipeline/DropReason;
 	public static final field Missing Lio/github/yuroyami/kiteplot/pipeline/DropReason;
@@ -804,21 +821,21 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companio
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public fun <init> ()V
-	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;)V
-	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;I)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBuildRuns ()I
 	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
 	public final fun getLayoutRuns ()I
 	public final fun getMissingCodePoints ()Ljava/util/Set;
 	public final fun getSceneRuns ()I
-	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZ)Lio/github/yuroyami/kiteplot/scene/Scene;
-	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZF)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun summary ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotPipelineKt {
-	public static final fun toScene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/Scene;
-	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static final fun toScene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;F)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }
 
 public final class io/github/yuroyami/kiteplot/scale/AxisBreaks : io/github/yuroyami/kiteplot/scale/ScaleTransform {

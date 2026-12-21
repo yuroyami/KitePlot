@@ -88,6 +88,12 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var groups: IntArray = IntArray(0)
     var groupCount = 1
     var seriesColor: PlotColor = PlotColor.Black
+
+    /** The min and max pyramid over y for long lines. Built on first use and kept with the build. */
+    var lodIndex: io.github.yuroyami.kiteplot.lod.MinMaxIndex? = null
+
+    /** Whether x never decreases and has no NaN. Found on first use. */
+    var xSorted: Boolean? = null
 }
 
 /** A trained position scale. */

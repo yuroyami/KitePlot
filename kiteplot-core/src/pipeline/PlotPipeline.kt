@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
@@ -18,15 +19,20 @@ import io.github.yuroyami.kiteplot.theme.Theme
  *
  * A pipeline is not thread-safe. The Compose host runs it off the main thread and keeps the latest result.
  */
-public class PlotPipeline(private val shaper: TextShaper = TextShaper.Monospace) {
+public class PlotPipeline(
+    private val shaper: TextShaper = TextShaper.Monospace,
+    /** Lines with more points than this are reduced with [M4]. `Int.MAX_VALUE` draws every point. */
+    lodThreshold: Int = M4.THRESHOLD,
+) {
     private val text = CachingTextShaper(shaper)
     private val layoutEngine = LayoutEngine(text)
-    private val writer = SceneWriter(layoutEngine)
+    private val writer = SceneWriter(layoutEngine, lodThreshold)
 
     private var builtFor: Pair<PlotSpec, Theme>? = null
     private var built: BuiltPlot? = null
     private var laidFor: Triple<BuiltPlot, Float, Float>? = null
     private var laid: LayoutResult? = null
+    private var sceneScale = 0f
     private var scene: Scene? = null
 
     /** How many times each stage ran. Tests read it to check the caching. */
@@ -45,14 +51,15 @@ public class PlotPipeline(private val shaper: TextShaper = TextShaper.Monospace)
 
     /**
      * The scene of [spec] at [width] by [height] scene units. [dark] picks the default theme when the spec has
-     * none.
+     * none. [pixelScale] is the number of output pixels per scene unit; long lines are reduced to that pixel grid.
      *
      * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built, for example when two
      *   layers need different kinds of x scale.
      */
     @ExperimentalKitePlotApi
-    public fun scene(spec: PlotSpec, width: Float, height: Float, dark: Boolean = false): Scene {
+    public fun scene(spec: PlotSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): Scene {
         require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
+        require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
         val theme = spec.theme ?: Theme.default(dark)
         val key = spec to theme
         if (builtFor != key) {
@@ -68,7 +75,9 @@ public class PlotPipeline(private val shaper: TextShaper = TextShaper.Monospace)
             layoutRuns++
             scene = null
         }
-        return scene ?: writer.write(b, laid!!).also { scene = it; sceneRuns++ }
+        if (sceneScale != pixelScale) scene = null
+        sceneScale = pixelScale
+        return scene ?: writer.write(b, laid!!, pixelScale).also { scene = it; sceneRuns++ }
     }
 
     /** A plain-language summary of the last plot for screen readers. */
@@ -88,5 +97,10 @@ public class PlotPipeline(private val shaper: TextShaper = TextShaper.Monospace)
 
 /** The scene of this spec, built once with a new [PlotPipeline]. */
 @ExperimentalKitePlotApi
-public fun PlotSpec.toScene(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): Scene =
-    PlotPipeline(shaper).scene(this, width, height, dark)
+public fun PlotSpec.toScene(
+    width: Float,
+    height: Float,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+): Scene = PlotPipeline(shaper).scene(this, width, height, dark, pixelScale)
