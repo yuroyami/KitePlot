@@ -144,6 +144,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = (bandwidth?.hashCode() ?: 0) * 31 + points
     }
 
+    /** A least squares line of y on x per group, with a confidence band at [level], or no band when null. */
+    class Smooth(val level: Double?, val points: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Smooth && other.level == level && other.points == points
+        override fun hashCode(): Int = (level?.hashCode() ?: 0) * 31 + points
+    }
+
     /** The Tukey box of y for each x category. */
     class Box(val whisker: Double) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Box && other.whisker == whisker

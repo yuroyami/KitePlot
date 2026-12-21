@@ -224,5 +224,11 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     } else {
         valueText(layer.y, plot.y, i)
     }
+    // A line with a band, such as a fit, also shows the band.
+    val top = layer.yMax?.get(i)
+    if (layer.spec.mark == MarkKind.Line && lower != null && top != null && lower.isFinite() && top.isFinite()) {
+        val f = NumberFormat.significant(4)
+        parts += "band ${f.format(lower)} to ${f.format(top)}"
+    }
     return "${layer.spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"
 }

@@ -892,6 +892,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     private fun lines(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         val out = ArrayList<SceneItem>()
+        if (layer.spec.mark == MarkKind.Line && layer.yMin != null && layer.yMax != null) out += bands(plot, layer, lay)
         val width = layer.spec.lineWidth ?: plot.theme.lineWidth
         val closed = radarAngles(plot, lay) && layer.spec.mark == MarkKind.Line
         val groups = lodRows(plot, layer, lay)?.let { listOf(it) } ?: groupsInOrder(plot, layer)
@@ -1027,6 +1028,31 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             out += PathItem(b.build(), fill = color.withAlpha(color.alpha / 255f * (if (stacked) 0.85f else 0.3f)))
             val startsTop = intArrayOf(0)
             out += PolylineBatch(top.toFloatArray(), startsTop, Stroke(color, layer.spec.lineWidth ?: (plot.theme.lineWidth * 0.75f)))
+        }
+        return out
+    }
+
+    // A shaded band from yMin to yMax under each group of a line, as for the confidence band of a fit.
+    private fun bands(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val lower = layer.yMin ?: return emptyList()
+        val upper = layer.yMax ?: return emptyList()
+        val out = ArrayList<SceneItem>()
+        val buf = FloatArray(2)
+        for (rows in groupsInOrder(plot, layer)) {
+            val run = rows.filter { u(plot, layer, it).isFinite() && lower[it].isFinite() && upper[it].isFinite() }
+            if (run.size < 2) continue
+            val b = ScenePath.Builder()
+            for ((k, i) in run.withIndex()) {
+                lay.coords.forward(u(plot, layer, i), plot.y.positionOf(upper[i]), lay.panel, buf, 0)
+                if (k == 0) b.moveTo(buf[0], buf[1]) else b.lineTo(buf[0], buf[1])
+            }
+            for (i in run.asReversed()) {
+                lay.coords.forward(u(plot, layer, i), plot.y.positionOf(lower[i]), lay.panel, buf, 0)
+                b.lineTo(buf[0], buf[1])
+            }
+            b.close()
+            val color = PlotColor(layer.colors.getOrElse(run.first()) { layer.seriesColor.argb })
+            out += PathItem(b.build(), fill = color.withAlpha(color.alpha / 255f * 0.2f))
         }
         return out
     }

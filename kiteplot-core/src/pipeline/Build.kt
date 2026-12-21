@@ -410,6 +410,7 @@ internal object Builder {
             }
             is StatSpec.Density -> density(layer, stat)
             is StatSpec.Box -> box(layer, stat)
+            is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
                 val x = layer.x ?: return
                 val keys = ArrayList<String>()
@@ -463,6 +464,36 @@ internal object Builder {
         layer.n = xs.size
         layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
         layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        layer.groups = ids.toIntArray()
+        if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One fitted line per group over the x range of that group. A group the fit cannot use is left out.
+    private fun smooth(layer: BuiltLayer, stat: StatSpec.Smooth) {
+        val xv = layer.x?.numbers ?: return
+        val yv = layer.y?.numbers ?: return
+        val cats = layer.colorKeys?.categories
+        val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
+        val lo = ArrayList<Double>(); val hi = ArrayList<Double>()
+        val ids = ArrayList<Int>(); val keys = ArrayList<String?>()
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g && xv[it].isFinite() && yv[it].isFinite() }
+            val gx = DoubleArray(rows.size) { xv[rows[it]] }
+            if (rows.size < 3 || gx.min() == gx.max()) continue
+            val fit = io.github.yuroyami.kiteplot.stat.LinearFit(gx, DoubleArray(rows.size) { yv[rows[it]] })
+            val from = gx.min(); val to = gx.max()
+            for (k in 0 until stat.points) {
+                val x = from + (to - from) * k / (stat.points - 1)
+                xs += x; ys += fit.at(x)
+                val band = stat.level?.let { fit.band(x, it) }
+                lo += band?.first ?: Double.NaN; hi += band?.second ?: Double.NaN
+                ids += g; keys += cats?.get(rows[0])
+            }
+        }
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        if (stat.level != null) { layer.yMin = lo.toDoubleArray(); layer.yMax = hi.toDoubleArray() }
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
     }

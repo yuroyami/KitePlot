@@ -184,6 +184,7 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun raster (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun raster$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun smoothStat (Ljava/lang/Double;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun stream (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun stream$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun tileLayer (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;)V
@@ -306,6 +307,14 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Sample : io/github/yuroy
 	public final fun getFrom ()Ljava/lang/Double;
 	public final fun getPoints ()I
 	public final fun getTo ()Ljava/lang/Double;
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Smooth : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (Ljava/lang/Double;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLevel ()Ljava/lang/Double;
+	public final fun getPoints ()I
 	public fun hashCode ()I
 }
 
@@ -1692,6 +1701,23 @@ public final class io/github/yuroyami/kiteplot/stat/Kde {
 	public final fun getMax ()D
 	public final fun getMin ()D
 	public final fun sample (DDI)Lkotlin/Pair;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/LinearFit {
+	public fun <init> ([D[D)V
+	public final fun at (D)D
+	public final fun band (DD)Lkotlin/Pair;
+	public static synthetic fun band$default (Lio/github/yuroyami/kiteplot/stat/LinearFit;DDILjava/lang/Object;)Lkotlin/Pair;
+	public final fun getCount ()I
+	public final fun getIntercept ()D
+	public final fun getResidualError ()D
+	public final fun getSlope ()D
+}
+
+public final class io/github/yuroyami/kiteplot/stat/StudentT {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/StudentT;
+	public final fun cdf (DD)D
+	public final fun quantile (DD)D
 }
 
 public final class io/github/yuroyami/kiteplot/text/CachingTextShaper : io/github/yuroyami/kiteplot/text/TextShaper {

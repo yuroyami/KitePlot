@@ -74,6 +74,17 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
     addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, boxStat(whisker))
 }
 
+/**
+ * A least squares line of y on x, with a shaded confidence band for the mean at [level]. Set [level] to null
+ * for the line alone. With colorBy or group, each group gets its own line. A group needs at least 3 rows with
+ * two different x values.
+ */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.smooth(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, level: Double? = 0.95, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, smoothStat(level))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -232,6 +243,12 @@ internal fun countStat(): StatSpec = StatSpec.Count
 internal fun densityStat(bandwidth: Double?): StatSpec {
     require(bandwidth == null || bandwidth > 0.0) { "bandwidth must be positive, got $bandwidth" }
     return StatSpec.Density(bandwidth, 256)
+}
+
+@PublishedApi
+internal fun smoothStat(level: Double?): StatSpec {
+    require(level == null || (level > 0.0 && level < 1.0)) { "level must be between 0 and 1, got $level" }
+    return StatSpec.Smooth(level, 100)
 }
 
 @PublishedApi

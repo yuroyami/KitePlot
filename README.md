@@ -23,7 +23,7 @@ val spec = plot {
 val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f))
 ```
 
-The marks are point, line, area, bar, histogram, density, box plot, text, function, reference lines, pie and radar. Heatmaps come in
+The marks are point, line, area, bar, histogram, density, box plot, fit line with a confidence band, text, function, reference lines, pie and radar. Heatmaps come in
 two forms: `tile` for category grids, and `raster` for large continuous grids such as a spectrogram, drawn as one
 image. `stream` draws live data from a `TimeSeriesRing`, a lock-free ring buffer, in scroll or sweep mode.
 

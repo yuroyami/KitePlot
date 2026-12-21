@@ -21,6 +21,7 @@ import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.polarPlot
 import io.github.yuroyami.kiteplot.raster
+import io.github.yuroyami.kiteplot.smooth
 import io.github.yuroyami.kiteplot.tile
 import java.io.File
 import kotlin.math.cos
@@ -83,6 +84,11 @@ class GalleryTest {
         val groups = listOf("Control", "Dose A", "Dose B")
         val trial = groups.flatMapIndexed { g, name -> List(60) { name to (5.0 + g * 1.5 + (0 until 6).sumOf { rnd.nextDouble(-1.0, 1.0) } + if (it % 29 == 0) 6.0 else 0.0) } }
         save("boxplot", plot { boxplot(trial, x = { it.first }, y = { it.second }) })
+        val dose = groups.flatMapIndexed { g, name -> List(40) { val d = rnd.nextDouble(0.0, 10.0); Triple(name, d, 2.0 + d * (0.4 + g * 0.3) + rnd.nextDouble(-1.5, 1.5)) } }
+        save("smooth", plot {
+            point(dose, x = { it.second }, y = { it.third }) { colorBy { it.first } }
+            smooth(dose, x = { it.second }, y = { it.third }) { colorBy { it.first } }
+        })
         save("density", plot { density(trial, x = { it.second }) { colorBy { it.first } } })
         save("tile", plot { tile(visits, x = { it.first }, y = { it.second }, value = { it.third }) })
         save("raster", plot {
