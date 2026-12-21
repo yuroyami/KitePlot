@@ -1,0 +1,102 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
+import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.TextAnchor
+import io.github.yuroyami.kiteplot.scene.TextRun
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class FigureTest {
+    // Four panels with different x and y ranges, so their tick labels differ in width.
+    private fun quad(shareX: Share, shareY: Share = Share.None) = figure(2, 2) {
+        this.shareX = shareX
+        this.shareY = shareY
+        panel(0, 0) { point(listOf(0.0 to 1.0, 3.0 to 2.0), x = { it.first }, y = { it.second }) }
+        panel(0, 1) { point(listOf(1.0 to 100.0, 9.0 to 4500.0), x = { it.first }, y = { it.second }) }
+        panel(1, 0) { point(listOf(2.0 to 0.001, 5.0 to 0.004), x = { it.first }, y = { it.second }) }
+        panel(1, 1) { point(listOf(-4.0 to 10.0, 2.0 to 20.0), x = { it.first }, y = { it.second }) }
+    }
+
+    // The bottom tick labels of panel [i]: top-centered text runs under its plot area.
+    private fun xLabels(scene: Scene, i: Int): List<String> = scene.layers.filter { it.id == "panel-$i/axes" || it.id == "panel-$i/text" }
+        .flatMap { it.items }.filterIsInstance<TextRun>().filter { it.anchor == TextAnchor.TopCenter }.map { it.text }
+
+    @Test
+    fun aSharedXGivesBothColumnsTheSameTicks() {
+        val pipeline = FigurePipeline()
+        val scene = pipeline.scene(quad(Share.All), 800f, 600f)
+        val left = xLabels(scene, 2)
+        assertTrue(left.size >= 3, "the bottom row has x labels: $left")
+        assertEquals(left, xLabels(scene, 3), "both columns show the same x ticks")
+        assertTrue(xLabels(scene, 0).isEmpty() && xLabels(scene, 1).isEmpty(), "the top row hides the shared x labels")
+        // With y shared too, the right column hides its y labels and gets wider. The x ticks must still match.
+        val rnd = kotlin.random.Random(71)
+        val obs = List(240) { Triple(listOf("Coast", "Valley", "Ridge", "Plain")[it % 4], rnd.nextDouble(0.0, 10.0), 2.0 + (it % 4) * 1.5 + rnd.nextDouble(-1.5, 1.5)) }
+        // The legend narrows the panels, so a tick count that follows the width differs between the columns.
+        val facets = facetWrap(obs, by = { it.first }) { part ->
+            point(part, x = { it.second }, y = { it.third }) { colorBy { listOf("oak", "pine", "birch")[(it.second * 7).toInt() % 3] } }
+        }
+        val both = FigurePipeline().scene(facets, 640f, 440f)
+        assertEquals(xLabels(both, 2), xLabels(both, 3), "a wider panel keeps the ticks of its group")
+        val own = FigurePipeline().scene(quad(Share.None), 800f, 600f)
+        assertNotEquals(xLabels(own, 2), xLabels(own, 3), "without sharing, the columns differ")
+    }
+
+    @Test
+    fun thePlotAreasOfARowAndAColumnLineUp() {
+        val pipeline = FigurePipeline()
+        pipeline.scene(quad(Share.None), 800f, 600f)
+        val a = pipeline.panelAreas
+        assertEquals(a[0].top, a[1].top); assertEquals(a[0].bottom, a[1].bottom)
+        assertEquals(a[2].top, a[3].top); assertEquals(a[2].bottom, a[3].bottom)
+        assertEquals(a[0].left, a[2].left); assertEquals(a[0].right, a[2].right)
+        assertEquals(a[1].left, a[3].left); assertEquals(a[1].right, a[3].right)
+    }
+
+    @Test
+    fun facetsShareColorsAndDrawOneLegend() {
+        data class Row(val site: String, val kind: String, val x: Double, val y: Double)
+        val rows = listOf(Row("A", "cat", 1.0, 2.0), Row("A", "dog", 2.0, 3.0), Row("B", "dog", 1.0, 1.0), Row("B", "fox", 3.0, 2.0))
+        val fig = facetWrap(rows, by = { it.site }) { part -> point(part, x = { it.x }, y = { it.y }) { colorBy { it.kind } } }
+        assertEquals(2, fig.panels.size)
+        val scene = FigurePipeline().scene(fig, 800f, 400f)
+        assertEquals(1, scene.layers.count { it.id == "legend" }, "one legend for the figure")
+        assertTrue(scene.layers.none { it.id.endsWith("/legend") }, "the panels draw no legend of their own")
+        // "dog" is the second level in both panels, so it has the same color.
+        val dots = (0..1).map { i -> scene.layers.first { it.id == "panel-$i/marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single() }
+        assertEquals(dots[0].fills[1], dots[1].fills[0], "a level keeps its color across panels")
+        assertEquals(listOf("A", "B"), fig.panels.map { it.spec.subtitle })
+    }
+
+    @Test
+    fun aPanelCanSpanCellsAndAnInsetSitsOverTheGrid() {
+        val fig = figure(2, 2) {
+            panel(0, 0, columnSpan = 2) { line(listOf(0.0 to 0.0, 1.0 to 1.0), x = { it.first }, y = { it.second }) }
+            panel(1, 0) { point(listOf(0.0 to 0.0), x = { it.first }, y = { it.second }) }
+            panel(1, 1) { point(listOf(0.0 to 0.0), x = { it.first }, y = { it.second }) }
+            inset(plot { point(listOf(0.0 to 0.0), x = { it.first }, y = { it.second }) }, 0.6f, 0.05f, 0.95f, 0.3f)
+        }
+        val pipeline = FigurePipeline()
+        pipeline.scene(fig, 800f, 600f)
+        val a = pipeline.panelAreas
+        assertEquals(4, a.size)
+        assertEquals(a[1].left, a[0].left); assertEquals(a[2].right, a[0].right)
+        assertTrue(a[3].left > 0.6f * 800f - 1 && a[3].top < a[0].bottom, "the inset sits inside the top panel")
+    }
+
+    @Test
+    fun scalesOfDifferentKindsAreNotSharedAndKeepTheirLabels() {
+        val fig = figure(2, 1) {
+            shareX = Share.Column
+            panel(0, 0) { bar(listOf("a" to 1.0, "b" to 2.0), x = { it.first }, y = { it.second }) }
+            panel(1, 0) { point(listOf(1.0 to 1.0, 5.0 to 2.0), x = { it.first }, y = { it.second }) }
+        }
+        val scene = FigurePipeline().scene(fig, 400f, 400f)
+        assertEquals(listOf("a", "b"), xLabels(scene, 0), "a category x over a number x keeps its own labels")
+    }
+}

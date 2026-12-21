@@ -1,0 +1,39 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.compose
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.facetWrap
+import io.github.yuroyami.kiteplot.point
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class FigureComposeTest {
+    @Test
+    fun aFigureDrawsItsPanelsAndReadsTheirSummaries() = runComposeUiTest {
+        val rows = listOf("North" to 1.0, "North" to 3.0, "South" to 2.0, "South" to 5.0)
+        val fig = facetWrap(rows, by = { it.first }, title = "Rain") { part -> point(part, x = { it.second }, y = { it.second }) { size(8f) } }
+        setContent { Figure(fig, Modifier.size(400.dp, 200.dp).testTag("figure"), dark = false) }
+        val node = onNodeWithTag("figure", useUnmergedTree = true)
+        val image = node.captureToImage().toPixelMap()
+        var colored = 0
+        for (y in 0 until image.height step 2) for (x in 0 until image.width step 2) {
+            val c = image[x, y]
+            if (c.red < 0.9f || c.green < 0.9f || c.blue < 0.9f) colored++
+        }
+        assertTrue(colored > 50, "only $colored colored pixels")
+        val text = node.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
+        assertTrue("Rain" in text && "North" in text && "South" in text, "description: $text")
+    }
+}

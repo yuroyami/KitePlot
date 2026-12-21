@@ -72,6 +72,12 @@ public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, sh
     return SvgRenderer.render(scene, SvgOptions(title = title, description = pipeline.summary()))
 }
 
+/** This figure as SVG text at [width] by [height] scene units, with the figure title as `<title>`. */
+public fun io.github.yuroyami.kiteplot.FigureSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
+    val scene = io.github.yuroyami.kiteplot.pipeline.FigurePipeline(shaper).scene(this, width, height, dark)
+    return SvgRenderer.render(scene, SvgOptions(title = title))
+}
+
 private class SvgWriter(private val scene: Scene, private val options: SvgOptions) {
     private val out = StringBuilder()
     private val defs = StringBuilder()

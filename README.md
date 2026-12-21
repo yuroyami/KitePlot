@@ -27,6 +27,20 @@ The marks are point, line, area, bar, histogram, density, 2D density, ECDF, Q-Q,
 two forms: `tile` for category grids, and `raster` for large continuous grids such as a spectrogram, drawn as one
 image. `stream` draws live data from a `TimeSeriesRing`, a lock-free ring buffer, in scroll or sweep mode.
 
+A figure puts several plots on one grid. The plot areas of a row line up, and so do those of a column. Panels
+can share x or y, and a shared axis picks the same ticks in every panel. The figure draws one legend, and a
+level keeps its color in every panel.
+
+```kotlin
+val byRegion = facetWrap(sales, by = { it.region }) { rows ->
+    line(rows, x = { it.month }, y = { it.total })
+}
+val svg = byRegion.toSvg(800f, 600f)
+```
+
+`figure(rows, columns) { panel(row, column) { ... } }` builds a grid by hand, with spans, relative widths and
+heights, and insets. `facetGrid` makes one panel per pair of two levels. In Compose, `Figure(spec)` draws one.
+
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules

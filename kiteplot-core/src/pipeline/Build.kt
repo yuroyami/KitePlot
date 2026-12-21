@@ -272,7 +272,7 @@ internal object Builder {
         // Function layers sample over the trained x range, then y trains with their values.
         layers.filter { it.spec.mark == MarkKind.Function }.forEach { sample(it, x) }
         val y = trainPosition(spec.y, layers, diag, isX = false, polarRole(polar, isX = false))
-        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap)
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels)
         trainSize(layers, theme)
         return BuiltPlot(spec, theme, layers, x, y, color, diag.build())
     }
@@ -995,6 +995,7 @@ internal object Builder {
         return when (kind) {
             ScaleKind.Category -> {
                 val levels = LinkedHashSet<String>()
+                axis.levels?.let { levels += it }
                 for ((_, r) in parts) {
                     val ordered = r.order
                     if (ordered != null) levels += ordered else r.categories!!.forEach { c -> if (c != null) levels += c }
@@ -1072,12 +1073,13 @@ internal object Builder {
         }
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap): ColorChannel? {
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?): ColorChannel? {
         val scaled = layers.filter { it.colorKeys != null }
         val channel: ColorChannel? = when {
             scaled.isEmpty() -> null
             scaled.first().colorKeys!!.kind == ScaleKind.Category -> {
                 val levels = LinkedHashSet<String>()
+                first?.let { levels += it }
                 for (l in scaled) {
                     val ordered = l.colorKeys!!.order
                     if (ordered != null) levels += ordered else l.colorKeys!!.categories!!.forEach { c -> if (c != null) levels += c }

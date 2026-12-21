@@ -82,6 +82,33 @@ class GalleryTest {
         assertTrue(size <= 40_000, "golden image $name is $size bytes")
     }
 
+    private fun saveFigure(name: String, spec: io.github.yuroyami.kiteplot.FigureSpec, width: Float = 600f, height: Float = 400f) {
+        goldens.assertMatches(name, io.github.yuroyami.kiteplot.pipeline.FigurePipeline().scene(spec, width, height))
+        val size = File("goldens/$name.png").length()
+        assertTrue(size <= 40_000, "golden image $name is $size bytes")
+    }
+
+    @Test
+    fun writeTheFigures() {
+        val rnd = Random(71)
+        data class Obs(val site: String, val kind: String, val x: Double, val y: Double)
+        val sites = listOf("Coast", "Valley", "Ridge", "Plain")
+        val kinds = listOf("oak", "pine", "birch")
+        val obs = List(240) { val s = it % 4; val k = (it / 4) % 3
+            Obs(sites[s], kinds[k], rnd.nextDouble(0.0, 10.0), 2.0 + s * 1.5 + k + rnd.nextDouble(-1.5, 1.5)) }
+        saveFigure("facet-wrap", io.github.yuroyami.kiteplot.facetWrap(obs, by = { it.site }) { part ->
+            point(part, x = { it.x }, y = { it.y }) { colorBy { it.kind }; size(4f) }
+        })
+        saveFigure("figure-grid", io.github.yuroyami.kiteplot.figure(2, 3) {
+            shareX = io.github.yuroyami.kiteplot.Share.Column
+            widths(2f, 1f, 1f)
+            panel(0, 0, rowSpan = 2) { line(List(50) { it.toDouble() to sin(it / 6.0) * 40 }, x = { it.first }, y = { it.second }) }
+            panel(0, 1, columnSpan = 2) { bar(listOf("a" to 3.0, "b" to 7.0, "c" to 5.0), x = { it.first }, y = { it.second }) }
+            panel(1, 1) { histogram(List(200) { rnd.nextDouble() * rnd.nextDouble() * 1000 }, x = { it }) }
+            panel(1, 2) { point(List(60) { rnd.nextDouble() to rnd.nextDouble() * 0.01 }, x = { it.first }, y = { it.second }) }
+        }, width = 720f)
+    }
+
     @Test
     fun writeTheGallery() {
         val start = LocalDate(2026, 1, 1)

@@ -336,16 +336,24 @@ public class AxisSpec internal constructor(
     internal val includeZero: Boolean?,
     internal val reversed: Boolean,
     internal val visible: Boolean,
+    /** Category levels that come first, in this order, as when the panels of a figure share an axis. */
+    internal val levels: List<String>? = null,
+    /** True hides the tick labels and the title but keeps the ticks, as for an inner panel of a figure. */
+    internal val labelsHidden: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
-        other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible
+        other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
+        other.levels == levels && other.labelsHidden == labelsHidden
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     @PublishedApi
-    internal fun reversed(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed = true, visible)
-    internal fun withTransform(t: ScaleTransform): AxisSpec = AxisSpec(title, t, min, max, includeZero, reversed, visible)
-    internal fun hidden(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible = false)
+    internal fun reversed(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed = true, visible, levels, labelsHidden)
+    internal fun withTransform(t: ScaleTransform): AxisSpec = AxisSpec(title, t, min, max, includeZero, reversed, visible, levels, labelsHidden)
+    internal fun hidden(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible = false, levels, labelsHidden)
+    internal fun shared(min: Double?, max: Double?, levels: List<String>?): AxisSpec =
+        AxisSpec(title, transform, min ?: this.min, max ?: this.max, includeZero, reversed, visible, levels ?: this.levels, labelsHidden)
+    internal fun withLabelsHidden(): AxisSpec = AxisSpec(null, transform, min, max, includeZero, reversed, visible, levels, labelsHidden = true)
 
     internal companion object {
         val Default = AxisSpec(null, null, null, null, null, reversed = false, visible = true)
@@ -388,7 +396,14 @@ public class PlotSpec internal constructor(
     internal val colormap: Colormap?,
     /** A text that describes the plot to screen readers. Null makes one from the data. */
     public val description: String?,
+    /** Color levels that come first, in this order, so the panels of a figure color each level the same. */
+    internal val colorLevels: List<String>? = null,
 ) {
+    internal fun copy(
+        x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
+        title: String? = this.title, theme: Theme? = this.theme,
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels)
+
     /**
      * True when the plot has no rows to draw: it has no layers, or every data layer is empty. Function and rule
      * layers count as content.
@@ -403,7 +418,8 @@ public class PlotSpec internal constructor(
 
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
-        other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description
+        other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
+        other.colorLevels == colorLevels
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"

@@ -82,10 +82,13 @@ internal class LayoutResult(
     val yTitle: String?,
     /** The point layers with more visible rows than the density limit. They draw as a density image. */
     val density: Set<String> = emptySet(),
+    /** True when the bottom or left axis draws its ticks without labels, as an inner panel of a figure does. */
+    val bottomLabelsHidden: Boolean = false,
+    val leftLabelsHidden: Boolean = false,
 ) {
     fun withTicks(bottom: AxisTicks?, left: AxisTicks?): LayoutResult = LayoutResult(
         width, height, panel, coords, bottomScale, leftScale, bottom, left, rotateBottom, legend, legendPosition, legendBox,
-        compact, xTitle, yTitle, density,
+        compact, xTitle, yTitle, density, bottomLabelsHidden, leftLabelsHidden,
     )
 }
 
@@ -114,7 +117,11 @@ private val BOTTOM_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Ve
 
 /** Measures text, places panels, axes and the legend. Margins grow in at most three passes. */
 internal class LayoutEngine(private val shaper: TextShaper, private val densityThreshold: Int = DENSITY_THRESHOLD) {
-    fun layout(plot: BuiltPlot, width: Float, height: Float): LayoutResult {
+    /**
+     * [minInsets] holds the smallest left, top, right and bottom margins around the panel. A figure passes the
+     * widest margins of a row or a column, so the plot areas of its panels line up.
+     */
+    fun layout(plot: BuiltPlot, width: Float, height: Float, minInsets: FloatArray? = null, tickSpans: FloatArray? = null): LayoutResult {
         val theme = plot.theme
         val t = theme.typography
         val s = theme.spacing
@@ -161,8 +168,10 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
             else -> Unit
         }
 
-        val xTitle = if (compact) null else plot.spec.x.title ?: defaultTitle(plot, Aes.X)
-        val yTitle = if (compact) null else plot.spec.y.title ?: defaultTitle(plot, Aes.Y)
+        val xTitle = if (compact || plot.spec.x.labelsHidden) null else plot.spec.x.title ?: defaultTitle(plot, Aes.X)
+        val yTitle = if (compact || plot.spec.y.labelsHidden) null else plot.spec.y.title ?: defaultTitle(plot, Aes.Y)
+        val bottomHidden = if (flip) plot.spec.y.labelsHidden else plot.spec.x.labelsHidden
+        val leftHidden = if (flip) plot.spec.x.labelsHidden else plot.spec.y.labelsHidden
         val bottomScale = if (polar) null else if (flip) plot.y else plot.x
         val leftScale = if (polar) null else if (flip) plot.x else plot.y
         val bottomTitle = if (flip) yTitle else xTitle
@@ -173,7 +182,7 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
         val labelH = h("0", t.tickLabel)
 
         var leftLabelW = 0f
-        var bottomLabelH = if (bottomVisible) labelH else 0f
+        var bottomLabelH = if (bottomVisible && !bottomHidden) labelH else 0f
         var rotate = false
         var maxBottomCount = Int.MAX_VALUE
         var panel = SceneRect(0f, 0f, 1f, 1f)
@@ -195,13 +204,18 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
                     right - s,
                     bottom - bottomTitleH - (if (bottomVisible) bottomLabelH + tickLen + 4f else 0f),
                 )
+                if (minInsets != null) panel = SceneRect(
+                    max(panel.left, minInsets[0]), max(panel.top, minInsets[1]),
+                    min(panel.right, width - minInsets[2]), min(panel.bottom, height - minInsets[3]),
+                )
                 if (panel.width < 10f || panel.height < 10f) return@repeat
-                bt = if (bottomVisible) AxisGuide.ticks(bottomScale!!, panel.width, true, maxBottomCount) else null
-                lt = if (leftVisible) AxisGuide.ticks(leftScale!!, panel.height, false) else null
-                val newLeft = lt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
-                var newBottom = if (bottomVisible) labelH else 0f
+                // [tickSpans] picks the tick count for a given length, so panels that share an axis get the same ticks.
+                bt = if (bottomVisible) AxisGuide.ticks(bottomScale!!, tickSpans?.get(0) ?: panel.width, true, maxBottomCount) else null
+                lt = if (leftVisible) AxisGuide.ticks(leftScale!!, tickSpans?.get(1) ?: panel.height, false) else null
+                val newLeft = if (leftHidden) 0f else lt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
+                var newBottom = if (bottomVisible && !bottomHidden) labelH else 0f
                 val b = bt
-                if (b != null && bottomScale is PositionScale.Category && b.labels.isNotEmpty()) {
+                if (b != null && !bottomHidden && bottomScale is PositionScale.Category && b.labels.isNotEmpty()) {
                     val step = panel.width / b.labels.size
                     val widest = b.labels.maxOf { w(it, t.tickLabel) }
                     if (widest > step * 0.9f) {
@@ -211,7 +225,7 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
                         if (labelH * 1.5f > step) maxBottomCount = max(1, floor(panel.width / (labelH * 1.6f)).toInt())
                     }
                 }
-                b?.context?.let { newBottom += labelH + 2f }
+                if (!bottomHidden) b?.context?.let { newBottom += labelH + 2f }
                 if (newLeft <= leftLabelW && newBottom <= bottomLabelH && it > 0) return@repeat
                 leftLabelW = max(leftLabelW, newLeft)
                 bottomLabelH = max(bottomLabelH, newBottom)
@@ -224,7 +238,7 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
         }
         return LayoutResult(
             width, height, panel, coords, bottomScale, leftScale, bt, lt, rotate, legend, position, legendBox, compact,
-            bottomTitle, leftTitle, density,
+            bottomTitle, leftTitle, density, bottomHidden, leftHidden,
         )
     }
 
@@ -523,7 +537,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         plot.spec.caption?.let { out += TextRun(it, s, lay.height - s, t.caption, BOTTOM_START) }
 
         val tl = plot.theme.tickLength
-        lay.bottomTicks?.let { ticks ->
+        lay.bottomTicks?.takeIf { !lay.bottomLabelsHidden }?.let { ticks ->
             for (i in ticks.positions.indices) {
                 val x = (panel.left + ticks.positions[i] * panel.width).toFloat()
                 val style = faded(t.tickLabel, ticks.alphaAt(i))
@@ -535,7 +549,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             }
             ticks.context?.let { out += TextRun(it, panel.right, panel.bottom + tl + 4f + layout.h("0", t.tickLabel) + 2f, t.tickLabel, TOP_END) }
         }
-        lay.leftTicks?.let { ticks ->
+        lay.leftTicks?.takeIf { !lay.leftLabelsHidden }?.let { ticks ->
             for (i in ticks.positions.indices) {
                 val yy = (panel.bottom - ticks.positions[i] * panel.height).toFloat()
                 out += TextRun(ticks.labels[i], panel.left - tl - 4f, yy, faded(t.tickLabel, ticks.alphaAt(i)), TextAnchor.MiddleEnd)
