@@ -592,7 +592,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float, dim: Float): SceneItem = keyShape(e, e.color.withAlpha(e.color.alpha / 255f * dim), x, cy, pointSize)
 
     private fun keyShape(e: LegendEntry, color: PlotColor, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
-        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream, MarkKind.Segment ->
+        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream, MarkKind.Segment, MarkKind.Trail ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
         MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex, MarkKind.Mesh, MarkKind.Polygon, MarkKind.Candle -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
@@ -620,7 +620,55 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Polygon -> polygons(plot, layer, lay)
             MarkKind.Candle -> candles(plot, layer, lay, anchors)
             MarkKind.Segment -> segments(plot, layer, lay)
+            MarkKind.Trail -> trails(plot, layer, lay)
         }
+    }
+
+    // One filled outline per run of each group: the line offset by half its width to each side. At a corner the
+    // offset follows the mean normal of the two segments, stretched up to twice to keep the width.
+    private fun trails(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val widths = layer.sizes ?: return emptyList()
+        val out = ArrayList<SceneItem>()
+        val buf = FloatArray(2)
+        for (rows in groupsInOrder(plot, layer)) {
+            val runs = ArrayList<ArrayList<Int>>()
+            var run = ArrayList<Int>()
+            for (i in rows) {
+                if (u(plot, layer, i).isFinite() && v(plot, layer, i).isFinite() && widths.getOrElse(i) { Float.NaN }.isFinite()) run += i
+                else if (run.isNotEmpty()) { runs += run; run = ArrayList() }
+            }
+            if (run.isNotEmpty()) runs += run
+            val b = ScenePath.Builder()
+            var any = false
+            for (r in runs) {
+                if (r.size < 2) continue
+                val xs = FloatArray(r.size); val ys = FloatArray(r.size)
+                for ((k, i) in r.withIndex()) { lay.coords.forward(u(plot, layer, i), v(plot, layer, i), lay.panel, buf, 0); xs[k] = buf[0]; ys[k] = buf[1] }
+                val nx = FloatArray(r.size); val ny = FloatArray(r.size)
+                for (k in r.indices) {
+                    fun normal(a: Int, c: Int): Pair<Float, Float> {
+                        val dx = xs[c] - xs[a]; val dy = ys[c] - ys[a]
+                        val len = kotlin.math.hypot(dx, dy).takeIf { it > 0f } ?: return 0f to 0f
+                        return -dy / len to dx / len
+                    }
+                    val (ax, ay) = if (k > 0) normal(k - 1, k) else normal(k, k + 1)
+                    val (bx, by) = if (k < r.size - 1) normal(k, k + 1) else normal(k - 1, k)
+                    var mx = ax + bx; var my = ay + by
+                    val ml = kotlin.math.hypot(mx, my)
+                    if (ml < 1e-6f) { mx = ax; my = ay } else { mx /= ml; my /= ml }
+                    val cos = (mx * ax + my * ay).takeIf { it > 0.5f } ?: 0.5f
+                    val half = widths[r[k]] / 2 / cos
+                    nx[k] = mx * half; ny[k] = my * half
+                }
+                b.moveTo(xs[0] + nx[0], ys[0] + ny[0])
+                for (k in 1 until r.size) b.lineTo(xs[k] + nx[k], ys[k] + ny[k])
+                for (k in r.size - 1 downTo 0) b.lineTo(xs[k] - nx[k], ys[k] - ny[k])
+                b.close()
+                any = true
+            }
+            if (any) out += PathItem(b.build(), fill = PlotColor(layer.colors.getOrElse(rows.first()) { layer.seriesColor.argb }))
+        }
+        return out
     }
 
     // One straight line per row, per color, with a filled arrowhead when the spec asks for one.

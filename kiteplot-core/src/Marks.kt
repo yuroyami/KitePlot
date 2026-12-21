@@ -245,6 +245,22 @@ public inline fun <T, reified X, reified V : Number> CartesianScope.ohlc(
     }
 }
 
+/**
+ * A line through the rows in row order whose width follows [width]: zero draws no width, and the largest
+ * value draws [maxWidth] scene units. Use it for a path with a changing amount, such as a route with its speed.
+ */
+public inline fun <T, reified X, reified Y : Number, reified W : Number> CartesianScope.trail(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline width: (T) -> W, maxWidth: Float = 12f,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    require(maxWidth > 0f) { "maxWidth must be positive, got $maxWidth" }
+    addLayer(MarkKind.Trail, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), {
+        sizeBy(width)
+        lineWidth = maxWidth
+        style()
+    })
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},

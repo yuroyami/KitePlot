@@ -49,7 +49,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
                 MarkKind.Bar, MarkKind.Tile, MarkKind.Box, MarkKind.Violin, MarkKind.Candle -> barAt(layer, px, py)
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
-                MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range, MarkKind.Hex, MarkKind.Segment -> nearestRow(layer, px, py, radius)
+                MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range, MarkKind.Hex, MarkKind.Segment, MarkKind.Trail -> nearestRow(layer, px, py, radius)
                 MarkKind.HRule, MarkKind.VRule, MarkKind.Mesh, MarkKind.Polygon -> null
             }
             if (hit != null && (best == null || hit.distance < best.distance)) best = hit

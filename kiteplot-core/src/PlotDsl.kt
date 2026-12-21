@@ -199,6 +199,7 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
     internal val channels = LinkedHashMap<Aes, ChannelSpec>()
     internal var position: PositionSpec = PositionSpec.Identity
     internal var curve: Curve = Curve.Linear
+    @PublishedApi
     internal var lineWidth: Float? = null
     internal var dash: FloatArray? = null
     internal var cornerRadius: Float = 0f

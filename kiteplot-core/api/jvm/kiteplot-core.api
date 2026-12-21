@@ -116,6 +116,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun dodge (F)V
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 	public final fun getArrow ()Z
+	public final fun getLineWidth ()Ljava/lang/Float;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getOhlc ()Z
 	public final fun getPieLabels ()Lio/github/yuroyami/kiteplot/PieLabels;
@@ -126,6 +127,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun label (Lkotlin/jvm/functions/Function1;)V
 	public final fun lineWidth (F)V
 	public final fun setArrow (Z)V
+	public final fun setLineWidth (Ljava/lang/Float;)V
 	public final fun setName (Ljava/lang/String;)V
 	public final fun setOhlc (Z)V
 	public final fun setPieLabels (Lio/github/yuroyami/kiteplot/PieLabels;)V
@@ -176,6 +178,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Tile Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Trail Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field VRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Violin Lio/github/yuroyami/kiteplot/MarkKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;

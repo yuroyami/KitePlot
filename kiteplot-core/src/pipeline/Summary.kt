@@ -53,6 +53,7 @@ internal object Summary {
         MarkKind.Polygon -> "polygon"
         MarkKind.Candle -> "candlestick"
         MarkKind.Segment -> "segment"
+        MarkKind.Trail -> "trail"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

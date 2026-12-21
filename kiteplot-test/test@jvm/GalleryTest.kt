@@ -14,6 +14,7 @@ import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.trail
 import io.github.yuroyami.kiteplot.ohlc
 import io.github.yuroyami.kiteplot.vector
 import io.github.yuroyami.kiteplot.color.PlotColor
@@ -145,6 +146,8 @@ class GalleryTest {
         save("candlestick", plot { candlestick(ohlc, x = { it[0] }, open = { it[1] }, high = { it[2] }, low = { it[3] }, close = { it[4] }) })
         save("ohlc", plot { ohlc(ohlc, x = { it[0] }, open = { it[1] }, high = { it[2] }, low = { it[3] }, close = { it[4] }) })
         val field = (-6..6).flatMap { i -> (-4..4).map { j -> i.toDouble() to j.toDouble() } }
+        val route = (0..60).map { t -> val a = t / 60.0 * 2 * kotlin.math.PI; Triple(kotlin.math.cos(a) * (1 + t / 80.0), kotlin.math.sin(2 * a) * 0.6, 2 + 8 * kotlin.math.sin(a / 2).let { it * it }) }
+        save("trail", plot { trail(route, x = { it.first }, y = { it.second }, width = { it.third }) })
         save("vector", plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.12) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
         save("contourf", plot {

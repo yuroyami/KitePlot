@@ -382,4 +382,15 @@ class PlotTest {
         val hit = assertNotNull(pipeline.nearest(p[0], (p[1] + p[3]) / 2))
         assertTrue("open 11" in hit.text, hit.text)
     }
+
+    @Test
+    fun aTrailIsOneFilledOutlineWhoseWidthFollowsTheValue() {
+        // A flat line at y = 0 with widths 0, 5 and 10: the outline is 0, 6 and 12 units across at the three rows.
+        val rows = listOf(Triple(0.0, 0.0, 0.0), Triple(1.0, 0.0, 5.0), Triple(2.0, 0.0, 10.0))
+        val scene = PlotPipeline().scene(plot { trail(rows, x = { it.first }, y = { it.second }, width = { it.third }, maxWidth = 12f) }, 300f, 200f)
+        val path = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PathItem>().single()
+        assertTrue(path.fill != null && path.stroke == null)
+        val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(plot { trail(rows, x = { it.first }, y = { it.second }, width = { it.third }, maxWidth = 12f) }, Theme.KiteLight)
+        assertEquals(listOf(0f, 6f, 12f), built.layers.single().sizes!!.toList())
+    }
 }

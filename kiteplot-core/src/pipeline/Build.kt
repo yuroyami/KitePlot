@@ -282,7 +282,7 @@ internal object Builder {
         spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).numbers }
         spec.channels[Aes.YMax]?.let { ch -> layer.yMax = resolveChannel(ch, spec, n, "yMax", diag).numbers }
         spec.channels[Aes.Open]?.let { ch -> layer.opens = resolveChannel(ch, spec, n, "open", diag).numbers }
-        if (spec.mark == MarkKind.Polygon) layer.path = true
+        if (spec.mark == MarkKind.Polygon || spec.mark == MarkKind.Trail) layer.path = true
         spec.channels[Aes.XEnd]?.let { ch -> layer.toX = resolveChannel(ch, spec, n, "xEnd", diag).numbers?.also { layer.extentX = it } }
         spec.channels[Aes.YEnd]?.let { ch -> layer.toY = resolveChannel(ch, spec, n, "yEnd", diag).numbers?.also { layer.extentY = it } }
         // Candles at the ends need half a step of room so their bodies stay whole.
@@ -1127,6 +1127,13 @@ internal object Builder {
         for (layer in layers) {
             when (val ch = layer.spec.channels[Aes.Size]) {
                 is ChannelSpec.Constant -> layer.sizes = FloatArray(1) { (ch.value as? Float) ?: theme.pointSize }
+                is ChannelSpec.Scaled if layer.spec.mark == MarkKind.Trail -> {
+                    // A trail width is in proportion to the value, so zero is no width.
+                    val r = resolveSizes(ch, layer)
+                    val top = r.filter { it.isFinite() }.maxOfOrNull { kotlin.math.abs(it) }?.takeIf { it > 0.0 } ?: 1.0
+                    val max = layer.spec.lineWidth ?: 12f
+                    layer.sizes = FloatArray(layer.n) { i -> if (r[i].isFinite()) (kotlin.math.abs(r[i]) / top * max).toFloat() else Float.NaN }
+                }
                 is ChannelSpec.Scaled -> {
                     val r = resolveSizes(ch, layer)
                     val finite = r.filter { it.isFinite() }

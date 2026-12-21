@@ -31,7 +31,7 @@ internal object Tween {
                 nb.spec.mark == MarkKind.Box || nb.spec.mark == MarkKind.Violin ||
                 nb.spec.mark == MarkKind.Range || nb.spec.mark == MarkKind.Hex ||
                 nb.spec.mark == MarkKind.Mesh || nb.spec.mark == MarkKind.Polygon || nb.spec.mark == MarkKind.Candle ||
-                    nb.spec.mark == MarkKind.Segment
+                    nb.spec.mark == MarkKind.Segment || nb.spec.mark == MarkKind.Trail
             ) { layers += nb; continue }
             val la = old[nb.spec.name]
             when {
