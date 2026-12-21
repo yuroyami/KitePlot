@@ -99,4 +99,18 @@ class FigureTest {
         val scene = FigurePipeline().scene(fig, 400f, 400f)
         assertEquals(listOf("a", "b"), xLabels(scene, 0), "a category x over a number x keeps its own labels")
     }
+
+    @Test
+    fun aFigureMixesPolarAndCartesianPanels() {
+        val fig = figure(1, 2) {
+            shareY = Share.Row
+            panel(polarPlot { pie(listOf(3.0 to "a", 5.0 to "b"), value = { it.first }, category = { it.second }) }, 0, 0)
+            panel(0, 1) { bar(listOf("a" to 3.0, "b" to 5.0), x = { it.first }, y = { it.second }) }
+        }
+        val pipeline = FigurePipeline()
+        val scene = pipeline.scene(fig, 600f, 300f)
+        assertTrue(scene.layers.any { it.id == "panel-0/marks" && it.items.isNotEmpty() }, "the pie draws")
+        assertTrue(scene.layers.any { it.id == "panel-1/marks" && it.items.isNotEmpty() }, "the bars draw")
+        assertTrue(pipeline.summary().startsWith("Figure, 2 panels."))
+    }
 }
