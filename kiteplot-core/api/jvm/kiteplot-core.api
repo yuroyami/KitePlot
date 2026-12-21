@@ -965,13 +965,16 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun atX (F)Ljava/util/List;
 	public final fun getBuildRuns ()I
 	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
+	public final fun getFallbackTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getLayoutRuns ()I
 	public final fun getMissingCodePoints ()Ljava/util/Set;
+	public final fun getPanel ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public final fun getSceneRuns ()I
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun setFallbackTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
 	public final fun summary ()Ljava/lang/String;
 	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun tween$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;

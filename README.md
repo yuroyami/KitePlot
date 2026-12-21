@@ -12,7 +12,7 @@ direction and review of its author.</sub>
 ## State
 
 KitePlot is in early development. The numeric core (data, scales, ticks, labels and color), the plot grammar, the
-scene model, PNG output and SVG output are written. Text in PNG output waits for a font library. The Compose host comes next.
+scene model, PNG output, SVG output and the Compose host are written. Text in PNG output waits for a font library.
 Nothing is published to Maven Central yet.
 
 ```kotlin
@@ -33,6 +33,7 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 | `kiteplot-render-raster` | Draws a scene into pixels and PNG files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
 | `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |
+| `kiteplot-compose` | The `Plot` composable: drawing, zoom, pan, tooltips, legend toggles, keyboard input, animation and a screen reader summary. | 7: JVM, Android, iOS, macOS, JS, wasmJs |
 
 ## Build
 

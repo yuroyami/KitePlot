@@ -1,0 +1,258 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.compose
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.interact.Motion
+import io.github.yuroyami.kiteplot.interact.PlotAction
+import io.github.yuroyami.kiteplot.pipeline.PlotHit
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+/**
+ * The theme of plots whose spec has none. Null follows the light or dark mode of [Plot]. The Material3 module
+ * provides one made from the color scheme of the app.
+ */
+public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositionLocalOf { null }
+
+/**
+ * Shows [spec]. Give it a size with [modifier].
+ *
+ * With [interactive], a drag pans, a pinch or the mouse wheel zooms, a double tap resets the view, and a tap on a
+ * legend entry hides or shows its series. A tap or the mouse shows a [tooltip] for the nearest mark. The arrow
+ * keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
+ *
+ * A new spec animates from the last one when [animate] is true. Screen readers read a summary of the data, or
+ * the description of the spec when it has one.
+ *
+ * @param state the view, to read it or to change it from outside.
+ * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
+ * @param tooltip the content of the tooltip, or null for none.
+ * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
+ */
+@Composable
+public fun Plot(
+    spec: PlotSpec,
+    modifier: Modifier = Modifier,
+    state: PlotState = rememberPlotState(),
+    dark: Boolean = isSystemInDarkTheme(),
+    animate: Boolean = true,
+    interactive: Boolean = true,
+    tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
+) {
+    val measurer = rememberTextMeasurer(cacheSize = 128)
+    val density = LocalDensity.current
+    val theme = LocalPlotTheme.current
+    val host = remember(measurer, density) { Host(PlotPipeline(ComposeTextShaper(measurer, density.density))) }
+    SideEffect { host.pipeline.fallbackTheme = theme }
+
+    // A new spec starts a new progress at 0. The spec shown before it is the start of the animation.
+    val from = remember(spec) { host.shown.takeIf { animate && it != null && it != spec }.also { host.shown = spec } }
+    val progress = remember(spec) { Animatable(if (from == null) 1f else 0f) }
+    LaunchedEffect(progress) {
+        if (progress.value < 1f) progress.animateTo(1f, tween(Motion.DURATION_MILLIS, easing = LinearEasing))
+    }
+
+    var summary by remember { mutableStateOf("") }
+    Box(modifier.defaultMinSize(minWidth = 160.dp, minHeight = 120.dp)) {
+        var canvas: Modifier = Modifier.fillMaxSize()
+            .semantics { contentDescription = summary }
+        if (interactive) canvas = canvas.gestures(host, state)
+        Spacer(
+            canvas.drawBehind {
+                if (size.minDimension <= 0f) return@drawBehind
+                val d = density.density
+                val w = size.width / d
+                val h = size.height / d
+                val p = progress.value
+                val scene = if (from != null && p < 1f) {
+                    host.pipeline.tween(from, spec, Motion.fastOutSlowIn(p.toDouble()), w, h, dark, d, state.view, state.rules)
+                } else {
+                    host.pipeline.scene(spec, w, h, dark, d, state.view, state.rules)
+                }
+                host.scene = scene
+                SceneDrawer(this, measurer, host.images).draw(scene)
+                // The summary changes only with the data or the view. A plain field avoids a read of the state here.
+                val s = host.pipeline.summary()
+                if (s != host.summary) {
+                    host.summary = s
+                    summary = s
+                }
+            },
+        )
+        val hits = state.hits
+        if (tooltip != null && hits.isNotEmpty()) {
+            val first = hits.first()
+            TooltipBox(Offset(first.x * density.density, first.y * density.density)) { tooltip(hits) }
+        }
+    }
+}
+
+/** What a [Plot] keeps between frames, outside of Compose state. */
+internal class Host(val pipeline: PlotPipeline) {
+    var shown: PlotSpec? = null
+    var scene: Scene? = null
+    var summary: String = ""
+    val images = ImageCache()
+
+    fun legendAt(x: Float, y: Float): String? = scene?.anchors()?.firstOrNull {
+        it.role == "legend" && x >= it.bounds.left && x <= it.bounds.right && y >= it.bounds.top && y <= it.bounds.bottom
+    }?.key?.toString()
+}
+
+private fun Modifier.gestures(host: Host, state: PlotState): Modifier = this
+    .pointerInput(host, state) {
+        detectTransformGestures { centroid, pan, zoom, _ ->
+            val panel = host.pipeline.panel ?: return@detectTransformGestures
+            val pw = panel.width * density
+            val ph = panel.height * density
+            if (zoom != 1f) {
+                val fx = ((centroid.x - panel.left * density) / pw).toDouble().coerceIn(0.0, 1.0)
+                val fy = ((centroid.y - panel.top * density) / ph).toDouble().coerceIn(0.0, 1.0)
+                state.dispatch(PlotAction.ZoomAt(zoom.toDouble(), fx, fy))
+            }
+            if (pan != Offset.Zero) state.dispatch(PlotAction.PanBy((pan.x / pw).toDouble(), (pan.y / ph).toDouble()))
+        }
+    }
+    .pointerInput(host, state) {
+        detectTapGestures(
+            onDoubleTap = { state.dispatch(PlotAction.Reset) },
+            onTap = { o ->
+                val x = o.x / density
+                val y = o.y / density
+                val series = host.legendAt(x, y)
+                if (series != null) {
+                    state.dispatch(PlotAction.ToggleSeries(series))
+                } else {
+                    val hit = host.pipeline.nearest(x, y, previous = state.hits.firstOrNull())
+                    state.hits = listOfNotNull(hit)
+                    state.dispatch(PlotAction.Hover(hit?.key))
+                }
+            },
+        )
+    }
+    .pointerInput(host, state) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull() ?: continue
+                when (event.type) {
+                    PointerEventType.Scroll -> {
+                        val panel = host.pipeline.panel ?: continue
+                        val fx = ((change.position.x - panel.left * density) / (panel.width * density)).toDouble().coerceIn(0.0, 1.0)
+                        val fy = ((change.position.y - panel.top * density) / (panel.height * density)).toDouble().coerceIn(0.0, 1.0)
+                        state.dispatch(PlotAction.ZoomAt(1.1.pow(-change.scrollDelta.y.toDouble()), fx, fy))
+                        change.consume()
+                    }
+                    PointerEventType.Move -> if (change.type == PointerType.Mouse) {
+                        val hit = host.pipeline.nearest(change.position.x / density, change.position.y / density, previous = state.hits.firstOrNull())
+                        if (hit?.key != state.hits.firstOrNull()?.key) {
+                            state.hits = listOfNotNull(hit)
+                            state.dispatch(PlotAction.Hover(hit?.key))
+                        }
+                    }
+                    PointerEventType.Exit -> if (state.hits.isNotEmpty()) {
+                        state.hits = emptyList()
+                        state.dispatch(PlotAction.Hover(null))
+                    }
+                }
+            }
+        }
+    }
+    .onKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+        val action = when (e.key) {
+            Key.DirectionLeft -> PlotAction.PanBy(KEY_PAN, 0.0)
+            Key.DirectionRight -> PlotAction.PanBy(-KEY_PAN, 0.0)
+            Key.DirectionUp -> PlotAction.PanBy(0.0, KEY_PAN)
+            Key.DirectionDown -> PlotAction.PanBy(0.0, -KEY_PAN)
+            Key.Plus, Key.Equals, Key.NumPadAdd -> PlotAction.ZoomAt(KEY_ZOOM)
+            Key.Minus, Key.NumPadSubtract -> PlotAction.ZoomAt(1 / KEY_ZOOM)
+            Key.Escape, Key.Zero -> PlotAction.Reset
+            else -> return@onKeyEvent false
+        }
+        state.dispatch(action)
+        true
+    }
+    .focusable()
+
+private const val KEY_PAN = 0.1
+private const val KEY_ZOOM = 1.25
+
+/** Places [content] next to [anchor], inside the bounds of the plot. */
+@Composable
+private fun TooltipBox(anchor: Offset, content: @Composable () -> Unit) {
+    Layout(content, Modifier.fillMaxSize()) { measurables, constraints ->
+        val gap = 12.dp.roundToPx()
+        val placeables = measurables.map { it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight)) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            for (p in placeables) {
+                val right = anchor.x.roundToInt() + gap
+                val x = if (right + p.width <= constraints.maxWidth) right else (anchor.x.roundToInt() - gap - p.width).coerceAtLeast(0)
+                val y = (anchor.y.roundToInt() - p.height - gap).let { if (it < 0) anchor.y.roundToInt() + gap else it }
+                    .coerceIn(0, (constraints.maxHeight - p.height).coerceAtLeast(0))
+                p.place(x, y)
+            }
+        }
+    }
+}
+
+/** The default tooltip: the text of each mark, one per line. */
+@Composable
+public fun PlotTooltip(hits: List<PlotHit>, dark: Boolean = isSystemInDarkTheme()) {
+    val background = if (dark) Color(0xF0262626) else Color(0xF0FFFFFF)
+    val text = if (dark) Color(0xFFEDEDED) else Color(0xFF1A1A1A)
+    BasicText(
+        hits.joinToString("\n") { it.text },
+        Modifier.background(background, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 6.dp),
+        style = TextStyle(color = text, fontSize = 12.sp),
+    )
+}

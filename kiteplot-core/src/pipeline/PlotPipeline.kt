@@ -41,6 +41,12 @@ public class PlotPipeline(
     private var sceneScale = 0f
     private var scene: Scene? = null
 
+    /**
+     * The theme of specs that have none, for example one that follows the app theme. Null uses the default
+     * light or dark theme.
+     */
+    public var fallbackTheme: Theme? = null
+
     /** How many times each stage ran. Tests read it to check the caching. */
     public var buildRuns: Int = 0
         private set
@@ -48,6 +54,9 @@ public class PlotPipeline(
         private set
     public var sceneRuns: Int = 0
         private set
+
+    /** The plot panel of the last scene, in scene units: the area inside the axes. Null before the first scene. */
+    public val panel: io.github.yuroyami.kiteplot.scene.SceneRect? get() = laid?.panel
 
     /** What the last build did not draw, and why. */
     public val diagnostics: PlotDiagnostics get() = built?.diagnostics ?: PlotDiagnostics.None
@@ -121,7 +130,7 @@ public class PlotPipeline(
     }
 
     private fun build(spec: PlotSpec, dark: Boolean): BuiltPlot {
-        val key = spec to (spec.theme ?: Theme.default(dark))
+        val key = spec to (spec.theme ?: fallbackTheme ?: Theme.default(dark))
         builds[key]?.let { return it }
         val b = Builder.build(spec, key.second)
         buildRuns++

@@ -5,6 +5,7 @@ modules:
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test
+  - kiteplot-compose
 
 plugins:
   - //build-plugins/abi-check

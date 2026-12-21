@@ -112,6 +112,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
             if (l.id != "semantics") continue
             for (item in l.items) {
                 val a = item as? SemanticAnchor ?: continue
+                if (a.role != "bar") continue
                 val key = a.key?.toString() ?: continue
                 if (!key.startsWith(prefix)) continue
                 val b = a.bounds

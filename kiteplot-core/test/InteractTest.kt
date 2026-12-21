@@ -143,4 +143,28 @@ class InteractTest {
         assertEquals(1, pipeline.buildRuns)
         assertEquals(6, pipeline.layoutRuns)
     }
+
+    private fun twoNamed() = plot {
+        line(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) { name = "A" }
+        line(listOf(1.0, 2.0, 3.0), x = { it }, y = { 4 - it }) { name = "B" }
+    }
+
+    @Test
+    fun legendEntriesHaveAnchorsWithTheSeriesAsKey() {
+        val pipeline = PlotPipeline()
+        val legend = pipeline.scene(twoNamed(), 400f, 300f).anchors().filter { it.role == "legend" }
+        assertEquals(listOf("A", "B"), legend.map { it.key })
+        val hidden = pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ToggleSeries("A")))
+        assertEquals("A, hidden", hidden.anchors().first { it.role == "legend" }.label)
+        // A legend anchor is not a hit target for marks.
+        val a = legend.first().bounds
+        assertTrue(pipeline.nearest((a.left + a.right) / 2, (a.top + a.bottom) / 2, radius = 1f)?.series != "A")
+    }
+
+    @Test
+    fun theFallbackThemeAppliesToSpecsWithoutATheme() {
+        val dark = PlotPipeline().scene(twoNamed(), 400f, 300f, dark = true).dump()
+        val pipeline = PlotPipeline().apply { fallbackTheme = Theme.default(true) }
+        assertEquals(dark, pipeline.scene(twoNamed(), 400f, 300f, dark = false).dump())
+    }
 }

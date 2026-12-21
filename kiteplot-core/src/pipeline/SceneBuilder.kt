@@ -284,7 +284,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         layers += Layer("marks", marks, clip = if (lay.coords is Polar) null else panel)
         layers += Layer("axes", axes(plot, lay))
         layers += Layer("text", texts(plot, lay))
-        if (lay.legendBox != null) layers += Layer("legend", legend(plot, lay))
+        if (lay.legendBox != null) layers += Layer("legend", legend(plot, lay, anchors))
         layers += Layer("semantics", anchors)
         return Scene(lay.width, lay.height, layers)
     }
@@ -438,7 +438,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         return widest * 0.71f + base * 0.71f
     }
 
-    private fun legend(plot: BuiltPlot, lay: LayoutResult): List<SceneItem> {
+    // Each legend entry also gets an anchor with role "legend" and its label as key, so a host can toggle it.
+    private fun legend(plot: BuiltPlot, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         val box = lay.legendBox ?: return emptyList()
         val theme = plot.theme
         val style = theme.typography.legend
@@ -466,6 +467,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val cy = y + row / 2
             val dim = if (e.hidden) 0.3f else 1f
             out += key(e, x, cy, theme.pointSize, dim)
+            anchors += SemanticAnchor(SceneRect(x, y, x + ew - 12f, y + row), "legend", if (e.hidden) "${e.label}, hidden" else e.label, e.label)
             out += TextRun(e.label, x + 24f, cy, if (e.hidden) TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * dim), style.weight, style.family, style.italic) else style, TextAnchor.MiddleStart)
             if (vertical) y += row else x += ew
         }

@@ -1,0 +1,27 @@
+public final class io/github/yuroyami/kiteplot/compose/PlotKt {
+	public static final fun Plot (Lio/github/yuroyami/kiteplot/PlotSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;ZZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PlotTooltip (Ljava/util/List;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun getLocalPlotTheme ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlotState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun dispatch (Lio/github/yuroyami/kiteplot/interact/PlotAction;)V
+	public final fun getHits ()Ljava/util/List;
+	public final fun getRules ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
+	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/PlotView;
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlotStateKt {
+	public static final fun rememberPlotState (Lio/github/yuroyami/kiteplot/interact/ViewRules;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/kiteplot/compose/PlotState;
+}
+
+public final class io/github/yuroyami/kiteplot/compose/SceneDrawingKt {
+	public static final fun drawScene (Landroidx/compose/ui/graphics/drawscope/DrawScope;Lio/github/yuroyami/kiteplot/scene/Scene;Landroidx/compose/ui/text/TextMeasurer;)V
+	public static final fun toColor-SL427v8 (I)J
+	public static final fun toPlotColor-8_81llA (J)I
+}
+
