@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -148,5 +149,21 @@ class PlotTest {
         var n = 0
         for (y in 0 until a.height) for (x in 0 until a.width) if (a[x, y] != b[x, y]) n++
         return n
+    }
+
+    @Test
+    fun aVerticalDragInTheFullViewScrollsTheParent() = runComposeUiTest {
+        val state = PlotState()
+        val scroll = androidx.compose.foundation.ScrollState(0)
+        setContent {
+            androidx.compose.foundation.layout.Column(Modifier.size(300.dp, 300.dp).verticalScroll(scroll)) {
+                Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false)
+                androidx.compose.foundation.layout.Spacer(Modifier.size(300.dp, 600.dp))
+            }
+        }
+        onNodeWithTag("plot").performTouchInput { swipe(center, center - Offset(0f, 150f), 200) }
+        waitForIdle()
+        assertTrue(scroll.value > 0, "the column did not scroll")
+        assertTrue(state.view.viewport.isFullY, "viewport ${state.view.viewport}")
     }
 }

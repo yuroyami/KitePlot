@@ -8,7 +8,8 @@ val spec = plot { line(days, x = { it.date }, y = { it.steps }) }
 Plot(spec, Modifier.fillMaxWidth().height(240.dp))
 ```
 
-- A drag pans, a pinch or the mouse wheel zooms, and a double tap resets the view.
+- A pinch or the mouse wheel zooms, and a double tap resets the view.
+- A drag pans a zoomed plot. In the full view, a one-finger drag goes to a scrolling parent.
 - A tap or the mouse shows a tooltip for the nearest mark. Pass your own `tooltip` content, or null for none.
 - A tap on a legend entry hides or shows its series.
 - The arrow keys pan, plus and minus zoom, and Escape resets, when the plot has focus.

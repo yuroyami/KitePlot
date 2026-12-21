@@ -9,7 +9,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +43,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -67,7 +72,7 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
 /**
  * Shows [spec]. Give it a size with [modifier].
  *
- * With [interactive], a drag pans, a pinch or the mouse wheel zooms, a double tap resets the view, and a tap on a
+ * With [interactive], a pinch or the mouse wheel zooms, a drag pans a zoomed plot, a double tap resets the view, and a tap on a
  * legend entry hides or shows its series. A tap or the mouse shows a [tooltip] for the nearest mark. The arrow
  * keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
  *
@@ -151,16 +156,30 @@ internal class Host(val pipeline: PlotPipeline) {
 
 private fun Modifier.gestures(host: Host, state: PlotState): Modifier = this
     .pointerInput(host, state) {
-        detectTransformGestures { centroid, pan, zoom, _ ->
-            val panel = host.pipeline.panel ?: return@detectTransformGestures
-            val pw = panel.width * density
-            val ph = panel.height * density
-            if (zoom != 1f) {
-                val fx = ((centroid.x - panel.left * density) / pw).toDouble().coerceIn(0.0, 1.0)
-                val fy = ((centroid.y - panel.top * density) / ph).toDouble().coerceIn(0.0, 1.0)
-                state.dispatch(PlotAction.ZoomAt(zoom.toDouble(), fx, fy))
-            }
-            if (pan != Offset.Zero) state.dispatch(PlotAction.PanBy((pan.x / pw).toDouble(), (pan.y / ph).toDouble()))
+        // Two fingers always zoom and pan. One finger pans only a zoomed plot, so in the full view the drag
+        // reaches a scrolling parent.
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            do {
+                val event = awaitPointerEvent()
+                val fingers = event.changes.count { it.pressed }
+                val zoomed = !state.view.viewport.isFullX || !state.view.viewport.isFullY
+                val panel = host.pipeline.panel
+                if (panel != null && fingers > 0 && (fingers >= 2 || zoomed) && event.changes.none { it.isConsumed }) {
+                    val zoom = event.calculateZoom()
+                    val pan = event.calculatePan()
+                    val centroid = event.calculateCentroid(useCurrent = false)
+                    val pw = panel.width * density
+                    val ph = panel.height * density
+                    if (zoom != 1f && centroid != Offset.Unspecified) {
+                        val fx = ((centroid.x - panel.left * density) / pw).toDouble().coerceIn(0.0, 1.0)
+                        val fy = ((centroid.y - panel.top * density) / ph).toDouble().coerceIn(0.0, 1.0)
+                        state.dispatch(PlotAction.ZoomAt(zoom.toDouble(), fx, fy))
+                    }
+                    if (pan != Offset.Zero) state.dispatch(PlotAction.PanBy((pan.x / pw).toDouble(), (pan.y / ph).toDouble()))
+                    event.changes.forEach { if (it.positionChanged()) it.consume() }
+                }
+            } while (event.changes.any { it.pressed })
         }
     }
     .pointerInput(host, state) {
