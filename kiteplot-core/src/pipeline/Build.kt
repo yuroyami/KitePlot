@@ -425,6 +425,7 @@ internal object Builder {
             StatSpec.Ecdf -> ecdf(layer)
             is StatSpec.Contour -> contour(layer, stat)
             is StatSpec.Bin2D -> bin2d(layer, stat)
+            is StatSpec.TopN -> topN(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -512,6 +513,37 @@ internal object Builder {
         if (stat.level != null) { layer.yMin = lo.toDoubleArray(); layer.yMax = hi.toDoubleArray() }
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One row per category, in the first order of the categories, with the merged rest last.
+    private fun topN(layer: BuiltLayer, stat: StatSpec.TopN) {
+        val cats = layer.colorKeys?.categories ?: return
+        val ys = layer.y?.numbers ?: return
+        val sums = LinkedHashMap<String, Double>()
+        for (i in 0 until layer.n) {
+            val key = cats[i] ?: continue
+            val v = ys[i]
+            if (!v.isFinite()) continue
+            sums[key] = (sums[key] ?: 0.0) + v
+        }
+        val first = layer.colorKeys?.order?.filter { it in sums } ?: sums.keys.toList()
+        val keys: List<String>
+        val values: List<Double>
+        if (first.size <= stat.max) {
+            keys = first; values = first.map { sums[it]!! }
+        } else {
+            val keep = first.sortedByDescending { sums[it]!! }.take(stat.max - 1).toSet()
+            val kept = first.filter { it in keep }
+            keys = kept + stat.other
+            values = kept.map { sums[it]!! } + first.filterNot { it in keep }.sumOf { sums[it]!! }
+        }
+        val k = keys.size
+        layer.n = k
+        layer.x = Resolved(ScaleKind.Category, categories = Array(k) { "" })
+        layer.y = Resolved(ScaleKind.Continuous, numbers = values.toDoubleArray())
+        layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = keys)
+        layer.groups = IntArray(k) { it }
+        layer.groupCount = k
     }
 
     // One row per cell with at least one row in it. Empty cells stay blank.

@@ -165,6 +165,15 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = binsX * 31 + binsY
     }
 
+    /**
+     * Sums y by color category. With more than [max] categories, the biggest max - 1 stay and the rest merge
+     * into one category named [other], placed last.
+     */
+    class TopN(val max: Int, val other: String) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is TopN && other.max == max && other.other == this.other
+        override fun hashCode(): Int = max * 31 + other.hashCode()
+    }
+
     /** The share of rows at or below each x value, per group. */
     object Ecdf : StatSpec()
 

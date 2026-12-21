@@ -281,4 +281,23 @@ class PlotTest {
             else assertTrue(after.toOklab().l > before.toOklab().l, "lighter on a dark surface")
         }
     }
+
+    @Test
+    fun aPieWithManySlicesMergesTheSmallOnesIntoOtherLast() {
+        val shares = List(12) { ('a' + it).toString() to (12 - it).toDouble() }.shuffled(kotlin.random.Random(3))
+        val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(
+            polarPlot { pie(shares, value = { it.second }, category = { it.first }) }, Theme.KiteLight,
+        )
+        val layer = built.layers.single()
+        val cats = layer.colorKeys!!.categories!!.toList()
+        assertEquals(8, cats.size)
+        assertEquals("Other", cats.last())
+        assertEquals(setOf("a", "b", "c", "d", "e", "f", "g"), cats.dropLast(1).toSet())
+        // The stack is normalized, so each slice is its share of the total.
+        assertEquals((1.0 + 2 + 3 + 4 + 5) / 78.0, layer.y!!.numbers!!.last() - layer.yMin!!.last(), 1e-12)
+        val few = io.github.yuroyami.kiteplot.pipeline.Builder.build(
+            polarPlot { pie(shares.take(3), value = { it.second }, category = { it.first }) }, Theme.KiteLight,
+        )
+        assertEquals(shares.take(3).map { it.first }, few.layers.single().colorKeys!!.categories!!.toList())
+    }
 }

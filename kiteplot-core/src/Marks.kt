@@ -271,19 +271,23 @@ public inline fun <T, reified X, reified Y> PolarScope.point(
  * donut.
  */
 public inline fun <T, reified V : Number, reified C> PolarScope.pie(
-    data: List<T>, noinline value: (T) -> V, noinline category: (T) -> C, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline value: (T) -> V, noinline category: (T) -> C, maxSlices: Int = 8, other: String = "Other",
+    noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    pieLayer(data, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), style)
+    pieLayer(data, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), maxSlices, other, style)
 }
 
 @PublishedApi
-internal fun <T> PolarScope.pieLayer(data: List<T>, value: ChannelSpec, category: ChannelSpec, style: LayerScope<T>.() -> Unit) {
+internal fun <T> PolarScope.pieLayer(
+    data: List<T>, value: ChannelSpec, category: ChannelSpec, maxSlices: Int, other: String, style: LayerScope<T>.() -> Unit,
+) {
+    require(maxSlices >= 2) { "maxSlices must be 2 or more, got $maxSlices" }
     thetaFromY = true
     addLayer(MarkKind.Bar, data, null, ChannelSpec.Constant(""), value, {
         style()
         channels[Aes.Color] = category
         stack(normalize = true)
-    })
+    }, StatSpec.TopN(maxSlices, other))
 }
 
 @PublishedApi
