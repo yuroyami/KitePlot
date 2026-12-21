@@ -275,6 +275,21 @@ public inline fun <T, reified X, reified Y : Number, reified W : Number> Cartesi
     })
 }
 
+/**
+ * A line of y resampled into time buckets of [every]: one point per bucket that has rows, at the bucket start,
+ * with the [using] of its y values. x must be a time. Fixed steps start on multiples of the step from
+ * 1970-01-01 UTC. Month steps start on the first of a month in UTC, so `TimeStep.months(3)` gives quarters.
+ * With colorBy or group, each group resamples on its own.
+ */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.resample(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, every: io.github.yuroyami.kiteplot.stat.TimeStep,
+    using: io.github.yuroyami.kiteplot.stat.Aggregate = io.github.yuroyami.kiteplot.stat.Aggregate.Mean,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    require(scaleKindOf(X::class) == ScaleKind.Time) { "resample needs a time x, such as Instant or LocalDate, got ${X::class.simpleName}" }
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Time), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Resample(every, using))
+}
+
 /** A running total: at each row, the sum of y over this row and all rows before it in x order, per group. A missing y adds nothing. */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.cumulative(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},

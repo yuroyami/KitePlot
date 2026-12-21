@@ -414,6 +414,14 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Rebase : io/github/yuroy
 	public fun hashCode ()I
 }
 
+public final class io/github/yuroyami/kiteplot/StatSpec$Resample : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (Lio/github/yuroyami/kiteplot/stat/TimeStep;Lio/github/yuroyami/kiteplot/stat/Aggregate;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHow ()Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public final fun getStep ()Lio/github/yuroyami/kiteplot/stat/TimeStep;
+	public fun hashCode ()I
+}
+
 public final class io/github/yuroyami/kiteplot/StatSpec$Rolling : io/github/yuroyami/kiteplot/StatSpec {
 	public fun <init> (I)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -1797,6 +1805,19 @@ public final class io/github/yuroyami/kiteplot/scene/TriangleMesh : io/github/yu
 	public final fun getVertices ()[F
 }
 
+public final class io/github/yuroyami/kiteplot/stat/Aggregate : java/lang/Enum {
+	public static final field Count Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static final field First Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static final field Last Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static final field Max Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static final field Mean Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static final field Min Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static final field Sum Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/stat/Aggregate;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/stat/Aggregate;
+}
+
 public final class io/github/yuroyami/kiteplot/stat/BinResult {
 	public fun <init> ([D[I)V
 	public final fun getBinCount ()I
@@ -1910,10 +1931,40 @@ public final class io/github/yuroyami/kiteplot/stat/PolyFit {
 	public final fun getResidualError ()D
 }
 
+public final class io/github/yuroyami/kiteplot/stat/Resample {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/Resample;
+	public final fun aggregate ([DLio/github/yuroyami/kiteplot/stat/Aggregate;)D
+	public final fun bucketStart (JLio/github/yuroyami/kiteplot/stat/TimeStep;)J
+}
+
 public final class io/github/yuroyami/kiteplot/stat/StudentT {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/StudentT;
 	public final fun cdf (DD)D
 	public final fun quantile (DD)D
+}
+
+public abstract class io/github/yuroyami/kiteplot/stat/TimeStep {
+	public static final field Companion Lio/github/yuroyami/kiteplot/stat/TimeStep$Companion;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/TimeStep$Companion {
+	public final fun months (I)Lio/github/yuroyami/kiteplot/stat/TimeStep;
+	public static synthetic fun months$default (Lio/github/yuroyami/kiteplot/stat/TimeStep$Companion;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/stat/TimeStep;
+	public final fun of-LRDsOJo (J)Lio/github/yuroyami/kiteplot/stat/TimeStep;
+	public final fun years (I)Lio/github/yuroyami/kiteplot/stat/TimeStep;
+	public static synthetic fun years$default (Lio/github/yuroyami/kiteplot/stat/TimeStep$Companion;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/stat/TimeStep;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/TimeStep$Fixed : io/github/yuroyami/kiteplot/stat/TimeStep {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDuration-UwyO8pc ()J
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/stat/TimeStep$Months : io/github/yuroyami/kiteplot/stat/TimeStep {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/text/CachingTextShaper : io/github/yuroyami/kiteplot/text/TextShaper {

@@ -455,6 +455,7 @@ internal object Builder {
             is StatSpec.Summary -> summary(layer, stat)
             is StatSpec.Hex -> hex(layer, stat)
             is StatSpec.Rolling -> rolling(layer, stat)
+            is StatSpec.Resample -> resample(layer, stat)
             StatSpec.Cumulative -> running(layer) { values -> var sum = 0.0; DoubleArray(values.size) { k -> if (values[k].isFinite()) sum += values[k]; sum } }
             is StatSpec.Rebase -> running(layer) { values ->
                 val first = values.firstOrNull { it.isFinite() } ?: Double.NaN
@@ -627,6 +628,32 @@ internal object Builder {
         }
         layer.n = xs.size
         layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        layer.groups = ids.toIntArray()
+        if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One row per group and time bucket that has rows, at the bucket start, in time order.
+    private fun resample(layer: BuiltLayer, stat: StatSpec.Resample) {
+        val t = layer.x?.epochMillis ?: return
+        val y = layer.y?.numbers ?: return
+        val cats = layer.colorKeys?.categories
+        val xs = ArrayList<Long>(); val ys = ArrayList<Double>(); val ids = ArrayList<Int>(); val keys = ArrayList<String?>()
+        for (g in 0 until layer.groupCount) {
+            val buckets = HashMap<Long, MutableList<Double>>()
+            var key: String? = null
+            for (i in 0 until layer.n) {
+                if (layer.groups[i] != g || t[i] == Long.MIN_VALUE) continue
+                key = cats?.get(i)
+                buckets.getOrPut(io.github.yuroyami.kiteplot.stat.Resample.bucketStart(t[i], stat.step)) { ArrayList() } += y[i]
+            }
+            for (start in buckets.keys.sorted()) {
+                val values = buckets.getValue(start)
+                xs += start; ys += io.github.yuroyami.kiteplot.stat.Resample.aggregate(values.toDoubleArray(), stat.how); ids += g; keys += key
+            }
+        }
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Time, epochMillis = xs.toLongArray())
         layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)

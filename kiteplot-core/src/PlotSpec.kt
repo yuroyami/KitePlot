@@ -200,6 +200,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = bins
     }
 
+    /** One row per time bucket of [step] and group, with the [how] of its y values. */
+    class Resample(val step: io.github.yuroyami.kiteplot.stat.TimeStep, val how: io.github.yuroyami.kiteplot.stat.Aggregate) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Resample && other.step == step && other.how == how
+        override fun hashCode(): Int = step.hashCode() * 31 + how.hashCode()
+    }
+
     /** The running total of y in x order, per group. */
     object Cumulative : StatSpec()
 
