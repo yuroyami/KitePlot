@@ -47,7 +47,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.Stroke as ComposeStroke
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -82,8 +88,12 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * Shows [spec]. Give it a size with [modifier].
  *
  * With [interactive], a pinch or the mouse wheel zooms, a drag pans a zoomed plot, a double tap resets the view,
- * and a tap on a legend entry hides or shows its series. A tap or the mouse shows a [tooltip] for the nearest
- * mark. The arrow keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
+ * and a tap on a legend entry hides or shows its series. A tap or the mouse shows a [tooltip].
+ *
+ * When the plot has focus, the left and right arrows move between the marks of a series, up and down move to
+ * another series, Home and End go to the ends, and Page Up and Page Down jump a tenth of the marks. Each move is
+ * announced to screen readers. Enter selects the mark, and Escape clears it, or resets the view when nothing is
+ * focused. Shift with an arrow pans, plus and minus zoom, and 0 resets the view.
  *
  * A new spec animates from the last one when [animate] is true and the system does not ask for reduced motion.
  * Screen readers read a summary of the data, or the description of the spec, and one item per visible mark.
@@ -95,6 +105,7 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param tooltip the content of the tooltip, or null for none.
  * @param empty shown over the plot when the spec has no rows to draw, or null for nothing.
+ * @param hover which marks the tooltip shows: the nearest one, or one per series at the same x.
  * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
  */
 @Composable
@@ -107,6 +118,7 @@ public fun Plot(
     interactive: Boolean = true,
     tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
     empty: (@Composable () -> Unit)? = { PlotEmpty(dark) },
+    hover: HoverMode = HoverMode.Nearest,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
@@ -128,7 +140,7 @@ public fun Plot(
     Box(modifier.defaultMinSize(minWidth = 160.dp, minHeight = 120.dp)) {
         var canvas: Modifier = Modifier.fillMaxSize()
             .semantics { contentDescription = summary }
-        if (interactive) canvas = canvas.gestures(host, state)
+        if (interactive) canvas = canvas.gestures(host, state, hover)
         Spacer(
             canvas.drawBehind {
                 if (size.minDimension <= 0f) return@drawBehind
@@ -162,6 +174,7 @@ public fun Plot(
             },
         )
         MarkNodes(marks, density.density)
+        if (interactive) FocusOverlay(host, state, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
         if (empty != null && spec.isEmpty) empty()
         val hits = state.hits
         if (tooltip != null && hits.isNotEmpty()) {
@@ -192,10 +205,20 @@ public fun Plot(
     interactive: Boolean = true,
     tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
     empty: (@Composable () -> Unit)? = { PlotEmpty(dark) },
+    hover: HoverMode = HoverMode.Nearest,
     block: CartesianScope.() -> Unit,
 ) {
     val spec by remember(block) { derivedStateOf { plot(block) } }
-    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty)
+    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty, hover)
+}
+
+/** Which marks the tooltip of a [Plot] shows. */
+public enum class HoverMode {
+    /** The mark nearest to the pointer, within 24 dp. */
+    Nearest,
+
+    /** For each series, the mark nearest in x to the pointer: a shared tooltip. */
+    SharedX,
 }
 
 /** Screen readers get at most this many mark items. The summary covers the rest. */
@@ -244,6 +267,18 @@ internal class Host(val pipeline: PlotPipeline) {
     var size: Size = Size.Zero
     var summary: String = ""
     var marks: List<Any?> = emptyList()
+    val focused = mutableStateOf(false)
+
+    fun hitsAt(x: Float, y: Float, mode: HoverMode, previous: PlotHit?): List<PlotHit> = when (mode) {
+        HoverMode.Nearest -> listOfNotNull(pipeline.nearest(x, y, previous = previous))
+        HoverMode.SharedX -> pipeline.panel?.takeIf { x >= it.left && x <= it.right }?.let { pipeline.atX(x) } ?: emptyList()
+    }
+
+    /** The marks a keyboard moves through: points and bars, by series, in x order. */
+    fun series(): List<List<SemanticAnchor>> = (scene?.anchors() ?: emptyList())
+        .filter { it.role == "point" || it.role == "bar" }
+        .groupBy { it.key.toString().substringBeforeLast('#') }
+        .values.map { marks -> marks.sortedBy { it.bounds.left + it.bounds.right } }
     val images = ImageCache()
 
     fun legendAt(x: Float, y: Float): String? = scene?.anchors()?.firstOrNull {
@@ -251,7 +286,7 @@ internal class Host(val pipeline: PlotPipeline) {
     }?.key?.toString()
 }
 
-private fun Modifier.gestures(host: Host, state: PlotState): Modifier = this
+private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode): Modifier = this
     .pointerInput(host, state) {
         // Two fingers always zoom and pan. One finger pans only a zoomed plot, so in the full view the drag
         // reaches a scrolling parent.
@@ -289,9 +324,10 @@ private fun Modifier.gestures(host: Host, state: PlotState): Modifier = this
                 if (series != null) {
                     state.dispatch(PlotAction.ToggleSeries(series))
                 } else {
-                    val hit = host.pipeline.nearest(x, y, previous = state.hits.firstOrNull())
-                    state.hits = listOfNotNull(hit)
-                    state.dispatch(PlotAction.Hover(hit?.key))
+                    val hits = host.hitsAt(x, y, hover, state.hits.firstOrNull())
+                    state.hits = hits
+                    state.focusedMark = null
+                    state.dispatch(PlotAction.Hover(hits.firstOrNull()?.key))
                 }
             },
         )
@@ -310,10 +346,10 @@ private fun Modifier.gestures(host: Host, state: PlotState): Modifier = this
                         change.consume()
                     }
                     PointerEventType.Move -> if (change.type == PointerType.Mouse) {
-                        val hit = host.pipeline.nearest(change.position.x / density, change.position.y / density, previous = state.hits.firstOrNull())
-                        if (hit?.key != state.hits.firstOrNull()?.key) {
-                            state.hits = listOfNotNull(hit)
-                            state.dispatch(PlotAction.Hover(hit?.key))
+                        val hits = host.hitsAt(change.position.x / density, change.position.y / density, hover, state.hits.firstOrNull())
+                        if (hits.map { it.key } != state.hits.map { it.key }) {
+                            state.hits = hits
+                            state.dispatch(PlotAction.Hover(hits.firstOrNull()?.key))
                         }
                     }
                     PointerEventType.Exit -> if (state.hits.isNotEmpty()) {
@@ -326,20 +362,108 @@ private fun Modifier.gestures(host: Host, state: PlotState): Modifier = this
     }
     .onKeyEvent { e ->
         if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
-        val action = when (e.key) {
-            Key.DirectionLeft -> PlotAction.PanBy(KEY_PAN, 0.0)
-            Key.DirectionRight -> PlotAction.PanBy(-KEY_PAN, 0.0)
-            Key.DirectionUp -> PlotAction.PanBy(0.0, KEY_PAN)
-            Key.DirectionDown -> PlotAction.PanBy(0.0, -KEY_PAN)
-            Key.Plus, Key.Equals, Key.NumPadAdd -> PlotAction.ZoomAt(KEY_ZOOM)
-            Key.Minus, Key.NumPadSubtract -> PlotAction.ZoomAt(1 / KEY_ZOOM)
-            Key.Escape, Key.Zero -> PlotAction.Reset
+        if (e.isShiftPressed) {
+            val pan = when (e.key) {
+                Key.DirectionLeft -> PlotAction.PanBy(KEY_PAN, 0.0)
+                Key.DirectionRight -> PlotAction.PanBy(-KEY_PAN, 0.0)
+                Key.DirectionUp -> PlotAction.PanBy(0.0, KEY_PAN)
+                Key.DirectionDown -> PlotAction.PanBy(0.0, -KEY_PAN)
+                else -> null
+            }
+            if (pan != null) {
+                state.dispatch(pan)
+                return@onKeyEvent true
+            }
+        }
+        when (e.key) {
+            Key.DirectionLeft -> moveFocus(host, state, 0, -1)
+            Key.DirectionRight -> moveFocus(host, state, 0, 1)
+            Key.DirectionUp -> moveFocus(host, state, -1, 0)
+            Key.DirectionDown -> moveFocus(host, state, 1, 0)
+            Key.MoveHome -> moveFocus(host, state, 0, Int.MIN_VALUE)
+            Key.MoveEnd -> moveFocus(host, state, 0, Int.MAX_VALUE)
+            Key.PageUp -> moveFocus(host, state, 0, PAGE_BACK)
+            Key.PageDown -> moveFocus(host, state, 0, PAGE_FORWARD)
+            Key.Enter, Key.NumPadEnter -> state.focusedMark?.let { state.select(setOf(it)) } ?: return@onKeyEvent false
+            Key.Plus, Key.Equals, Key.NumPadAdd -> state.dispatch(PlotAction.ZoomAt(KEY_ZOOM))
+            Key.Minus, Key.NumPadSubtract -> state.dispatch(PlotAction.ZoomAt(1 / KEY_ZOOM))
+            Key.Zero -> state.dispatch(PlotAction.Reset)
+            Key.Escape -> if (state.focusedMark != null || state.view.selection.isNotEmpty()) {
+                state.focusedMark = null
+                state.hits = emptyList()
+                state.dispatch(PlotAction.ClearSelection)
+                state.dispatch(PlotAction.Hover(null))
+            } else {
+                state.dispatch(PlotAction.Reset)
+            }
             else -> return@onKeyEvent false
         }
-        state.dispatch(action)
         true
     }
+    .onFocusChanged { host.focused.value = it.isFocused }
     .focusable()
+
+// Mark steps with a special meaning: the first or last mark, or a tenth of the marks back or forward.
+private const val PAGE_BACK = Int.MIN_VALUE + 1
+private const val PAGE_FORWARD = Int.MAX_VALUE - 1
+
+/** Moves the keyboard focus by [seriesStep] series and [markStep] marks, then shows and announces the mark. */
+private fun moveFocus(host: Host, state: PlotState, seriesStep: Int, markStep: Int) {
+    val all = host.series().filter { it.isNotEmpty() }
+    if (all.isEmpty()) return
+    val current = state.focusedMark
+    var s = all.indexOfFirst { list -> list.any { it.key.toString() == current } }
+    var m = if (s >= 0) all[s].indexOfFirst { it.key.toString() == current } else -1
+    if (s < 0) {
+        s = 0
+        m = 0
+    } else if (seriesStep != 0) {
+        // The mark of the next series nearest in x to the current one.
+        val cx = all[s][m].bounds.let { it.left + it.right }
+        s = (s + seriesStep).coerceIn(0, all.lastIndex)
+        m = all[s].indices.minBy { kotlin.math.abs(all[s][it].bounds.let { b -> b.left + b.right } - cx) }
+    } else {
+        val n = all[s].size
+        m = when (markStep) {
+            Int.MIN_VALUE -> 0
+            Int.MAX_VALUE -> n - 1
+            PAGE_BACK -> m - maxOf(1, n / 10)
+            PAGE_FORWARD -> m + maxOf(1, n / 10)
+            else -> m + markStep
+        }.coerceIn(0, n - 1)
+    }
+    val a = all[s][m]
+    val key = a.key.toString()
+    val hit = PlotHit(key, key.substringBeforeLast('#'), key.substringAfterLast('#').toIntOrNull() ?: m,
+        (a.bounds.left + a.bounds.right) / 2, (a.bounds.top + a.bounds.bottom) / 2, 0f, a.label)
+    state.focusedMark = key
+    state.hits = listOf(hit)
+    state.announcement = "${a.label}, ${m + 1} of ${all[s].size}"
+    state.dispatch(PlotAction.Hover(key))
+}
+
+/** The focus ring around a focused plot, a ring around the focused mark, and the live region for announcements. */
+@Composable
+private fun FocusOverlay(host: Host, state: PlotState, ink: Color) {
+    val announcement = state.announcement
+    Spacer(
+        Modifier.fillMaxSize()
+            .semantics {
+                if (announcement.isNotEmpty()) {
+                    liveRegion = LiveRegionMode.Polite
+                    contentDescription = announcement
+                }
+            }
+            .drawBehind {
+                if (!host.focused.value) return@drawBehind
+                val w = 2.dp.toPx()
+                drawRoundRect(ink, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(4.dp.toPx()), style = ComposeStroke(w))
+                val mark = state.focusedMark ?: return@drawBehind
+                val hit = state.hits.firstOrNull { it.key == mark } ?: return@drawBehind
+                drawCircle(ink, 8.dp.toPx(), Offset(hit.x * density, hit.y * density), style = ComposeStroke(w))
+            },
+    )
+}
 
 private const val KEY_PAN = 0.1
 private const val KEY_ZOOM = 1.25

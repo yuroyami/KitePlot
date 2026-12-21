@@ -20,6 +20,11 @@ import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipe
@@ -227,5 +232,62 @@ class PlotTest {
         mainClock.advanceTimeBy(1000)
         waitForIdle()
         assertEquals(target, state.view.viewport)
+    }
+
+    @Test
+    fun theArrowKeysMoveBetweenMarksAndAnnounceThem() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        val node = onNodeWithTag("plot")
+        node.performClick()
+        waitForIdle()
+        onNode(androidx.compose.ui.test.isFocusable()).requestFocus()
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.DirectionRight) }
+        waitForIdle()
+        val first = state.focusedMark
+        assertTrue(first != null && first.endsWith("#0"), "focused $first")
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.DirectionRight) }
+        waitForIdle()
+        assertTrue(state.focusedMark!!.endsWith("#1"), "focused ${state.focusedMark}")
+        assertTrue(onAllDescriptions().any { "2 of 21" in it }, "descriptions ${onAllDescriptions()}")
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.MoveEnd) }
+        waitForIdle()
+        assertTrue(state.focusedMark!!.endsWith("#20"), "focused ${state.focusedMark}")
+        val series = state.focusedMark!!.substringBefore('#')
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.DirectionDown) }
+        waitForIdle()
+        assertNotEquals(series, state.focusedMark!!.substringBefore('#'))
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        assertEquals(setOf(state.focusedMark!!), state.view.selection)
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        assertEquals(null, state.focusedMark)
+        assertTrue(state.view.selection.isEmpty())
+    }
+
+    @Test
+    fun sharedXShowsOneMarkPerSeries() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false, hover = HoverMode.SharedX) }
+        onNodeWithTag("plot").performTouchInput { click(center) }
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        assertEquals(setOf("Up", "Down"), state.hits.map { it.series }.toSet())
+    }
+
+    @Test
+    fun aHoverDoesNotRecomposeTheCaller() = runComposeUiTest {
+        var compositions = 0
+        val state = PlotState()
+        setContent {
+            compositions++
+            Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false, tooltip = null)
+        }
+        waitForIdle()
+        val before = compositions
+        onNodeWithTag("plot").performMouseInput { moveTo(center); moveTo(center + Offset(20f, 0f)); moveTo(center + Offset(40f, 5f)) }
+        waitForIdle()
+        assertEquals(before, compositions)
     }
 }

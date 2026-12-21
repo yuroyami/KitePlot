@@ -12,7 +12,10 @@ Plot(spec, Modifier.fillMaxWidth().height(240.dp))
 - A drag pans a zoomed plot. In the full view, a one-finger drag goes to a scrolling parent.
 - A tap or the mouse shows a tooltip for the nearest mark. Pass your own `tooltip` content, or null for none.
 - A tap on a legend entry hides or shows its series.
-- The arrow keys pan, plus and minus zoom, and Escape resets, when the plot has focus.
+- With focus, the arrow keys move between marks (left and right in a series, up and down between series), and
+  each move is announced to screen readers. Home, End, Page Up and Page Down jump. Enter selects, Escape clears.
+  Shift with an arrow pans, plus and minus zoom, and 0 resets. A focus ring shows the plot and the mark.
+- `hover = HoverMode.SharedX` shows one mark per series at the same x in the tooltip.
 - A new spec animates from the last one, in data space. Reduced motion in the system turns this off.
 - Screen readers read a summary of the data, or the description of the spec, then one item per visible mark
   (up to 200).

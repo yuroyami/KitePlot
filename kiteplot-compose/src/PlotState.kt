@@ -33,11 +33,19 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
     public var hits: List<PlotHit> by mutableStateOf(emptyList())
         internal set
 
+    /** The key of the mark that has keyboard focus, or null. */
+    public var focusedMark: String? by mutableStateOf(null)
+        internal set
+
+    /** The last keyboard move, read by screen readers as a live region. */
+    internal var announcement: String by mutableStateOf("")
+
     /** Applies [action] to the view. A zoom or a pan also hides the tooltip, whose marks moved. */
     public fun dispatch(action: PlotAction) {
         view = view.reduce(action, rules)
         if (action is PlotAction.PanBy || action is PlotAction.ZoomAt || action is PlotAction.ZoomToBox || action == PlotAction.Reset) {
             hits = emptyList()
+            focusedMark = null
         }
     }
 

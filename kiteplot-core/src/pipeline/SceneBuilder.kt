@@ -490,7 +490,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val spec = layer.spec
         return when (spec.mark) {
             MarkKind.Point -> points(plot, layer, lay, anchors)
-            MarkKind.Line, MarkKind.Function -> lines(plot, layer, lay)
+            MarkKind.Line, MarkKind.Function -> lines(plot, layer, lay, anchors)
             MarkKind.Area -> areas(plot, layer, lay)
             MarkKind.Bar -> bars(plot, layer, lay, anchors)
             MarkKind.Text -> labels(plot, layer, lay)
@@ -556,11 +556,12 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         }
     }
 
-    private fun lines(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+    private fun lines(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         val out = ArrayList<SceneItem>()
         val width = layer.spec.lineWidth ?: plot.theme.lineWidth
         val closed = radarAngles(plot, lay) && layer.spec.mark == MarkKind.Line
         val groups = lodRows(plot, layer, lay)?.let { listOf(it) } ?: groupsInOrder(plot, layer)
+        val buf = FloatArray(2)
         for (rows in groups) {
             val pts = ArrayList<Float>()
             val starts = ArrayList<Int>()
@@ -574,7 +575,15 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 run.clear()
             }
             for (i in rows) {
-                if (u(plot, layer, i).isFinite() && v(plot, layer, i).isFinite()) run += i else flush()
+                val uu = u(plot, layer, i)
+                val vv = v(plot, layer, i)
+                if (uu.isFinite() && vv.isFinite()) run += i else flush()
+                // Each data row of a line is an anchor, so screen readers and keyboards can reach its values.
+                if (layer.spec.mark == MarkKind.Line && uu.isFinite() && vv.isFinite() && uu in 0.0..1.0 && vv in 0.0..1.0 && anchors.size < MAX_ANCHORS) {
+                    lay.coords.forward(uu, vv, lay.panel, buf, 0)
+                    val r = width + 3f
+                    anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                }
             }
             if (closed && run.size >= 3 && run.size == rows.size) run += run[0]
             flush()
