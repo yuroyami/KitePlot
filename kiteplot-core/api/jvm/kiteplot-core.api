@@ -1184,6 +1184,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun getMissingCodePoints ()Ljava/util/Set;
 	public final fun getPanel ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public final fun getSceneRuns ()I
+	public final fun getStreamAnimate ()Z
 	public final fun getStreamNewest ()Ljava/lang/Long;
 	public final fun getStreamPausedAt ()Ljava/lang/Long;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
@@ -1191,6 +1192,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun setFallbackTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
+	public final fun setStreamAnimate (Z)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V
 	public final fun summary ()Ljava/lang/String;
 	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;

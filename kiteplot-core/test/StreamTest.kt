@@ -78,8 +78,27 @@ class StreamTest {
         r.update(-1f, 1f, 200)
         r.update(-1f, 1f, 2_100)
         assertEquals(-5.0 to 5.0, r.lo to r.hi, "still small for under two seconds")
-        r.update(-1f, 1f, 2_300)
+        r.update(-1f, 1f, 2_300, animate = false)
         assertEquals(-1.0 to 1.0, r.lo to r.hi, "shrinks after two seconds")
+    }
+
+    @Test
+    fun theAutoRangeShrinkEasesOverThreeHundredMillisecondsAndGrowsAtOnceMeanwhile() {
+        val r = AutoRange()
+        r.update(-5f, 5f, 0)
+        r.update(-1f, 1f, 100)
+        r.update(-1f, 1f, 2_100)
+        assertEquals(-5.0 to 5.0, r.lo to r.hi, "the ease starts here")
+        assertTrue(r.easing(2_200))
+        r.update(-1f, 1f, 2_250)
+        assertTrue(r.hi < 5.0 && r.hi > 1.0, "halfway down: ${r.hi}")
+        r.update(-1f, 1f, 2_400)
+        assertEquals(-1.0 to 1.0, r.lo to r.hi, "done after 300 ms")
+        assertTrue(!r.easing(2_400))
+        // A new peak during an ease widens the range at once and stops the ease.
+        r.update(-5f, 5f, 2_500); r.update(-1f, 1f, 2_600); r.update(-1f, 1f, 4_600); r.update(-1f, 1f, 4_700)
+        r.update(-1f, 3f, 4_750)
+        assertTrue(r.hi >= 3.0 && !r.easing(4_760), "hi ${r.hi}")
     }
 
     // A sine with a period of 200 samples rises through 0 at each multiple of 200 and falls at 100 past it.
@@ -116,5 +135,19 @@ class StreamTest {
         val falling = plot { stream(ring, window = 400, trigger = StreamTrigger(0f, rising = false)) }
         // The newest sample is 4,299, so the last falling crossing at 4,099 or before is 4,100 - 200 = 3,900.
         near(3_900, center(falling, io.github.yuroyami.kiteplot.pipeline.LiveState()))
+    }
+
+    @Test
+    fun streamBinsSitOnAbsoluteTimeSoScrollingKeepsThem() {
+        val a = io.github.yuroyami.kiteplot.pipeline.StreamBins.align(1_003, 2_003, 100)
+        val b = io.github.yuroyami.kiteplot.pipeline.StreamBins.align(1_010, 2_010, 100)
+        assertEquals(10, a.width); assertEquals(1_000, a.from); assertEquals(1_010, b.from)
+        // The second frame reuses every bin of the first but one: the same edges, shifted by whole bins.
+        val edgesA = (0..a.count).map { a.from + it * a.width }.toSet()
+        val edgesB = (0..b.count).map { b.from + it * b.width }.toSet()
+        assertTrue(edgesB.count { it in edgesA } >= a.count)
+        assertTrue(a.from + a.width * a.count >= 2_003)
+        // Negative times floor down, not toward zero.
+        assertEquals(-20, io.github.yuroyami.kiteplot.pipeline.StreamBins.align(-13, 87, 10).from)
     }
 }

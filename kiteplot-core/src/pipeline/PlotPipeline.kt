@@ -50,6 +50,11 @@ public class PlotPipeline(
     public var streamPausedAt: Long?
         get() = live.pausedAt
         set(value) { live.pausedAt = value }
+
+    /** False makes the y range of a stream jump when it shrinks, instead of easing over 300 ms. */
+    public var streamAnimate: Boolean
+        get() = live.animate
+        set(value) { live.animate = value }
     private var built: BuiltPlot? = null
     private var viewedFor: Triple<BuiltPlot, PlotView, ViewRules>? = null
     private var viewed: BuiltPlot? = null

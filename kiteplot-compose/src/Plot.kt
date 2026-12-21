@@ -198,6 +198,7 @@ public fun Plot(
                 if (spec.isLive) {
                     frame.longValue
                     host.pipeline.streamPausedAt = state.streamPausedAt ?: host.pressPause
+                    host.pipeline.streamAnimate = moves
                 }
                 val d = density.density
                 val w = size.width / d

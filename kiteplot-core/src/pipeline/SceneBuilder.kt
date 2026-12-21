@@ -813,20 +813,20 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         // A sweep reads one window more on the left: the old samples that show after the gap.
         val from = if (sweep) t0 - s.window else t0
         val count = if (sweep) bins * 2 else bins
-        val lo = FloatArray(count)
-        val hi = FloatArray(count)
-        val fromT = floor(from).toLong()
-        val toT = kotlin.math.ceil(t1).toLong() + 1
-        s.ring.minMax(s.channel, fromT, toT, count, lo, hi)
+        val grid = StreamBins.align(floor(from).toLong(), kotlin.math.ceil(t1).toLong() + 1, count)
+        val fromT = grid.from
+        val step = grid.width.toDouble()
+        val lo = FloatArray(grid.count)
+        val hi = FloatArray(grid.count)
+        s.ring.minMax(s.channel, fromT, fromT + grid.width * grid.count, grid.count, lo, hi)
         val now = layer.streamNow.toDouble()
         val gap = s.window / 20.0
-        val step = (toT - fromT).toDouble() / count
         val pts = ArrayList<Float>(count * 4)
         val starts = ArrayList<Int>()
         val buf = FloatArray(2)
         var open = false
         var oldPart = true
-        for (b in 0 until count) {
+        for (b in 0 until grid.count) {
             var t = fromT + (b + 0.5) * step
             if (sweep) {
                 val isOld = t < t0
@@ -1407,3 +1407,20 @@ internal fun monotoneTangents(x: DoubleArray, y: DoubleArray): DoubleArray {
 
 /** The default count of visible points above which a scatter draws as a density image. */
 internal const val DENSITY_THRESHOLD: Int = 200_000
+
+/**
+ * Bins of a stream on a grid of absolute time. Each bin is [width] time units wide, and [from] is a multiple of
+ * the width, so a bin covers the same samples in every frame while the view scrolls.
+ */
+internal class StreamBins(val from: Long, val width: Long, val count: Int) {
+    companion object {
+        // About [bins] bins over [from, to), with edges on multiples of the bin width.
+        fun align(from: Long, to: Long, bins: Int): StreamBins {
+            val width = maxOf(1L, (to - from + bins - 1) / bins)
+            val start = from.floorDiv(width) * width
+            val count = ((to - start + width - 1) / width).toInt()
+            return StreamBins(start, width, count)
+        }
+    }
+}
+
