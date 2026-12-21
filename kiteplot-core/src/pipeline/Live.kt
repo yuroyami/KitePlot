@@ -1,0 +1,91 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.StreamMode
+import kotlin.time.TimeSource
+
+/** The state of the stream layers of one pipeline: the y range of each layer, and the pause. */
+internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
+    /** The time the streams show as the newest, or null to follow the newest sample. */
+    var pausedAt: Long? = null
+
+    private val ranges = HashMap<String, AutoRange>()
+    private val scratchLo = FloatArray(1)
+    private val scratchHi = FloatArray(1)
+
+    // The x window and y range of each stream layer, for the newest sample or the pause time.
+    fun apply(layers: List<BuiltLayer>) {
+        for (layer in layers) {
+            val s = layer.spec.stream ?: continue
+            val ring = s.ring
+            val end = ring.count
+            if (end == 0L) continue
+            val now = pausedAt ?: ring.timeAt(end - 1)
+            val x0 = when (s.mode) {
+                StreamMode.Scroll -> now - s.window
+                StreamMode.Sweep -> floorDiv(now, s.window) * s.window
+            }
+            val x1 = x0 + s.window
+            ring.minMax(s.channel, now - s.window, now + 1, 1, scratchLo, scratchHi)
+            val range = ranges.getOrPut(layer.spec.name) { AutoRange() }
+            range.update(scratchLo[0], scratchHi[0], clockMillis())
+            layer.n = 2
+            layer.groups = IntArray(2)
+            layer.streamNow = now
+            layer.x = Resolved(ScaleKind.Continuous, numbers = doubleArrayOf(x0.toDouble(), x1.toDouble()))
+            layer.y = Resolved(ScaleKind.Continuous, numbers = doubleArrayOf(range.lo, range.hi))
+        }
+    }
+
+    /** A number that changes when a stream gets new samples or the pause moves. */
+    fun stamp(layers: List<io.github.yuroyami.kiteplot.LayerSpec>): Long {
+        var h = pausedAt ?: -1L
+        for (l in layers) l.stream?.let { h = h * 31 + it.ring.count }
+        return h
+    }
+
+    private fun floorDiv(a: Long, b: Long): Long = if (a >= 0) a / b else -((-a + b - 1) / b)
+
+    private companion object {
+        fun defaultClock(): () -> Long {
+            val start = TimeSource.Monotonic.markNow()
+            return { start.elapsedNow().inWholeMilliseconds }
+        }
+    }
+}
+
+/**
+ * The y range of a live line. It grows at once to take a new value. It shrinks to the data only after the data
+ * stays under half of the range for [SHRINK_AFTER_MILLIS], so the axis does not jump with each wave.
+ */
+internal class AutoRange {
+    var lo = Double.NaN
+        private set
+    var hi = Double.NaN
+        private set
+    private var smallSince = -1L
+
+    fun update(dataLo: Float, dataHi: Float, nowMillis: Long) {
+        if (dataLo.isNaN() || dataHi.isNaN()) return
+        val a = dataLo.toDouble()
+        val b = dataHi.toDouble()
+        when {
+            lo.isNaN() || a < lo || b > hi -> {
+                lo = if (lo.isNaN()) a else minOf(lo, a)
+                hi = if (hi.isNaN()) b else maxOf(hi, b)
+                smallSince = -1L
+            }
+            b - a < (hi - lo) / 2 -> {
+                if (smallSince < 0) smallSince = nowMillis
+                else if (nowMillis - smallSince >= SHRINK_AFTER_MILLIS) { lo = a; hi = b; smallSince = -1L }
+            }
+            else -> smallSince = -1L
+        }
+    }
+
+    companion object {
+        const val SHRINK_AFTER_MILLIS = 2_000L
+    }
+}

@@ -63,6 +63,7 @@ public abstract class PlotScope internal constructor() {
         stat: StatSpec = StatSpec.Identity,
         ruleValue: Double? = null,
         raster: RasterSpec? = null,
+        stream: StreamSpec? = null,
     ) {
         val scope = LayerScope<T>(table).apply(style)
         val channels = LinkedHashMap<Aes, ChannelSpec>()
@@ -80,7 +81,7 @@ public abstract class PlotScope internal constructor() {
             name, mark, layerData, channels, stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
-            ruleValue, raster,
+            ruleValue, raster, stream,
         )
     }
 

@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -17,15 +18,15 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
+import io.github.yuroyami.kiteplot.stream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -379,5 +381,28 @@ class PlotTest {
         onNodeWithText(state.hits.single().text).assertExists()
         onNodeWithText("Loading").assertExists()
         onNodeWithText("No data").assertDoesNotExist()
+    }
+
+    // A live plot draws on each frame, so the test moves the clock by hand: it never goes idle.
+    @Test
+    fun aLivePlotDrawsNewSamplesOnTheNextFrame() = runComposeUiTest {
+        val ring = io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing(10_000)
+        for (t in 0L until 3_000L) ring.append(t, 0f)
+        mainClock.autoAdvance = false
+        setContent {
+            Plot(plot { stream(ring, window = 1_000) }, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false)
+        }
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        val before = onNodeWithTag("plot").captureToImage().toPixelMap()
+        for (t in 3_000L until 3_600L) ring.append(t, if (t % 200 < 100) 5f else -5f)
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        val after = onNodeWithTag("plot").captureToImage().toPixelMap()
+        var changed = 0
+        for (x in 0 until before.width step 3) for (y in 0 until before.height step 3) if (before[x, y] != after[x, y]) changed++
+        assertTrue(changed > 50, "changed pixels: $changed")
+        mainClock.advanceTimeByFrame()
+        onNode(hasContentDescription("Live line plot", substring = true)).assertExists()
     }
 }

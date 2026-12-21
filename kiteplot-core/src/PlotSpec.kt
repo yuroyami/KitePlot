@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -175,12 +175,14 @@ public class LayerSpec internal constructor(
     internal val ruleValue: Double?,
     /** For a raster: the grid and its norm. */
     internal val raster: RasterSpec? = null,
+    /** For a stream: the ring, the channel, the window and the mode. */
+    internal val stream: StreamSpec? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
         other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
-        other.raster == raster
+        other.raster == raster && other.stream == stream
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
@@ -247,8 +249,13 @@ public class PlotSpec internal constructor(
      * True when the plot has no rows to draw: it has no layers, or every data layer is empty. Function and rule
      * layers count as content.
      */
+    /** True when a layer is a [stream], so a host draws the plot again on each frame. */
+    public val isLive: Boolean get() = layers.any { it.stream != null }
+
     public val isEmpty: Boolean
-        get() = layers.all { it.mark != MarkKind.Function && it.mark != MarkKind.HRule && it.mark != MarkKind.VRule && it.data.size == 0 }
+        get() = layers.all {
+            it.mark != MarkKind.Function && it.mark != MarkKind.HRule && it.mark != MarkKind.VRule && it.stream == null && it.data.size == 0
+        }
 
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
@@ -315,4 +322,24 @@ public enum class ColorNorm {
 internal class RasterSpec(val grid: ValueGrid, val norm: ColorNorm, val smooth: Boolean) {
     override fun equals(other: Any?): Boolean = other is RasterSpec && other.grid == grid && other.norm == norm && other.smooth == smooth
     override fun hashCode(): Int = grid.hashCode() * 31 + norm.hashCode()
+}
+
+/** How a [stream] moves when new samples arrive. */
+public enum class StreamMode {
+    /** The newest sample stays at the right edge, and older ones move left. */
+    Scroll,
+
+    /**
+     * The x axis stays still for one window. New samples draw from left to right over the old ones, with a
+     * gap in front of the newest sample, as on a heart monitor.
+     */
+    Sweep,
+}
+
+// The ring compares by identity: the same ring with new samples is the same spec.
+internal class StreamSpec(val ring: io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing, val channel: Int, val window: Long, val mode: StreamMode) {
+    override fun equals(other: Any?): Boolean =
+        other is StreamSpec && other.ring === ring && other.channel == channel && other.window == window && other.mode == mode
+
+    override fun hashCode(): Int = (ring.hashCode() * 31 + channel) * 31 + window.hashCode()
 }

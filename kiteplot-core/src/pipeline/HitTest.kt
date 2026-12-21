@@ -48,6 +48,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
             val hit = when (layer.spec.mark) {
                 MarkKind.Bar, MarkKind.Tile -> barAt(layer, px, py)
                 MarkKind.Raster -> cellAt(layer, px, py)
+                MarkKind.Stream -> null
                 MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text -> nearestRow(layer, px, py, radius)
                 MarkKind.HRule, MarkKind.VRule -> null
             }
@@ -58,7 +59,9 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
 
     /** For each shown series, the row nearest to scene x [px]: the rows of a shared tooltip. */
     fun atX(px: Float): List<PlotHit> = plot.layers.mapNotNull { layer ->
-        if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster) null
+        if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster ||
+            layer.spec.mark == MarkKind.Stream
+        ) null
         else nearestRow(layer, px, null, Float.MAX_VALUE)
     }
 

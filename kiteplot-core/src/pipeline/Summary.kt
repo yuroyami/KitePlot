@@ -16,6 +16,12 @@ internal object Summary {
 
     fun of(plot: BuiltPlot): String {
         plot.spec.description?.let { return it }
+        // A live plot changes on each frame, so its summary names the series and not the values.
+        val live = plot.layers.filter { it.spec.stream != null }
+        if (live.isNotEmpty()) {
+            val names = live.joinToString(", ") { it.spec.name }
+            return "Live line plot" + (plot.spec.title?.let { ": $it." } ?: ".") + " ${live.size} series: $names."
+        }
         val parts = ArrayList<String>()
         val series = plot.layers.filter { it.spec.mark != MarkKind.HRule && it.spec.mark != MarkKind.VRule }
         val kinds = series.map { kindName(it.spec.mark) }.distinct()
@@ -38,6 +44,7 @@ internal object Summary {
         MarkKind.Text -> "text"
         MarkKind.HRule, MarkKind.VRule -> "rule"
         MarkKind.Tile, MarkKind.Raster -> "heatmap"
+        MarkKind.Stream -> "live line"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

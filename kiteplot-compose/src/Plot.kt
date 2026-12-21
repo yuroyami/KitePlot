@@ -24,6 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -158,11 +161,26 @@ public fun Plot(
         if (progress.value < 1f) progress.animateTo(1f, tween(Motion.DURATION_MILLIS, easing = LinearEasing))
     }
 
+    // A live plot draws again on each frame. The frame time is read in the draw phase only.
+    val frame = remember { mutableLongStateOf(0L) }
+    if (spec.isLive) LaunchedEffect(Unit) { while (true) withFrameNanos { frame.longValue = it } }
+
     var summary by remember { mutableStateOf("") }
     var marks by remember { mutableStateOf(emptyList<SemanticAnchor>()) }
     Box(modifier.defaultMinSize(minWidth = 160.dp, minHeight = 120.dp)) {
         var canvas: Modifier = Modifier.fillMaxSize()
             .semantics { contentDescription = summary }
+        if (spec.isLive) {
+            // A press holds the stream still while the ring keeps filling. The release goes back to live.
+            canvas = canvas.pointerInput(host) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    host.pressPause = host.pipeline.streamNewest
+                    waitForUpOrCancellation()
+                    host.pressPause = null
+                }
+            }
+        }
         if (interactive) {
             canvas = canvas.gestures(host, state, hover, brush, wheelZoom).semantics {
                 customActions = buildList {
@@ -177,6 +195,10 @@ public fun Plot(
         Spacer(
             canvas.drawBehind {
                 if (size.minDimension <= 0f) return@drawBehind
+                if (spec.isLive) {
+                    frame.longValue
+                    host.pipeline.streamPausedAt = state.streamPausedAt ?: host.pressPause
+                }
                 val d = density.density
                 val w = size.width / d
                 val h = size.height / d
@@ -347,6 +369,7 @@ internal class Host(val pipeline: PlotPipeline) {
     val focused = mutableStateOf(false)
     val brushBox = mutableStateOf<Rect?>(null)
     var shownMarks: List<Pair<Any?, String>> = emptyList()
+    var pressPause: Long? = null
 
     fun hitsAt(x: Float, y: Float, mode: HoverMode, previous: PlotHit?): List<PlotHit> = when (mode) {
         HoverMode.Nearest -> listOfNotNull(pipeline.nearest(x, y, previous = previous))

@@ -42,6 +42,12 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
     public var visibleMarks: List<PlotHit> by mutableStateOf(emptyList())
         internal set
 
+    /**
+     * The time that stream layers show as their newest, to pause them or scrub through their history. Null
+     * follows the newest sample. A press on the plot also pauses it until the release.
+     */
+    public var streamPausedAt: Long? by mutableStateOf(null)
+
     /** True when the tooltip marks come from a touch, so the tooltip sits above the finger. */
     internal var hitsFromTouch: Boolean by mutableStateOf(false)
 

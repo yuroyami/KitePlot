@@ -25,6 +25,9 @@ Plot(spec, Modifier.fillMaxWidth().height(240.dp))
 - `loading = { PlotLoading() }` shows a loading state over the plot. It hides the empty state.
 - A scatter with more points in view than a limit draws as a density image, and its legend entry says
   "density". The limit is 50,000 on Android and iOS and 200,000 elsewhere. Hover still finds single points.
+- A plot with a `stream` layer draws again on each frame. A press holds the stream still while the ring keeps
+  filling, and the release goes back to live. `PlotState.streamPausedAt` pauses it at a time, to scrub
+  through the history the ring still holds.
 - A new spec animates from the last one, in data space. Reduced motion in the system turns this off.
 - Screen readers read a summary of the data, or the description of the spec, then one item per visible mark
   (up to 200).

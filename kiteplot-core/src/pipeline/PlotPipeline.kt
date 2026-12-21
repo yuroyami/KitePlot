@@ -40,6 +40,16 @@ public class PlotPipeline(
 
     // The last two builds, so an animation between two specs reads neither again.
     private val builds = LinkedHashMap<Pair<PlotSpec, Theme>, BuiltPlot>()
+    private val live = LiveState()
+    private val stamps = HashMap<Pair<PlotSpec, Theme>, Long>()
+
+    /**
+     * The time that stream layers show as their newest, to pause them and scrub through the history that the
+     * ring still holds. Null follows the newest sample. The ring keeps filling while paused.
+     */
+    public var streamPausedAt: Long?
+        get() = live.pausedAt
+        set(value) { live.pausedAt = value }
     private var built: BuiltPlot? = null
     private var viewedFor: Triple<BuiltPlot, PlotView, ViewRules>? = null
     private var viewed: BuiltPlot? = null
@@ -64,6 +74,10 @@ public class PlotPipeline(
 
     /** The plot panel of the last scene, in scene units: the area inside the axes. Null before the first scene. */
     public val panel: io.github.yuroyami.kiteplot.scene.SceneRect? get() = laid?.panel
+
+    /** The time of the newest sample that the stream layers of the last build show, or null with no stream. */
+    public val streamNewest: Long?
+        get() = built?.layers?.filter { it.spec.stream != null && it.n > 0 }?.maxOfOrNull { it.streamNow }
 
     /** The legend entries of the last scene, also when the spec places no legend. */
     public val legend: List<LegendItem>
@@ -160,11 +174,14 @@ public class PlotPipeline(
 
     private fun build(spec: PlotSpec, dark: Boolean): BuiltPlot {
         val key = spec to (spec.theme ?: fallbackTheme ?: Theme.default(dark))
-        builds[key]?.let { return it }
-        val b = Builder.build(spec, key.second)
+        // A stream spec stays equal while its ring fills, so the stamp of the rings decides when to build again.
+        val stamp = if (spec.layers.any { it.stream != null }) live.stamp(spec.layers) else 0L
+        if (stamps[key] == stamp) builds[key]?.let { return it }
+        val b = Builder.build(spec, key.second, live)
+        stamps[key] = stamp
         buildRuns++
         builds[key] = b
-        while (builds.size > 2) builds.remove(builds.keys.first())
+        while (builds.size > 2) stamps.remove(builds.keys.first()).also { builds.remove(builds.keys.first()) }
         return b
     }
 

@@ -570,7 +570,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun key(e: LegendEntry, x: Float, cy: Float, pointSize: Float, dim: Float): SceneItem = keyShape(e, e.color.withAlpha(e.color.alpha / 255f * dim), x, cy, pointSize)
 
     private fun keyShape(e: LegendEntry, color: PlotColor, x: Float, cy: Float, pointSize: Float): SceneItem = when (e.mark) {
-        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule ->
+        MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
         MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
@@ -589,7 +589,63 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.HRule, MarkKind.VRule -> rule(plot, layer, lay)
             MarkKind.Tile -> tiles(plot, layer, lay, anchors)
             MarkKind.Raster -> raster(plot, layer, lay)
+            MarkKind.Stream -> stream(plot, layer, lay)
         }
+    }
+
+    // The min and max of each bin of two device pixels, as one polyline that goes down and up in each bin. In
+    // sweep mode the old samples after the gap draw shifted by one window, so they sit to the right of the new
+    // ones.
+    private fun stream(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val s = layer.spec.stream ?: return emptyList()
+        if (lay.coords is Polar || layer.spec.name in plot.hidden || layer.n == 0) return emptyList()
+        val t0 = plot.x.valueAt(0.0) ?: return emptyList()
+        val t1 = plot.x.valueAt(1.0) ?: return emptyList()
+        if (t1 <= t0) return emptyList()
+        val panel = lay.panel
+        val bins = max(1, kotlin.math.ceil(panel.width * pixelScale / 2f).toInt())
+        val sweep = s.mode == io.github.yuroyami.kiteplot.StreamMode.Sweep
+        // A sweep reads one window more on the left: the old samples that show after the gap.
+        val from = if (sweep) t0 - s.window else t0
+        val count = if (sweep) bins * 2 else bins
+        val lo = FloatArray(count)
+        val hi = FloatArray(count)
+        val fromT = floor(from).toLong()
+        val toT = kotlin.math.ceil(t1).toLong() + 1
+        s.ring.minMax(s.channel, fromT, toT, count, lo, hi)
+        val now = layer.streamNow.toDouble()
+        val gap = s.window / 20.0
+        val step = (toT - fromT).toDouble() / count
+        val pts = ArrayList<Float>(count * 4)
+        val starts = ArrayList<Int>()
+        val buf = FloatArray(2)
+        var open = false
+        var oldPart = true
+        for (b in 0 until count) {
+            var t = fromT + (b + 0.5) * step
+            if (sweep) {
+                val isOld = t < t0
+                if (isOld) {
+                    t += s.window
+                    if (t <= now + gap) { open = false; continue }
+                } else if (oldPart) {
+                    oldPart = false
+                    open = false
+                }
+            }
+            if (lo[b].isNaN()) { open = false; continue }
+            val u = plot.x.positionOf(t)
+            if (u < -0.01 || u > 1.01) { open = false; continue }
+            if (!open) { starts += pts.size / 2; open = true }
+            lay.coords.forward(u, plot.y.positionOf(lo[b].toDouble()), panel, buf, 0)
+            pts += buf[0]; pts += buf[1]
+            if (hi[b] != lo[b]) {
+                lay.coords.forward(u, plot.y.positionOf(hi[b].toDouble()), panel, buf, 0)
+                pts += buf[0]; pts += buf[1]
+            }
+        }
+        if (starts.isEmpty()) return emptyList()
+        return listOf(PolylineBatch(pts.toFloatArray(), starts.toIntArray(), stroke(layer.seriesColor, layer.spec.lineWidth ?: plot.theme.lineWidth)))
     }
 
     // The two edges of a tile on one axis, as positions. Category tiles fill their whole step, so cells touch.

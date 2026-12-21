@@ -75,6 +75,9 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** The lower edge in y units for bars, areas and stacks. Null means zero. */
     var yMin: DoubleArray? = null
 
+    /** For a stream: the time of the newest sample shown. */
+    var streamNow: Long = 0L
+
     /** The upper edge in y units for tiles. */
     var yMax: DoubleArray? = null
 
@@ -218,9 +221,10 @@ internal class BuiltPlot(
 /** Resolves data, runs stats and positions, and trains the scales. */
 @OptIn(ExperimentalTime::class)
 internal object Builder {
-    fun build(spec: PlotSpec, theme: Theme): BuiltPlot {
+    fun build(spec: PlotSpec, theme: Theme, live: LiveState? = null): BuiltPlot {
         val diag = DiagnosticsCollector()
         val layers = spec.layers.mapIndexed { i, layer -> resolve(layer, i, diag) }
+        (live ?: LiveState()).apply(layers)
         checkKinds(layers, Aes.X) { it.x }
         checkKinds(layers, Aes.Y) { it.y }
         layers.forEach { stat(it) }

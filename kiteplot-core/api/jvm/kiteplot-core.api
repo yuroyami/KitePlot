@@ -154,6 +154,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Line Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Point Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Raster Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Tile Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field VRule Lio/github/yuroyami/kiteplot/MarkKind;
@@ -180,6 +181,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun raster (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun raster$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun stream (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun stream$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun tileLayer (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;)V
 	public static final fun vline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun vline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
@@ -194,8 +197,8 @@ public final class io/github/yuroyami/kiteplot/PlotDslKt {
 }
 
 public abstract class io/github/yuroyami/kiteplot/PlotScope {
-	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;)V
-	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;ILjava/lang/Object;)V
+	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;)V
+	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;ILjava/lang/Object;)V
 	public final fun getCaption ()Ljava/lang/String;
 	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getDescription ()Ljava/lang/String;
@@ -225,6 +228,7 @@ public final class io/github/yuroyami/kiteplot/PlotSpec {
 	public final fun getY ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public fun hashCode ()I
 	public final fun isEmpty ()Z
+	public final fun isLive ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -285,6 +289,14 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Sample : io/github/yuroy
 	public final fun getPoints ()I
 	public final fun getTo ()Ljava/lang/Double;
 	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/StreamMode : java/lang/Enum {
+	public static final field Scroll Lio/github/yuroyami/kiteplot/StreamMode;
+	public static final field Sweep Lio/github/yuroyami/kiteplot/StreamMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/StreamMode;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/StreamMode;
 }
 
 public final class io/github/yuroyami/kiteplot/TableRow {
@@ -1044,11 +1056,14 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun getMissingCodePoints ()Ljava/util/Set;
 	public final fun getPanel ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public final fun getSceneRuns ()I
+	public final fun getStreamNewest ()Ljava/lang/Long;
+	public final fun getStreamPausedAt ()Ljava/lang/Long;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun setFallbackTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
+	public final fun setStreamPausedAt (Ljava/lang/Long;)V
 	public final fun summary ()Ljava/lang/String;
 	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun tween$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
