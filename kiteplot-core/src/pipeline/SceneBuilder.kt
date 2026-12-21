@@ -573,7 +573,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
-        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -591,7 +591,64 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Raster -> raster(plot, layer, lay)
             MarkKind.Stream -> stream(plot, layer, lay)
             MarkKind.Box -> boxes(plot, layer, lay, anchors)
+            MarkKind.Violin -> violins(plot, layer, lay, anchors)
         }
+    }
+
+    // Each violin is as wide as 80% of its band at its highest density. A bar spans the quartiles and a dot marks the median.
+    private fun violins(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val violins = layer.violins ?: return emptyList()
+        val boxes = layer.boxes ?: return emptyList()
+        val xs = layer.x ?: return emptyList()
+        val xScale = plot.x as? PositionScale.Category ?: return emptyList()
+        if (lay.coords is Polar) return emptyList()
+        val color = layer.seriesColor
+        val out = ArrayList<SceneItem>()
+        val bars = ArrayList<Float>()
+        val barStarts = ArrayList<Int>()
+        val dots = ArrayList<Float>()
+        val buf = FloatArray(4)
+        for (i in 0 until layer.n) {
+            if (plot.isHidden(layer, i)) continue
+            val (vy, dens) = violins[i]
+            val idx = xScale.indexOf(xs.categories?.get(i))
+            if (idx < 0 || vy.isEmpty()) continue
+            var uc = xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.5)
+            if (xScale.reversed) uc = 1 - uc
+            if (uc < 0.0 || uc > 1.0) continue
+            val half = (xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.9) - xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.5)).let { abs(it) }
+            val peak = dens.max()
+            if (peak <= 0.0) continue
+            val b = ScenePath.Builder()
+            for (k in vy.indices) {
+                lay.coords.forward(uc + half * dens[k] / peak, plot.y.positionOf(vy[k]), lay.panel, buf, 0)
+                if (k == 0) b.moveTo(buf[0], buf[1]) else b.lineTo(buf[0], buf[1])
+            }
+            for (k in vy.indices.reversed()) {
+                lay.coords.forward(uc - half * dens[k] / peak, plot.y.positionOf(vy[k]), lay.panel, buf, 0)
+                b.lineTo(buf[0], buf[1])
+            }
+            b.close()
+            val path = b.build()
+            out += PathItem(path, fill = color.withAlpha(0.35f * color.alpha / 255f), stroke = stroke(color, layer.spec.lineWidth ?: 1.2f))
+            val box = boxes[i]
+            barStarts += bars.size / 2
+            lay.coords.forward(uc, plot.y.positionOf(box.q1), lay.panel, buf, 0)
+            lay.coords.forward(uc, plot.y.positionOf(box.q3), lay.panel, buf, 2)
+            bars += buf[0]; bars += buf[1]; bars += buf[2]; bars += buf[3]
+            lay.coords.forward(uc, plot.y.positionOf(box.median), lay.panel, buf, 0)
+            dots += buf[0]; dots += buf[1]
+            if (anchors.size < MAX_ANCHORS) {
+                lay.coords.forward(uc - half, plot.y.positionOf(vy.last()), lay.panel, buf, 0)
+                lay.coords.forward(uc + half, plot.y.positionOf(vy.first()), lay.panel, buf, 2)
+                anchors += SemanticAnchor(SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3])), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            }
+        }
+        if (bars.isNotEmpty()) {
+            out += PolylineBatch(bars.toFloatArray(), barStarts.toIntArray(), stroke(color, 4f))
+            out += PointBatch(MarkerShape.Circle, dots.toFloatArray(), floatArrayOf(plot.theme.pointSize * 0.6f), intArrayOf(PlotColor.White.argb))
+        }
+        return out
     }
 
     // A filled box from q1 to q3 with an outline, a median line, whiskers with caps, and points for outliers.

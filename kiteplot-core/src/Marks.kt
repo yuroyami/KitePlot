@@ -85,6 +85,26 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.smo
     addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, smoothStat(level))
 }
 
+/**
+ * The empirical cumulative distribution of x: a step line that rises from 0 to 1, with a step of 1/n at each
+ * value. With colorBy or group, each group gets its own line.
+ */
+public inline fun <T, reified X : Number> CartesianScope.ecdf(
+    data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), null, { curve(Curve.StepAfter); style() }, ecdfStat())
+}
+
+/**
+ * A violin for each category of x: the density of y, mirrored on both sides and cut to the range of the
+ * data. A bar marks the quartiles and a white dot marks the median. A null [bandwidth] uses the rule of Scott.
+ */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.violin(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bandwidth: Double? = null, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, densityStat(bandwidth))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -250,6 +270,9 @@ internal fun smoothStat(level: Double?): StatSpec {
     require(level == null || (level > 0.0 && level < 1.0)) { "level must be between 0 and 1, got $level" }
     return StatSpec.Smooth(level, 100)
 }
+
+@PublishedApi
+internal fun ecdfStat(): StatSpec = StatSpec.Ecdf
 
 @PublishedApi
 internal fun boxStat(whisker: Double): StatSpec {

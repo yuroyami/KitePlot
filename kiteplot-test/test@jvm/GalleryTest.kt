@@ -11,6 +11,7 @@ import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.density
+import io.github.yuroyami.kiteplot.ecdf
 import io.github.yuroyami.kiteplot.function
 import io.github.yuroyami.kiteplot.histogram
 import io.github.yuroyami.kiteplot.hline
@@ -23,6 +24,7 @@ import io.github.yuroyami.kiteplot.polarPlot
 import io.github.yuroyami.kiteplot.raster
 import io.github.yuroyami.kiteplot.smooth
 import io.github.yuroyami.kiteplot.tile
+import io.github.yuroyami.kiteplot.violin
 import java.io.File
 import kotlin.math.cos
 import kotlin.math.sin
@@ -89,6 +91,8 @@ class GalleryTest {
             point(dose, x = { it.second }, y = { it.third }) { colorBy { it.first } }
             smooth(dose, x = { it.second }, y = { it.third }) { colorBy { it.first } }
         })
+        save("violin", plot { violin(trial, x = { it.first }, y = { it.second }) })
+        save("ecdf", plot { ecdf(trial, x = { it.second }) { colorBy { it.first } } })
         save("density", plot { density(trial, x = { it.second }) { colorBy { it.first } } })
         save("tile", plot { tile(visits, x = { it.first }, y = { it.second }, value = { it.third }) })
         save("raster", plot {

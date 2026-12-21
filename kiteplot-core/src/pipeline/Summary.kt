@@ -46,6 +46,7 @@ internal object Summary {
         MarkKind.Tile, MarkKind.Raster -> "heatmap"
         MarkKind.Stream -> "live line"
         MarkKind.Box -> "box"
+        MarkKind.Violin -> "violin"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

@@ -2,12 +2,15 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.pipeline.Builder
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.PointBatch
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
 import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.stat.Distribution
 import io.github.yuroyami.kiteplot.stat.Kde
+import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -77,5 +80,30 @@ class DistributionTest {
         val (xs, ys) = Kde(data).sample(-10.0, 30.0, 4001)
         val area = (1 until xs.size).sumOf { (xs[it] - xs[it - 1]) * (ys[it] + ys[it - 1]) / 2 }
         assertTrue(abs(area - 1.0) < 1e-6, "area $area")
+    }
+
+    @Test
+    fun anEcdfStepsFromZeroToOne() {
+        val built = Builder.build(plot { ecdf(listOf(3.0, 1.0, 2.0, 2.0), x = { it }) }, Theme.KiteLight)
+        val layer = built.layers.single()
+        assertEquals(listOf(1.0, 1.0, 2.0, 2.0, 3.0), layer.x!!.numbers!!.toList())
+        assertEquals(listOf(0.0, 0.25, 0.5, 0.75, 1.0), layer.y!!.numbers!!.toList())
+        assertEquals(Curve.StepAfter, layer.spec.curve)
+    }
+
+    @Test
+    fun aViolinIsCutToTheDataAndHoverReadsTheBoxNumbers() {
+        val rows = data.map { "A" to it } + data.map { "B" to it * 2 }
+        val pipeline = PlotPipeline()
+        val built = Builder.build(plot { violin(rows, x = { it.first }, y = { it.second }) }, Theme.KiteLight)
+        val (ys, dens) = built.layers.single().violins!![0]
+        assertEquals(0.4, ys.first()); assertEquals(15.2, ys.last())
+        assertTrue(dens.all { it > 0.0 })
+        val scene = pipeline.scene(plot { violin(rows, x = { it.first }, y = { it.second }) }, 400f, 300f)
+        val marks = scene.layers.first { it.id == "marks" }.items
+        assertEquals(2, marks.filterIsInstance<PathItem>().size)
+        val dot = marks.filterIsInstance<PointBatch>().single().points
+        val hit = assertNotNull(pipeline.nearest(dot[0], dot[1]))
+        assertTrue("median 4" in hit.text, hit.text)
     }
 }

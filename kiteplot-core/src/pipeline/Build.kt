@@ -75,6 +75,12 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** The lower edge in y units for bars, areas and stacks. Null means zero. */
     var yMin: DoubleArray? = null
 
+    /** For a violin while it is built: the y values of each category. */
+    var violinSource: Map<String, DoubleArray>? = null
+
+    /** For a violin: the y values and the densities of each violin, one per row. */
+    var violins: Array<Pair<DoubleArray, DoubleArray>>? = null
+
     /** For a box plot: the numbers of each box, one per row. */
     var boxes: Array<io.github.yuroyami.kiteplot.stat.BoxStats>? = null
 
@@ -408,7 +414,8 @@ internal object Builder {
                 layer.groupCount = 1
                 layer.colorKeys = null
             }
-            is StatSpec.Density -> density(layer, stat)
+            is StatSpec.Density -> if (layer.spec.mark == MarkKind.Violin) violin(layer, stat) else density(layer, stat)
+            StatSpec.Ecdf -> ecdf(layer)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -498,6 +505,42 @@ internal object Builder {
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
     }
 
+    // Each group starts at (smallest value, 0) and steps up by 1/n at each value.
+    private fun ecdf(layer: BuiltLayer) {
+        val values = layer.x?.numbers ?: return
+        val cats = layer.colorKeys?.categories
+        val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
+        val ids = ArrayList<Int>(); val keys = ArrayList<String?>()
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g && values[it].isFinite() }
+            if (rows.isEmpty()) continue
+            val sorted = DoubleArray(rows.size) { values[rows[it]] }.also { it.sort() }
+            xs += sorted[0]; ys += 0.0; ids += g; keys += cats?.get(rows[0])
+            for ((k, v) in sorted.withIndex()) { xs += v; ys += (k + 1).toDouble() / sorted.size; ids += g; keys += cats?.get(rows[0]) }
+        }
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        layer.groups = ids.toIntArray()
+        if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // A box per category, plus a density cut to the range of the values of that category.
+    private fun violin(layer: BuiltLayer, stat: StatSpec.Density) {
+        if (layer.y?.numbers == null) return
+        box(layer, StatSpec.Box(1.5))
+        val x = layer.x ?: return
+        val raw = layer.violinSource ?: return
+        layer.violins = Array(layer.n) { k ->
+            val values = raw[x.categories!![k]]!!
+            val finite = values.filter { it.isFinite() }
+            if (finite.size < 2 || finite.min() == finite.max()) return@Array DoubleArray(0) to DoubleArray(0)
+            val kde = io.github.yuroyami.kiteplot.stat.Kde(finite.toDoubleArray(), stat.bandwidth)
+            kde.sample(kde.min, kde.max, 64)
+        }
+        layer.violinSource = null
+    }
+
     // One box per x category, in the order of the categories.
     private fun box(layer: BuiltLayer, stat: StatSpec.Box) {
         val x = layer.x ?: return
@@ -509,6 +552,7 @@ internal object Builder {
         }
         val keys = x.order?.filter { it in byKey } ?: byKey.keys.toList()
         val boxes = Array(keys.size) { io.github.yuroyami.kiteplot.stat.Distribution.box(byKey[keys[it]]!!.toDoubleArray(), stat.whisker) }
+        if (layer.spec.mark == MarkKind.Violin) layer.violinSource = byKey.mapValues { it.value.toDoubleArray() }
         val k = keys.size
         layer.n = k
         layer.boxes = boxes

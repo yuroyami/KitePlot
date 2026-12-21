@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -149,6 +149,9 @@ internal sealed class StatSpec {
         override fun equals(other: Any?): Boolean = other is Smooth && other.level == level && other.points == points
         override fun hashCode(): Int = (level?.hashCode() ?: 0) * 31 + points
     }
+
+    /** The share of rows at or below each x value, per group. */
+    object Ecdf : StatSpec()
 
     /** The Tukey box of y for each x category. */
     class Box(val whisker: Double) : StatSpec() {
