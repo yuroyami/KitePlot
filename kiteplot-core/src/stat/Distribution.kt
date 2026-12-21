@@ -59,6 +59,12 @@ public class BoxStats(
     /** The number of finite values. */
     public val count: Int,
 ) {
+    /** The lower end of the notch: median - 1.58 IQR / sqrt(count), as in R. Two notches that do not overlap suggest different medians. */
+    public val notchLow: Double get() = median - 1.58 * (q3 - q1) / kotlin.math.sqrt(count.toDouble())
+
+    /** The upper end of the notch: median + 1.58 IQR / sqrt(count). */
+    public val notchHigh: Double get() = median + 1.58 * (q3 - q1) / kotlin.math.sqrt(count.toDouble())
+
     override fun toString(): String = "BoxStats(q1=$q1, median=$median, q3=$q3, low=$low, high=$high, ${outliers.size} outliers)"
 }
 

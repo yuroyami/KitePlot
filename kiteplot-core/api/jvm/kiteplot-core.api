@@ -187,7 +187,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static final fun bar (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun bar$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun bin2dStat (II)Lio/github/yuroyami/kiteplot/StatSpec;
-	public static final fun boxStat (D)Lio/github/yuroyami/kiteplot/StatSpec;
+	public static final fun boxStat (DZ)Lio/github/yuroyami/kiteplot/StatSpec;
+	public static synthetic fun boxStat$default (DZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun contour (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DIZZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun contour$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DIZZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun countStat ()Lio/github/yuroyami/kiteplot/StatSpec;
@@ -329,8 +330,10 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Bin2D : io/github/yuroya
 }
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Box : io/github/yuroyami/kiteplot/StatSpec {
-	public fun <init> (D)V
+	public fun <init> (DZ)V
+	public synthetic fun <init> (DZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNotch ()Z
 	public final fun getWhisker ()D
 	public fun hashCode ()I
 }
@@ -1799,6 +1802,8 @@ public final class io/github/yuroyami/kiteplot/stat/BoxStats {
 	public final fun getHigh ()D
 	public final fun getLow ()D
 	public final fun getMedian ()D
+	public final fun getNotchHigh ()D
+	public final fun getNotchLow ()D
 	public final fun getOutliers ()[D
 	public final fun getQ1 ()D
 	public final fun getQ3 ()D

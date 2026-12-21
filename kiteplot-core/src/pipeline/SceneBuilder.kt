@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.PieLabels
+import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.scene.FontWeight
 import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.MarkKind
@@ -876,6 +877,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val medians = ArrayList<Float>()
         val medianStarts = ArrayList<Int>()
         val dots = ArrayList<Float>()
+        val notched = (layer.spec.stat as? StatSpec.Box)?.notch == true
+        val notchFill = if (notched) ScenePath.Builder() else null
         val buf = FloatArray(4)
         fun at(u: Double, value: Double, offset: Int) = lay.coords.forward(u, plot.y.positionOf(value), lay.panel, buf, offset)
         fun segment(out: MutableList<Float>, outStarts: MutableList<Int>, u0: Double, v0: Double, u1: Double, v1: Double) {
@@ -898,22 +901,44 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val uq1 = uc + (u1 - uc) / 2
             at(u0, b.q1, 0); at(u1, b.q3, 2)
             val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val t = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
-            rects += l; rects += t; rects += r; rects += bt
-            // The outline, the whiskers and their caps.
-            starts += lines.size / 2
-            lines += l; lines += t; lines += r; lines += t; lines += r; lines += bt; lines += l; lines += bt; lines += l; lines += t
+            var medianInset = 0f
+            if (notchFill != null) {
+                // The notch outline: in from each side by a quarter of the box width at the median.
+                at(uc, b.notchHigh.coerceAtMost(b.q3), 0); at(uc, b.notchLow.coerceAtLeast(b.q1), 2)
+                val nt = min(buf[1], buf[3]); val nb = max(buf[1], buf[3])
+                at(uc, b.median, 0)
+                val my = buf[1]
+                medianInset = (r - l) / 4
+                val outline = floatArrayOf(l, t, r, t, r, nt, r - medianInset, my, r, nb, r, bt, l, bt, l, nb, l + medianInset, my, l, nt, l, t)
+                starts += lines.size / 2
+                for (v in outline) lines += v
+                notchFill.moveTo(outline[0], outline[1])
+                for (k in 1 until outline.size / 2) notchFill.lineTo(outline[2 * k], outline[2 * k + 1])
+                notchFill.close()
+            } else {
+                rects += l; rects += t; rects += r; rects += bt
+                // The outline, the whiskers and their caps.
+                starts += lines.size / 2
+                lines += l; lines += t; lines += r; lines += t; lines += r; lines += bt; lines += l; lines += bt; lines += l; lines += t
+            }
             segment(lines, starts, uc, b.q3, uc, b.high)
             segment(lines, starts, uc, b.q1, uc, b.low)
             segment(lines, starts, uq0, b.high, uq1, b.high)
             segment(lines, starts, uq0, b.low, uq1, b.low)
             segment(medians, medianStarts, u0, b.median, u1, b.median)
+            if (medianInset > 0f) {
+                val k = medians.size - 4
+                medians[k] += medianInset * (if (medians[k] < medians[k + 2]) 1 else -1)
+                medians[k + 2] -= medianInset * (if (medians[k] < medians[k + 2]) 1 else -1)
+            }
             for (o in b.outliers) { at(uc, o, 0); dots += buf[0]; dots += buf[1] }
             if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, t, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
         }
-        if (rects.isEmpty()) return emptyList()
+        if (rects.isEmpty() && starts.isEmpty()) return emptyList()
         val width = layer.spec.lineWidth ?: 1.2f
         val out = ArrayList<SceneItem>()
-        out += RectBatch(rects.toFloatArray(), intArrayOf(color.withAlpha(0.3f * color.alpha / 255f).argb))
+        val fill = color.withAlpha(0.3f * color.alpha / 255f)
+        if (notchFill != null) out += PathItem(notchFill.build(), fill = fill) else out += RectBatch(rects.toFloatArray(), intArrayOf(fill.argb))
         out += PolylineBatch(lines.toFloatArray(), starts.toIntArray(), stroke(color, width))
         out += PolylineBatch(medians.toFloatArray(), medianStarts.toIntArray(), stroke(color, width * 2f))
         if (dots.isNotEmpty()) out += PointBatch(MarkerShape.Circle, dots.toFloatArray(), floatArrayOf(plot.theme.pointSize * 0.7f), intArrayOf(color.argb))

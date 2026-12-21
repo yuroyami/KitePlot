@@ -210,9 +210,9 @@ internal sealed class StatSpec {
     object Ecdf : StatSpec()
 
     /** The Tukey box of y for each x category. */
-    class Box(val whisker: Double) : StatSpec() {
-        override fun equals(other: Any?): Boolean = other is Box && other.whisker == whisker
-        override fun hashCode(): Int = whisker.hashCode()
+    class Box(val whisker: Double, val notch: Boolean = false) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Box && other.whisker == whisker && other.notch == notch
+        override fun hashCode(): Int = whisker.hashCode() * 31 + notch.hashCode()
     }
 
     /** Samples y = f(x) over the x range. */

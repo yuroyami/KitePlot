@@ -66,12 +66,14 @@ public inline fun <T, reified X : Number> CartesianScope.density(
 /**
  * A Tukey box plot of y for each category of x: the box spans the quartiles, a line marks the median, and the
  * whiskers reach the last values within [whisker] times the box height. Values past the whiskers show as
- * points.
+ * points. With [notch], the box narrows around the median over median ± 1.58 IQR / sqrt(n), as in R, cut at
+ * the box ends.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, whisker: Double = 1.5, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, whisker: Double = 1.5, notch: Boolean = false,
+    noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, boxStat(whisker))
+    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, boxStat(whisker, notch))
 }
 
 /**
@@ -458,7 +460,7 @@ internal fun rollingStat(window: Int): StatSpec {
 internal fun ecdfStat(): StatSpec = StatSpec.Ecdf
 
 @PublishedApi
-internal fun boxStat(whisker: Double): StatSpec {
+internal fun boxStat(whisker: Double, notch: Boolean = false): StatSpec {
     require(whisker >= 0.0) { "whisker must be zero or more, got $whisker" }
-    return StatSpec.Box(whisker)
+    return StatSpec.Box(whisker, notch)
 }

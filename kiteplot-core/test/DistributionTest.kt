@@ -155,4 +155,20 @@ class DistributionTest {
         assertEquals(35.0, byX[5], "a missing value is left out of its window")
         assertEquals(50.0, byX[6])
     }
+
+    @Test
+    fun aNotchSpansTheMedianPlusOrMinus158IqrOverRootNAndDrawsAsOnePath() {
+        val values = DoubleArray(25) { it.toDouble() }
+        val b = Distribution.box(values)
+        // Quartiles of 0..24 are 6, 12 and 18, so the notch is 12 -/+ 1.58 * 12 / 5.
+        assertEquals(12.0 - 1.58 * 12 / 5, b.notchLow, 1e-12)
+        assertEquals(12.0 + 1.58 * 12 / 5, b.notchHigh, 1e-12)
+        val rows = values.map { "a" to it }
+        val scene = PlotPipeline().scene(plot { boxplot(rows, x = { it.first }, y = { it.second }, notch = true) }, 300f, 300f)
+        val marks = scene.layers.first { it.id == "marks" }.items
+        assertTrue(marks.none { it is RectBatch }, "a notched box is a path, not a rectangle")
+        assertEquals(1, marks.filterIsInstance<PathItem>().size)
+        val outline = marks.filterIsInstance<PolylineBatch>().first()
+        assertEquals(11, (if (outline.starts.size > 1) outline.starts[1] else outline.points.size / 2) - outline.starts[0], "the notched outline has 11 points")
+    }
 }
