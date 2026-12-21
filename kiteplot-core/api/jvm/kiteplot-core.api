@@ -708,6 +708,28 @@ public final class io/github/yuroyami/kiteplot/data/Validity {
 	public final fun set (IZ)V
 }
 
+public final class io/github/yuroyami/kiteplot/data/stream/TimeSeriesRing {
+	public static final field BLOCK I
+	public static final field Companion Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing$Companion;
+	public fun <init> (II)V
+	public synthetic fun <init> (IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun append (JF)V
+	public final fun append (J[FI)V
+	public static synthetic fun append$default (Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;J[FIILjava/lang/Object;)V
+	public final fun getCapacity ()I
+	public final fun getChannels ()I
+	public final fun getCount ()J
+	public final fun getOldest ()J
+	public final fun minMax (IJJI[F[F)J
+	public final fun seqAt (J)J
+	public final fun timeAt (J)J
+	public final fun valueAt (JI)F
+	public static synthetic fun valueAt$default (Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JIILjava/lang/Object;)F
+}
+
+public final class io/github/yuroyami/kiteplot/data/stream/TimeSeriesRing$Companion {
+}
+
 public final class io/github/yuroyami/kiteplot/format/CalendarNames {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/CalendarNames$Companion;
 	public fun <init> (Ljava/util/List;)V
