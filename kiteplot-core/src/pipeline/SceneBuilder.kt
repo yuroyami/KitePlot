@@ -942,6 +942,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     /** The rows of each group, in x order. */
     private fun groupsInOrder(plot: BuiltPlot, layer: BuiltLayer): List<IntArray> {
         val byGroup = (0 until layer.n).groupBy { layer.groups.getOrElse(it) { 0 } }
+        if (layer.path) return byGroup.values.map { it.toIntArray() }
         return byGroup.values.map { rows ->
             rows.sortedBy { i -> u(plot, layer, i).let { if (it.isNaN()) Double.MAX_VALUE else it } }.toIntArray()
         }

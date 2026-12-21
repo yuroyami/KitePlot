@@ -150,6 +150,15 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = (level?.hashCode() ?: 0) * 31 + points
     }
 
+    /** Contour lines of [grid] at [levels], or at [count] even levels when [levels] is null. */
+    class Contour(
+        val grid: ValueGrid, val x0: Double, val x1: Double, val y0: Double, val y1: Double, val levels: DoubleArray?, val count: Int,
+    ) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Contour && other.grid == grid && other.x0 == x0 && other.x1 == x1 &&
+            other.y0 == y0 && other.y1 == y1 && other.levels.contentEquals(levels) && other.count == count
+        override fun hashCode(): Int = grid.hashCode() * 31 + count
+    }
+
     /** The share of rows at or below each x value, per group. */
     object Ecdf : StatSpec()
 

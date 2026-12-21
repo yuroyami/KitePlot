@@ -10,6 +10,7 @@ import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.contour
 import io.github.yuroyami.kiteplot.density
 import io.github.yuroyami.kiteplot.ecdf
 import io.github.yuroyami.kiteplot.function
@@ -27,6 +28,7 @@ import io.github.yuroyami.kiteplot.tile
 import io.github.yuroyami.kiteplot.violin
 import java.io.File
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.test.Test
@@ -101,5 +103,10 @@ class GalleryTest {
                 x = 0.0..12.0, y = 0.0..8.0,
             )
         })
+        val peaks = ValueGrid.of(90, 60) { c, r ->
+            val x = c / 15.0 - 3; val y = r / 10.0 - 3
+            exp(-(x - 1) * (x - 1) - y * y) - 0.7 * exp(-(x + 1) * (x + 1) - (y - 1) * (y - 1))
+        }
+        save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
     }
 }

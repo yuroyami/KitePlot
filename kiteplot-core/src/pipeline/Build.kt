@@ -94,6 +94,13 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var rasterPixels: IntArray? = null
 
     /** Bin edges in x units, for histogram bars. */
+    /** True when the rows of each group are a path in their own order, not a series sorted by x. */
+    var path: Boolean = false
+
+    /** Extra values that the x and y domains must cover, such as the edges of a contour grid. */
+    var extentX: DoubleArray? = null
+    var extentY: DoubleArray? = null
+
     var xStart: DoubleArray? = null
     var xEnd: DoubleArray? = null
 
@@ -416,6 +423,7 @@ internal object Builder {
             }
             is StatSpec.Density -> if (layer.spec.mark == MarkKind.Violin) violin(layer, stat) else density(layer, stat)
             StatSpec.Ecdf -> ecdf(layer)
+            is StatSpec.Contour -> contour(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -503,6 +511,42 @@ internal object Builder {
         if (stat.level != null) { layer.yMin = lo.toDoubleArray(); layer.yMax = hi.toDoubleArray() }
         layer.groups = ids.toIntArray()
         if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One group per level. NaN rows break a level into its separate lines. The level drives the color.
+    private fun contour(layer: BuiltLayer, stat: StatSpec.Contour) {
+        val g = stat.grid
+        var lo = Double.POSITIVE_INFINITY
+        var hi = Double.NEGATIVE_INFINITY
+        for (v in g.values) if (v.isFinite()) { if (v < lo) lo = v.toDouble(); if (v > hi) hi = v.toDouble() }
+        val levels = stat.levels ?: if (lo < hi) {
+            io.github.yuroyami.kiteplot.scale.Ticks.linear(lo, hi, stat.count).map { it.toDouble() }.filter { it > lo && it < hi }.toDoubleArray()
+        } else DoubleArray(0)
+        // A value at column c sits at the center of its cell, as in a raster over the same range.
+        val sx = (stat.x1 - stat.x0) / g.columns
+        val sy = (stat.y1 - stat.y0) / g.rows
+        val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
+        val keys = ArrayList<Double>(); val ids = ArrayList<Int>()
+        for ((k, level) in levels.withIndex()) {
+            for (line in io.github.yuroyami.kiteplot.stat.Contours.lines(g, level)) {
+                for (p in line.indices step 2) {
+                    xs += stat.x0 + (line[p] + 0.5) * sx; ys += stat.y0 + (line[p + 1] + 0.5) * sy
+                    keys += level; ids += k
+                }
+                xs += Double.NaN; ys += Double.NaN; keys += level; ids += k
+            }
+        }
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        // The grid edges stay in the domain, so a contour lines up with a raster of the same grid.
+        layer.path = true
+        layer.extentX = doubleArrayOf(stat.x0, stat.x1)
+        layer.extentY = doubleArrayOf(stat.y0, stat.y1)
+        layer.yMin = null
+        layer.groups = ids.toIntArray()
+        layer.groupCount = levels.size
+        layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = keys.toDoubleArray())
     }
 
     // Each group starts at (smallest value, 0) and steps up by 1/n at each value.
@@ -657,9 +701,11 @@ internal object Builder {
                     if (isX) {
                         layer.xStart?.forEach { builder.add(it) }
                         layer.xEnd?.forEach { builder.add(it) }
+                        layer.extentX?.forEach { builder.add(it) }
                     } else {
                         layer.yMin?.forEach { builder.add(it) }
                         layer.yMax?.forEach { builder.add(it) }
+                        layer.extentY?.forEach { builder.add(it) }
                     }
                     val after = builder.build().rejectedCount
                     if (after > before) diag.add(layer.spec.name, if (isX) "x" else "y", DropReason.OutOfScale, after - before)
@@ -738,7 +784,10 @@ internal object Builder {
                         is ColorChannel.Continuous -> layer.colorKeys?.numbers?.getOrNull(i)?.let { channel.scale.colorOf(it) } ?: default
                         null -> default
                     }
-                    null -> default
+                    // A stat can set numeric keys with no color channel, as a contour does for its levels.
+                    null -> (channel as? ColorChannel.Continuous)?.let { cc ->
+                        layer.colorKeys?.takeIf { it.kind == ScaleKind.Continuous }?.numbers?.getOrNull(i)?.let { cc.scale.colorOf(it) }
+                    } ?: default
                 }
                 if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f).argb else c.argb
             }

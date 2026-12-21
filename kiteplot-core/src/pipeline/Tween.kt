@@ -45,7 +45,9 @@ internal object Tween {
     }
 
     private fun canMorph(a: BuiltLayer, b: BuiltLayer): Boolean {
-        if (a.x?.kind != b.x?.kind || a.y?.kind != b.y?.kind || a.xStart != null || b.xStart != null) return false
+        if (a.x?.kind != b.x?.kind || a.y?.kind != b.y?.kind || a.xStart != null || b.xStart != null ||
+            a.extentX != null || b.extentX != null
+        ) return false
         if (b.spec.mark != MarkKind.Line && b.spec.mark != MarkKind.Area) return true
         return keys(a).toSet() == keys(b).toSet()
     }
@@ -167,6 +169,9 @@ internal object Tween {
         out.xStart = layer.xStart
         out.xEnd = layer.xEnd
         out.yMax = layer.yMax
+        out.path = layer.path
+        out.extentX = layer.extentX
+        out.extentY = layer.extentY
         out.rasterPixels = layer.rasterPixels
         out.colorKeys = layer.colorKeys
         out.colors = IntArray(layer.colors.size) { fade(PlotColor(layer.colors[it]), alpha).argb }
