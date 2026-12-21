@@ -501,12 +501,19 @@ internal object Builder {
             val rows = (0 until layer.n).filter { layer.groups[it] == g && xv[it].isFinite() && yv[it].isFinite() }
             val gx = DoubleArray(rows.size) { xv[rows[it]] }
             if (rows.size < 3 || gx.min() == gx.max()) continue
-            val fit = io.github.yuroyami.kiteplot.stat.LinearFit(gx, DoubleArray(rows.size) { yv[rows[it]] })
+            val gy = DoubleArray(rows.size) { yv[rows[it]] }
+            val fit = if (stat.method == io.github.yuroyami.kiteplot.SmoothMethod.Linear) io.github.yuroyami.kiteplot.stat.LinearFit(gx, gy) else null
+            // A window too small for a quadratic falls back to a local line.
+            val loess = if (fit == null) {
+                val q = kotlin.math.floor(rows.size * stat.span).toInt()
+                if (q < 2) continue
+                io.github.yuroyami.kiteplot.stat.Loess(gx, gy, stat.span, if (q >= 3) 2 else 1)
+            } else null
             val from = gx.min(); val to = gx.max()
             for (k in 0 until stat.points) {
                 val x = from + (to - from) * k / (stat.points - 1)
-                xs += x; ys += fit.at(x)
-                val band = stat.level?.let { fit.band(x, it) }
+                xs += x; ys += fit?.at(x) ?: loess!!.at(x)
+                val band = stat.level?.let { fit?.band(x, it) }
                 lo += band?.first ?: Double.NaN; hi += band?.second ?: Double.NaN
                 ids += g; keys += cats?.get(rows[0])
             }

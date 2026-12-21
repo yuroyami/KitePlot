@@ -144,10 +144,11 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = (bandwidth?.hashCode() ?: 0) * 31 + points
     }
 
-    /** A least squares line of y on x per group, with a confidence band at [level], or no band when null. */
-    class Smooth(val level: Double?, val points: Int) : StatSpec() {
-        override fun equals(other: Any?): Boolean = other is Smooth && other.level == level && other.points == points
-        override fun hashCode(): Int = (level?.hashCode() ?: 0) * 31 + points
+    /** A fit of y on x per group. A linear fit has a confidence band at [level], or none when null. */
+    class Smooth(val level: Double?, val points: Int, val method: SmoothMethod = SmoothMethod.Linear, val span: Double = 0.75) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Smooth && other.level == level && other.points == points &&
+            other.method == method && other.span == span
+        override fun hashCode(): Int = ((level?.hashCode() ?: 0) * 31 + points) * 31 + method.hashCode()
     }
 
     /** Contour lines of [grid] at [levels], or at [count] even levels when [levels] is null. */
@@ -379,6 +380,15 @@ public enum class ColorNorm {
 internal class RasterSpec(val grid: ValueGrid, val norm: ColorNorm, val smooth: Boolean) {
     override fun equals(other: Any?): Boolean = other is RasterSpec && other.grid == grid && other.norm == norm && other.smooth == smooth
     override fun hashCode(): Int = grid.hashCode() * 31 + norm.hashCode()
+}
+
+/** The curve that [smooth] fits. */
+public enum class SmoothMethod {
+    /** A least squares line, with a confidence band. */
+    Linear,
+
+    /** A LOESS curve: local quadratic fits with tricube weights. It has no band yet. */
+    Loess,
 }
 
 /** The center and the interval that [summary] draws for each category. */

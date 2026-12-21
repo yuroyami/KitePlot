@@ -75,14 +75,16 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
 }
 
 /**
- * A least squares line of y on x, with a shaded confidence band for the mean at [level]. Set [level] to null
- * for the line alone. With colorBy or group, each group gets its own line. A group needs at least 3 rows with
- * two different x values.
+ * A fitted curve of y on x. By default it is a least squares line with a shaded confidence band for the mean
+ * at [level]. Set [level] to null for the line alone. [SmoothMethod.Loess] fits a LOESS curve over windows of
+ * [span] times the rows, with no band. With colorBy or group, each group gets its own curve. A group needs at
+ * least 3 rows with two different x values.
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.smooth(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, level: Double? = 0.95, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, level: Double? = 0.95, method: SmoothMethod = SmoothMethod.Linear,
+    span: Double = 0.75, noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, smoothStat(level))
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, smoothStat(level, method, span))
 }
 
 /**
@@ -338,9 +340,10 @@ internal fun densityStat(bandwidth: Double?): StatSpec {
 }
 
 @PublishedApi
-internal fun smoothStat(level: Double?): StatSpec {
+internal fun smoothStat(level: Double?, method: SmoothMethod, span: Double): StatSpec {
     require(level == null || (level > 0.0 && level < 1.0)) { "level must be between 0 and 1, got $level" }
-    return StatSpec.Smooth(level, 100)
+    require(span > 0.0 && span <= 1.0) { "span must be above 0 and at most 1, got $span" }
+    return StatSpec.Smooth(if (method == SmoothMethod.Linear) level else null, 100, method, span)
 }
 
 @PublishedApi

@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.test
 import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.SmoothMethod
 import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
@@ -103,6 +104,12 @@ class GalleryTest {
         })
         save("violin", plot { violin(trial, x = { it.first }, y = { it.second }) })
         save("ecdf", plot { ecdf(trial, x = { it.second }) { colorBy { it.first } } })
+        val waveRnd = Random(11)
+        val wave = List(120) { val x = it / 10.0; x to (sin(x) * 2 + x * 0.3 + waveRnd.nextDouble(-0.8, 0.8)) }
+        save("loess", plot {
+            point(wave, x = { it.first }, y = { it.second }) { alpha(0.5f) }
+            smooth(wave, x = { it.first }, y = { it.second }, method = SmoothMethod.Loess, span = 0.3)
+        })
         save("density", plot { density(trial, x = { it.second }) { colorBy { it.first } } })
         save("tile", plot { tile(visits, x = { it.first }, y = { it.second }, value = { it.third }) })
         save("raster", plot {

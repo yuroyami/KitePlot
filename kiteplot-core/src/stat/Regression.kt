@@ -204,3 +204,68 @@ public object Normal {
         7.868691311456132591e-4, 1.8463183175100546818e-5, 1.4215117583164458887e-7, 2.04426310338993978564e-15,
     )
 }
+
+/**
+ * A LOESS curve through ([xs], [ys]) by the direct definition of Cleveland. At each x, the nearest
+ * floor([span] × n) points get tricube weights, and a weighted polynomial of [degree] 1 or 2 is fit there. R
+ * `loess` interpolates on a k-d tree by default, so its values differ slightly from this direct fit.
+ */
+public class Loess(xs: DoubleArray, ys: DoubleArray, public val span: Double = 0.75, public val degree: Int = 2) {
+    private val x: DoubleArray
+    private val y: DoubleArray
+    private val q: Int
+
+    init {
+        require(xs.size == ys.size) { "x and y must have the same size, got ${xs.size} and ${ys.size}" }
+        require(span > 0.0 && span <= 1.0) { "span must be above 0 and at most 1, got $span" }
+        require(degree == 1 || degree == 2) { "degree must be 1 or 2, got $degree" }
+        val keep = xs.indices.filter { xs[it].isFinite() && ys[it].isFinite() }
+        x = DoubleArray(keep.size) { xs[keep[it]] }
+        y = DoubleArray(keep.size) { ys[keep[it]] }
+        q = kotlin.math.floor(x.size * span).toInt()
+        require(q >= degree + 1) { "the span holds $q points, and a degree $degree fit needs ${degree + 1}" }
+    }
+
+    /** The curve at [at]. NaN when the window has too few distinct points. */
+    public fun at(at: Double): Double {
+        val dist = DoubleArray(x.size) { abs(x[it] - at) }.also { it.sort() }
+        val h = dist[q - 1]
+        val k = degree + 1
+        val a = Array(k) { DoubleArray(k) }
+        val b = DoubleArray(k)
+        for (i in x.indices) {
+            val d = abs(x[i] - at)
+            if (h <= 0.0 || d >= h) continue
+            val u = d / h
+            val w = (1 - u * u * u).let { it * it * it }
+            val t = x[i] - at
+            var pr = 1.0
+            val pows = DoubleArray(2 * k - 1) { if (it == 0) 1.0 else { pr *= t; pr } }
+            for (r in 0 until k) { b[r] += w * y[i] * pows[r]; for (c in 0 until k) a[r][c] += w * pows[r + c] }
+        }
+        return solve(a, b)?.get(0) ?: Double.NaN
+    }
+
+    // Gaussian elimination with partial pivoting. Null when the system is singular.
+    private fun solve(a: Array<DoubleArray>, b: DoubleArray): DoubleArray? {
+        val k = b.size
+        for (col in 0 until k) {
+            val p = (col until k).maxBy { abs(a[it][col]) }
+            if (abs(a[p][col]) < 1e-300) return null
+            val tr = a[col]; a[col] = a[p]; a[p] = tr
+            val tb = b[col]; b[col] = b[p]; b[p] = tb
+            for (r in col + 1 until k) {
+                val f = a[r][col] / a[col][col]
+                for (c in col until k) a[r][c] -= f * a[col][c]
+                b[r] -= f * b[col]
+            }
+        }
+        val s = DoubleArray(k)
+        for (r in k - 1 downTo 0) {
+            var v = b[r]
+            for (c in r + 1 until k) v -= a[r][c] * s[c]
+            s[r] = v / a[r][r]
+        }
+        return s
+    }
+}

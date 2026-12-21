@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
 import io.github.yuroyami.kiteplot.stat.LinearFit
+import io.github.yuroyami.kiteplot.stat.Loess
 import io.github.yuroyami.kiteplot.stat.Normal
 import io.github.yuroyami.kiteplot.stat.StudentT
 import kotlin.math.abs
@@ -86,5 +87,25 @@ class RegressionTest {
         close(1.6308624403561622, slope)
         close(4.15, ly[0] - slope * lx[0])
         assertEquals(false, line.spec.showInLegend)
+    }
+
+    @Test
+    fun loessMatchesTheDirectDefinition() {
+        val xs = doubleArrayOf(1.0, 2.0, 3.0, 4.5, 5.0, 6.2, 7.0, 8.1, 9.0, 10.0, 11.5, 12.0)
+        val ys = doubleArrayOf(2.0, 2.9, 3.4, 5.6, 5.1, 6.0, 7.7, 7.1, 8.9, 10.2, 9.4, 11.8)
+        val quad = Loess(xs, ys)
+        val line = Loess(xs, ys, span = 0.5, degree = 1)
+        val ref = listOf(
+            Triple(1.0, 1.9695152003007714, 1.9490413497661088), Triple(4.0, 4.568718128139771, 4.550122066257792),
+            Triple(6.2, 6.3785858441070795, 6.38046106203512), Triple(9.7, 9.26675740890631, 9.275023397800975),
+            Triple(12.0, 11.021071626482879, 11.000036992250875),
+        )
+        for ((x, q, l) in ref) { close(q, quad.at(x)); close(l, line.at(x)) }
+        val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(
+            plot { smooth(xs.indices.toList(), x = { xs[it] }, y = { ys[it] }, method = SmoothMethod.Loess) },
+            io.github.yuroyami.kiteplot.theme.Theme.KiteLight,
+        ).layers.single()
+        close(quad.at(1.0), built.y!!.numbers!!.first())
+        assertEquals(null, built.yMin, "a loess curve has no band")
     }
 }
