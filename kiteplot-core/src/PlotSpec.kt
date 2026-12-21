@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -173,11 +173,14 @@ public class LayerSpec internal constructor(
     internal val showInLegend: Boolean,
     /** For a rule: the value where it sits. */
     internal val ruleValue: Double?,
+    /** For a raster: the grid and its norm. */
+    internal val raster: RasterSpec? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
         other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
-        other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue
+        other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
+        other.raster == raster
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
@@ -268,3 +271,48 @@ public class TableRow internal constructor(private val table: DataTable, public 
     public operator fun get(column: String): Any? = io.github.yuroyami.kiteplot.data.cellValue(table[column], index)
 }
 
+
+/**
+ * A grid of values for [raster], stored by row. Row 0 is the lowest y and column 0 the lowest x, so the grid
+ * shows the way its axes read. NaN is a missing value and shows the bad color of the colormap.
+ */
+public class ValueGrid(public val columns: Int, public val rows: Int, internal val values: FloatArray) {
+    init {
+        require(columns > 0 && rows > 0) { "a grid needs at least one column and one row, got $columns × $rows" }
+        require(values.size == columns * rows) { "values must hold $columns × $rows numbers, got ${values.size}" }
+    }
+
+    /** The value at [column] and [row]. */
+    public operator fun get(column: Int, row: Int): Float = values[row * columns + column]
+
+    override fun equals(other: Any?): Boolean =
+        other === this || (other is ValueGrid && other.columns == columns && other.rows == rows && other.values.contentEquals(values))
+
+    override fun hashCode(): Int = columns * 31 + rows
+    override fun toString(): String = "ValueGrid($columns × $rows)"
+
+    public companion object {
+        /** A grid with the value [f] (column, row) in each cell. */
+        public inline fun of(columns: Int, rows: Int, f: (column: Int, row: Int) -> Number): ValueGrid {
+            val v = FloatArray(columns * rows)
+            for (r in 0 until rows) for (c in 0 until columns) v[r * columns + c] = f(c, r).toFloat()
+            return ValueGrid(columns, rows, v)
+        }
+    }
+}
+
+/** How the values of a heatmap map to colors. */
+public enum class ColorNorm {
+    Linear,
+
+    /** For positive values that span orders of magnitude. Zero and negative values show the bad color. */
+    Log,
+
+    /** Each color gets about the same number of cells. For counts with a long tail, such as densities. */
+    EqualHistogram,
+}
+
+internal class RasterSpec(val grid: ValueGrid, val norm: ColorNorm, val smooth: Boolean) {
+    override fun equals(other: Any?): Boolean = other is RasterSpec && other.grid == grid && other.norm == norm && other.smooth == smooth
+    override fun hashCode(): Int = grid.hashCode() * 31 + norm.hashCode()
+}

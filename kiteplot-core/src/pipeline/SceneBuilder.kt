@@ -36,6 +36,7 @@ import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.text.TextShaper
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -109,7 +110,8 @@ internal class LayoutEngine(private val shaper: TextShaper) {
         var legendBox: SceneRect? = null
         when (position) {
             LegendPosition.Right -> {
-                val (lw, lh) = legendSize(legend, t.legend, vertical = true, maxWidth = width / 3)
+                val (lw, lh0) = legendSize(legend, t.legend, vertical = true, maxWidth = width / 3)
+                val lh = if (legend.colorbar != null) min(lh0, max(40f, bottom - top)) else lh0
                 right -= lw + s
                 legendBox = SceneRect(right + s, top, right + s + lw, top + lh)
             }
@@ -215,6 +217,8 @@ internal class LayoutEngine(private val shaper: TextShaper) {
         val row = max(h("Ag", style), 14f) + 4f
         if (legend.colorbar != null) {
             val labels = colorbarLabels(legend.colorbar)
+            // At the top or bottom, the colorbar lies flat with its labels under it.
+            if (!vertical) return min(maxWidth, 240f) to (12f + 4f + h("0", style))
             return (12f + 6f + labels.maxOf { w(it.second, style) }) to 160f
         }
         if (vertical) {
@@ -261,7 +265,14 @@ internal class LayoutEngine(private val shaper: TextShaper) {
 
 internal fun colorbarLabels(bar: ColorChannel.Continuous): List<Pair<Double, String>> {
     val d = bar.domain
-    val values = listOf(d.low, (d.low + d.high) / 2, d.high)
+    // The middle label is the value at the middle color, found by bisection, so it fits any norm.
+    var lo = d.low
+    var hi = d.high
+    repeat(48) {
+        val m = (lo + hi) / 2
+        if (bar.scale.norm.normalize(m) < 0.5) lo = m else hi = m
+    }
+    val values = listOf(d.low, (lo + hi) / 2, d.high)
     val labels = NumberFormat.significant(3).let { f -> values.map { f.format(it) } }
     return values.zip(labels)
 }
@@ -482,10 +493,22 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val row = max(layout.h("Ag", style), 14f) + 4f
         lay.legend.colorbar?.let { bar ->
             val n = 64
+            if (lay.legendPosition == LegendPosition.Bottom || lay.legendPosition == LegendPosition.Top) {
+                val flat = IntArray(n) { i -> bar.scale.colormap.map((i + 0.5) / n).argb }
+                out += RasterImage(flat, n, 1, SceneRect(box.left, box.top, box.right, box.top + 12f), smooth = true)
+                val labels = colorbarLabels(bar)
+                for ((k, pair) in labels.withIndex()) {
+                    val p = bar.scale.norm.normalize(pair.first).toFloat()
+                    val anchor = when (k) { 0 -> TOP_START; labels.lastIndex -> TOP_END; else -> TextAnchor.TopCenter }
+                    out += TextRun(pair.second, box.left + p * box.width, box.top + 16f, style, anchor)
+                }
+                return out
+            }
             val pixels = IntArray(n) { i -> bar.scale.colormap.map(1.0 - (i + 0.5) / n).argb }
             out += RasterImage(pixels, 1, n, SceneRect(box.left, box.top, box.left + 12f, box.bottom), smooth = true)
             for ((v, label) in colorbarLabels(bar)) {
-                val p = ((v - bar.domain.low) / bar.domain.span).toFloat()
+                // Labels sit where the norm puts them, so they match the colors of a log or histogram norm.
+                val p = bar.scale.norm.normalize(v).toFloat()
                 out += TextRun(label, box.left + 18f, box.bottom - p * box.height, style, TextAnchor.MiddleStart)
             }
             return out
@@ -516,7 +539,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
-        MarkKind.Bar, MarkKind.Area -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -530,7 +553,103 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Bar -> bars(plot, layer, lay, anchors)
             MarkKind.Text -> labels(plot, layer, lay)
             MarkKind.HRule, MarkKind.VRule -> rule(plot, layer, lay)
+            MarkKind.Tile -> tiles(plot, layer, lay, anchors)
+            MarkKind.Raster -> raster(plot, layer, lay)
         }
+    }
+
+    // The two edges of a tile on one axis, as positions. Category tiles fill their whole step, so cells touch.
+    private fun tileSpan(scale: PositionScale, r: Resolved, i: Int, lo: DoubleArray?, hi: DoubleArray?, out: DoubleArray): Boolean {
+        if (scale is PositionScale.Category) {
+            val idx = scale.indexOf(r.categories?.get(i))
+            if (idx < 0) return false
+            val c = scale.band.center(idx)
+            var a = scale.toWindow(c - scale.band.step / 2)
+            var b = scale.toWindow(c + scale.band.step / 2)
+            if (scale.reversed) { a = 1 - a; b = 1 - b }
+            out[0] = a; out[1] = b
+            return true
+        }
+        if (lo == null || hi == null || !lo[i].isFinite() || !hi[i].isFinite()) return false
+        out[0] = scale.positionOf(lo[i]); out[1] = scale.positionOf(hi[i])
+        return out[0].isFinite() && out[1].isFinite()
+    }
+
+    private fun tiles(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        if (lay.coords is Polar) return emptyList()
+        val xs = layer.x ?: return emptyList()
+        val ys = layer.y ?: return emptyList()
+        val rects = ArrayList<Float>()
+        val fills = ArrayList<Int>()
+        val us = DoubleArray(2)
+        val vs = DoubleArray(2)
+        val buf = FloatArray(4)
+        for (i in 0 until layer.n) {
+            if (plot.isHidden(layer, i)) continue
+            if (!tileSpan(plot.x, xs, i, layer.xStart, layer.xEnd, us) || !tileSpan(plot.y, ys, i, layer.yMin, layer.yMax, vs)) continue
+            if (max(us[0], us[1]) < 0.0 || min(us[0], us[1]) > 1.0 || max(vs[0], vs[1]) < 0.0 || min(vs[0], vs[1]) > 1.0) continue
+            lay.coords.forward(us[0], vs[0], lay.panel, buf, 0)
+            lay.coords.forward(us[1], vs[1], lay.panel, buf, 2)
+            val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val tp = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
+            rects += l; rects += tp; rects += r; rects += bt
+            fills += layer.colors[i]
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+        }
+        if (fills.isEmpty()) return emptyList()
+        return listOf(RectBatch(rects.toFloatArray(), fills.toIntArray()))
+    }
+
+    // One image for the visible cells of the grid. Rows flip so the lowest y is at the bottom of the panel, and
+    // the image turns with a flipped plot. Only the cells in view are copied, so a deep zoom stays small.
+    private fun raster(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        if (lay.coords is Polar || layer.spec.name in plot.hidden) return emptyList()
+        val spec = layer.spec.raster ?: return emptyList()
+        val pixels = layer.rasterPixels ?: return emptyList()
+        val xr = layer.x?.numbers ?: return emptyList()
+        val yr = layer.y?.numbers ?: return emptyList()
+        val grid = spec.grid
+        val cols = grid.columns
+        val rows = grid.rows
+        // The visible range of cells, from the positions of the grid edges.
+        val u0 = plot.x.positionOf(xr[0]); val u1 = plot.x.positionOf(xr[1])
+        val v0 = plot.y.positionOf(yr[0]); val v1 = plot.y.positionOf(yr[1])
+        if (!(u0.isFinite() && u1.isFinite() && v0.isFinite() && v1.isFinite()) || u0 == u1 || v0 == v1) return emptyList()
+        fun cellRange(p0: Double, p1: Double, n: Int): IntArray? {
+            val a = ((0.0 - p0) / (p1 - p0) * n); val b = ((1.0 - p0) / (p1 - p0) * n)
+            val lo = floor(min(a, b)).toInt().coerceAtLeast(0)
+            val hi = kotlin.math.ceil(max(a, b)).toInt().coerceAtMost(n)
+            return if (lo >= hi) null else intArrayOf(lo, hi)
+        }
+        val cr = cellRange(u0, u1, cols) ?: return emptyList()
+        val rr = cellRange(v0, v1, rows) ?: return emptyList()
+        val c0 = cr[0]; val c1 = cr[1]; val r0 = rr[0]; val r1 = rr[1]
+        val w = c1 - c0
+        val h = r1 - r0
+        // Corners of the visible block in scene units.
+        val buf = FloatArray(4)
+        lay.coords.forward(u0 + (u1 - u0) * c0 / cols, v0 + (v1 - v0) * r0 / rows, lay.panel, buf, 0)
+        lay.coords.forward(u0 + (u1 - u0) * c1 / cols, v0 + (v1 - v0) * r1 / rows, lay.panel, buf, 2)
+        // With a flipped plot, x runs down the screen and the image turns.
+        val turned = abs(buf[2] - buf[0]) < abs(buf[3] - buf[1]) && (lay.coords as? Cartesian)?.flip == true
+        val leftToRight = if (turned) buf[3] > buf[1] else buf[2] > buf[0]
+        val bottomUp = if (turned) buf[2] > buf[0] else buf[3] < buf[1]
+        val outW = if (turned) h else w
+        val outH = if (turned) w else h
+        val out = IntArray(outW * outH)
+        for (r in 0 until h) {
+            val src = (r0 + r) * cols + c0
+            for (c in 0 until w) {
+                val color = pixels[src + c]
+                // Grid column c and row r in the visible block go to image column ox and image row oy.
+                val along = if (leftToRight) c else w - 1 - c
+                val up = if (bottomUp) h - 1 - r else r
+                val ox: Int; val oy: Int
+                if (turned) { ox = if (bottomUp) r else h - 1 - r; oy = if (leftToRight) c else w - 1 - c } else { ox = along; oy = up }
+                out[oy * outW + ox] = color
+            }
+        }
+        val dest = SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3]))
+        return listOf(RasterImage(out, outW, outH, dest, smooth = spec.smooth))
     }
 
     // A row of a hidden series has no position, so lines break there and points and bars skip it.

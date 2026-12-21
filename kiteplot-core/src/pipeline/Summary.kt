@@ -37,6 +37,7 @@ internal object Summary {
         MarkKind.Bar -> "bar"
         MarkKind.Text -> "text"
         MarkKind.HRule, MarkKind.VRule -> "rule"
+        MarkKind.Tile, MarkKind.Raster -> "heatmap"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

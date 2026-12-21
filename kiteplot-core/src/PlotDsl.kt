@@ -62,6 +62,7 @@ public abstract class PlotScope internal constructor() {
         style: LayerScope<T>.() -> Unit,
         stat: StatSpec = StatSpec.Identity,
         ruleValue: Double? = null,
+        raster: RasterSpec? = null,
     ) {
         val scope = LayerScope<T>(table).apply(style)
         val channels = LinkedHashMap<Aes, ChannelSpec>()
@@ -77,7 +78,9 @@ public abstract class PlotScope internal constructor() {
         if (layers.any { it.name == name }) throw PlotSpecException("two layers are named '$name'. Give each layer its own name.")
         layers += LayerSpec(
             name, mark, layerData, channels, stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
-            scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels), ruleValue,
+            scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
+                mark != MarkKind.Tile,
+            ruleValue, raster,
         )
     }
 

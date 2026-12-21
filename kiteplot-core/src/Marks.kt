@@ -77,6 +77,46 @@ public fun CartesianScope.vline(x: Double, style: LayerScope<Nothing>.() -> Unit
     addLayer(MarkKind.VRule, null, null, null, null, style, ruleValue = x)
 }
 
+/**
+ * A heatmap cell for each row: x and y pick the cell and [value] its color through the colormap. Cells fill
+ * their band with no gap. A colorbar shows the scale.
+ */
+public inline fun <T, reified X, reified Y, reified V : Number> CartesianScope.tile(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline value: (T) -> V, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    tileLayer(data, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), rowChannel(value, ScaleKind.Continuous), style)
+}
+
+@PublishedApi
+internal fun <T> CartesianScope.tileLayer(data: List<T>, x: ChannelSpec, y: ChannelSpec, value: ChannelSpec, style: LayerScope<T>.() -> Unit) {
+    addLayer(MarkKind.Tile, data, null, x, y, {
+        style()
+        channels[Aes.Color] = value
+    })
+}
+
+/**
+ * A grid drawn as one image: each cell gets the color of its value. Use it for continuous grids such as a
+ * spectrogram or a density, where a [tile] for each cell would be too slow. [x] and [y] are the outer edges of
+ * the grid in data units. The axes must be linear.
+ *
+ * @param smooth blends between cells. Off, each cell is a sharp square.
+ */
+public fun CartesianScope.raster(
+    grid: ValueGrid,
+    x: ClosedFloatingPointRange<Double> = 0.0..grid.columns.toDouble(),
+    y: ClosedFloatingPointRange<Double> = 0.0..grid.rows.toDouble(),
+    norm: ColorNorm = ColorNorm.Linear,
+    smooth: Boolean = false,
+    style: LayerScope<TableRow>.() -> Unit = {},
+) {
+    val table = DataTable.of(
+        "x" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
+        "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
+    )
+    addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), style, raster = RasterSpec(grid, norm, smooth))
+}
+
 // The table forms name columns. A spec built only from column names can be written as JSON later.
 
 /** A point for each row of [table]. */

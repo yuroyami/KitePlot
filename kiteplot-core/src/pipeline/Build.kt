@@ -18,6 +18,9 @@ import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.TableRow
 import io.github.yuroyami.kiteplot.color.ColorScale
 import io.github.yuroyami.kiteplot.color.Colormap
+import io.github.yuroyami.kiteplot.ColorNorm
+import io.github.yuroyami.kiteplot.RasterSpec
+import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.color.KeyedColors
 import io.github.yuroyami.kiteplot.color.Norm
 import io.github.yuroyami.kiteplot.color.PlotColor
@@ -71,6 +74,12 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
 
     /** The lower edge in y units for bars, areas and stacks. Null means zero. */
     var yMin: DoubleArray? = null
+
+    /** The upper edge in y units for tiles. */
+    var yMax: DoubleArray? = null
+
+    /** The color of each grid cell of a raster, row 0 at the lowest y. Set when the color scale is trained. */
+    var rasterPixels: IntArray? = null
 
     /** Bin edges in x units, for histogram bars. */
     var xStart: DoubleArray? = null
@@ -194,6 +203,7 @@ internal object Builder {
         checkKinds(layers, Aes.Y) { it.y }
         layers.forEach { stat(it) }
         layers.forEach { position(it) }
+        layers.filter { it.spec.mark == MarkKind.Tile }.forEach { tileEdges(it) }
 
         val polar = spec.coord as? CoordSpec.Polar
         val x = trainPosition(spec.x, layers, diag, isX = true, polarRole(polar, isX = true))
@@ -215,6 +225,7 @@ internal object Builder {
         spec.channels[Aes.Y]?.let { layer.y = resolveChannel(it, spec, n, "y", diag) }
         spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).numbers }
         (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { layer.colorKeys = resolveChannel(it, spec, n, "color", diag) }
+        spec.raster?.let { r -> layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) }
         (spec.channels[Aes.Label] as? ChannelSpec.Literal)?.let { ch ->
             layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.toString() }
         }
@@ -497,6 +508,7 @@ internal object Builder {
                         layer.xEnd?.forEach { builder.add(it) }
                     } else {
                         layer.yMin?.forEach { builder.add(it) }
+                        layer.yMax?.forEach { builder.add(it) }
                     }
                     val after = builder.build().rejectedCount
                     if (after > before) diag.add(layer.spec.name, if (isX) "x" else "y", DropReason.OutOfScale, after - before)
@@ -513,7 +525,9 @@ internal object Builder {
                     null -> !isX && fills && transform == ScaleTransform.Linear
                 }
                 // An angle must close the circle exactly, and a radius must reach the rim.
-                val padded = role == null && (!isX || layers.any { it.spec.mark == MarkKind.Point || it.spec.mark == MarkKind.Text })
+                // A heatmap fills the panel to its edges.
+                val grids = layers.all { it.spec.mark == MarkKind.Raster || it.spec.mark == MarkKind.Tile }
+                val padded = role == null && !grids && (!isX || layers.any { it.spec.mark == MarkKind.Point || it.spec.mark == MarkKind.Text })
                 val policy = DomainPolicy(includeZero = zero, padding = if (padded) 0.05 else 0.0, nice = false)
                 var domain = builder.build(policy).domain
                 // Bars start at zero with no gap under them.
@@ -545,7 +559,13 @@ internal object Builder {
                 for (l in scaled) l.colorKeys!!.numbers?.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
                 if (lo > hi) { lo = 0.0; hi = 1.0 }
                 if (lo == hi) { lo -= 0.5; hi += 0.5 }
-                ColorChannel.Continuous(ColorScale(Norm.linear(lo, hi), colormap), Interval(lo, hi))
+                val kind = scaled.firstNotNullOfOrNull { it.spec.raster?.norm } ?: ColorNorm.Linear
+                val norm = when {
+                    kind == ColorNorm.Log && lo > 0.0 -> Norm.log(lo, hi)
+                    kind == ColorNorm.EqualHistogram -> Norm.equalHistogram(normSample(scaled))
+                    else -> Norm.linear(lo, hi)
+                }
+                ColorChannel.Continuous(ColorScale(norm, colormap), Interval(lo, hi))
             }
         }
         val offset = (channel as? ColorChannel.Keyed)?.levels?.size ?: 0
@@ -572,8 +592,66 @@ internal object Builder {
                 if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f).argb else c.argb
             }
             if (alpha < 1f) layer.seriesColor = layer.seriesColor.withAlpha(alpha)
+            val raster = layer.spec.raster
+            if (raster != null && channel is ColorChannel.Continuous) layer.rasterPixels = colorGrid(raster.grid, channel.scale, alpha)
         }
         return channel
+    }
+
+    // The finite range of a grid. A log norm skips zero and negative values.
+    private fun rasterRange(r: RasterSpec): DoubleArray {
+        var lo = Float.POSITIVE_INFINITY
+        var hi = Float.NEGATIVE_INFINITY
+        val positive = r.norm == ColorNorm.Log
+        for (v in r.grid.values) if (v.isFinite() && (!positive || v > 0f)) { if (v < lo) lo = v; if (v > hi) hi = v }
+        return if (lo > hi) doubleArrayOf(Double.NaN, Double.NaN) else doubleArrayOf(lo.toDouble(), hi.toDouble())
+    }
+
+    // Up to 65,536 values of the scaled layers, for a histogram norm.
+    private fun normSample(layers: List<BuiltLayer>): DoubleArray {
+        val out = ArrayList<Double>()
+        for (l in layers) {
+            val grid = l.spec.raster?.grid
+            if (grid != null) {
+                val step = maxOf(1, grid.values.size / 65_536)
+                var i = 0
+                while (i < grid.values.size) { val v = grid.values[i]; if (v.isFinite()) out += v.toDouble(); i += step }
+            } else {
+                l.colorKeys?.numbers?.forEach { if (it.isFinite()) out += it }
+            }
+        }
+        return out.toDoubleArray()
+    }
+
+    private fun colorGrid(grid: ValueGrid, scale: ColorScale, alpha: Float): IntArray {
+        val out = IntArray(grid.values.size)
+        val a = (alpha.coerceIn(0f, 1f) * 255).toInt()
+        for (i in out.indices) {
+            val c = scale.colorOf(grid.values[i].toDouble()).argb
+            out[i] = if (a >= 255) c else ((((c ushr 24) * a) / 255) shl 24) or (c and 0xFFFFFF)
+        }
+        return out
+    }
+
+    // A tile on a continuous axis spans half the smallest gap between its values on each side.
+    private fun tileEdges(layer: BuiltLayer) {
+        layer.x?.numbers?.let { v ->
+            val half = smallestGap(v) / 2
+            layer.xStart = DoubleArray(layer.n) { v[it] - half }
+            layer.xEnd = DoubleArray(layer.n) { v[it] + half }
+        }
+        layer.y?.numbers?.let { v ->
+            val half = smallestGap(v) / 2
+            layer.yMin = DoubleArray(layer.n) { v[it] - half }
+            layer.yMax = DoubleArray(layer.n) { v[it] + half }
+        }
+    }
+
+    private fun smallestGap(v: DoubleArray): Double {
+        val s = v.filter { it.isFinite() }.distinct().sorted()
+        var gap = Double.POSITIVE_INFINITY
+        for (i in 1 until s.size) gap = minOf(gap, s[i] - s[i - 1])
+        return if (gap.isFinite()) gap else 1.0
     }
 
     private fun literal(ch: ChannelSpec.Literal, layer: BuiltLayer, i: Int): Any? =

@@ -5,25 +5,29 @@ package io.github.yuroyami.kiteplot.test
 import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.function
-import io.github.yuroyami.kiteplot.hline
 import io.github.yuroyami.kiteplot.histogram
+import io.github.yuroyami.kiteplot.hline
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.pie
 import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.polarPlot
+import io.github.yuroyami.kiteplot.raster
+import io.github.yuroyami.kiteplot.tile
 import java.io.File
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlinx.datetime.DatePeriod
 
 /**
  * Sample plots checked against golden images in `goldens`. Each golden image is a PNG of 40 KB or less at 400 by
@@ -68,6 +72,17 @@ class GalleryTest {
         save("radar", polarPlot {
             line(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
             point(months.mapIndexed { i, m -> m to 3.0 + i % 3 }, x = { it.first }, y = { it.second })
+        })
+
+        val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        val hours = listOf("0-4", "4-8", "8-12", "12-16", "16-20", "20-24")
+        val visits = weekdays.flatMap { d -> hours.map { h -> Triple(d, h, rnd.nextInt(0, 100)) } }
+        save("tile", plot { tile(visits, x = { it.first }, y = { it.second }, value = { it.third }) })
+        save("raster", plot {
+            raster(
+                ValueGrid.of(120, 80) { c, r -> sin(c / 12.0) * cos(r / 10.0) + r / 80.0 },
+                x = 0.0..12.0, y = 0.0..8.0,
+            )
         })
     }
 }

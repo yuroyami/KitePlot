@@ -46,7 +46,8 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         for (layer in plot.layers) {
             if (layer.spec.name in plot.hidden) continue
             val hit = when (layer.spec.mark) {
-                MarkKind.Bar -> barAt(layer, px, py)
+                MarkKind.Bar, MarkKind.Tile -> barAt(layer, px, py)
+                MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text -> nearestRow(layer, px, py, radius)
                 MarkKind.HRule, MarkKind.VRule -> null
             }
@@ -57,7 +58,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
 
     /** For each shown series, the row nearest to scene x [px]: the rows of a shared tooltip. */
     fun atX(px: Float): List<PlotHit> = plot.layers.mapNotNull { layer ->
-        if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule) null
+        if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster) null
         else nearestRow(layer, px, null, Float.MAX_VALUE)
     }
 
@@ -125,6 +126,32 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         return null
     }
 
+    // The grid cell under the pointer. Its key is the layer name and the cell index, row times columns plus column.
+    private fun cellAt(layer: BuiltLayer, px: Float, py: Float): PlotHit? {
+        val spec = layer.spec.raster ?: return null
+        val coords = lay.coords as? Cartesian ?: return null
+        if (coords.flip) return null
+        val xr = layer.x?.numbers ?: return null
+        val yr = layer.y?.numbers ?: return null
+        val panel = lay.panel
+        val u = ((px - panel.left) / panel.width).toDouble()
+        val v = ((panel.bottom - py) / panel.height).toDouble()
+        val u0 = plot.x.positionOf(xr[0]); val u1 = plot.x.positionOf(xr[1])
+        val v0 = plot.y.positionOf(yr[0]); val v1 = plot.y.positionOf(yr[1])
+        val fx = (u - u0) / (u1 - u0)
+        val fy = (v - v0) / (v1 - v0)
+        if (u !in 0.0..1.0 || v !in 0.0..1.0 || fx !in 0.0..1.0 || fy !in 0.0..1.0) return null
+        val grid = spec.grid
+        val c = (fx * grid.columns).toInt().coerceAtMost(grid.columns - 1)
+        val r = (fy * grid.rows).toInt().coerceAtMost(grid.rows - 1)
+        val f = NumberFormat.significant(4)
+        val x = xr[0] + (xr[1] - xr[0]) * (c + 0.5) / grid.columns
+        val y = yr[0] + (yr[1] - yr[0]) * (r + 0.5) / grid.rows
+        val value = grid[c, r]
+        val text = "${layer.spec.name}: ${f.format(x)}, ${f.format(y)}, ${if (value.isNaN()) "missing" else f.format(value.toDouble())}"
+        return PlotHit("${layer.spec.name}#${r * grid.columns + c}", layer.spec.name, r * grid.columns + c, px, py, 0f, text)
+    }
+
     private companion object {
         const val LINEAR_SCAN = 2048
     }
@@ -152,6 +179,11 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     val parts = ArrayList<String>()
     layer.colorKeys?.categories?.get(i)?.let { parts += it }
     parts += valueText(layer.x, plot.x, i)
+    if (layer.spec.mark == MarkKind.Tile) {
+        parts += valueText(layer.y, plot.y, i)
+        layer.colorKeys?.numbers?.get(i)?.let { if (it.isFinite()) parts += NumberFormat.significant(4).format(it) }
+        return "${layer.spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"
+    }
     val lower = layer.yMin?.get(i)
     val upper = layer.y?.numbers?.get(i)
     // A stacked row shows its own value, not the top of the stack.

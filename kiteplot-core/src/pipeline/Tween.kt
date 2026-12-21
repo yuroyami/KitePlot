@@ -26,6 +26,8 @@ internal object Tween {
         val old = a.layers.associateBy { it.spec.name }
         val newNames = b.layers.map { it.spec.name }.toSet()
         for (nb in b.layers) {
+            // Grids do not morph: the new one shows at once.
+            if (nb.spec.mark == MarkKind.Raster || nb.spec.mark == MarkKind.Tile) { layers += nb; continue }
             val la = old[nb.spec.name]
             when {
                 la == null -> layers += faded(nb, t, layers.size)
@@ -162,6 +164,8 @@ internal object Tween {
         out.yMin = layer.yMin
         out.xStart = layer.xStart
         out.xEnd = layer.xEnd
+        out.yMax = layer.yMax
+        out.rasterPixels = layer.rasterPixels
         out.colorKeys = layer.colorKeys
         out.colors = IntArray(layer.colors.size) { fade(PlotColor(layer.colors[it]), alpha).argb }
         out.sizes = layer.sizes

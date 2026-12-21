@@ -23,6 +23,10 @@ val spec = plot {
 val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f))
 ```
 
+The marks are point, line, area, bar, histogram, text, function, reference lines, pie and radar. Heatmaps come in
+two forms: `tile` for category grids, and `raster` for large continuous grids such as a spectrogram, drawn as one
+image.
+
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules
