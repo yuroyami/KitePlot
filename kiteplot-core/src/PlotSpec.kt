@@ -262,16 +262,31 @@ public class LayerSpec internal constructor(
     internal val lineLabels: Boolean = false,
     /** For a candlestick: true draws OHLC ticks instead of bodies. */
     internal val ohlc: Boolean = false,
+    /** For a segment: the curve of a link, or null for a straight line. */
+    internal val link: LinkShape? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
         other.curve == curve && other.lineWidth == lineWidth && (other.dash?.contentEquals(dash) ?: (dash == null)) &&
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
-        other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc
+        other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
+        other.link == link
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
+}
+
+/** The curve of a [link]. */
+public enum class LinkShape {
+    /** A curve that leaves and arrives flat, for trees and flows that run left to right. */
+    Horizontal,
+
+    /** A curve that leaves and arrives upright, for trees that run top to bottom. */
+    Vertical,
+
+    /** A half circle on the left side of the way from start to end, for arc diagrams. */
+    Arc,
 }
 
 /** Where a pie labels its slices. */

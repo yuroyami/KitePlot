@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.Curve
+import io.github.yuroyami.kiteplot.LinkShape
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.scene.FontWeight
@@ -87,6 +88,9 @@ internal class LayoutResult(
         compact, xTitle, yTitle, density,
     )
 }
+
+/** The straight pieces of one link curve. */
+private const val LINK_STEPS = 24
 
 /** How far outside the pie an outside slice label starts. */
 private const val PIE_LEADER = 22f
@@ -702,7 +706,29 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             }
             val (pts, starts) = lines.getOrPut(color) { ArrayList<Float>() to ArrayList() }
             starts += pts.size / 2
-            pts += buf[0]; pts += buf[1]; pts += endX; pts += endY
+            val shape = layer.spec.link
+            if (shape == null) {
+                pts += buf[0]; pts += buf[1]; pts += endX; pts += endY
+                continue
+            }
+            val x0 = buf[0]; val y0 = buf[1]; val x1 = buf[2]; val y1 = buf[3]
+            for (k in 0..LINK_STEPS) {
+                val t = k.toFloat() / LINK_STEPS
+                if (shape == LinkShape.Arc) {
+                    // Center at the middle of the chord, radius half the chord, from the start round to the end.
+                    val a = t * kotlin.math.PI.toFloat()
+                    val c = kotlin.math.cos(a); val sn = kotlin.math.sin(a)
+                    pts += (x0 + x1) / 2 - c * dx / 2 + sn * dy / 2
+                    pts += (y0 + y1) / 2 - c * dy / 2 - sn * dx / 2
+                } else {
+                    // A cubic curve with both control points at the middle on the main axis.
+                    val (c1x, c1y, c2x, c2y) = if (shape == LinkShape.Horizontal) listOf((x0 + x1) / 2, y0, (x0 + x1) / 2, y1)
+                        else listOf(x0, (y0 + y1) / 2, x1, (y0 + y1) / 2)
+                    val m = 1 - t
+                    pts += m * m * m * x0 + 3 * m * m * t * c1x + 3 * m * t * t * c2x + t * t * t * x1
+                    pts += m * m * m * y0 + 3 * m * m * t * c1y + 3 * m * t * t * c2y + t * t * t * y1
+                }
+            }
         }
         val out = ArrayList<SceneItem>()
         for ((color, w) in lines) out += PolylineBatch(w.first.toFloatArray(), w.second.toIntArray(), stroke(PlotColor(color), width, layer.spec.dash))

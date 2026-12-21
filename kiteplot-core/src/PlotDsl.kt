@@ -81,7 +81,7 @@ public abstract class PlotScope internal constructor() {
             name, mark, layerData, channels, stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
-            ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc,
+            ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link,
         )
     }
 
@@ -285,6 +285,9 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
 
     @PublishedApi
     internal var ohlc: Boolean = false
+
+    @PublishedApi
+    internal var link: LinkShape? = null
 
     /** The upper edge of an error bar, per row. */
     public inline fun <reified K> yMax(noinline read: (T) -> K) {

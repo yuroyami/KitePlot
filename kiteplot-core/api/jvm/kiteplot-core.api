@@ -117,6 +117,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 	public final fun getArrow ()Z
 	public final fun getLineWidth ()Ljava/lang/Float;
+	public final fun getLink ()Lio/github/yuroyami/kiteplot/LinkShape;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getOhlc ()Z
 	public final fun getPieLabels ()Lio/github/yuroyami/kiteplot/PieLabels;
@@ -128,6 +129,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun lineWidth (F)V
 	public final fun setArrow (Z)V
 	public final fun setLineWidth (Ljava/lang/Float;)V
+	public final fun setLink (Lio/github/yuroyami/kiteplot/LinkShape;)V
 	public final fun setName (Ljava/lang/String;)V
 	public final fun setOhlc (Z)V
 	public final fun setPieLabels (Lio/github/yuroyami/kiteplot/PieLabels;)V
@@ -158,6 +160,15 @@ public final class io/github/yuroyami/kiteplot/LegendPosition : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/LegendPosition;
 	public static fun values ()[Lio/github/yuroyami/kiteplot/LegendPosition;
+}
+
+public final class io/github/yuroyami/kiteplot/LinkShape : java/lang/Enum {
+	public static final field Arc Lio/github/yuroyami/kiteplot/LinkShape;
+	public static final field Horizontal Lio/github/yuroyami/kiteplot/LinkShape;
+	public static final field Vertical Lio/github/yuroyami/kiteplot/LinkShape;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/LinkShape;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/LinkShape;
 }
 
 public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {

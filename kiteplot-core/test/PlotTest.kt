@@ -393,4 +393,37 @@ class PlotTest {
         val built = io.github.yuroyami.kiteplot.pipeline.Builder.build(plot { trail(rows, x = { it.first }, y = { it.second }, width = { it.third }, maxWidth = 12f) }, Theme.KiteLight)
         assertEquals(listOf(0f, 6f, 12f), built.layers.single().sizes!!.toList())
     }
+
+    @Test
+    fun linksStartAndEndOnTheirPointsAndBendByShape() {
+        val rows = listOf(doubleArrayOf(0.0, 0.0, 4.0, 2.0))
+        fun curve(shape: LinkShape): FloatArray {
+            val scene = PlotPipeline().scene(plot {
+                link(rows, x = { it[0] }, y = { it[1] }, xEnd = { it[2] }, yEnd = { it[3] }, shape = shape)
+                point(listOf(-1.0 to -3.0, 5.0 to 5.0), x = { it.first }, y = { it.second })
+            }, 300f, 300f)
+            return scene.layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>().single().points
+        }
+        for (shape in LinkShape.entries) {
+            val p = curve(shape)
+            assertEquals(50, p.size, "25 points for $shape")
+            val straight = PlotPipeline().scene(plot {
+                segment(rows, x = { it[0] }, y = { it[1] }, xEnd = { it[2] }, yEnd = { it[3] })
+                point(listOf(-1.0 to -3.0, 5.0 to 5.0), x = { it.first }, y = { it.second })
+            }, 300f, 300f).layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>().single().points
+            assertEquals(straight[0], p[0], 0.01f); assertEquals(straight[1], p[1], 0.01f)
+            assertEquals(straight[2], p[48], 0.01f); assertEquals(straight[3], p[49], 0.01f)
+            val mx = (straight[0] + straight[2]) / 2; val my = (straight[1] + straight[3]) / 2
+            val half = kotlin.math.hypot(straight[2] - straight[0], straight[3] - straight[1]) / 2
+            when (shape) {
+                // A cubic with symmetric control points passes through the middle of the chord.
+                LinkShape.Horizontal, LinkShape.Vertical -> { assertEquals(mx, p[24], 0.01f); assertEquals(my, p[25], 0.01f) }
+                LinkShape.Arc -> assertEquals(half, kotlin.math.hypot(p[24] - mx, p[25] - my), 0.01f)
+            }
+        }
+        // Horizontal leaves flat: the second point is level with the first. Vertical leaves upright.
+        val h = curve(LinkShape.Horizontal); val v = curve(LinkShape.Vertical)
+        assertTrue(kotlin.math.abs(h[3] - h[1]) < kotlin.math.abs(h[2] - h[0]))
+        assertTrue(kotlin.math.abs(v[2] - v[0]) < kotlin.math.abs(v[3] - v[1]))
+    }
 }

@@ -218,6 +218,20 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.seg
 }
 
 /**
+ * A curve for each row from (x, y) to ([xEnd], [yEnd]), in the [shape] of a tree, flow or arc diagram. An
+ * [LinkShape.Arc] rises half its length on screen and can reach past the y range: widen the y axis to show it whole.
+ */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.link(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline xEnd: (T) -> X, noinline yEnd: (T) -> Y,
+    shape: LinkShape = LinkShape.Horizontal, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    segment(data, x, y, xEnd, yEnd) {
+        link = shape
+        style()
+    }
+}
+
+/**
  * An arrow for each row from (x, y) along ([dx], [dy]) times [scale]: a quiver plot of a vector field. Pick
  * [scale] so the longest arrows do not cross their neighbors.
  */
