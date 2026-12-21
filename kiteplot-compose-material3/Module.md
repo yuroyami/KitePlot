@@ -16,3 +16,5 @@ contrast and for color blindness. To use other series colors, pass a `base` them
 # Package io.github.yuroyami.kiteplot.compose.material3
 
 `MaterialPlotTheme` and `ColorScheme.toPlotTheme`.
+
+`ColorScheme.toPlotTheme(harmonize = true)` turns the series colors toward the primary color, by up to 15 degrees of hue. It keeps the old palette when this makes the colors too close for readers with color blindness.

@@ -63,4 +63,15 @@ class MaterialPlotThemeTest {
         assertEquals(listOf(scheme.primary.toPlotColor()), strokes(one))
         assertEquals(theme.palette.colors.take(2), strokes(two))
     }
+
+    @Test
+    fun aHarmonizedPaletteMovesTowardPrimaryAndKeepsItsCvdDistance() {
+        val scheme = lightColorScheme()
+        val base = Theme.KiteLight.palette
+        val theme = scheme.toPlotTheme(harmonize = true)
+        val cvd = io.github.yuroyami.kiteplot.color.Cvd
+        assertTrue(theme.palette.colors != base.colors, "the palette did not move")
+        assertTrue(cvd.minDistance(theme.palette.colors) >= cvd.minDistance(base.colors) * 0.85)
+        assertTrue(ThemeValidator.validate(theme).passes, ThemeValidator.validate(theme).toString())
+    }
 }

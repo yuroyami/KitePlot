@@ -362,4 +362,22 @@ class PlotTest {
         }
         assertTrue("Reset view" in labels && "Hide Up" in labels, "actions $labels")
     }
+
+    @Test
+    fun aTapShowsTheTooltipInAPopupAndLoadingHidesTheEmptyState() = runComposeUiTest {
+        val state = PlotState()
+        val one = plot { point(listOf(5.0), x = { it }, y = { it }) { name = "one" } }
+        setContent {
+            androidx.compose.foundation.layout.Column {
+                Plot(one, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false)
+                Plot(plot { point(emptyList<Double>(), x = { it }, y = { it }) }, Modifier.size(300.dp, 200.dp), animate = false, loading = { PlotLoading() })
+            }
+        }
+        onNodeWithTag("plot").performTouchInput { click(center) }
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        onNodeWithText(state.hits.single().text).assertExists()
+        onNodeWithText("Loading").assertExists()
+        onNodeWithText("No data").assertDoesNotExist()
+    }
 }

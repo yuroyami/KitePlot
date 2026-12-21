@@ -42,6 +42,9 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
     public var visibleMarks: List<PlotHit> by mutableStateOf(emptyList())
         internal set
 
+    /** True when the tooltip marks come from a touch, so the tooltip sits above the finger. */
+    internal var hitsFromTouch: Boolean by mutableStateOf(false)
+
     /** The key of the mark that has keyboard focus, or null. */
     public var focusedMark: String? by mutableStateOf(null)
         internal set

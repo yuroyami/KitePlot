@@ -68,6 +68,12 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -118,6 +124,8 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  *   on a touch screen.
  * @param wheelZoom when the mouse wheel zooms. Use [WheelZoom.WithModifier] for a plot in a scrolling page, so
  *   the wheel scrolls the page unless Ctrl or Cmd is held.
+ * @param loading shown over the plot while it is not null, for data that is still loading. The empty state is
+ *   not shown then. [PlotLoading] is a default.
  * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
  */
 @Composable
@@ -133,6 +141,7 @@ public fun Plot(
     hover: HoverMode = HoverMode.Nearest,
     brush: BrushMode = BrushMode.Zoom,
     wheelZoom: WheelZoom = WheelZoom.Always,
+    loading: (@Composable () -> Unit)? = null,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
@@ -207,11 +216,11 @@ public fun Plot(
         )
         MarkNodes(marks, density.density)
         if (interactive) FocusOverlay(host, state, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
-        if (empty != null && spec.isEmpty) empty()
+        if (loading != null) loading() else if (empty != null && spec.isEmpty) empty()
         val hits = state.hits
         if (tooltip != null && hits.isNotEmpty()) {
             val first = hits.first()
-            TooltipBox(Offset(first.x * density.density, first.y * density.density)) { tooltip(hits) }
+            TooltipPopup(Offset(first.x * density.density, first.y * density.density), state.hitsFromTouch) { tooltip(hits) }
         }
     }
 }
@@ -240,10 +249,11 @@ public fun Plot(
     hover: HoverMode = HoverMode.Nearest,
     brush: BrushMode = BrushMode.Zoom,
     wheelZoom: WheelZoom = WheelZoom.Always,
+    loading: (@Composable () -> Unit)? = null,
     block: CartesianScope.() -> Unit,
 ) {
     val spec by remember(block) { derivedStateOf { plot(block) } }
-    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom)
+    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom, loading)
 }
 
 /** When the mouse wheel zooms a [Plot]. */
@@ -306,6 +316,15 @@ private fun MarkNodes(marks: List<SemanticAnchor>, density: Float) {
                 p.place((b.left * density).roundToInt(), (b.top * density).roundToInt())
             }
         }
+    }
+}
+
+/** A default loading state: a short line in the middle of the plot, read by screen readers. */
+@Composable
+public fun PlotLoading(dark: Boolean = isSystemInDarkTheme()) {
+    val color = LocalPlotTheme.current?.typography?.caption?.color?.toColor() ?: if (dark) Color(0xFFA0A0A0) else Color(0xFF6B6B6B)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        BasicText("Loading", Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = TextStyle(color = color, fontSize = 13.sp))
     }
 }
 
@@ -377,6 +396,7 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
     .pointerInput(host, state) {
         detectTapGestures(
             onDoubleTap = { state.dispatch(PlotAction.Reset) },
+            onPress = { state.hitsFromTouch = true },
             onTap = { o ->
                 val x = o.x / density
                 val y = o.y / density
@@ -411,6 +431,7 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
                     PointerEventType.Move -> if (change.type == PointerType.Mouse) {
                         val hits = host.hitsAt(change.position.x / density, change.position.y / density, hover, state.hits.firstOrNull())
                         if (hits.map { it.key } != state.hits.map { it.key }) {
+                            state.hitsFromTouch = false
                             state.hits = hits
                             state.dispatch(PlotAction.Hover(hits.firstOrNull()?.key))
                         }
@@ -574,23 +595,35 @@ private fun FocusOverlay(host: Host, state: PlotState, ink: Color) {
 private const val KEY_PAN = 0.1
 private const val KEY_ZOOM = 1.25
 
-/** Places [content] next to [anchor], inside the bounds of the plot. */
+/**
+ * Shows [content] in a popup next to [anchor], a point in the plot. Over a finger it sits [TOUCH_GAP] above the
+ * point, so the finger does not cover it. It flips below the point and moves sideways at the window edges.
+ */
 @Composable
-private fun TooltipBox(anchor: Offset, content: @Composable () -> Unit) {
-    Layout(content, Modifier.fillMaxSize()) { measurables, constraints ->
-        val gap = 12.dp.roundToPx()
-        val placeables = measurables.map { it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight)) }
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            for (p in placeables) {
-                val right = anchor.x.roundToInt() + gap
-                val x = if (right + p.width <= constraints.maxWidth) right else (anchor.x.roundToInt() - gap - p.width).coerceAtLeast(0)
-                val y = (anchor.y.roundToInt() - p.height - gap).let { if (it < 0) anchor.y.roundToInt() + gap else it }
-                    .coerceIn(0, (constraints.maxHeight - p.height).coerceAtLeast(0))
-                p.place(x, y)
+private fun TooltipPopup(anchor: Offset, touch: Boolean, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val gap = with(density) { (if (touch) TOUCH_GAP else 12.dp).roundToPx() }
+    val provider = remember(anchor, gap, touch) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+                val ax = anchorBounds.left + anchor.x.roundToInt()
+                val ay = anchorBounds.top + anchor.y.roundToInt()
+                val w = popupContentSize.width
+                val h = popupContentSize.height
+                var x = if (touch) ax - w / 2 else ax + gap
+                if (!touch && x + w > windowSize.width) x = ax - gap - w
+                x = x.coerceIn(0, (windowSize.width - w).coerceAtLeast(0))
+                var y = ay - gap - h
+                if (y < 0) y = ay + gap
+                y = y.coerceIn(0, (windowSize.height - h).coerceAtLeast(0))
+                return IntOffset(x, y)
             }
         }
     }
+    Popup(popupPositionProvider = provider) { content() }
 }
+
+private val TOUCH_GAP = 48.dp
 
 /** The default tooltip: the text of each mark, one per line. */
 @Composable
