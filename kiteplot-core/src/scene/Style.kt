@@ -1,0 +1,96 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.scene
+
+import io.github.yuroyami.kiteplot.color.PlotColor
+import kotlin.jvm.JvmInline
+
+/** The end shape of an open line. */
+public enum class LineCap { Butt, Round, Square }
+
+/** The corner shape where two segments meet. */
+public enum class LineJoin { Miter, Round, Bevel }
+
+/** How a layer mixes with what is under it. */
+public enum class BlendMode { Normal, Multiply, Screen, Plus }
+
+/** How a line is drawn. [dash] holds on and off lengths, or is null for a solid line. */
+public class Stroke(
+    public val color: PlotColor,
+    public val width: Float = 1f,
+    public val cap: LineCap = LineCap.Butt,
+    public val join: LineJoin = LineJoin.Round,
+    public val dash: FloatArray? = null,
+    public val dashPhase: Float = 0f,
+) {
+    init {
+        require(width >= 0f) { "a stroke width can not be negative, got $width" }
+        require(dash == null || (dash.isNotEmpty() && dash.all { it >= 0f })) { "a dash needs lengths of 0 or more" }
+    }
+
+    override fun equals(other: Any?): Boolean = other is Stroke && other.color == color && other.width == width &&
+        other.cap == cap && other.join == join && other.dashPhase == dashPhase &&
+        (other.dash?.contentEquals(dash) ?: (dash == null))
+
+    override fun hashCode(): Int = (color.hashCode() * 31 + width.hashCode()) * 31 + (dash?.contentHashCode() ?: 0)
+}
+
+/** The shape of a point marker. The set is open: a backend draws an unknown shape as a circle. */
+@JvmInline
+public value class MarkerShape(public val name: String) {
+    public companion object {
+        public val Circle: MarkerShape = MarkerShape("circle")
+        public val Square: MarkerShape = MarkerShape("square")
+        public val Diamond: MarkerShape = MarkerShape("diamond")
+        public val TriangleUp: MarkerShape = MarkerShape("triangle-up")
+        public val TriangleDown: MarkerShape = MarkerShape("triangle-down")
+        public val Cross: MarkerShape = MarkerShape("cross")
+        public val Plus: MarkerShape = MarkerShape("plus")
+        public val Star: MarkerShape = MarkerShape("star")
+
+        /** A different shape for each series, so series differ without color. */
+        public val Cycle: List<MarkerShape> = listOf(Circle, Square, TriangleUp, Diamond, Cross, TriangleDown, Plus, Star)
+    }
+}
+
+/** The weight of a font from 100 to 900. */
+@JvmInline
+public value class FontWeight(public val value: Int) {
+    public companion object {
+        public val Normal: FontWeight = FontWeight(400)
+        public val Medium: FontWeight = FontWeight(500)
+        public val Bold: FontWeight = FontWeight(700)
+    }
+}
+
+/** How a text run looks. [family] is a font family name, or null for the default font of the backend. */
+public class TextStyle(
+    public val size: Float = 12f,
+    public val color: PlotColor = PlotColor.Black,
+    public val weight: FontWeight = FontWeight.Normal,
+    public val family: String? = null,
+    public val italic: Boolean = false,
+) {
+    override fun equals(other: Any?): Boolean = other is TextStyle && other.size == size && other.color == color &&
+        other.weight == weight && other.family == family && other.italic == italic
+
+    override fun hashCode(): Int = ((size.hashCode() * 31 + color.hashCode()) * 31 + weight.hashCode()) * 31 + (family?.hashCode() ?: 0)
+}
+
+/** Which point of a text run sits on its anchor: a horizontal and a vertical part. */
+public class TextAnchor(public val horizontal: Horizontal, public val vertical: Vertical) {
+    public enum class Horizontal { Start, Center, End }
+    public enum class Vertical { Top, Middle, Baseline, Bottom }
+
+    override fun equals(other: Any?): Boolean = other is TextAnchor && other.horizontal == horizontal && other.vertical == vertical
+    override fun hashCode(): Int = horizontal.hashCode() * 31 + vertical.hashCode()
+    override fun toString(): String = "${horizontal.name}-${vertical.name}"
+
+    public companion object {
+        public val TopCenter: TextAnchor = TextAnchor(Horizontal.Center, Vertical.Top)
+        public val MiddleEnd: TextAnchor = TextAnchor(Horizontal.End, Vertical.Middle)
+        public val MiddleStart: TextAnchor = TextAnchor(Horizontal.Start, Vertical.Middle)
+        public val Center: TextAnchor = TextAnchor(Horizontal.Center, Vertical.Middle)
+        public val BaselineStart: TextAnchor = TextAnchor(Horizontal.Start, Vertical.Baseline)
+    }
+}

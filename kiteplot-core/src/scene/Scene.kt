@@ -1,0 +1,187 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.scene
+
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.color.PlotColor
+
+/**
+ * The drawing of one plot: a list of [layers] in a [width] by [height] area.
+ *
+ * Every output draws from the scene: the screen, PNG, SVG, PDF, the accessibility tree and sound. So an export
+ * always matches the screen. [dump] writes a stable text form that tests compare.
+ */
+@ExperimentalKitePlotApi
+public class Scene(public val width: Float, public val height: Float, public val layers: List<Layer>) {
+    /** A stable text form of the scene, the same on every platform. */
+    public fun dump(): String = SceneDump.write(this)
+
+    /** The semantic anchors of the scene in drawing order, for accessibility and hit tests. */
+    public fun anchors(): List<SemanticAnchor> = buildList {
+        fun walk(items: List<SceneItem>) {
+            for (item in items) when (item) {
+                is SemanticAnchor -> add(item)
+                is Group -> walk(item.items)
+                else -> Unit
+            }
+        }
+        layers.forEach { walk(it.items) }
+    }
+}
+
+/**
+ * One layer of a [Scene].
+ *
+ * A backend can cache a layer while its [version] stays the same. A [volatile] layer changes often, for example a
+ * crosshair, so a backend draws it on its own surface and does not cache it.
+ */
+@ExperimentalKitePlotApi
+public class Layer(
+    public val id: String,
+    public val items: List<SceneItem>,
+    public val clip: SceneRect? = null,
+    public val transform: Transform = Transform.Identity,
+    public val opacity: Float = 1f,
+    public val blend: BlendMode = BlendMode.Normal,
+    public val volatile: Boolean = false,
+    public val version: Long = 0L,
+)
+
+/** One thing to draw. Coordinates are `Float` scene units relative to the layer origin. */
+@ExperimentalKitePlotApi
+public sealed class SceneItem
+
+/** A vector path with a fill, a stroke, or both. */
+@ExperimentalKitePlotApi
+public class PathItem(public val path: ScenePath, public val fill: PlotColor? = null, public val stroke: Stroke? = null) : SceneItem()
+
+/**
+ * Many lines with one [stroke]. [points] holds x, y pairs. Line i runs from point `starts[i]` up to the start of
+ * the next line, or to the end.
+ */
+@ExperimentalKitePlotApi
+public class PolylineBatch(public val points: FloatArray, public val starts: IntArray, public val stroke: Stroke) : SceneItem() {
+    init {
+        require(points.size % 2 == 0) { "points must hold x, y pairs" }
+        require(starts.isEmpty() || starts[0] == 0) { "the first line must start at point 0" }
+    }
+
+    public val pointCount: Int get() = points.size / 2
+
+    /** The number of points in line [index]. */
+    public fun lineLength(index: Int): Int = (if (index + 1 < starts.size) starts[index + 1] else pointCount) - starts[index]
+}
+
+/** One line with a color per point, blended along each segment. */
+@ExperimentalKitePlotApi
+public class GradientPolyline(public val points: FloatArray, public val colors: IntArray, public val width: Float) : SceneItem() {
+    init {
+        require(points.size == colors.size * 2) { "there must be one color per point" }
+    }
+}
+
+/**
+ * Many point markers. [sizes] and [fills] hold one value for all points or one per point. A size is the marker
+ * diameter in scene units. A fill is an ARGB color.
+ */
+@ExperimentalKitePlotApi
+public class PointBatch(
+    public val shape: MarkerShape,
+    public val points: FloatArray,
+    public val sizes: FloatArray,
+    public val fills: IntArray,
+    public val stroke: Stroke? = null,
+) : SceneItem() {
+    public val count: Int get() = points.size / 2
+
+    init {
+        require(points.size % 2 == 0) { "points must hold x, y pairs" }
+        require(sizes.size == 1 || sizes.size == count) { "sizes must hold 1 or $count values" }
+        require(fills.size == 1 || fills.size == count) { "fills must hold 1 or $count values" }
+    }
+
+    public fun sizeAt(index: Int): Float = if (sizes.size == 1) sizes[0] else sizes[index]
+    public fun fillAt(index: Int): PlotColor = PlotColor(if (fills.size == 1) fills[0] else fills[index])
+}
+
+/**
+ * Many rectangles. [rects] holds left, top, right, bottom for each one. [fills] and [radii] hold one value for all
+ * or one per rectangle. [radii] is null for square corners.
+ */
+@ExperimentalKitePlotApi
+public class RectBatch(
+    public val rects: FloatArray,
+    public val fills: IntArray,
+    public val radii: FloatArray? = null,
+    public val stroke: Stroke? = null,
+) : SceneItem() {
+    public val count: Int get() = rects.size / 4
+
+    init {
+        require(rects.size % 4 == 0) { "rects must hold 4 values per rectangle" }
+        require(fills.size == 1 || fills.size == count) { "fills must hold 1 or $count values" }
+        require(radii == null || radii.size == 1 || radii.size == count) { "radii must hold 1 or $count values" }
+    }
+
+    public fun fillAt(index: Int): PlotColor = PlotColor(if (fills.size == 1) fills[0] else fills[index])
+}
+
+/**
+ * Triangles with a color per vertex. [vertices] holds x, y pairs. [indices] holds three vertex indices per
+ * triangle, or is null when every three vertices form one triangle.
+ */
+@ExperimentalKitePlotApi
+public class TriangleMesh(public val vertices: FloatArray, public val colors: IntArray, public val indices: IntArray? = null) : SceneItem() {
+    init {
+        require(vertices.size == colors.size * 2) { "there must be one color per vertex" }
+        require((indices?.size ?: (vertices.size / 2)) % 3 == 0) { "triangles need vertices in threes" }
+    }
+
+    public val triangleCount: Int get() = (indices?.size ?: (vertices.size / 2)) / 3
+}
+
+/** An image of ARGB [pixels], drawn into [destination]. [smooth] picks bilinear filtering over nearest pixel. */
+@ExperimentalKitePlotApi
+public class RasterImage(
+    public val pixels: IntArray,
+    public val pixelWidth: Int,
+    public val pixelHeight: Int,
+    public val destination: SceneRect,
+    public val smooth: Boolean = false,
+) : SceneItem() {
+    init {
+        require(pixels.size == pixelWidth * pixelHeight) { "pixels must hold $pixelWidth × $pixelHeight values" }
+    }
+}
+
+/** A run of text at ([x], [y]), placed by [anchor] and turned by [rotation] degrees around the anchor. */
+@ExperimentalKitePlotApi
+public class TextRun(
+    public val text: String,
+    public val x: Float,
+    public val y: Float,
+    public val style: TextStyle,
+    public val anchor: TextAnchor = TextAnchor.BaselineStart,
+    public val rotation: Float = 0f,
+) : SceneItem()
+
+/** Items drawn together with their own transform, clip and opacity. */
+@ExperimentalKitePlotApi
+public class Group(
+    public val items: List<SceneItem>,
+    public val transform: Transform = Transform.Identity,
+    public val clip: SceneRect? = null,
+    public val opacity: Float = 1f,
+) : SceneItem()
+
+/**
+ * Draws nothing. It marks an area that a reader can reach: a screen reader reads [label], a hit test returns
+ * [key]. [role] names the kind of element, for example "point", "bar" or "axis".
+ */
+@ExperimentalKitePlotApi
+public class SemanticAnchor(
+    public val bounds: SceneRect,
+    public val role: String,
+    public val label: String,
+    public val key: Any? = null,
+) : SceneItem()

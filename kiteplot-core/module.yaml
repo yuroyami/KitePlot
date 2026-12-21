@@ -29,6 +29,9 @@ dependencies:
   - $libs.kotlinx.datetime: exported
 
 settings:
+  kotlin:
+    # The module itself uses its own experimental API, such as the scene.
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
   android:
     namespace: io.github.yuroyami.kiteplot
   publishing:

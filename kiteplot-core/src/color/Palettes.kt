@@ -1,3 +1,5 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
 package io.github.yuroyami.kiteplot.color
 
 /** A type of color vision deficiency for [Cvd.simulate]. */

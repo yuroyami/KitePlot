@@ -632,3 +632,344 @@ public final class io/github/yuroyami/kiteplot/scale/TimeUnit : java/lang/Enum {
 	public static fun values ()[Lio/github/yuroyami/kiteplot/scale/TimeUnit;
 }
 
+public final class io/github/yuroyami/kiteplot/scene/BlendMode : java/lang/Enum {
+	public static final field Multiply Lio/github/yuroyami/kiteplot/scene/BlendMode;
+	public static final field Normal Lio/github/yuroyami/kiteplot/scene/BlendMode;
+	public static final field Plus Lio/github/yuroyami/kiteplot/scene/BlendMode;
+	public static final field Screen Lio/github/yuroyami/kiteplot/scene/BlendMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/BlendMode;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scene/BlendMode;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/FontWeight {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scene/FontWeight$Companion;
+	public static final synthetic fun box-impl (I)Lio/github/yuroyami/kiteplot/scene/FontWeight;
+	public static fun constructor-impl (I)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class io/github/yuroyami/kiteplot/scene/FontWeight$Companion {
+	public final fun getBold-iFeOWvA ()I
+	public final fun getMedium-iFeOWvA ()I
+	public final fun getNormal-iFeOWvA ()I
+}
+
+public final class io/github/yuroyami/kiteplot/scene/GradientPolyline : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> ([F[IF)V
+	public final fun getColors ()[I
+	public final fun getPoints ()[F
+	public final fun getWidth ()F
+}
+
+public final class io/github/yuroyami/kiteplot/scene/Group : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> (Ljava/util/List;Lio/github/yuroyami/kiteplot/scene/Transform;Lio/github/yuroyami/kiteplot/scene/SceneRect;F)V
+	public synthetic fun <init> (Ljava/util/List;Lio/github/yuroyami/kiteplot/scene/Transform;Lio/github/yuroyami/kiteplot/scene/SceneRect;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getClip ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun getItems ()Ljava/util/List;
+	public final fun getOpacity ()F
+	public final fun getTransform ()Lio/github/yuroyami/kiteplot/scene/Transform;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/Layer {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/yuroyami/kiteplot/scene/SceneRect;Lio/github/yuroyami/kiteplot/scene/Transform;FLio/github/yuroyami/kiteplot/scene/BlendMode;ZJ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lio/github/yuroyami/kiteplot/scene/SceneRect;Lio/github/yuroyami/kiteplot/scene/Transform;FLio/github/yuroyami/kiteplot/scene/BlendMode;ZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBlend ()Lio/github/yuroyami/kiteplot/scene/BlendMode;
+	public final fun getClip ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getItems ()Ljava/util/List;
+	public final fun getOpacity ()F
+	public final fun getTransform ()Lio/github/yuroyami/kiteplot/scene/Transform;
+	public final fun getVersion ()J
+	public final fun getVolatile ()Z
+}
+
+public final class io/github/yuroyami/kiteplot/scene/LineCap : java/lang/Enum {
+	public static final field Butt Lio/github/yuroyami/kiteplot/scene/LineCap;
+	public static final field Round Lio/github/yuroyami/kiteplot/scene/LineCap;
+	public static final field Square Lio/github/yuroyami/kiteplot/scene/LineCap;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/LineCap;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scene/LineCap;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/LineJoin : java/lang/Enum {
+	public static final field Bevel Lio/github/yuroyami/kiteplot/scene/LineJoin;
+	public static final field Miter Lio/github/yuroyami/kiteplot/scene/LineJoin;
+	public static final field Round Lio/github/yuroyami/kiteplot/scene/LineJoin;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/LineJoin;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scene/LineJoin;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/MarkerShape {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scene/MarkerShape$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/MarkerShape;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/MarkerShape$Companion {
+	public final fun getCircle-YdzUSzM ()Ljava/lang/String;
+	public final fun getCross-YdzUSzM ()Ljava/lang/String;
+	public final fun getCycle ()Ljava/util/List;
+	public final fun getDiamond-YdzUSzM ()Ljava/lang/String;
+	public final fun getPlus-YdzUSzM ()Ljava/lang/String;
+	public final fun getSquare-YdzUSzM ()Ljava/lang/String;
+	public final fun getStar-YdzUSzM ()Ljava/lang/String;
+	public final fun getTriangleDown-YdzUSzM ()Ljava/lang/String;
+	public final fun getTriangleUp-YdzUSzM ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/PathItem : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/scene/ScenePath;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/scene/ScenePath;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFill-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getPath ()Lio/github/yuroyami/kiteplot/scene/ScenePath;
+	public final fun getStroke ()Lio/github/yuroyami/kiteplot/scene/Stroke;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/PixelAxis {
+	public fun <init> (FF)V
+	public final fun getEnd ()F
+	public final fun getStart ()F
+	public final fun toPixel (D)F
+	public final fun toPosition (F)D
+}
+
+public final class io/github/yuroyami/kiteplot/scene/PointBatch : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public synthetic fun <init> (Ljava/lang/String;[F[F[ILio/github/yuroyami/kiteplot/scene/Stroke;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;[F[F[ILio/github/yuroyami/kiteplot/scene/Stroke;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun fillAt-Cjlztxs (I)I
+	public final fun getCount ()I
+	public final fun getFills ()[I
+	public final fun getPoints ()[F
+	public final fun getShape-YdzUSzM ()Ljava/lang/String;
+	public final fun getSizes ()[F
+	public final fun getStroke ()Lio/github/yuroyami/kiteplot/scene/Stroke;
+	public final fun sizeAt (I)F
+}
+
+public final class io/github/yuroyami/kiteplot/scene/PolylineBatch : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> ([F[ILio/github/yuroyami/kiteplot/scene/Stroke;)V
+	public final fun getPointCount ()I
+	public final fun getPoints ()[F
+	public final fun getStarts ()[I
+	public final fun getStroke ()Lio/github/yuroyami/kiteplot/scene/Stroke;
+	public final fun lineLength (I)I
+}
+
+public final class io/github/yuroyami/kiteplot/scene/RasterImage : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> ([IIILio/github/yuroyami/kiteplot/scene/SceneRect;Z)V
+	public synthetic fun <init> ([IIILio/github/yuroyami/kiteplot/scene/SceneRect;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun getPixelHeight ()I
+	public final fun getPixelWidth ()I
+	public final fun getPixels ()[I
+	public final fun getSmooth ()Z
+}
+
+public final class io/github/yuroyami/kiteplot/scene/RectBatch : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> ([F[I[FLio/github/yuroyami/kiteplot/scene/Stroke;)V
+	public synthetic fun <init> ([F[I[FLio/github/yuroyami/kiteplot/scene/Stroke;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun fillAt-Cjlztxs (I)I
+	public final fun getCount ()I
+	public final fun getFills ()[I
+	public final fun getRadii ()[F
+	public final fun getRects ()[F
+	public final fun getStroke ()Lio/github/yuroyami/kiteplot/scene/Stroke;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/Scene {
+	public fun <init> (FFLjava/util/List;)V
+	public final fun anchors ()Ljava/util/List;
+	public final fun dump ()Ljava/lang/String;
+	public final fun getHeight ()F
+	public final fun getLayers ()Ljava/util/List;
+	public final fun getWidth ()F
+}
+
+public abstract class io/github/yuroyami/kiteplot/scene/SceneItem {
+}
+
+public final class io/github/yuroyami/kiteplot/scene/ScenePath {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scene/ScenePath$Companion;
+	public final fun bounds ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun forEach (Lkotlin/jvm/functions/Function2;)V
+	public final fun getSize ()I
+}
+
+public final class io/github/yuroyami/kiteplot/scene/ScenePath$Builder {
+	public fun <init> ()V
+	public final fun build ()Lio/github/yuroyami/kiteplot/scene/ScenePath;
+	public final fun close ()Lio/github/yuroyami/kiteplot/scene/ScenePath$Builder;
+	public final fun cubicTo (FFFFFF)Lio/github/yuroyami/kiteplot/scene/ScenePath$Builder;
+	public final fun lineTo (FF)Lio/github/yuroyami/kiteplot/scene/ScenePath$Builder;
+	public final fun moveTo (FF)Lio/github/yuroyami/kiteplot/scene/ScenePath$Builder;
+	public final fun quadTo (FFFF)Lio/github/yuroyami/kiteplot/scene/ScenePath$Builder;
+	public final fun rect (Lio/github/yuroyami/kiteplot/scene/SceneRect;)Lio/github/yuroyami/kiteplot/scene/ScenePath$Builder;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/ScenePath$Companion {
+	public final fun build (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/scene/ScenePath;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/ScenePath$Verb : java/lang/Enum {
+	public static final field Close Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+	public static final field CubicTo Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+	public static final field LineTo Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+	public static final field MoveTo Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+	public static final field QuadTo Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scene/ScenePath$Verb;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/SceneRect {
+	public fun <init> (FFFF)V
+	public final fun contains (FF)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottom ()F
+	public final fun getHeight ()F
+	public final fun getLeft ()F
+	public final fun getRight ()F
+	public final fun getTop ()F
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/SemanticAnchor : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> (Lio/github/yuroyami/kiteplot/scene/SceneRect;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/scene/SceneRect;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBounds ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun getKey ()Ljava/lang/Object;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRole ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/Stroke {
+	public synthetic fun <init> (IFLio/github/yuroyami/kiteplot/scene/LineCap;Lio/github/yuroyami/kiteplot/scene/LineJoin;[FFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IFLio/github/yuroyami/kiteplot/scene/LineCap;Lio/github/yuroyami/kiteplot/scene/LineJoin;[FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCap ()Lio/github/yuroyami/kiteplot/scene/LineCap;
+	public final fun getColor-OfHxvy0 ()I
+	public final fun getDash ()[F
+	public final fun getDashPhase ()F
+	public final fun getJoin ()Lio/github/yuroyami/kiteplot/scene/LineJoin;
+	public final fun getWidth ()F
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TextAnchor {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scene/TextAnchor$Companion;
+	public fun <init> (Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHorizontal ()Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;
+	public final fun getVertical ()Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TextAnchor$Companion {
+	public final fun getBaselineStart ()Lio/github/yuroyami/kiteplot/scene/TextAnchor;
+	public final fun getCenter ()Lio/github/yuroyami/kiteplot/scene/TextAnchor;
+	public final fun getMiddleEnd ()Lio/github/yuroyami/kiteplot/scene/TextAnchor;
+	public final fun getMiddleStart ()Lio/github/yuroyami/kiteplot/scene/TextAnchor;
+	public final fun getTopCenter ()Lio/github/yuroyami/kiteplot/scene/TextAnchor;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal : java/lang/Enum {
+	public static final field Center Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;
+	public static final field End Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;
+	public static final field Start Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scene/TextAnchor$Horizontal;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TextAnchor$Vertical : java/lang/Enum {
+	public static final field Baseline Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+	public static final field Bottom Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+	public static final field Middle Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+	public static final field Top Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/scene/TextAnchor$Vertical;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TextRun : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> (Ljava/lang/String;FFLio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextAnchor;F)V
+	public synthetic fun <init> (Ljava/lang/String;FFLio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextAnchor;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAnchor ()Lio/github/yuroyami/kiteplot/scene/TextAnchor;
+	public final fun getRotation ()F
+	public final fun getStyle ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getX ()F
+	public final fun getY ()F
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TextStyle {
+	public fun <init> ()V
+	public synthetic fun <init> (FIILjava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FIILjava/lang/String;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-OfHxvy0 ()I
+	public final fun getFamily ()Ljava/lang/String;
+	public final fun getItalic ()Z
+	public final fun getSize ()F
+	public final fun getWeight-iFeOWvA ()I
+	public fun hashCode ()I
+}
+
+public final class io/github/yuroyami/kiteplot/scene/Transform {
+	public static final field Companion Lio/github/yuroyami/kiteplot/scene/Transform$Companion;
+	public fun <init> (FFFFFF)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getA ()F
+	public final fun getB ()F
+	public final fun getC ()F
+	public final fun getD ()F
+	public final fun getE ()F
+	public final fun getF ()F
+	public fun hashCode ()I
+	public final fun isIdentity ()Z
+	public final fun mapX (FF)F
+	public final fun mapY (FF)F
+	public final fun then (Lio/github/yuroyami/kiteplot/scene/Transform;)Lio/github/yuroyami/kiteplot/scene/Transform;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/Transform$Companion {
+	public final fun getIdentity ()Lio/github/yuroyami/kiteplot/scene/Transform;
+	public final fun rotate (F)Lio/github/yuroyami/kiteplot/scene/Transform;
+	public final fun scale (FF)Lio/github/yuroyami/kiteplot/scene/Transform;
+	public static synthetic fun scale$default (Lio/github/yuroyami/kiteplot/scene/Transform$Companion;FFILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Transform;
+	public final fun translate (FF)Lio/github/yuroyami/kiteplot/scene/Transform;
+}
+
+public final class io/github/yuroyami/kiteplot/scene/TriangleMesh : io/github/yuroyami/kiteplot/scene/SceneItem {
+	public fun <init> ([F[I[I)V
+	public synthetic fun <init> ([F[I[IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getColors ()[I
+	public final fun getIndices ()[I
+	public final fun getTriangleCount ()I
+	public final fun getVertices ()[F
+}
+
