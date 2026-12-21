@@ -89,6 +89,17 @@ class GalleryTest {
     }
 
     @Test
+    fun writeTheTwinAxes() {
+        val month = (1..12).map { it.toDouble() }
+        val temp = listOf(4.0, 5.0, 9.0, 13.0, 17.0, 21.0, 24.0, 23.0, 19.0, 14.0, 9.0, 5.0)
+        val rainMm = listOf(80.0, 60.0, 55.0, 45.0, 50.0, 30.0, 20.0, 25.0, 45.0, 70.0, 90.0, 95.0)
+        save("twin-axes", plot {
+            bar(month.zip(rainMm), x = { it.first }, y = { it.second }) { name = "Rain" }
+            secondaryY({ title = "Temperature" }) { line(month.zip(temp), x = { it.first }, y = { it.second }) { name = "Temperature" } }
+        })
+    }
+
+    @Test
     fun writeTheFigures() {
         val rnd = Random(71)
         data class Obs(val site: String, val kind: String, val x: Double, val y: Double)

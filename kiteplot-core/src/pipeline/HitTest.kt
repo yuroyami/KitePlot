@@ -37,13 +37,17 @@ public class PlotHit(
 }
 
 /** Finds marks near a scene point in a built plot after layout. */
-internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutResult, private val scene: Scene) {
+internal class HitTester(private val base: BuiltPlot, private val lay: LayoutResult, private val scene: Scene) {
+    // The plot as the current layer sees it: a secondary layer reads y from the second scale.
+    private var plot = base
+
     private val buf = FloatArray(2)
 
     /** The nearest point of any shown series within [radius], or a bar under the pointer. */
     fun nearest(px: Float, py: Float, radius: Float): PlotHit? {
         var best: PlotHit? = null
-        for (layer in plot.layers) {
+        for (layer in base.layers) {
+            plot = base.forLayer(layer)
             if (layer.spec.name in plot.hidden) continue
             val hit = when (layer.spec.mark) {
                 MarkKind.Bar, MarkKind.Tile, MarkKind.Box, MarkKind.Violin, MarkKind.Candle -> barAt(layer, px, py)
@@ -58,7 +62,8 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
     }
 
     /** For each shown series, the row nearest to scene x [px]: the rows of a shared tooltip. */
-    fun atX(px: Float): List<PlotHit> = plot.layers.mapNotNull { layer ->
+    fun atX(px: Float): List<PlotHit> = base.layers.mapNotNull { layer ->
+        plot = base.forLayer(layer)
         if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster ||
             layer.spec.mark == MarkKind.Stream || layer.spec.mark == MarkKind.Box ||
             layer.spec.mark == MarkKind.Violin || layer.spec.mark == MarkKind.Mesh ||

@@ -25,15 +25,17 @@ internal object ViewStage {
         val (vStart, vEnd) = vp.yStart to vp.yEnd
         var x = plot.x
         var y = plot.y
+        var y2 = plot.y2
         if (!flip) {
             if (!vp.isFullX) x = window(x, hStart, hEnd)
-            if (!vp.isFullY) y = window(y, vStart, vEnd)
+            // A vertical zoom cuts both y scales to the same screen fractions.
+            if (!vp.isFullY) { y = window(y, vStart, vEnd); y2 = y2?.let { window(it, vStart, vEnd) } }
             else if (rules.fitY && !vp.isFullX) y = fit(plot, x, view) ?: y
         } else {
             if (!vp.isFullX) y = window(y, hStart, hEnd)
             if (!vp.isFullY) x = window(x, vStart, vEnd)
         }
-        return plot.with(x = x, y = y, hidden = view.hidden, selection = view.selection)
+        return plot.with(x = x, y = y, hidden = view.hidden, selection = view.selection, y2 = y2)
     }
 
     /** [scale] cut to the screen fractions [start] to [end]. */

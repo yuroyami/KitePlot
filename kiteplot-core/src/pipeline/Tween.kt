@@ -44,7 +44,8 @@ internal object Tween {
             }
         }
         for (la in a.layers) if (la.spec.name !in newNames) layers += faded(la, 1 - t, layers.size)
-        return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection)
+        val y2 = if (a.y2 != null && b.y2 != null) scale(a.y2, b.y2, t) else b.y2
+        return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2)
     }
 
     private fun canMorph(a: BuiltLayer, b: BuiltLayer): Boolean {

@@ -41,6 +41,8 @@ val svg = byRegion.toSvg(800f, 600f)
 `figure(rows, columns) { panel(row, column) { ... } }` builds a grid by hand, with spans, relative widths and
 heights, and insets. `facetGrid` makes one panel per pair of two levels. In Compose, `Figure(spec)` draws one.
 
+`secondaryY { ... }` draws its layers against a second y scale, with its axis on the right.
+
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules

@@ -241,7 +241,12 @@ internal class BuiltPlot(
     /** Legend labels of series that the view hides: layer names or levels of a color key. */
     val hidden: Set<String> = emptySet(),
     val selection: Set<String> = emptySet(),
+    /** The second y scale, for layers with [LayerSpec.secondaryY]. */
+    val y2: PositionScale? = null,
 ) {
+    /** This plot as [layer] sees it: a secondary layer reads y from [y2]. */
+    fun forLayer(layer: BuiltLayer): BuiltPlot = if (layer.spec.secondaryY && y2 != null) BuiltPlot(spec, theme, layers, x, y2, color, diagnostics, hidden, selection, y2) else this
+
     /** Whether row [i] of [layer] belongs to a hidden series. */
     fun isHidden(layer: BuiltLayer, i: Int): Boolean {
         if (hidden.isEmpty()) return false
@@ -250,8 +255,10 @@ internal class BuiltPlot(
         return level in hidden
     }
 
-    fun with(x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<String> = this.selection): BuiltPlot =
-        BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection)
+    fun with(
+        x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<String> = this.selection,
+        y2: PositionScale? = this.y2,
+    ): BuiltPlot = BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection, y2)
 }
 
 /** Resolves data, runs stats and positions, and trains the scales. */
@@ -262,7 +269,9 @@ internal object Builder {
         val layers = spec.layers.mapIndexed { i, layer -> resolve(layer, i, diag) }
         (live ?: LiveState()).apply(layers)
         checkKinds(layers, Aes.X) { it.x }
-        checkKinds(layers, Aes.Y) { it.y }
+        // The two y scales can hold different kinds, so each is checked on its own.
+        checkKinds(layers.filter { !it.spec.secondaryY }, Aes.Y) { it.y }
+        checkKinds(layers.filter { it.spec.secondaryY }, Aes.Y) { it.y }
         layers.forEach { stat(it) }
         layers.forEach { position(it) }
         layers.filter { it.spec.mark == MarkKind.Tile }.forEach { tileEdges(it) }
@@ -271,10 +280,13 @@ internal object Builder {
         val x = trainPosition(spec.x, layers, diag, isX = true, polarRole(polar, isX = true))
         // Function layers sample over the trained x range, then y trains with their values.
         layers.filter { it.spec.mark == MarkKind.Function }.forEach { sample(it, x) }
-        val y = trainPosition(spec.y, layers, diag, isX = false, polarRole(polar, isX = false))
+        val secondary = if (polar == null) layers.filter { it.spec.secondaryY } else emptyList()
+        val primary = layers.filter { it !in secondary }
+        val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false))
+        val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null)
         val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels)
         trainSize(layers, theme)
-        return BuiltPlot(spec, theme, layers, x, y, color, diag.build())
+        return BuiltPlot(spec, theme, layers, x, y, color, diag.build(), y2 = y2)
     }
 
     // Resolve.

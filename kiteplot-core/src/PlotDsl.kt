@@ -82,8 +82,13 @@ public abstract class PlotScope internal constructor() {
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
+            secondaryY = addingSecondaryY,
         )
     }
+
+    // True while the block of secondaryY adds its layers.
+    internal var addingSecondaryY = false
+    internal var y2Axis: AxisSpec? = null
 
     // A recipe can change one thing of an axis, such as its direction. The change applies on top of the user's
     // own axis settings, so a later xAxis or yAxis call does not lose it.
@@ -95,7 +100,7 @@ public abstract class PlotScope internal constructor() {
 
     internal fun build(): PlotSpec = PlotSpec(
         title, subtitle, caption, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
-        legend, coord(), colormap, description,
+        legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
     )
 }
 
@@ -115,6 +120,17 @@ public class CartesianScope internal constructor() : PlotScope() {
     }
 
     /** Swaps the axes: x runs up the side and y across, for horizontal bars. */
+    /**
+     * Draws the layers of [block] against a second y scale, with its axis on the right, as `twinx` does in
+     * matplotlib. [axis] sets that axis, for example its title. The x scale stays shared. A flipped or polar plot
+     * draws no second axis.
+     */
+    public fun secondaryY(axis: AxisScope.() -> Unit = {}, block: CartesianScope.() -> Unit) {
+        y2Axis = AxisScope().apply(axis).build()
+        addingSecondaryY = true
+        try { block() } finally { addingSecondaryY = false }
+    }
+
     public fun flip() {
         flip = true
     }

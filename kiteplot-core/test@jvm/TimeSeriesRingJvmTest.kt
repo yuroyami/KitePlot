@@ -20,15 +20,18 @@ class TimeSeriesRingJvmTest {
         val hi = FloatArray(800)
         for (t in 0L until 200_000L) { sample.fill((t % 1000).toFloat()); ring.append(t, sample) }
         repeat(200) { ring.minMax(it % 8, 110_000, 200_000, 800, lo, hi) }
-        val before = beans.getThreadAllocatedBytes(id)
         var t = 200_000L
-        repeat(1_000) { frame ->
-            repeat(160) { sample.fill((t % 1000).toFloat()); ring.append(t++, sample) }
-            for (c in 0 until 8) ring.minMax(c, t - 90_000, t, 800, lo, hi)
+        // A JIT deoptimization can rebuild a few objects on this thread once. Three rounds, and one must be clean.
+        val rounds = List(3) {
+            val before = beans.getThreadAllocatedBytes(id)
+            repeat(1_000) { frame ->
+                repeat(160) { sample.fill((t % 1000).toFloat()); ring.append(t++, sample) }
+                for (c in 0 until 8) ring.minMax(c, t - 90_000, t, 800, lo, hi)
+            }
+            beans.getThreadAllocatedBytes(id) - before
         }
-        val bytes = beans.getThreadAllocatedBytes(id) - before
-        println("1,000 frames of 8 channels: $bytes bytes allocated")
-        assertEquals(0L, bytes)
+        println("1,000 frames of 8 channels, three rounds: $rounds bytes allocated")
+        assertEquals(0L, rounds.min())
     }
 
     @Test

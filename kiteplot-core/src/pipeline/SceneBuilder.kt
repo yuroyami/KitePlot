@@ -85,10 +85,14 @@ internal class LayoutResult(
     /** True when the bottom or left axis draws its ticks without labels, as an inner panel of a figure does. */
     val bottomLabelsHidden: Boolean = false,
     val leftLabelsHidden: Boolean = false,
+    /** The second y axis on the right: its ticks, its title and where the title ends on the right. */
+    val rightTicks: AxisTicks? = null,
+    val rightTitle: String? = null,
+    val rightTitleX: Float = 0f,
 ) {
     fun withTicks(bottom: AxisTicks?, left: AxisTicks?): LayoutResult = LayoutResult(
         width, height, panel, coords, bottomScale, leftScale, bottom, left, rotateBottom, legend, legendPosition, legendBox,
-        compact, xTitle, yTitle, density, bottomLabelsHidden, leftLabelsHidden,
+        compact, xTitle, yTitle, density, bottomLabelsHidden, leftLabelsHidden, rightTicks, rightTitle, rightTitleX,
     )
 }
 
@@ -170,6 +174,10 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
 
         val xTitle = if (compact || plot.spec.x.labelsHidden) null else plot.spec.x.title ?: defaultTitle(plot, Aes.X)
         val yTitle = if (compact || plot.spec.y.labelsHidden) null else plot.spec.y.title ?: defaultTitle(plot, Aes.Y)
+        val rightScale = if (polar || flip) null else plot.y2
+        val rightTitle = if (compact || rightScale == null) null else plot.spec.y2?.title
+        var rightLabelW = 0f
+        var rt: AxisTicks? = null
         val bottomHidden = if (flip) plot.spec.y.labelsHidden else plot.spec.x.labelsHidden
         val leftHidden = if (flip) plot.spec.x.labelsHidden else plot.spec.y.labelsHidden
         val bottomScale = if (polar) null else if (flip) plot.y else plot.x
@@ -197,11 +205,12 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
         } else {
             val leftTitleW = if (leftTitle != null) h(leftTitle, t.axisTitle) + s / 2 else 0f
             val bottomTitleH = if (bottomTitle != null) h(bottomTitle, t.axisTitle) + s / 2 else 0f
+            val rightTitleW = if (rightTitle != null) h(rightTitle, t.axisTitle) + s / 2 else 0f
             repeat(3) {
                 panel = SceneRect(
                     s + leftTitleW + (if (leftVisible) leftLabelW + tickLen + 4f else 0f),
                     top + labelH / 2,
-                    right - s,
+                    right - s - (if (rightScale != null) rightLabelW + tickLen + 4f + rightTitleW else 0f),
                     bottom - bottomTitleH - (if (bottomVisible) bottomLabelH + tickLen + 4f else 0f),
                 )
                 if (minInsets != null) panel = SceneRect(
@@ -213,6 +222,8 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
                 bt = if (bottomVisible) AxisGuide.ticks(bottomScale!!, tickSpans?.get(0) ?: panel.width, true, maxBottomCount) else null
                 lt = if (leftVisible) AxisGuide.ticks(leftScale!!, tickSpans?.get(1) ?: panel.height, false) else null
                 val newLeft = if (leftHidden) 0f else lt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
+                rt = rightScale?.let { AxisGuide.ticks(it, tickSpans?.get(1) ?: panel.height, false) }
+                val newRight = rt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
                 var newBottom = if (bottomVisible && !bottomHidden) labelH else 0f
                 val b = bt
                 if (b != null && !bottomHidden && bottomScale is PositionScale.Category && b.labels.isNotEmpty()) {
@@ -226,8 +237,9 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
                     }
                 }
                 if (!bottomHidden) b?.context?.let { newBottom += labelH + 2f }
-                if (newLeft <= leftLabelW && newBottom <= bottomLabelH && it > 0) return@repeat
+                if (newLeft <= leftLabelW && newBottom <= bottomLabelH && newRight <= rightLabelW && it > 0) return@repeat
                 leftLabelW = max(leftLabelW, newLeft)
+                rightLabelW = max(rightLabelW, newRight)
                 bottomLabelH = max(bottomLabelH, newBottom)
             }
             if ((plot.spec.coord as? CoordSpec.Cartesian)?.equalAspect == true) panel = equalAspect(panel, plot)
@@ -239,6 +251,7 @@ internal class LayoutEngine(private val shaper: TextShaper, private val densityT
         return LayoutResult(
             width, height, panel, coords, bottomScale, leftScale, bt, lt, rotate, legend, position, legendBox, compact,
             bottomTitle, leftTitle, density, bottomHidden, leftHidden,
+            rt, rightTitle, panel.right + tickLen + 4f + rightLabelW + 4f + (rightTitle?.let { h(it, t.axisTitle) } ?: 0f),
         )
     }
 
@@ -396,7 +409,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         layers += Layer("grid", grid(plot, lay))
         val marks = ArrayList<SceneItem>()
         val anchors = ArrayList<SceneItem>()
-        for (layer in plot.layers) marks += geometry(plot, layer, lay, anchors)
+        for (layer in plot.layers) marks += geometry(plot.forLayer(layer), layer, lay, anchors)
         layers += Layer("marks", marks, clip = if (lay.coords is Polar) null else panel)
         layers += Layer("axes", axes(plot, lay))
         layers += Layer("text", texts(plot, lay))
@@ -495,6 +508,18 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val x = snap(panel.left)
             pts += x; pts += panel.top; pts += x; pts += panel.bottom
         }
+        if (lay.rightTicks != null && theme.axisLine.visible) {
+            starts += pts.size / 2
+            val x = snap(panel.right)
+            pts += x; pts += panel.top; pts += x; pts += panel.bottom
+        }
+        if (theme.tick.visible && tl > 0f) lay.rightTicks?.let { ticks ->
+            for (i in ticks.positions.indices) {
+                val y = snap((panel.bottom - ticks.positions[i] * panel.height).toFloat())
+                starts += pts.size / 2
+                pts += panel.right; pts += y; pts += panel.right + tl; pts += y
+            }
+        }
         if (theme.tick.visible && tl > 0f) {
             val c = theme.axisLine
             lay.bottomTicks?.let { ticks ->
@@ -557,6 +582,14 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         }
         lay.xTitle?.let { if (lay.bottomTicks != null) out += TextRun(it, (panel.left + panel.right) / 2, panel.bottom + tl + 4f + bottomLabelHeight(lay, t.tickLabel) + 4f, t.axisTitle, TextAnchor.TopCenter) }
         lay.yTitle?.let { if (lay.leftTicks != null) out += TextRun(it, s, (panel.top + panel.bottom) / 2, t.axisTitle, TextAnchor.TopCenter, rotation = -90f) }
+        lay.rightTicks?.let { ticks ->
+            for (i in ticks.positions.indices) {
+                val yy = (panel.bottom - ticks.positions[i] * panel.height).toFloat()
+                out += TextRun(ticks.labels[i], panel.right + tl + 4f, yy, faded(t.tickLabel, ticks.alphaAt(i)), TextAnchor.MiddleStart)
+            }
+        }
+        // Turned a quarter clockwise, so the top of the text faces right and reads from top to bottom.
+        lay.rightTitle?.let { out += TextRun(it, lay.rightTitleX, (panel.top + panel.bottom) / 2, t.axisTitle, TextAnchor.TopCenter, rotation = 90f) }
 
         val coords = lay.coords
         if (coords is Polar && !coords.thetaFromV) {

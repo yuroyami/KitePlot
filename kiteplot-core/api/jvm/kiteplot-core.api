@@ -57,6 +57,8 @@ public final class io/github/yuroyami/kiteplot/BulletBand {
 public final class io/github/yuroyami/kiteplot/CartesianScope : io/github/yuroyami/kiteplot/PlotScope {
 	public final fun equalAspect ()V
 	public final fun flip ()V
+	public final fun secondaryY (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun secondaryY$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun xAxis (Lkotlin/jvm/functions/Function1;)V
 	public final fun yAxis (Lkotlin/jvm/functions/Function1;)V
 }
@@ -360,6 +362,7 @@ public final class io/github/yuroyami/kiteplot/PlotSpec {
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun getX ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public final fun getY ()Lio/github/yuroyami/kiteplot/AxisSpec;
+	public final fun getY2 ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public fun hashCode ()I
 	public final fun isEmpty ()Z
 	public final fun isLive ()Z
