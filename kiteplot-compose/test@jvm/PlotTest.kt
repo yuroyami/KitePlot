@@ -67,6 +67,24 @@ class PlotTest {
         assertTrue(described.any { "Up" in it && "Down" in it }, "descriptions: $described")
     }
 
+    @Test
+    fun neighborMeshTrianglesOfOneColorLeaveNoSeam() = runComposeUiTest {
+        val blue = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0x2C29E2)
+        // Two triangles that turn opposite ways share the diagonal of a square.
+        val mesh = io.github.yuroyami.kiteplot.scene.TriangleMesh(
+            floatArrayOf(10f, 10f, 40f, 10f, 40f, 40f, 10f, 10f, 10f, 40f, 40f, 40f), IntArray(6) { blue.argb },
+        )
+        val scene = io.github.yuroyami.kiteplot.scene.Scene(50f, 50f, listOf(io.github.yuroyami.kiteplot.scene.Layer("mesh", listOf(mesh))))
+        setContent {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            androidx.compose.foundation.Canvas(Modifier.size(50.dp).testTag("mesh")) { drawScene(scene, measurer) }
+        }
+        val image = onNodeWithTag("mesh").captureToImage().toPixelMap()
+        val inside = image[image.width / 2 - 3, image.height / 2 + 3]
+        // Along the shared diagonal, every pixel has the same color as the inside.
+        for (k in image.width * 12 / 50 until image.width * 38 / 50) assertEquals(inside, image[k, k], "pixel $k, $k")
+    }
+
     private fun androidx.compose.ui.test.ComposeUiTest.onAllDescriptions(): List<String> =
         onNodeWithTag("plot", useUnmergedTree = true).fetchSemanticsNode().let { root ->
             buildList {

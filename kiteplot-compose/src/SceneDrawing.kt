@@ -231,18 +231,17 @@ internal class SceneDrawer(
     }
 
     // Each triangle in the mean color of its three corners, as the raster backend draws it.
+    // A run of same-color triangles draws as one path, so shared edges leave no anti-aliasing seam.
     private fun mesh(item: TriangleMesh) {
-        val v = item.vertices
-        for (tri in 0 until item.triangleCount) {
-            val a = item.indices?.get(tri * 3) ?: (tri * 3)
-            val b = item.indices?.get(tri * 3 + 1) ?: (tri * 3 + 1)
-            val c = item.indices?.get(tri * 3 + 2) ?: (tri * 3 + 2)
+        item.forEachFlatRun { color, pts ->
             path.reset()
-            path.moveTo(v[a * 2] * k, v[a * 2 + 1] * k)
-            path.lineTo(v[b * 2] * k, v[b * 2 + 1] * k)
-            path.lineTo(v[c * 2] * k, v[c * 2 + 1] * k)
-            path.close()
-            scope.drawPath(path, Color(mix(mix(item.colors[a], item.colors[b]), item.colors[c], 1f / 3f)), blendMode = blend)
+            for (i in pts.indices step 6) {
+                path.moveTo(pts[i] * k, pts[i + 1] * k)
+                path.lineTo(pts[i + 2] * k, pts[i + 3] * k)
+                path.lineTo(pts[i + 4] * k, pts[i + 5] * k)
+                path.close()
+            }
+            scope.drawPath(path, Color(color), blendMode = blend)
         }
     }
 
