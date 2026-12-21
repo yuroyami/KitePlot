@@ -273,7 +273,8 @@ internal fun <T> CartesianScope.tileLayer(data: List<T>, x: ChannelSpec, y: Chan
  * Contour lines of a grid: each line joins the points where the grid has one level. The color of a line shows
  * its level, with a colorbar. With [filled], the bands between levels are filled instead, and the lowest and
  * highest band reach the smallest and largest value. [x] and [y] are the outer edges of the grid in data units, as for [raster], so
- * the two marks line up. Give [levels] to pick the levels, or [count] for that many nice levels.
+ * the two marks line up. Give [levels] to pick the levels, or [count] for that many nice levels. With [labels],
+ * each line long enough for it gets its level written on a straight part, with a gap cut in the line.
  */
 public fun CartesianScope.contour(
     grid: ValueGrid,
@@ -282,6 +283,7 @@ public fun CartesianScope.contour(
     levels: DoubleArray? = null,
     count: Int = 8,
     filled: Boolean = false,
+    labels: Boolean = false,
     style: LayerScope<TableRow>.() -> Unit = {},
 ) {
     require(count >= 1) { "count must be 1 or more, got $count" }
@@ -290,7 +292,10 @@ public fun CartesianScope.contour(
         "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
     )
     val stat = StatSpec.Contour(grid, x.start, x.endInclusive, y.start, y.endInclusive, levels?.copyOf(), count, filled)
-    addLayer(if (filled) MarkKind.Mesh else MarkKind.Line, null, table, columnChannel(table, "x"), columnChannel(table, "y"), style, stat)
+    addLayer(if (filled) MarkKind.Mesh else MarkKind.Line, null, table, columnChannel(table, "x"), columnChannel(table, "y"), {
+        lineLabels = labels && !filled
+        style()
+    }, stat)
 }
 
 /**

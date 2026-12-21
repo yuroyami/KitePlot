@@ -82,4 +82,32 @@ class ContourTest {
         val mesh = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TriangleMesh>().single()
         assertEquals(3, mesh.colors.toSet().size, "levels 10 and 20 make three bands, each in its own color")
     }
+
+    @Test
+    fun contourLabelsSitOnTheLinesWithAGapAndNeverOverlap() {
+        val spec = plot { contour(cone, levels = doubleArrayOf(5.0, 10.0, 15.0), labels = true) }
+        val scene = PlotPipeline().scene(spec, 400f, 400f)
+        val items = scene.layers.first { it.id == "marks" }.items
+        val runs = items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>()
+        assertEquals(listOf("5", "10", "15"), runs.map { it.text }.sortedBy { it.toInt() })
+        val lines = items.filterIsInstance<PolylineBatch>()
+        val plain = PlotPipeline().scene(plot { contour(cone, levels = doubleArrayOf(5.0, 10.0, 15.0)) }, 400f, 400f)
+        val plainItems = plain.layers.first { it.id == "marks" }.items
+        assertTrue(plainItems.none { it is io.github.yuroyami.kiteplot.scene.TextRun })
+        fun length(b: PolylineBatch): Float {
+            var sum = 0f
+            for (k in b.starts.indices) {
+                val end = if (k + 1 < b.starts.size) b.starts[k + 1] else b.points.size / 2
+                for (p in b.starts[k] + 1 until end) sum += hypot(b.points[2 * p] - b.points[2 * p - 2], b.points[2 * p + 1] - b.points[2 * p - 1])
+            }
+            return sum
+        }
+        for (label in runs) {
+            val cut = lines.single { it.stroke.color == label.style.color }
+            val whole = plainItems.filterIsInstance<PolylineBatch>().single { it.stroke.color == label.style.color }
+            assertEquals(2, cut.starts.size, "the closed ring of level ${label.text} is cut once")
+            val removed = length(whole) - length(cut)
+            assertTrue(removed in 6f..40f, "the gap for ${label.text} is $removed long")
+        }
+    }
 }

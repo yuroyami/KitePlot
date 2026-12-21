@@ -1203,6 +1203,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val closed = radarAngles(plot, lay) && layer.spec.mark == MarkKind.Line
         val groups = lodRows(plot, layer, lay)?.let { listOf(it) } ?: groupsInOrder(plot, layer)
         val buf = FloatArray(2)
+        val placed = ArrayList<FloatArray>()
+        val texts = ArrayList<SceneItem>()
         for (rows in groups) {
             val pts = ArrayList<Float>()
             val starts = ArrayList<Int>()
@@ -1230,9 +1232,92 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             flush()
             if (starts.isEmpty()) continue
             val color = PlotColor(layer.colors.getOrElse(rows.first()) { layer.seriesColor.argb })
-            out += PolylineBatch(pts.toFloatArray(), starts.toIntArray(), Stroke(color, width, dash = layer.spec.dash, join = io.github.yuroyami.kiteplot.scene.LineJoin.Round, cap = io.github.yuroyami.kiteplot.scene.LineCap.Round))
+            var points = pts.toFloatArray()
+            var runStarts = starts.toIntArray()
+            if (layer.spec.lineLabels) {
+                val level = layer.colorKeys?.numbers?.getOrNull(rows.first())
+                if (level != null && level.isFinite()) {
+                    val style = plot.theme.typography.tickLabel.let { TextStyle(it.size * 0.9f, color, it.weight, it.family) }
+                    val cut = lineLabels(points, runStarts, NumberFormat.significant(3).format(level), style, lay.panel, placed)
+                    points = cut.first; runStarts = cut.second; texts += cut.third
+                }
+            }
+            if (runStarts.isNotEmpty()) out += PolylineBatch(points, runStarts, Stroke(color, width, dash = layer.spec.dash, join = io.github.yuroyami.kiteplot.scene.LineJoin.Round, cap = io.github.yuroyami.kiteplot.scene.LineCap.Round))
         }
+        // Labels draw over all lines of the layer.
+        out += texts
         return out
+    }
+
+    // For each run, the straight stretch nearest its middle that holds the text gets the text, rotated with the
+    // line and kept upright, and the run gets a gap there. A run too short or too curved, or a label that would
+    // touch one placed before, keeps its line whole.
+    private fun lineLabels(
+        pts: FloatArray, starts: IntArray, text: String, style: TextStyle, panel: SceneRect, placed: MutableList<FloatArray>,
+    ): Triple<FloatArray, IntArray, List<TextRun>> {
+        val tw = layout.w(text, style)
+        val th = layout.h(text, style)
+        val gap = tw + 6f
+        val outPts = ArrayList<Float>(pts.size + 8)
+        val outStarts = ArrayList<Int>()
+        val labels = ArrayList<TextRun>()
+        for (k in starts.indices) {
+            val from = starts[k]
+            val to = if (k + 1 < starts.size) starts[k + 1] else pts.size / 2
+            val m = to - from
+            val s = FloatArray(m)
+            for (j in 1 until m) s[j] = s[j - 1] + kotlin.math.hypot(pts[2 * (from + j)] - pts[2 * (from + j - 1)], pts[2 * (from + j) + 1] - pts[2 * (from + j - 1) + 1])
+            val length = if (m > 0) s[m - 1] else 0f
+            fun at(d: Float, out: FloatArray, o: Int) {
+                var j = 1
+                while (j < m - 1 && s[j] < d) j++
+                val span = (s[j] - s[j - 1]).takeIf { it > 0f } ?: 1f
+                val f = ((d - s[j - 1]) / span).coerceIn(0f, 1f)
+                out[o] = pts[2 * (from + j - 1)] + f * (pts[2 * (from + j)] - pts[2 * (from + j - 1)])
+                out[o + 1] = pts[2 * (from + j - 1) + 1] + f * (pts[2 * (from + j) + 1] - pts[2 * (from + j - 1) + 1])
+            }
+            var cutAt = -1f
+            val ends = FloatArray(4)
+            if (m >= 2 && length >= gap * 2.5f) {
+                // Centers from the middle outward, in steps of 5% of the run.
+                val order = (0..18).map { 0.5f + (if (it % 2 == 0) 1 else -1) * ((it + 1) / 2) * 0.05f }.filter { it in 0.05f..0.95f }
+                for (f in order) {
+                    val c = f * length
+                    if (c - gap / 2 < 0f || c + gap / 2 > length) continue
+                    at(c - gap / 2, ends, 0); at(c + gap / 2, ends, 2)
+                    val cx = (ends[0] + ends[2]) / 2; val cy = (ends[1] + ends[3]) / 2
+                    if (cx - gap / 2 < panel.left || cx + gap / 2 > panel.right || cy - th < panel.top || cy + th > panel.bottom) continue
+                    // Straight enough: no point of the window is farther than a third of the text height from the chord.
+                    val dx = ends[2] - ends[0]; val dy = ends[3] - ends[1]
+                    val chord = kotlin.math.hypot(dx, dy).takeIf { it > 0f } ?: continue
+                    var bent = false
+                    for (j in 0 until m) {
+                        if (s[j] <= c - gap / 2 || s[j] >= c + gap / 2) continue
+                        val px = pts[2 * (from + j)] - ends[0]; val py = pts[2 * (from + j) + 1] - ends[1]
+                        if (abs(px * dy - py * dx) / chord > th / 3) { bent = true; break }
+                    }
+                    if (bent) continue
+                    val r = gap / 2 + th / 2
+                    if (placed.any { kotlin.math.hypot(it[0] - cx, it[1] - cy) < it[2] + r }) continue
+                    placed += floatArrayOf(cx, cy, r)
+                    var angle = (kotlin.math.atan2(dy, dx) * 180.0 / kotlin.math.PI).toFloat()
+                    if (angle > 90f) angle -= 180f
+                    if (angle <= -90f) angle += 180f
+                    labels += TextRun(text, cx, cy, style, TextAnchor.Center, rotation = angle)
+                    cutAt = c
+                    break
+                }
+            }
+            fun copy(fromD: Float, toD: Float) {
+                val first = outPts.size / 2
+                if (fromD > 0f) { at(fromD, ends, 0); outPts += ends[0]; outPts += ends[1] }
+                for (j in 0 until m) if (s[j] > fromD && s[j] < toD || (fromD == 0f && j == 0) || (toD == length && j == m - 1)) { outPts += pts[2 * (from + j)]; outPts += pts[2 * (from + j) + 1] }
+                if (toD < length) { at(toD, ends, 0); outPts += ends[0]; outPts += ends[1] }
+                if (outPts.size / 2 - first >= 2) outStarts += first else while (outPts.size / 2 > first) { outPts.removeAt(outPts.size - 1); outPts.removeAt(outPts.size - 1) }
+            }
+            if (cutAt < 0f) copy(0f, length) else { copy(0f, cutAt - gap / 2); copy(cutAt + gap / 2, length) }
+        }
+        return Triple(outPts.toFloatArray(), outStarts.toIntArray(), labels)
     }
 
     // The rows of a long sorted line after M4, with columns on the output pixel columns. Null means draw all rows.
