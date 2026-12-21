@@ -943,6 +943,17 @@ public final class io/github/yuroyami/kiteplot/lod/MinMaxIndex {
 public final class io/github/yuroyami/kiteplot/lod/MinMaxIndex$Companion {
 }
 
+public final class io/github/yuroyami/kiteplot/lod/PointIndex {
+	public static final field Companion Lio/github/yuroyami/kiteplot/lod/PointIndex$Companion;
+	public static final field NODE_SIZE I
+	public fun <init> ([D[D)V
+	public final fun getSize ()I
+	public final fun query (DDDD)[I
+}
+
+public final class io/github/yuroyami/kiteplot/lod/PointIndex$Companion {
+}
+
 public final class io/github/yuroyami/kiteplot/pipeline/DropReason : java/lang/Enum {
 	public static final field Infinite Lio/github/yuroyami/kiteplot/pipeline/DropReason;
 	public static final field Missing Lio/github/yuroyami/kiteplot/pipeline/DropReason;
@@ -1000,8 +1011,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotHit {
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public fun <init> ()V
-	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;I)V
-	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;II)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun atX (F)Ljava/util/List;
 	public final fun getBuildRuns ()I
 	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;

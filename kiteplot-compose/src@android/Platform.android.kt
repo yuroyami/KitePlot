@@ -10,3 +10,5 @@ import android.provider.Settings
 @Composable
 internal actual fun reducedMotion(): Boolean =
     Settings.Global.getFloat(LocalContext.current.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+internal actual val isPhone: Boolean = true

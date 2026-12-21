@@ -86,7 +86,16 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         }
         val coords = lay.coords as? Cartesian
         val xr = layer.x
-        if (coords != null && !coords.flip && xr != null && layer.sortedX() && layer.n > LINEAR_SCAN && !plot.x.reversed) {
+        val box = if (py != null && coords != null && !coords.flip && layer.n > LINEAR_SCAN && layer.spec.mark == MarkKind.Point) {
+            searchBox(px, py, radius)
+        } else {
+            null
+        }
+        val index = box?.let { layer.pointIndex() }
+        if (box != null && index != null) {
+            // A large scatter: only the points in a box around the pointer.
+            for (i in index.query(box[0], box[1], box[2], box[3])) consider(i)
+        } else if (coords != null && !coords.flip && xr != null && layer.sortedX() && layer.n > LINEAR_SCAN && !plot.x.reversed) {
             // Sorted x: start at the row under the pointer and walk out while the x gap alone is small enough.
             val target = ((px - lay.panel.left) / lay.panel.width).toDouble()
             var lo = 0
@@ -104,6 +113,20 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         }
         if (bestRow < 0) return null
         return PlotHit("${layer.spec.name}#$bestRow", layer.spec.name, bestRow, bx, by, bestD, rowText(plot, layer, bestRow))
+    }
+
+    // The data box of [radius] scene units around the pointer: min x, min y, max x, max y.
+    private fun searchBox(px: Float, py: Float, radius: Float): DoubleArray? {
+        val panel = lay.panel
+        val u0 = ((px - radius - panel.left) / panel.width).toDouble()
+        val u1 = ((px + radius - panel.left) / panel.width).toDouble()
+        val v0 = ((panel.bottom - py - radius) / panel.height).toDouble()
+        val v1 = ((panel.bottom - py + radius) / panel.height).toDouble()
+        val xa = plot.x.valueAt(u0) ?: return null
+        val xb = plot.x.valueAt(u1) ?: return null
+        val ya = plot.y.valueAt(v0) ?: return null
+        val yb = plot.y.valueAt(v1) ?: return null
+        return doubleArrayOf(minOf(xa, xb), minOf(ya, yb), maxOf(xa, xb), maxOf(ya, yb))
     }
 
     // Bars use the anchors of the scene: their rectangles are already known there.

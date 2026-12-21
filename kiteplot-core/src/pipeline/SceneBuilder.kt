@@ -43,9 +43,16 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /** One row of a legend. */
-internal class LegendEntry(val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float) {
+internal class LegendEntry(
+    val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float,
+    /** A note after the label, such as "density". The label alone stays the key of the series. */
+    val note: String? = null,
+) {
     /** A hidden series keeps its legend entry, dimmed, so it can be shown again. */
     var hidden: Boolean = false
+
+    /** The text the legend shows. */
+    val text: String get() = if (note == null) label else "$label ($note)"
 }
 
 internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorChannel.Continuous?) {
@@ -69,10 +76,12 @@ internal class LayoutResult(
     val compact: Boolean,
     val xTitle: String?,
     val yTitle: String?,
+    /** The point layers with more visible rows than the density limit. They draw as a density image. */
+    val density: Set<String> = emptySet(),
 ) {
     fun withTicks(bottom: AxisTicks?, left: AxisTicks?): LayoutResult = LayoutResult(
         width, height, panel, coords, bottomScale, leftScale, bottom, left, rotateBottom, legend, legendPosition, legendBox,
-        compact, xTitle, yTitle,
+        compact, xTitle, yTitle, density,
     )
 }
 
@@ -81,7 +90,7 @@ private val TOP_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.
 private val BOTTOM_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Bottom)
 
 /** Measures text, places panels, axes and the legend. Margins grow in at most three passes. */
-internal class LayoutEngine(private val shaper: TextShaper) {
+internal class LayoutEngine(private val shaper: TextShaper, private val densityThreshold: Int = DENSITY_THRESHOLD) {
     fun layout(plot: BuiltPlot, width: Float, height: Float): LayoutResult {
         val theme = plot.theme
         val t = theme.typography
@@ -100,7 +109,8 @@ internal class LayoutEngine(private val shaper: TextShaper) {
         var bottom = height - s
         plot.spec.caption?.let { bottom -= h(it, t.caption) + s / 2 }
 
-        val legend = legendModel(plot)
+        val density = densityLayers(plot)
+        val legend = legendModel(plot, density)
         val position = when {
             legend.isEmpty || plot.spec.legend == LegendPosition.None -> LegendPosition.None
             plot.spec.legend == LegendPosition.Auto -> if (compact || width < 360f) LegendPosition.Bottom else LegendPosition.Right
@@ -188,7 +198,7 @@ internal class LayoutEngine(private val shaper: TextShaper) {
         }
         return LayoutResult(
             width, height, panel, coords, bottomScale, leftScale, bt, lt, rotate, legend, position, legendBox, compact,
-            bottomTitle, leftTitle,
+            bottomTitle, leftTitle, density,
         )
     }
 
@@ -229,7 +239,7 @@ internal class LayoutEngine(private val shaper: TextShaper) {
         var rows = 1
         var widest = 0f
         for (e in legend.entries) {
-            val ew = 18f + 6f + w(e.label, style) + 12f
+            val ew = 18f + 6f + w(e.text, style) + 12f
             if (x + ew > maxWidth && x > 0f) { rows++; x = 0f }
             x += ew
             widest = max(widest, x)
@@ -237,7 +247,27 @@ internal class LayoutEngine(private val shaper: TextShaper) {
         return widest to row * rows
     }
 
-    private fun legendModel(plot: BuiltPlot): LegendModel {
+    // Point layers with more rows in view than the limit. Only a layer with more rows than the limit is counted.
+    private fun densityLayers(plot: BuiltPlot): Set<String> {
+        if (plot.spec.coord is CoordSpec.Polar) return emptySet()
+        val out = HashSet<String>()
+        for (layer in plot.layers) {
+            if (layer.spec.mark != MarkKind.Point || layer.n <= densityThreshold || layer.spec.name in plot.hidden) continue
+            val xs = layer.x ?: continue
+            val ys = layer.y ?: continue
+            var visible = 0
+            for (i in 0 until layer.n) {
+                val u = plot.x.position(xs, i)
+                if (u !in 0.0..1.0) continue
+                val v = plot.y.position(ys, i)
+                if (v in 0.0..1.0 && ++visible > densityThreshold) break
+            }
+            if (visible > densityThreshold) out += layer.spec.name
+        }
+        return out
+    }
+
+    private fun legendModel(plot: BuiltPlot, density: Set<String>): LegendModel {
         val entries = ArrayList<LegendEntry>()
         val theme = plot.theme
         val keyed = plot.color as? ColorChannel.Keyed
@@ -248,14 +278,18 @@ internal class LayoutEngine(private val shaper: TextShaper) {
             }
         }
         for (layer in plot.layers) {
-            if (!layer.spec.showInLegend || layer.colorKeys != null) continue
+            val dense = layer.spec.name in density
+            if ((!layer.spec.showInLegend && !dense) || layer.colorKeys != null) continue
             val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
-            entries += LegendEntry(layer.spec.name, layer.seriesColor, layer.spec.mark, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
+            entries += LegendEntry(
+                layer.spec.name, layer.seriesColor, layer.spec.mark, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth,
+                note = if (dense) "density" else null,
+            )
         }
         for (e in entries) e.hidden = e.label in plot.hidden
         val bar = plot.color as? ColorChannel.Continuous
-        // One unnamed series needs no legend.
-        val show = bar != null || keyed != null || entries.size >= 2
+        // One unnamed series needs no legend, unless the legend must say that it shows density.
+        val show = bar != null || keyed != null || entries.size >= 2 || density.isNotEmpty()
         return LegendModel(if (show) entries else emptyList(), bar)
     }
 
@@ -517,7 +551,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         var y = box.top
         val vertical = lay.legendPosition == LegendPosition.Right || lay.legendPosition == LegendPosition.Inside
         for (e in lay.legend.entries) {
-            val ew = 18f + 6f + layout.w(e.label, style) + 12f
+            val ew = 18f + 6f + layout.w(e.text, style) + 12f
             if (!vertical && x + ew > box.left + box.width + 1f && x > box.left) {
                 x = box.left
                 y += row
@@ -525,8 +559,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val cy = y + row / 2
             val dim = if (e.hidden) 0.3f else 1f
             out += key(e, x, cy, theme.pointSize, dim)
-            anchors += SemanticAnchor(SceneRect(x, y, x + ew - 12f, y + row), "legend", if (e.hidden) "${e.label}, hidden" else e.label, e.label)
-            out += TextRun(e.label, x + 24f, cy, if (e.hidden) TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * dim), style.weight, style.family, style.italic) else style, TextAnchor.MiddleStart)
+            anchors += SemanticAnchor(SceneRect(x, y, x + ew - 12f, y + row), "legend", if (e.hidden) "${e.text}, hidden" else e.text, e.label)
+            out += TextRun(e.text, x + 24f, cy, if (e.hidden) TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * dim), style.weight, style.family, style.italic) else style, TextAnchor.MiddleStart)
             if (vertical) y += row else x += ew
         }
         return out
@@ -667,6 +701,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     }
 
     private fun points(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        if (layer.spec.name in lay.density) return density(plot, layer, lay)
         val buf = FloatArray(2)
         val xy = ArrayList<Float>()
         val fills = ArrayList<Int>()
@@ -700,6 +735,37 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 if (uniformFill) intArrayOf(fills[0]) else fills.toIntArray(),
             ),
         )
+    }
+
+    // A count of points per bin of two device pixels, colored on a log scale. Empty bins stay clear.
+    private fun density(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val panel = lay.panel
+        val bw = max(1, kotlin.math.ceil(panel.width * pixelScale / 2f).toInt())
+        val bh = max(1, kotlin.math.ceil(panel.height * pixelScale / 2f).toInt())
+        val counts = IntArray(bw * bh)
+        val xs = layer.x ?: return emptyList()
+        val ys = layer.y ?: return emptyList()
+        var most = 0
+        for (i in 0 until layer.n) {
+            val uu = plot.x.position(xs, i)
+            if (uu !in 0.0..1.0) continue
+            val vv = plot.y.position(ys, i)
+            if (vv !in 0.0..1.0) continue
+            val bx = min(bw - 1, (uu * bw).toInt())
+            val by = min(bh - 1, ((1.0 - vv) * bh).toInt())
+            val c = ++counts[by * bw + bx]
+            if (c > most) most = c
+        }
+        if (most == 0) return emptyList()
+        val colormap = plot.spec.colormap ?: plot.theme.colormap
+        val logMost = kotlin.math.ln(1.0 + most)
+        // One color per count, up to the largest count, so each bin is a table lookup.
+        val table = IntArray(min(most, 65_536) + 1) { c -> if (c == 0) 0 else colormap.map(kotlin.math.ln(1.0 + c) / logMost).argb }
+        val pixels = IntArray(counts.size) { k ->
+            val c = counts[k]
+            if (c < table.size) table[c] else colormap.map(kotlin.math.ln(1.0 + c) / logMost).argb
+        }
+        return listOf(RasterImage(pixels, bw, bh, panel, smooth = false))
     }
 
     /** The rows of each group, in x order. */
@@ -1014,3 +1080,6 @@ internal fun monotoneTangents(x: DoubleArray, y: DoubleArray): DoubleArray {
     }
     return m
 }
+
+/** The default count of visible points above which a scatter draws as a density image. */
+internal const val DENSITY_THRESHOLD: Int = 200_000

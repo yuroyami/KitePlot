@@ -28,9 +28,14 @@ public class PlotPipeline(
     private val shaper: TextShaper = TextShaper.Monospace,
     /** Lines with more points than this are reduced with [M4]. `Int.MAX_VALUE` draws every point. */
     lodThreshold: Int = M4.THRESHOLD,
+    /**
+     * A scatter with more points in view than this draws as a density image, and its legend entry says so.
+     * Hover still finds single points. 200,000 suits a desktop; 50,000 suits a phone.
+     */
+    densityThreshold: Int = 200_000,
 ) {
     private val text = CachingTextShaper(shaper)
-    private val layoutEngine = LayoutEngine(text)
+    private val layoutEngine = LayoutEngine(text, densityThreshold)
     private val writer = SceneWriter(layoutEngine, lodThreshold)
 
     // The last two builds, so an animation between two specs reads neither again.

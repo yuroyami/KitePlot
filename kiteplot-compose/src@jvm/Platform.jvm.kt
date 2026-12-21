@@ -4,6 +4,8 @@ package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.runtime.Composable
 
+// Desktop JVM has no portable reduced motion setting.
 @Composable
-internal actual fun reducedMotion(): Boolean =
-    js("window.matchMedia('(prefers-reduced-motion: reduce)').matches") as Boolean
+internal actual fun reducedMotion(): Boolean = false
+
+internal actual val isPhone: Boolean = false

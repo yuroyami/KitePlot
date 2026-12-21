@@ -146,7 +146,7 @@ public fun Plot(
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
     val theme = LocalPlotTheme.current
-    val host = remember(measurer, density) { Host(PlotPipeline(ComposeTextShaper(measurer, density.density))) }
+    val host = remember(measurer, density) { Host(PlotPipeline(ComposeTextShaper(measurer, density.density), densityThreshold = if (isPhone) 50_000 else 200_000)) }
     SideEffect { host.pipeline.fallbackTheme = theme }
     val layer = rememberGraphicsLayer()
     val moves = animate && !reducedMotion()

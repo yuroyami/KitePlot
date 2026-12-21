@@ -7,3 +7,5 @@ import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 
 @Composable
 internal actual fun reducedMotion(): Boolean = UIAccessibilityIsReduceMotionEnabled()
+
+internal actual val isPhone: Boolean = true

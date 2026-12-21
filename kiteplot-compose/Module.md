@@ -23,6 +23,8 @@ Plot(spec, Modifier.fillMaxWidth().height(240.dp))
 - `PlotLegend(state)` places the legend anywhere. `PlotDataTable(state)` lists the shown marks as text.
 - The tooltip shows in a popup, so it can go past the edges of the plot. After a touch it sits above the finger.
 - `loading = { PlotLoading() }` shows a loading state over the plot. It hides the empty state.
+- A scatter with more points in view than a limit draws as a density image, and its legend entry says
+  "density". The limit is 50,000 on Android and iOS and 200,000 elsewhere. Hover still finds single points.
 - A new spec animates from the last one, in data space. Reduced motion in the system turns this off.
 - Screen readers read a summary of the data, or the description of the spec, then one item per visible mark
   (up to 200).

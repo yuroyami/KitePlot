@@ -102,6 +102,18 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var lodIndex: io.github.yuroyami.kiteplot.lod.MinMaxIndex? = null
 
     private var xSorted: Boolean? = null
+    private var spatial: io.github.yuroyami.kiteplot.lod.PointIndex? = null
+
+    /** A spatial index over x and y in data units, for hover on large scatters. Null for category axes. */
+    fun pointIndex(): io.github.yuroyami.kiteplot.lod.PointIndex? {
+        spatial?.let { return it }
+        val xs = x?.let { dataValues(it) } ?: return null
+        val ys = y?.let { dataValues(it) } ?: return null
+        return io.github.yuroyami.kiteplot.lod.PointIndex(xs, ys).also { spatial = it }
+    }
+
+    private fun dataValues(r: Resolved): DoubleArray? =
+        r.numbers ?: r.epochMillis?.let { m -> DoubleArray(m.size) { if (m[it] == Long.MIN_VALUE) Double.NaN else m[it].toDouble() } }
 
     /** Whether x never decreases and has no missing value. Found on first use and kept. */
     fun sortedX(): Boolean = xSorted ?: findSorted().also { xSorted = it }
@@ -149,6 +161,16 @@ internal sealed class PositionScale {
             is Category -> indexOf(r.categories!![i]).let { if (it < 0) Double.NaN else toWindow(band.center(it)) }
         }
         return if (reversed) 1.0 - p else p
+    }
+
+    /** The data value at [position], the inverse of [positionOf]. Null for category scales. */
+    fun valueAt(position: Double): Double? {
+        val p = if (reversed) 1.0 - position else position
+        return when (this) {
+            is Continuous -> scale.invert(p)
+            is Time -> scale.invert(p).toDouble()
+            is Category -> null
+        }
     }
 
     /** The position of a plain number in this scale: a value for continuous scales, an index for bands. */

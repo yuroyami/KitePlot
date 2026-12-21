@@ -8,3 +8,5 @@ import platform.AppKit.accessibilityDisplayShouldReduceMotion
 
 @Composable
 internal actual fun reducedMotion(): Boolean = NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion
+
+internal actual val isPhone: Boolean = false
