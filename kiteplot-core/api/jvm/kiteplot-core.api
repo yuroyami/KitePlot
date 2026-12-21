@@ -149,6 +149,7 @@ public final class io/github/yuroyami/kiteplot/LegendPosition : java/lang/Enum {
 public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Area Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Bar Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Box Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Function Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field HRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Line Lio/github/yuroyami/kiteplot/MarkKind;
@@ -168,7 +169,9 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun area$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun bar (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun bar$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun boxStat (D)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun countStat ()Lio/github/yuroyami/kiteplot/StatSpec;
+	public static final fun densityStat (Ljava/lang/Double;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun function (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun function$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun histogramStat (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;)Lio/github/yuroyami/kiteplot/StatSpec;
@@ -273,8 +276,23 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Bin : io/github/yuroyami
 	public fun hashCode ()I
 }
 
+public final class io/github/yuroyami/kiteplot/StatSpec$Box : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (D)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getWhisker ()D
+	public fun hashCode ()I
+}
+
 public final class io/github/yuroyami/kiteplot/StatSpec$Count : io/github/yuroyami/kiteplot/StatSpec {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Count;
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Density : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (Ljava/lang/Double;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBandwidth ()Ljava/lang/Double;
+	public final fun getPoints ()I
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Identity : io/github/yuroyami/kiteplot/StatSpec {
@@ -1641,10 +1659,39 @@ public final class io/github/yuroyami/kiteplot/stat/Bins {
 	public static synthetic fun integers$default (Lio/github/yuroyami/kiteplot/stat/Bins;[DIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/stat/BinResult;
 }
 
+public final class io/github/yuroyami/kiteplot/stat/BoxStats {
+	public fun <init> (DDDDD[DI)V
+	public final fun getCount ()I
+	public final fun getHigh ()D
+	public final fun getLow ()D
+	public final fun getMedian ()D
+	public final fun getOutliers ()[D
+	public final fun getQ1 ()D
+	public final fun getQ3 ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/Distribution {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/Distribution;
+	public final fun box ([DD)Lio/github/yuroyami/kiteplot/stat/BoxStats;
+	public static synthetic fun box$default (Lio/github/yuroyami/kiteplot/stat/Distribution;[DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/stat/BoxStats;
+	public final fun quantile ([DD)D
+}
+
 public final class io/github/yuroyami/kiteplot/stat/FunctionSampler {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/FunctionSampler;
 	public final fun sample (Lkotlin/jvm/functions/Function1;DDI)Lkotlin/Pair;
 	public static synthetic fun sample$default (Lio/github/yuroyami/kiteplot/stat/FunctionSampler;Lkotlin/jvm/functions/Function1;DDIILjava/lang/Object;)Lkotlin/Pair;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/Kde {
+	public fun <init> ([DLjava/lang/Double;)V
+	public synthetic fun <init> ([DLjava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun at (D)D
+	public final fun getBandwidth ()D
+	public final fun getMax ()D
+	public final fun getMin ()D
+	public final fun sample (DDI)Lkotlin/Pair;
 }
 
 public final class io/github/yuroyami/kiteplot/text/CachingTextShaper : io/github/yuroyami/kiteplot/text/TextShaper {

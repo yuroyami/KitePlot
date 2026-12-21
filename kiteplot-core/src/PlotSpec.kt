@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -137,6 +137,18 @@ internal sealed class StatSpec {
 
     /** Counts the rows of each x category. */
     object Count : StatSpec()
+
+    /** A Gaussian kernel density of x, one curve per group. Null bandwidth uses the rule of Scott. */
+    class Density(val bandwidth: Double?, val points: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Density && other.bandwidth == bandwidth && other.points == points
+        override fun hashCode(): Int = (bandwidth?.hashCode() ?: 0) * 31 + points
+    }
+
+    /** The Tukey box of y for each x category. */
+    class Box(val whisker: Double) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Box && other.whisker == whisker
+        override fun hashCode(): Int = whisker.hashCode()
+    }
 
     /** Samples y = f(x) over the x range. */
     class Sample(val f: (Double) -> Double, val from: Double?, val to: Double?, val points: Int) : StatSpec() {

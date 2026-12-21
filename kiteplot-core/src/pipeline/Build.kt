@@ -75,6 +75,9 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** The lower edge in y units for bars, areas and stacks. Null means zero. */
     var yMin: DoubleArray? = null
 
+    /** For a box plot: the numbers of each box, one per row. */
+    var boxes: Array<io.github.yuroyami.kiteplot.stat.BoxStats>? = null
+
     /** For a stream: the time of the newest sample shown. */
     var streamNow: Long = 0L
 
@@ -405,6 +408,8 @@ internal object Builder {
                 layer.groupCount = 1
                 layer.colorKeys = null
             }
+            is StatSpec.Density -> density(layer, stat)
+            is StatSpec.Box -> box(layer, stat)
             StatSpec.Count -> {
                 val x = layer.x ?: return
                 val keys = ArrayList<String>()
@@ -438,6 +443,51 @@ internal object Builder {
         layer.x = Resolved(ScaleKind.Continuous, numbers = xs)
         layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(ys.size) { if (ys[it].isFinite()) ys[it] else Double.NaN })
         layer.groups = IntArray(xs.size)
+    }
+
+    // One curve per group, each from 3 bandwidths below its smallest value to 3 above its largest.
+    private fun density(layer: BuiltLayer, stat: StatSpec.Density) {
+        val values = layer.x?.numbers ?: return
+        val cats = layer.colorKeys?.categories
+        val xs = ArrayList<Double>()
+        val ys = ArrayList<Double>()
+        val ids = ArrayList<Int>()
+        val keys = ArrayList<String?>()
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g && values[it].isFinite() }
+            if (rows.isEmpty()) continue
+            val kde = io.github.yuroyami.kiteplot.stat.Kde(DoubleArray(rows.size) { values[rows[it]] }, stat.bandwidth)
+            val (px, py) = kde.sample(kde.min - 3 * kde.bandwidth, kde.max + 3 * kde.bandwidth, stat.points)
+            for (k in px.indices) { xs += px[k]; ys += py[k]; ids += g; keys += cats?.get(rows[0]) }
+        }
+        layer.n = xs.size
+        layer.x = Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        layer.groups = ids.toIntArray()
+        if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
+    // One box per x category, in the order of the categories.
+    private fun box(layer: BuiltLayer, stat: StatSpec.Box) {
+        val x = layer.x ?: return
+        val y = layer.y?.numbers ?: return
+        val byKey = LinkedHashMap<String, MutableList<Double>>()
+        for (i in 0 until layer.n) {
+            val key = x.categories?.get(i) ?: continue
+            byKey.getOrPut(key) { ArrayList() } += y[i]
+        }
+        val keys = x.order?.filter { it in byKey } ?: byKey.keys.toList()
+        val boxes = Array(keys.size) { io.github.yuroyami.kiteplot.stat.Distribution.box(byKey[keys[it]]!!.toDoubleArray(), stat.whisker) }
+        val k = keys.size
+        layer.n = k
+        layer.boxes = boxes
+        layer.x = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = x.order)
+        // The y range covers the whiskers and the outliers.
+        layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { maxOf(boxes[it].high, boxes[it].outliers.maxOrNull() ?: Double.NEGATIVE_INFINITY) })
+        layer.yMin = DoubleArray(k) { minOf(boxes[it].low, boxes[it].outliers.minOrNull() ?: Double.POSITIVE_INFINITY) }
+        layer.groups = IntArray(k)
+        layer.groupCount = 1
+        layer.colorKeys = null
     }
 
     // Positions.
@@ -544,7 +594,7 @@ internal object Builder {
                     val v = layer.spec.ruleValue ?: continue
                     if ((isX && layer.spec.mark == MarkKind.VRule) || (!isX && layer.spec.mark == MarkKind.HRule)) builder.add(v)
                 }
-                val fills = layers.any { it.spec.mark == MarkKind.Bar || it.spec.mark == MarkKind.Area }
+                val fills = layers.any { it.spec.mark == MarkKind.Bar || it.spec.mark == MarkKind.Area || it.spec.stat is StatSpec.Density }
                 val zero = axis.includeZero ?: when (role) {
                     PolarRole.Radius -> transform == ScaleTransform.Linear
                     PolarRole.Angle -> false

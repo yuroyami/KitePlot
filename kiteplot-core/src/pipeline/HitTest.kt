@@ -46,7 +46,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         for (layer in plot.layers) {
             if (layer.spec.name in plot.hidden) continue
             val hit = when (layer.spec.mark) {
-                MarkKind.Bar, MarkKind.Tile -> barAt(layer, px, py)
+                MarkKind.Bar, MarkKind.Tile, MarkKind.Box -> barAt(layer, px, py)
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
                 MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text -> nearestRow(layer, px, py, radius)
@@ -60,7 +60,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
     /** For each shown series, the row nearest to scene x [px]: the rows of a shared tooltip. */
     fun atX(px: Float): List<PlotHit> = plot.layers.mapNotNull { layer ->
         if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster ||
-            layer.spec.mark == MarkKind.Stream
+            layer.spec.mark == MarkKind.Stream || layer.spec.mark == MarkKind.Box
         ) null
         else nearestRow(layer, px, null, Float.MAX_VALUE)
     }
@@ -204,6 +204,12 @@ internal fun timeText(epochMillis: Long, scale: PositionScale): String {
 internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     val parts = ArrayList<String>()
     layer.colorKeys?.categories?.get(i)?.let { parts += it }
+    layer.boxes?.getOrNull(i)?.let { b ->
+        val f = NumberFormat.significant(4)
+        val outliers = if (b.outliers.isEmpty()) "" else ", ${b.outliers.size} outlier" + (if (b.outliers.size > 1) "s" else "")
+        return "${layer.spec.name}: ${valueText(layer.x, plot.x, i)}, median ${f.format(b.median)}, quartiles ${f.format(b.q1)} to " +
+            "${f.format(b.q3)}, whiskers ${f.format(b.low)} to ${f.format(b.high)}$outliers"
+    }
     parts += valueText(layer.x, plot.x, i)
     if (layer.spec.mark == MarkKind.Tile) {
         parts += valueText(layer.y, plot.y, i)

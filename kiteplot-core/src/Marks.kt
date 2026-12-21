@@ -53,6 +53,27 @@ public inline fun <T, reified X : Number> CartesianScope.histogram(
     addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, style, histogramStat(bins, output))
 }
 
+/**
+ * A smooth density curve of x: a Gaussian kernel density estimate, with the area under it equal to 1. With
+ * colorBy or group, each group gets its own curve. A null [bandwidth] uses the rule of Scott, as SciPy does.
+ */
+public inline fun <T, reified X : Number> CartesianScope.density(
+    data: List<T>, noinline x: (T) -> X, bandwidth: Double? = null, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), null, style, densityStat(bandwidth))
+}
+
+/**
+ * A Tukey box plot of y for each category of x: the box spans the quartiles, a line marks the median, and the
+ * whiskers reach the last values within [whisker] times the box height. Values past the whiskers show as
+ * points.
+ */
+public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, whisker: Double = 1.5, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, boxStat(whisker))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -206,3 +227,15 @@ internal fun histogramStat(bins: Int?, output: BinOutput): StatSpec = StatSpec.B
 
 @PublishedApi
 internal fun countStat(): StatSpec = StatSpec.Count
+
+@PublishedApi
+internal fun densityStat(bandwidth: Double?): StatSpec {
+    require(bandwidth == null || bandwidth > 0.0) { "bandwidth must be positive, got $bandwidth" }
+    return StatSpec.Density(bandwidth, 256)
+}
+
+@PublishedApi
+internal fun boxStat(whisker: Double): StatSpec {
+    require(whisker >= 0.0) { "whisker must be zero or more, got $whisker" }
+    return StatSpec.Box(whisker)
+}

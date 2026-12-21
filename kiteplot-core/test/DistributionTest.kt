@@ -1,0 +1,81 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.scene.PointBatch
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.RectBatch
+import io.github.yuroyami.kiteplot.stat.Distribution
+import io.github.yuroyami.kiteplot.stat.Kde
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/**
+ * Reference values come from a plain Python script with the formulas of `numpy.quantile` (linear method) and
+ * `scipy.stats.gaussian_kde` (Scott factor, sample standard deviation).
+ */
+@OptIn(ExperimentalKitePlotApi::class)
+class DistributionTest {
+    private val data = doubleArrayOf(2.1, 3.7, 1.2, 9.8, 4.4, 4.9, 5.0, 3.3, 6.1, 2.8, 15.2, 4.0, 3.9, 5.5, 0.4)
+
+    private fun close(expected: Double, actual: Double) =
+        assertTrue(abs(expected - actual) <= 1e-9 * abs(expected), "expected $expected, got $actual")
+
+    @Test
+    fun quantilesMatchTheLinearMethod() {
+        val ps = doubleArrayOf(0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
+        val expected = doubleArrayOf(0.4, 1.56, 3.05, 4.0, 5.25, 8.319999999999999, 15.2)
+        for (k in ps.indices) close(expected[k], Distribution.quantile(data, ps[k]))
+        assertTrue(Distribution.quantile(doubleArrayOf(Double.NaN), 0.5).isNaN())
+    }
+
+    @Test
+    fun aGaussianKdeMatchesTheScottRule() {
+        val kde = Kde(data)
+        close(2.1096099162492097, kde.bandwidth)
+        val xs = doubleArrayOf(-2.0, 0.0, 3.5, 4.2, 10.0, 15.0)
+        val expected = doubleArrayOf(
+            0.015051397185860205, 0.050458027637283, 0.1285357564245991, 0.12908976318745027, 0.01923619561414605, 0.013157545983240935,
+        )
+        for (k in xs.indices) close(expected[k], kde.at(xs[k]))
+    }
+
+    @Test
+    fun boxStatsFollowTukey() {
+        val b = Distribution.box(data)
+        close(3.05, b.q1); close(4.0, b.median); close(5.25, b.q3)
+        close(0.4, b.low); close(6.1, b.high)
+        assertEquals(listOf(9.8, 15.2), b.outliers.toList())
+        assertEquals(15, b.count)
+    }
+
+    @Test
+    fun aBoxPlotDrawsBoxesWhiskersAndOutliersAndHoverReadsTheNumbers() {
+        val rows = data.map { "A" to it } + data.map { "B" to it * 2 }
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(plot { boxplot(rows, x = { it.first }, y = { it.second }) }, 400f, 300f)
+        val marks = scene.layers.first { it.id == "marks" }.items
+        assertEquals(8, marks.filterIsInstance<RectBatch>().single().rects.size)
+        assertEquals(4, marks.filterIsInstance<PointBatch>().single().points.size / 2, "two outliers in each box")
+        assertEquals(2, marks.filterIsInstance<PolylineBatch>().size)
+        val r = marks.filterIsInstance<RectBatch>().single().rects
+        val hit = assertNotNull(pipeline.nearest((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))
+        assertTrue("median 4" in hit.text && "2 outliers" in hit.text, hit.text)
+    }
+
+    @Test
+    fun aDensityCurveHasAreaOneAndOneCurvePerGroup() {
+        data class Row(val g: String, val v: Double)
+        val rows = data.map { Row("a", it) } + data.map { Row("b", it + 20) }
+        val scene = PlotPipeline().scene(plot { density(rows, x = { it.v }) { colorBy { it.g } } }, 400f, 300f)
+        val lines = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>()
+        assertEquals(2, lines.sumOf { it.starts.size }, "one curve per group")
+        val (xs, ys) = Kde(data).sample(-10.0, 30.0, 4001)
+        val area = (1 until xs.size).sumOf { (xs[it] - xs[it - 1]) * (ys[it] + ys[it - 1]) / 2 }
+        assertTrue(abs(area - 1.0) < 1e-6, "area $area")
+    }
+}

@@ -61,7 +61,7 @@ internal object ViewStage {
             val xr = layer.x ?: continue
             val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: continue
             if (layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule) continue
-            fills = fills || layer.spec.mark == MarkKind.Bar || layer.spec.mark == MarkKind.Area
+            fills = fills || layer.spec.mark == MarkKind.Bar || layer.spec.mark == MarkKind.Area || layer.spec.stat is io.github.yuroyami.kiteplot.StatSpec.Density
             val inView = { i: Int -> x.position(xr, i).let { it >= 0.0 && it <= 1.0 } }
             if (layer.sortedX() && layer.yMin == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
                 val first = firstIn(layer.n) { x.position(xr, it) >= 0.0 }

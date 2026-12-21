@@ -8,6 +8,9 @@ import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
+import io.github.yuroyami.kiteplot.boxplot
+import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.density
 import io.github.yuroyami.kiteplot.function
 import io.github.yuroyami.kiteplot.histogram
 import io.github.yuroyami.kiteplot.hline
@@ -77,6 +80,10 @@ class GalleryTest {
         val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         val hours = listOf("0-4", "4-8", "8-12", "12-16", "16-20", "20-24")
         val visits = weekdays.flatMap { d -> hours.map { h -> Triple(d, h, rnd.nextInt(0, 100)) } }
+        val groups = listOf("Control", "Dose A", "Dose B")
+        val trial = groups.flatMapIndexed { g, name -> List(60) { name to (5.0 + g * 1.5 + (0 until 6).sumOf { rnd.nextDouble(-1.0, 1.0) } + if (it % 29 == 0) 6.0 else 0.0) } }
+        save("boxplot", plot { boxplot(trial, x = { it.first }, y = { it.second }) })
+        save("density", plot { density(trial, x = { it.second }) { colorBy { it.first } } })
         save("tile", plot { tile(visits, x = { it.first }, y = { it.second }, value = { it.third }) })
         save("raster", plot {
             raster(

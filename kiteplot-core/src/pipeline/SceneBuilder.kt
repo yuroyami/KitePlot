@@ -573,7 +573,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
-        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -590,7 +590,65 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Tile -> tiles(plot, layer, lay, anchors)
             MarkKind.Raster -> raster(plot, layer, lay)
             MarkKind.Stream -> stream(plot, layer, lay)
+            MarkKind.Box -> boxes(plot, layer, lay, anchors)
         }
+    }
+
+    // A filled box from q1 to q3 with an outline, a median line, whiskers with caps, and points for outliers.
+    private fun boxes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val boxes = layer.boxes ?: return emptyList()
+        val xs = layer.x ?: return emptyList()
+        val xScale = plot.x as? PositionScale.Category ?: return emptyList()
+        if (lay.coords is Polar) return emptyList()
+        val color = layer.seriesColor
+        val rects = ArrayList<Float>()
+        val lines = ArrayList<Float>()
+        val starts = ArrayList<Int>()
+        val medians = ArrayList<Float>()
+        val medianStarts = ArrayList<Int>()
+        val dots = ArrayList<Float>()
+        val buf = FloatArray(4)
+        fun at(u: Double, value: Double, offset: Int) = lay.coords.forward(u, plot.y.positionOf(value), lay.panel, buf, offset)
+        fun segment(out: MutableList<Float>, outStarts: MutableList<Int>, u0: Double, v0: Double, u1: Double, v1: Double) {
+            outStarts += out.size / 2
+            at(u0, v0, 0); at(u1, v1, 2)
+            out += buf[0]; out += buf[1]; out += buf[2]; out += buf[3]
+        }
+        for (i in 0 until layer.n) {
+            if (plot.isHidden(layer, i)) continue
+            val b = boxes[i]
+            if (!b.median.isFinite()) continue
+            val idx = xScale.indexOf(xs.categories?.get(i))
+            if (idx < 0) continue
+            var u0 = xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.2)
+            var u1 = xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.8)
+            if (xScale.reversed) { u0 = 1 - u0; u1 = 1 - u1 }
+            if (max(u0, u1) < 0.0 || min(u0, u1) > 1.0) continue
+            val uc = (u0 + u1) / 2
+            val uq0 = uc - (uc - u0) / 2
+            val uq1 = uc + (u1 - uc) / 2
+            at(u0, b.q1, 0); at(u1, b.q3, 2)
+            val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val t = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
+            rects += l; rects += t; rects += r; rects += bt
+            // The outline, the whiskers and their caps.
+            starts += lines.size / 2
+            lines += l; lines += t; lines += r; lines += t; lines += r; lines += bt; lines += l; lines += bt; lines += l; lines += t
+            segment(lines, starts, uc, b.q3, uc, b.high)
+            segment(lines, starts, uc, b.q1, uc, b.low)
+            segment(lines, starts, uq0, b.high, uq1, b.high)
+            segment(lines, starts, uq0, b.low, uq1, b.low)
+            segment(medians, medianStarts, u0, b.median, u1, b.median)
+            for (o in b.outliers) { at(uc, o, 0); dots += buf[0]; dots += buf[1] }
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, t, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+        }
+        if (rects.isEmpty()) return emptyList()
+        val width = layer.spec.lineWidth ?: 1.2f
+        val out = ArrayList<SceneItem>()
+        out += RectBatch(rects.toFloatArray(), intArrayOf(color.withAlpha(0.3f * color.alpha / 255f).argb))
+        out += PolylineBatch(lines.toFloatArray(), starts.toIntArray(), stroke(color, width))
+        out += PolylineBatch(medians.toFloatArray(), medianStarts.toIntArray(), stroke(color, width * 2f))
+        if (dots.isNotEmpty()) out += PointBatch(MarkerShape.Circle, dots.toFloatArray(), floatArrayOf(plot.theme.pointSize * 0.7f), intArrayOf(color.argb))
+        return out
     }
 
     // The min and max of each bin of two device pixels, as one polyline that goes down and up in each bin. In
