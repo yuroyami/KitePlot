@@ -259,6 +259,11 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
         setScaled(Aes.YMin, read, scaleKindOf(K::class))
     }
 
+    @PublishedApi
+    internal inline fun <reified K> open(noinline read: (T) -> K) {
+        setScaled(Aes.Open, read, scaleKindOf(K::class))
+    }
+
     /** The upper edge of an error bar, per row. */
     public inline fun <reified K> yMax(noinline read: (T) -> K) {
         setScaled(Aes.YMax, read, scaleKindOf(K::class))

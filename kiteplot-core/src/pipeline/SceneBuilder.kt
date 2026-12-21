@@ -573,7 +573,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
-        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex, MarkKind.Mesh -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex, MarkKind.Mesh, MarkKind.Polygon, MarkKind.Candle -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -595,7 +595,68 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Range -> ranges(plot, layer, lay, anchors)
             MarkKind.Hex -> hexes(plot, layer, lay, anchors)
             MarkKind.Mesh -> meshes(plot, layer, lay)
+            MarkKind.Polygon -> polygons(plot, layer, lay)
+            MarkKind.Candle -> candles(plot, layer, lay, anchors)
         }
+    }
+
+    // One filled, outlined shape per group, through its rows in row order.
+    private fun polygons(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
+        val out = ArrayList<SceneItem>()
+        val buf = FloatArray(2)
+        for (rows in groupsInOrder(plot, layer)) {
+            val run = rows.filter { u(plot, layer, it).isFinite() && v(plot, layer, it).isFinite() }
+            if (run.size < 3) continue
+            val b = ScenePath.Builder()
+            for ((k, i) in run.withIndex()) {
+                lay.coords.forward(u(plot, layer, i), v(plot, layer, i), lay.panel, buf, 0)
+                if (k == 0) b.moveTo(buf[0], buf[1]) else b.lineTo(buf[0], buf[1])
+            }
+            b.close()
+            val color = PlotColor(layer.colors.getOrElse(run.first()) { layer.seriesColor.argb })
+            out += PathItem(b.build(), fill = color.withAlpha(color.alpha / 255f * 0.35f), stroke = stroke(color, layer.spec.lineWidth ?: 1.2f))
+        }
+        return out
+    }
+
+    // A wick from low to high and a body from open to close, as wide as 60% of the x step.
+    private fun candles(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        val coords = lay.coords as? Cartesian ?: return emptyList()
+        if (coords.flip) return emptyList()
+        val opens = layer.opens ?: return emptyList()
+        val lows = layer.yMin ?: return emptyList()
+        val highs = layer.yMax ?: return emptyList()
+        val us = (0 until layer.n).map { u(plot, layer, it) }
+        val sorted = us.filter { it.isFinite() }.sorted()
+        val stepU = (plot.x as? PositionScale.Category)?.let { cat -> abs(cat.toWindow(cat.band.bandwidth) - cat.toWindow(0.0)) }
+            ?: (1 until sorted.size).map { sorted[it] - sorted[it - 1] }.filter { it > 0 }.minOrNull() ?: 0.05
+        val half = (stepU * 0.3 * lay.panel.width).toFloat().coerceIn(0.5f, 12f)
+        val wicks = HashMap<Int, Pair<ArrayList<Float>, ArrayList<Int>>>()
+        val rects = ArrayList<Float>(); val fills = ArrayList<Int>()
+        val buf = FloatArray(4)
+        for (i in 0 until layer.n) {
+            val uu = us[i]
+            if (!uu.isFinite() || uu !in -0.01..1.01) continue
+            val o = opens[i]; val c = layer.y?.numbers?.get(i) ?: continue
+            if (!o.isFinite() || !c.isFinite() || !lows[i].isFinite() || !highs[i].isFinite()) continue
+            val color = layer.colors.getOrElse(i) { layer.seriesColor.argb }
+            coords.forward(uu, plot.y.positionOf(lows[i]), lay.panel, buf, 0)
+            coords.forward(uu, plot.y.positionOf(highs[i]), lay.panel, buf, 2)
+            val (pts, starts) = wicks.getOrPut(color) { ArrayList<Float>() to ArrayList() }
+            starts += pts.size / 2
+            pts += buf[0]; pts += buf[1]; pts += buf[2]; pts += buf[3]
+            coords.forward(uu, plot.y.positionOf(o), lay.panel, buf, 0)
+            coords.forward(uu, plot.y.positionOf(c), lay.panel, buf, 2)
+            val top = min(buf[1], buf[3]); var bottom = max(buf[1], buf[3])
+            if (bottom - top < 1f) bottom = top + 1f
+            rects += buf[0] - half; rects += top; rects += buf[0] + half; rects += bottom
+            fills += color
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(buf[0] - half, top, buf[0] + half, bottom), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+        }
+        val out = ArrayList<SceneItem>()
+        for ((color, w) in wicks) out += PolylineBatch(w.first.toFloatArray(), w.second.toIntArray(), stroke(PlotColor(color), 1f))
+        if (rects.isNotEmpty()) out += RectBatch(rects.toFloatArray(), fills.toIntArray())
+        return out
     }
 
     // The triangles of every row in one mesh, each row in its own color.

@@ -3,6 +3,7 @@ public final class io/github/yuroyami/kiteplot/Aes : java/lang/Enum {
 	public static final field Color Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Group Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Label Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Open Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Shape Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Size Lio/github/yuroyami/kiteplot/Aes;
 	public static final field X Lio/github/yuroyami/kiteplot/Aes;
@@ -153,12 +154,14 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Area Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Bar Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Box Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Candle Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Function Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field HRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Hex Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Line Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Mesh Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Point Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Polygon Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Range Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Raster Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;

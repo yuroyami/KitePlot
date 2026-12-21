@@ -101,6 +101,9 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var rasterPixels: IntArray? = null
 
     /** Bin edges in x units, for histogram bars. */
+    /** For a candlestick: the open value of each row. */
+    var opens: DoubleArray? = null
+
     /** True when the rows of each group are a path in their own order, not a series sorted by x. */
     var path: Boolean = false
 
@@ -274,6 +277,14 @@ internal object Builder {
         spec.channels[Aes.Y]?.let { layer.y = resolveChannel(it, spec, n, "y", diag) }
         spec.channels[Aes.YMin]?.let { ch -> layer.yMin = resolveChannel(ch, spec, n, "yMin", diag).numbers }
         spec.channels[Aes.YMax]?.let { ch -> layer.yMax = resolveChannel(ch, spec, n, "yMax", diag).numbers }
+        spec.channels[Aes.Open]?.let { ch -> layer.opens = resolveChannel(ch, spec, n, "open", diag).numbers }
+        if (spec.mark == MarkKind.Polygon) layer.path = true
+        // Candles at the ends need half a step of room so their bodies stay whole.
+        if (spec.mark == MarkKind.Candle) layer.x?.numbers?.let { v ->
+            val sorted = v.filter { it.isFinite() }.distinct().sorted()
+            val step = (1 until sorted.size).minOfOrNull { sorted[it] - sorted[it - 1] }
+            if (step != null) layer.extentX = doubleArrayOf(sorted.first() - step / 2, sorted.last() + step / 2)
+        }
         (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { layer.colorKeys = resolveChannel(it, spec, n, "color", diag) }
         spec.raster?.let { r -> layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) }
         (spec.channels[Aes.Label] as? ChannelSpec.Literal)?.let { ch ->

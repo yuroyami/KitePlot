@@ -37,7 +37,7 @@ internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
 
 /** The channels a layer can map data to. */
 @PublishedApi
-internal enum class Aes { X, Y, YMin, YMax, Color, Size, Shape, Alpha, Label, Group }
+internal enum class Aes { X, Y, YMin, YMax, Open, Color, Size, Shape, Alpha, Label, Group }
 
 /** How a layer reads one channel. */
 @PublishedApi
@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {

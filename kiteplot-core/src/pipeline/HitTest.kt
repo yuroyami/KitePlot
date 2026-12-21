@@ -46,11 +46,11 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
         for (layer in plot.layers) {
             if (layer.spec.name in plot.hidden) continue
             val hit = when (layer.spec.mark) {
-                MarkKind.Bar, MarkKind.Tile, MarkKind.Box, MarkKind.Violin -> barAt(layer, px, py)
+                MarkKind.Bar, MarkKind.Tile, MarkKind.Box, MarkKind.Violin, MarkKind.Candle -> barAt(layer, px, py)
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
                 MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range, MarkKind.Hex -> nearestRow(layer, px, py, radius)
-                MarkKind.HRule, MarkKind.VRule, MarkKind.Mesh -> null
+                MarkKind.HRule, MarkKind.VRule, MarkKind.Mesh, MarkKind.Polygon -> null
             }
             if (hit != null && (best == null || hit.distance < best.distance)) best = hit
         }
@@ -61,7 +61,8 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
     fun atX(px: Float): List<PlotHit> = plot.layers.mapNotNull { layer ->
         if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster ||
             layer.spec.mark == MarkKind.Stream || layer.spec.mark == MarkKind.Box ||
-            layer.spec.mark == MarkKind.Violin || layer.spec.mark == MarkKind.Mesh
+            layer.spec.mark == MarkKind.Violin || layer.spec.mark == MarkKind.Mesh ||
+            layer.spec.mark == MarkKind.Polygon || layer.spec.mark == MarkKind.Candle
         ) null
         else nearestRow(layer, px, null, Float.MAX_VALUE)
     }
@@ -205,6 +206,11 @@ internal fun timeText(epochMillis: Long, scale: PositionScale): String {
 internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     val parts = ArrayList<String>()
     layer.colorKeys?.categories?.get(i)?.let { parts += it }
+    layer.opens?.getOrNull(i)?.let { o ->
+        val f = NumberFormat.significant(5)
+        return "${layer.spec.name}: ${valueText(layer.x, plot.x, i)}, open ${f.format(o)}, high ${f.format(layer.yMax?.get(i) ?: Double.NaN)}, " +
+            "low ${f.format(layer.yMin?.get(i) ?: Double.NaN)}, close ${f.format(layer.y?.numbers?.get(i) ?: Double.NaN)}"
+    }
     layer.boxes?.getOrNull(i)?.let { b ->
         val f = NumberFormat.significant(4)
         val outliers = if (b.outliers.isEmpty()) "" else ", ${b.outliers.size} outlier" + (if (b.outliers.size > 1) "s" else "")

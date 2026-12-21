@@ -50,6 +50,8 @@ internal object Summary {
         MarkKind.Range -> "error bar"
         MarkKind.Hex -> "hexagon"
         MarkKind.Mesh -> "filled contour"
+        MarkKind.Polygon -> "polygon"
+        MarkKind.Candle -> "candlestick"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.

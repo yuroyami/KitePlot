@@ -11,6 +11,7 @@ import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.bin2d
 import io.github.yuroyami.kiteplot.boxplot
+import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.contour
@@ -130,6 +131,11 @@ class GalleryTest {
         val hexRnd = Random(13)
         val pairs = List(20_000) { val a = hexRnd.nextDouble(-1.0, 1.0) + hexRnd.nextDouble(-1.0, 1.0); a to (a * a + hexRnd.nextDouble(-0.6, 0.6)) }
         save("hexbin", plot { hexbin(pairs, x = { it.first }, y = { it.second }, bins = 15) })
+        val stockRnd = Random(17)
+        var price = 100.0
+        val ohlc = List(40) { d -> val o = price; val c = o + stockRnd.nextDouble(-3.0, 3.2); price = c
+            listOf(d.toDouble(), o, maxOf(o, c) + stockRnd.nextDouble(0.0, 1.5), minOf(o, c) - stockRnd.nextDouble(0.0, 1.5), c) }
+        save("candlestick", plot { candlestick(ohlc, x = { it[0] }, open = { it[1] }, high = { it[2] }, low = { it[3] }, close = { it[4] }) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
         save("contourf", plot {
             contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10, filled = true)

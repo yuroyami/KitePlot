@@ -175,6 +175,33 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.rolling(
     addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, rollingStat(window))
 }
 
+/** A filled shape through the rows of each group, in row order, closed back to its first row. */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.polygon(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Polygon, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style)
+}
+
+/**
+ * A candlestick for each row: a thin wick from [low] to [high], and a body from [open] to [close]. The body
+ * takes [up] when close is at or above open, and [down] when it is below.
+ */
+public inline fun <T, reified X, reified V : Number> CartesianScope.candlestick(
+    data: List<T>, noinline x: (T) -> X, noinline open: (T) -> V, noinline high: (T) -> V, noinline low: (T) -> V, noinline close: (T) -> V,
+    up: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0x26A69A),
+    down: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0xEF5350),
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Candle, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(close, ScaleKind.Continuous), {
+        open(open)
+        yMin(low)
+        yMax(high)
+        color { if (close(it).toDouble() >= open(it).toDouble()) up else down }
+        showInLegend = false
+        style()
+    })
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},

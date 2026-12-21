@@ -27,6 +27,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -299,5 +300,26 @@ class PlotTest {
             polarPlot { pie(shares.take(3), value = { it.second }, category = { it.first }) }, Theme.KiteLight,
         )
         assertEquals(shares.take(3).map { it.first }, few.layers.single().colorKeys!!.categories!!.toList())
+    }
+
+    @Test
+    fun aPolygonKeepsRowOrderAndCandlesColorUpAndDown() {
+        // A bow tie only comes out right when the rows stay in their own order.
+        val tie = listOf(0.0 to 0.0, 1.0 to 1.0, 1.0 to 0.0, 0.0 to 1.0)
+        val scene = PlotPipeline().scene(plot { polygon(tie, x = { it.first }, y = { it.second }) }, 300f, 300f)
+        val path = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PathItem>().single()
+        assertTrue(path.fill != null && path.stroke != null)
+
+        data class Bar(val day: Int, val o: Double, val h: Double, val l: Double, val c: Double)
+        val bars = listOf(Bar(1, 10.0, 12.0, 9.0, 11.0), Bar(2, 11.0, 11.5, 8.0, 9.0), Bar(3, 9.0, 13.0, 9.0, 12.5))
+        val pipeline = PlotPipeline()
+        val candles = pipeline.scene(plot { candlestick(bars, x = { it.day }, open = { it.o }, high = { it.h }, low = { it.l }, close = { it.c }) }, 300f, 200f)
+        val marks = candles.layers.first { it.id == "marks" }.items
+        val bodies = marks.filterIsInstance<RectBatch>().single()
+        assertEquals(listOf(0x26A69A, 0xEF5350, 0x26A69A), bodies.fills.map { it and 0xFFFFFF })
+        assertEquals(3, marks.filterIsInstance<PolylineBatch>().sumOf { it.starts.size }, "one wick per day")
+        val r = bodies.rects
+        val hit = assertNotNull(pipeline.nearest((r[4] + r[6]) / 2, (r[5] + r[7]) / 2))
+        assertTrue("open 11, high 11.5, low 8, close 9" in hit.text, hit.text)
     }
 }
