@@ -449,6 +449,7 @@ internal object Builder {
             is StatSpec.Density -> if (layer.spec.mark == MarkKind.Violin) violin(layer, stat) else density(layer, stat)
             StatSpec.Ecdf -> ecdf(layer)
             is StatSpec.Contour -> contour(layer, stat)
+            is StatSpec.Density2d -> density2d(layer, stat)
             is StatSpec.Bin2D -> bin2d(layer, stat)
             is StatSpec.TopN -> topN(layer, stat)
             is StatSpec.Qq -> qq(layer, stat)
@@ -799,7 +800,22 @@ internal object Builder {
     }
 
     // One group per level. NaN rows break a level into its separate lines. The level drives the color.
-    private fun contour(layer: BuiltLayer, stat: StatSpec.Contour) {
+    // The density on a grid that reaches three bandwidths past the data, then the contours of that grid.
+    private fun density2d(layer: BuiltLayer, stat: StatSpec.Density2d) {
+        val xs = layer.x?.numbers ?: return
+        val ys = layer.y?.numbers ?: return
+        val kde = try { io.github.yuroyami.kiteplot.stat.Kde2d(xs, ys) } catch (_: IllegalArgumentException) { layer.n = 0; return }
+        val fx = xs.filter { it.isFinite() }; val fy = ys.filter { it.isFinite() }
+        val x0 = fx.min() - 3 * kde.bandwidthX; val x1 = fx.max() + 3 * kde.bandwidthX
+        val y0 = fy.min() - 3 * kde.bandwidthY; val y1 = fy.max() + 3 * kde.bandwidthY
+        val k = stat.size
+        val sx = (x1 - x0) / k; val sy = (y1 - y0) / k
+        val values = FloatArray(k * k) { kde.at(x0 + (it % k + 0.5) * sx, y0 + (it / k + 0.5) * sy).toFloat() }
+        contour(layer, StatSpec.Contour(io.github.yuroyami.kiteplot.ValueGrid(k, k, values), x0, x1, y0, y1, null, stat.count, stat.filled), fillLowest = false)
+    }
+
+    // [fillLowest] false leaves the band under the first level empty, as seaborn does for a density.
+    private fun contour(layer: BuiltLayer, stat: StatSpec.Contour, fillLowest: Boolean = true) {
         val g = stat.grid
         var lo = Double.POSITIVE_INFINITY
         var hi = Double.NEGATIVE_INFINITY
@@ -814,7 +830,7 @@ internal object Builder {
             // The bands run from the smallest value through each level to the largest value.
             val edges = (listOf(lo) + levels.toList() + listOf(hi)).distinct().toDoubleArray()
             val tris = io.github.yuroyami.kiteplot.stat.Contours.bands(g, edges)
-            val keep = tris.indices.filter { tris[it].isNotEmpty() }
+            val keep = tris.indices.filter { tris[it].isNotEmpty() && (fillLowest || it > 0) }
             layer.meshes = keep.map { b -> DoubleArray(tris[b].size) { k -> if (k % 2 == 0) stat.x0 + (tris[b][k] + 0.5) * sx else stat.y0 + (tris[b][k] + 0.5) * sy } }
             layer.n = keep.size
             layer.x = Resolved(ScaleKind.Continuous, numbers = DoubleArray(keep.size) { stat.x0 })

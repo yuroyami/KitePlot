@@ -206,6 +206,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = step.hashCode() * 31 + how.hashCode()
     }
 
+    /** A 2D kernel density of x and y on a grid of [size] cells per side, drawn as contours. */
+    class Density2d(val count: Int, val filled: Boolean, val size: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Density2d && other.count == count && other.filled == filled && other.size == size
+        override fun hashCode(): Int = (count * 31 + size) * 2 + (if (filled) 1 else 0)
+    }
+
     /** The running total of y in x order, per group. */
     object Cumulative : StatSpec()
 

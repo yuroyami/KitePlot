@@ -23,7 +23,7 @@ val spec = plot {
 val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f))
 ```
 
-The marks are point, line, area, bar, histogram, density, ECDF, Q-Q, box plot, violin, summary with error bars, contour lines and filled contours, 2D histogram, hexagon histogram, polygon, trail, segment, link, vector field, candlestick, OHLC, fit line with a confidence band, polynomial fit, LOESS curve, rolling mean, time resample, running total, rebased index, text, function, reference lines, pie and radar. Heatmaps come in
+The marks are point, line, area, bar, histogram, density, 2D density, ECDF, Q-Q, box plot, violin, summary with error bars, contour lines and filled contours, 2D histogram, hexagon histogram, polygon, trail, segment, link, vector field, candlestick, OHLC, fit line with a confidence band, polynomial fit, LOESS curve, rolling mean, time resample, running total, rebased index, text, function, reference lines, pie and radar. Heatmaps come in
 two forms: `tile` for category grids, and `raster` for large continuous grids such as a spectrogram, drawn as one
 image. `stream` draws live data from a `TimeSeriesRing`, a lock-free ring buffer, in scroll or sweep mode.
 

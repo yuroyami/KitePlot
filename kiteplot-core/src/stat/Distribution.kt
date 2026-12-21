@@ -131,3 +131,57 @@ public class Kde(values: DoubleArray, bandwidth: Double? = null) {
         }
     }
 }
+
+/**
+ * A 2D Gaussian kernel density of ([xs], [ys]), as SciPy `gaussian_kde` gives it by default: the kernel
+ * covariance is the data covariance times Scott's factor n^(-1/6) squared. Pairs with a missing value are
+ * left out. It needs at least 3 pairs that do not lie on one line.
+ */
+public class Kde2d(xs: DoubleArray, ys: DoubleArray) {
+    private val x: DoubleArray
+    private val y: DoubleArray
+    private val ia: Double
+    private val ib: Double
+    private val id: Double
+    private val norm: Double
+
+    /** The kernel standard deviation along x. */
+    public val bandwidthX: Double
+
+    /** The kernel standard deviation along y. */
+    public val bandwidthY: Double
+
+    init {
+        require(xs.size == ys.size) { "x and y must have the same size, got ${xs.size} and ${ys.size}" }
+        val keep = xs.indices.filter { xs[it].isFinite() && ys[it].isFinite() }
+        x = DoubleArray(keep.size) { xs[keep[it]] }
+        y = DoubleArray(keep.size) { ys[keep[it]] }
+        val n = x.size
+        require(n >= 3) { "a 2D density needs at least 3 pairs, got $n" }
+        val mx = x.average(); val my = y.average()
+        var cxx = 0.0; var cyy = 0.0; var cxy = 0.0
+        for (i in 0 until n) { cxx += (x[i] - mx) * (x[i] - mx); cyy += (y[i] - my) * (y[i] - my); cxy += (x[i] - mx) * (y[i] - my) }
+        val f2 = Math2.pow(n.toDouble(), -1.0 / 3)
+        val a = cxx / (n - 1) * f2; val b = cxy / (n - 1) * f2; val d = cyy / (n - 1) * f2
+        val det = a * d - b * b
+        // A determinant that is tiny next to the variances means the pairs lie on one line.
+        require(det > 1e-12 * a * d) { "the pairs lie on one line, so they have no 2D density" }
+        ia = d / det; ib = -b / det; id = a / det
+        norm = 1.0 / (n * 2 * kotlin.math.PI * kotlin.math.sqrt(det))
+        bandwidthX = kotlin.math.sqrt(a); bandwidthY = kotlin.math.sqrt(d)
+    }
+
+    /** The density at ([px], [py]). */
+    public fun at(px: Double, py: Double): Double {
+        var s = 0.0
+        for (i in x.indices) {
+            val dx = px - x[i]; val dy = py - y[i]
+            s += kotlin.math.exp(-0.5 * (ia * dx * dx + 2 * ib * dx * dy + id * dy * dy))
+        }
+        return s * norm
+    }
+
+    private object Math2 {
+        fun pow(a: Double, b: Double): Double = kotlin.math.exp(b * kotlin.math.ln(a))
+    }
+}

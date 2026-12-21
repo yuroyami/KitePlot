@@ -14,6 +14,7 @@ import io.github.yuroyami.kiteplot.boxplot
 import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.density2d
 import io.github.yuroyami.kiteplot.link
 import io.github.yuroyami.kiteplot.trail
 import io.github.yuroyami.kiteplot.ohlc
@@ -154,6 +155,12 @@ class GalleryTest {
         save("link", plot {
             link(edges, x = { tree[it.first].first }, y = { tree[it.first].second }, xEnd = { tree[it.second].first }, yEnd = { tree[it.second].second })
             point(tree, x = { it.first }, y = { it.second })
+        })
+        val kdeRnd = Random(23)
+        val clusters = List(300) { val c = it % 2; (if (c == 0) 1.0 else 3.5) + kdeRnd.nextDouble(-1.0, 1.0) * (1 + c) to (if (c == 0) 2.0 else 0.5) + kdeRnd.nextDouble(-1.0, 1.0) }
+        save("density2d", plot {
+            density2d(clusters, x = { it.first }, y = { it.second }, filled = true)
+            point(clusters, x = { it.first }, y = { it.second }) { size(2f) }
         })
         save("vector", plot { vector(field, x = { it.first }, y = { it.second }, dx = { -it.second }, dy = { it.first }, scale = 0.12) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })

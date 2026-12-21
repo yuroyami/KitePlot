@@ -290,6 +290,22 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.resample(
     addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Time), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Resample(every, using))
 }
 
+/**
+ * The 2D density of the points as contour lines, or filled bands with [filled]: a Gaussian kernel density with
+ * the bandwidth that SciPy `gaussian_kde` picks. [count] sets about how many levels. The density is computed
+ * on a grid of [gridSize] cells per side that reaches three bandwidths past the data. The time grows with the
+ * rows times the grid cells.
+ */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.density2d(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, filled: Boolean = false, count: Int = 8, gridSize: Int = 80,
+    noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    require(count >= 1) { "count must be 1 or more, got $count" }
+    require(gridSize >= 8) { "gridSize must be 8 or more, got $gridSize" }
+    addLayer(if (filled) MarkKind.Mesh else MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous),
+        style, StatSpec.Density2d(count, filled, gridSize))
+}
+
 /** A running total: at each row, the sum of y over this row and all rows before it in x order, per group. A missing y adds nothing. */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.cumulative(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},

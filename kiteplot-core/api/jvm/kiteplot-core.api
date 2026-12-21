@@ -385,6 +385,15 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Density : io/github/yuro
 	public fun hashCode ()I
 }
 
+public final class io/github/yuroyami/kiteplot/StatSpec$Density2d : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (IZI)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getFilled ()Z
+	public final fun getSize ()I
+	public fun hashCode ()I
+}
+
 public final class io/github/yuroyami/kiteplot/StatSpec$Ecdf : io/github/yuroyami/kiteplot/StatSpec {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Ecdf;
 }
@@ -1885,6 +1894,13 @@ public final class io/github/yuroyami/kiteplot/stat/Kde {
 	public final fun getMax ()D
 	public final fun getMin ()D
 	public final fun sample (DDI)Lkotlin/Pair;
+}
+
+public final class io/github/yuroyami/kiteplot/stat/Kde2d {
+	public fun <init> ([D[D)V
+	public final fun at (DD)D
+	public final fun getBandwidthX ()D
+	public final fun getBandwidthY ()D
 }
 
 public final class io/github/yuroyami/kiteplot/stat/LinearFit {

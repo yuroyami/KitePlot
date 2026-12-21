@@ -185,4 +185,22 @@ class DistributionTest {
         assertEquals(100.0, idx["a" to 1]); assertEquals(50.0, idx["a" to 2]); assertEquals(10.0, idx["a" to 4])
         assertEquals(150.0, idx["b" to 2])
     }
+
+    @Test
+    fun aTwoDimensionalDensityMatchesScipyAndDrawsAsContours() {
+        val xs = doubleArrayOf(0.1, 0.9, 1.4, 2.2, 2.8, 3.1, 3.9, 4.6)
+        val ys = doubleArrayOf(1.0, 1.6, 1.1, 2.9, 2.4, 3.8, 3.3, 4.4)
+        val kde = io.github.yuroyami.kiteplot.stat.Kde2d(xs, ys)
+        for ((p, want) in listOf((1.0 to 1.2) to 0.07580528137055767, (2.5 to 2.5) to 0.09085408097326755, (4.0 to 4.0) to 0.08451265322348782)) {
+            assertEquals(want, kde.at(p.first, p.second), 1e-12)
+        }
+        assertEquals(2.056782382925659e-15, kde.at(0.0, 4.0), 1e-24)
+        val rows = xs.indices.map { xs[it] to ys[it] }
+        val lines = Builder.build(plot { density2d(rows, x = { it.first }, y = { it.second }) }, Theme.KiteLight).layers.single()
+        assertTrue(lines.n > 0 && lines.groupCount >= 3, "several contour levels")
+        val bands = Builder.build(plot { density2d(rows, x = { it.first }, y = { it.second }, filled = true) }, Theme.KiteLight).layers.single()
+        assertTrue(bands.meshes != null)
+        val line = listOf(1.0 to 1.0, 2.0 to 2.0, 3.0 to 3.0)
+        assertEquals(0, Builder.build(plot { density2d(line, x = { it.first }, y = { it.second }) }, Theme.KiteLight).layers.single().n, "points on one line draw nothing")
+    }
 }
