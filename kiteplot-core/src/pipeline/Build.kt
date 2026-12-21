@@ -82,6 +82,9 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** For a violin: the y values and the densities of each violin, one per row. */
     var violins: Array<Pair<DoubleArray, DoubleArray>>? = null
 
+    /** For hexagons: the size of a cell in x and y, in data units. */
+    var hexSize: Pair<Double, Double>? = null
+
     /** For a box plot: the numbers of each box, one per row. */
     var boxes: Array<io.github.yuroyami.kiteplot.stat.BoxStats>? = null
 
@@ -430,6 +433,7 @@ internal object Builder {
             is StatSpec.TopN -> topN(layer, stat)
             is StatSpec.Qq -> qq(layer, stat)
             is StatSpec.Summary -> summary(layer, stat)
+            is StatSpec.Hex -> hex(layer, stat)
             is StatSpec.Box -> box(layer, stat)
             is StatSpec.Smooth -> smooth(layer, stat)
             StatSpec.Count -> {
@@ -626,6 +630,47 @@ internal object Builder {
         layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = keys)
         layer.groups = IntArray(k) { it }
         layer.groupCount = k
+    }
+
+    // Two offset lattices of centers. A row goes to the nearer center, with the metric dx² + 3dy² in cell units.
+    private fun hex(layer: BuiltLayer, stat: StatSpec.Hex) {
+        val xv = layer.x?.numbers ?: return
+        val yv = layer.y?.numbers ?: return
+        val rows = (0 until layer.n).filter { xv[it].isFinite() && yv[it].isFinite() }
+        if (rows.isEmpty()) { layer.n = 0; return }
+        var x0 = rows.minOf { xv[it] }; var x1 = rows.maxOf { xv[it] }
+        var y0 = rows.minOf { yv[it] }; var y1 = rows.maxOf { yv[it] }
+        if (x0 == x1) { x0 -= 0.5; x1 += 0.5 }
+        if (y0 == y1) { y0 -= 0.5; y1 += 0.5 }
+        val nx = stat.bins
+        val ny = maxOf(1, kotlin.math.round(nx / kotlin.math.sqrt(3.0)).toInt())
+        val sx = (x1 - x0) / nx
+        val sy = (y1 - y0) / ny
+        val counts = HashMap<Long, Int>()
+        for (i in rows) {
+            val u = (xv[i] - x0) / sx
+            val v = (yv[i] - y0) / sy
+            val i1 = kotlin.math.round(u); val j1 = kotlin.math.round(v)
+            val i2 = kotlin.math.floor(u) + 0.5; val j2 = kotlin.math.floor(v) + 0.5
+            val d1 = (u - i1) * (u - i1) + 3 * (v - j1) * (v - j1)
+            val d2 = (u - i2) * (u - i2) + 3 * (v - j2) * (v - j2)
+            // Centers stored doubled, so half steps stay whole numbers.
+            val (ci, cj) = if (d1 <= d2) (2 * i1).toLong() to (2 * j1).toLong() else (2 * i2).toLong() to (2 * j2).toLong()
+            val key = (ci shl 32) or (cj and 0xffffffffL)
+            counts[key] = (counts[key] ?: 0) + 1
+        }
+        val keys = counts.keys.toList()
+        val k = keys.size
+        layer.n = k
+        layer.x = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { x0 + (keys[it] shr 32).toDouble() / 2 * sx })
+        layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { y0 + (keys[it] and 0xffffffffL).toInt().toDouble() / 2 * sy })
+        layer.hexSize = sx to sy
+        // The hexagons reach past the outer centers.
+        layer.extentX = doubleArrayOf(x0 - sx / 2, x1 + sx / 2)
+        layer.extentY = doubleArrayOf(y0 - sy / 3, y1 + sy / 3)
+        layer.groups = IntArray(k)
+        layer.groupCount = 1
+        layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = DoubleArray(k) { counts[keys[it]]!!.toDouble() })
     }
 
     // One row per cell with at least one row in it. Empty cells stay blank.

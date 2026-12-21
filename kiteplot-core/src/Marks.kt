@@ -153,6 +153,16 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.summary(
     addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, summaryStat(interval))
 }
 
+/**
+ * A hexagon histogram: the plane is cut into hexagons, [bins] across the x range, and each hexagon with rows
+ * gets the color of its count, with a colorbar. It assigns rows to hexagons as matplotlib `hexbin` does.
+ */
+public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.hexbin(
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bins: Int = 30, noinline style: LayerScope<T>.() -> Unit = {},
+) {
+    addLayer(MarkKind.Hex, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, hexStat(bins))
+}
+
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
@@ -357,6 +367,12 @@ internal fun qqStat(line: Boolean): StatSpec = StatSpec.Qq(line)
 
 @PublishedApi
 internal fun summaryStat(interval: SummaryInterval): StatSpec = StatSpec.Summary(interval)
+
+@PublishedApi
+internal fun hexStat(bins: Int): StatSpec {
+    require(bins >= 1) { "bins must be 1 or more, got $bins" }
+    return StatSpec.Hex(bins)
+}
 
 @PublishedApi
 internal fun ecdfStat(): StatSpec = StatSpec.Ecdf

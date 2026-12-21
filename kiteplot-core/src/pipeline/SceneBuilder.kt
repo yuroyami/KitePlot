@@ -573,7 +573,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         MarkKind.Line, MarkKind.Function, MarkKind.HRule, MarkKind.VRule, MarkKind.Stream ->
             PolylineBatch(floatArrayOf(x, cy, x + 18f, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
         MarkKind.Point, MarkKind.Text, MarkKind.Range -> PointBatch(e.shape, floatArrayOf(x + 9f, cy), floatArrayOf(min(pointSize, 12f)), intArrayOf(color.argb))
-        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        MarkKind.Bar, MarkKind.Area, MarkKind.Tile, MarkKind.Raster, MarkKind.Box, MarkKind.Violin, MarkKind.Hex -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + 16f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
     }
 
     // Marks.
@@ -593,7 +593,38 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             MarkKind.Box -> boxes(plot, layer, lay, anchors)
             MarkKind.Violin -> violins(plot, layer, lay, anchors)
             MarkKind.Range -> ranges(plot, layer, lay, anchors)
+            MarkKind.Hex -> hexes(plot, layer, lay, anchors)
         }
+    }
+
+    // Each hexagon is a fan of 4 triangles. All of them form one mesh.
+    @OptIn(io.github.yuroyami.kiteplot.ExperimentalKitePlotApi::class)
+    private fun hexes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+        if (lay.coords is Polar) return emptyList()
+        val (sx, sy) = layer.hexSize ?: return emptyList()
+        val xs = layer.x?.numbers ?: return emptyList()
+        val ys = layer.y?.numbers ?: return emptyList()
+        val corners = doubleArrayOf(0.5, 1.0 / 6, 0.0, 1.0 / 3, -0.5, 1.0 / 6, -0.5, -1.0 / 6, 0.0, -1.0 / 3, 0.5, -1.0 / 6)
+        val verts = ArrayList<Float>(); val colors = ArrayList<Int>(); val idx = ArrayList<Int>()
+        val buf = FloatArray(2)
+        for (i in 0 until layer.n) {
+            val cu = plot.x.positionOf(xs[i]); val cv = plot.y.positionOf(ys[i])
+            if (!cu.isFinite() || !cv.isFinite() || cu < -0.05 || cu > 1.05 || cv < -0.05 || cv > 1.05) continue
+            val base = verts.size / 2
+            for (c in 0 until 6) {
+                lay.coords.forward(plot.x.positionOf(xs[i] + corners[2 * c] * sx), plot.y.positionOf(ys[i] + corners[2 * c + 1] * sy), lay.panel, buf, 0)
+                verts += buf[0]; verts += buf[1]
+                colors += layer.colors.getOrElse(i) { layer.seriesColor.argb }
+            }
+            for (t in 1..4) { idx += base; idx += base + t; idx += base + t + 1 }
+            if (anchors.size < MAX_ANCHORS) {
+                lay.coords.forward(cu, cv, lay.panel, buf, 0)
+                val r = 4f
+                anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            }
+        }
+        if (verts.isEmpty()) return emptyList()
+        return listOf(io.github.yuroyami.kiteplot.scene.TriangleMesh(verts.toFloatArray(), colors.toIntArray(), idx.toIntArray()))
     }
 
     // A vertical whisker from yMin to yMax with caps, and a point at y on top of it.

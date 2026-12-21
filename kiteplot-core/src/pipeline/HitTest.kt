@@ -49,7 +49,7 @@ internal class HitTester(private val plot: BuiltPlot, private val lay: LayoutRes
                 MarkKind.Bar, MarkKind.Tile, MarkKind.Box, MarkKind.Violin -> barAt(layer, px, py)
                 MarkKind.Raster -> cellAt(layer, px, py)
                 MarkKind.Stream -> null
-                MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range -> nearestRow(layer, px, py, radius)
+                MarkKind.Point, MarkKind.Line, MarkKind.Area, MarkKind.Function, MarkKind.Text, MarkKind.Range, MarkKind.Hex -> nearestRow(layer, px, py, radius)
                 MarkKind.HRule, MarkKind.VRule -> null
             }
             if (hit != null && (best == null || hit.distance < best.distance)) best = hit
@@ -212,7 +212,7 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
             "${f.format(b.q3)}, whiskers ${f.format(b.low)} to ${f.format(b.high)}$outliers"
     }
     parts += valueText(layer.x, plot.x, i)
-    if (layer.spec.mark == MarkKind.Tile) {
+    if (layer.spec.mark == MarkKind.Tile || layer.spec.mark == MarkKind.Hex) {
         parts += valueText(layer.y, plot.y, i)
         layer.colorKeys?.numbers?.get(i)?.let { if (it.isFinite()) parts += NumberFormat.significant(4).format(it) }
         return "${layer.spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"

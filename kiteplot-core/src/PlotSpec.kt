@@ -87,7 +87,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -185,6 +185,12 @@ internal sealed class StatSpec {
     class Summary(val interval: SummaryInterval) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Summary && other.interval == interval
         override fun hashCode(): Int = interval.hashCode()
+    }
+
+    /** Counts the rows in hexagons, [bins] across the x range. */
+    class Hex(val bins: Int) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Hex && other.bins == bins
+        override fun hashCode(): Int = bins
     }
 
     /** The share of rows at or below each x value, per group. */

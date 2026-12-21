@@ -153,6 +153,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Box Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Function Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field HRule Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Hex Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Line Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Point Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Range Lio/github/yuroyami/kiteplot/MarkKind;
@@ -181,6 +182,7 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static final fun ecdfStat ()Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun function (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun function$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun hexStat (I)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun histogramStat (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun hline (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun hline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
@@ -336,6 +338,13 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Density : io/github/yuro
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Ecdf : io/github/yuroyami/kiteplot/StatSpec {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Ecdf;
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Hex : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBins ()I
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Identity : io/github/yuroyami/kiteplot/StatSpec {

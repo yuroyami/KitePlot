@@ -29,7 +29,7 @@ internal object Tween {
             // Grids do not morph: the new one shows at once.
             if (nb.spec.mark == MarkKind.Raster || nb.spec.mark == MarkKind.Tile || nb.spec.mark == MarkKind.Stream ||
                 nb.spec.mark == MarkKind.Box || nb.spec.mark == MarkKind.Violin ||
-                nb.spec.mark == MarkKind.Range
+                nb.spec.mark == MarkKind.Range || nb.spec.mark == MarkKind.Hex
             ) { layers += nb; continue }
             val la = old[nb.spec.name]
             when {
@@ -171,6 +171,7 @@ internal object Tween {
         out.xEnd = layer.xEnd
         out.yMax = layer.yMax
         out.path = layer.path
+        out.hexSize = layer.hexSize
         out.extentX = layer.extentX
         out.extentY = layer.extentY
         out.rasterPixels = layer.rasterPixels

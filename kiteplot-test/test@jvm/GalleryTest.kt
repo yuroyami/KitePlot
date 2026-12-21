@@ -16,6 +16,7 @@ import io.github.yuroyami.kiteplot.contour
 import io.github.yuroyami.kiteplot.density
 import io.github.yuroyami.kiteplot.ecdf
 import io.github.yuroyami.kiteplot.function
+import io.github.yuroyami.kiteplot.hexbin
 import io.github.yuroyami.kiteplot.histogram
 import io.github.yuroyami.kiteplot.hline
 import io.github.yuroyami.kiteplot.line
@@ -124,6 +125,9 @@ class GalleryTest {
         }
         val cloud = List(20_000) { val t = rnd.nextDouble(0.0, 6.28); val r = rnd.nextDouble(0.0, 1.0); (r * kotlin.math.cos(t) + rnd.nextDouble(-0.2, 0.2)) to (r * sin(t) * 0.6 + r * r) }
         save("bin2d", plot { bin2d(cloud, x = { it.first }, y = { it.second }, bins = 40) })
+        val hexRnd = Random(13)
+        val pairs = List(20_000) { val a = hexRnd.nextDouble(-1.0, 1.0) + hexRnd.nextDouble(-1.0, 1.0); a to (a * a + hexRnd.nextDouble(-0.6, 0.6)) }
+        save("hexbin", plot { hexbin(pairs, x = { it.first }, y = { it.second }, bins = 15) })
         save("contour", plot { contour(peaks, x = -3.0..3.0, y = -3.0..3.0, count = 10) })
     }
 }

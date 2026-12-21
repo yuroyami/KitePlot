@@ -122,4 +122,31 @@ class HeatmapTest {
         assertEquals(12, rects.rects.size)
         assertEquals(2, rects.fills.toSet().size, "counts of 1 and 2 get two colors")
     }
+
+    @Test
+    fun hexbinPutsEachRowInTheNearestHexagon() {
+        val rnd = kotlin.random.Random(5)
+        val pts = List(500) { rnd.nextDouble(0.0, 10.0) to rnd.nextDouble(0.0, 6.0) } + listOf(0.0 to 0.0, 10.0 to 6.0)
+        val layer = io.github.yuroyami.kiteplot.pipeline.Builder.build(
+            plot { hexbin(pts, x = { it.first }, y = { it.second }, bins = 5) }, io.github.yuroyami.kiteplot.theme.Theme.KiteLight,
+        ).layers.single()
+        val (sx, sy) = layer.hexSize!!
+        assertEquals(2.0, sx); assertEquals(2.0, sy, "ny = round(5 / sqrt 3) = 3 rows over 6 units")
+        val cx = layer.x!!.numbers!!; val cy = layer.y!!.numbers!!
+        assertEquals(502.0, layer.colorKeys!!.numbers!!.sum())
+        // Every center of both lattices, in cell units, and the count each should get by brute force.
+        val all = (0..10).flatMap { i -> (0..6).map { j -> i / 2.0 to j / 2.0 } }.filter { (u, v) -> (u * 2).toInt() % 2 == (v * 2).toInt() % 2 }
+        val expected = HashMap<Pair<Double, Double>, Int>()
+        for ((x, y) in pts) {
+            val u = x / sx; val v = y / sy
+            val best = all.minBy { (a, b) -> (u - a) * (u - a) + 3 * (v - b) * (v - b) }
+            expected[best.first * sx to best.second * sy] = (expected[best.first * sx to best.second * sy] ?: 0) + 1
+        }
+        val actual = (0 until layer.n).associate { (cx[it] to cy[it]) to layer.colorKeys!!.numbers!![it].toInt() }
+        assertEquals(expected, actual)
+        val scene = PlotPipeline().scene(plot { hexbin(pts, x = { it.first }, y = { it.second }, bins = 5) }, 300f, 300f)
+        @OptIn(ExperimentalKitePlotApi::class)
+        val mesh = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TriangleMesh>().single()
+        assertEquals(layer.n * 4, mesh.triangleCount)
+    }
 }
