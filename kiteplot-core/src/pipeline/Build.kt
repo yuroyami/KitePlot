@@ -1055,6 +1055,18 @@ internal object Builder {
                     val after = builder.build().rejectedCount
                     if (after > before) diag.add(layer.spec.name, if (isX) "x" else "y", DropReason.OutOfScale, after - before)
                 }
+                // A bar is centered on its x and spans most of the smallest gap, so the domain grows by half a gap
+                // at both ends. Otherwise the first and the last bar stick out of the panel.
+                if (isX && role == null && transform == ScaleTransform.Linear) {
+                    for ((layer, r) in parts) {
+                        if (layer.spec.mark != MarkKind.Bar || layer.xStart != null) continue
+                        val xs = r.numbers!!.filter { it.isFinite() }.distinct().sorted()
+                        if (xs.size < 2) continue
+                        var gap = Double.POSITIVE_INFINITY
+                        for (k in 1 until xs.size) gap = minOf(gap, xs[k] - xs[k - 1])
+                        builder.add(xs.first() - gap / 2); builder.add(xs.last() + gap / 2)
+                    }
+                }
                 // Reference lines widen the domain so they stay in view.
                 for (layer in layers) {
                     val v = layer.spec.ruleValue ?: continue

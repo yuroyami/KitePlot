@@ -426,4 +426,17 @@ class PlotTest {
         assertTrue(kotlin.math.abs(h[3] - h[1]) < kotlin.math.abs(h[2] - h[0]))
         assertTrue(kotlin.math.abs(v[2] - v[0]) < kotlin.math.abs(v[3] - v[1]))
     }
+
+    @Test
+    fun barsOnANumberAxisStayInsideThePanel() {
+        val pipeline = PlotPipeline()
+        val spec = plot { bar((1..12).map { it.toDouble() to it * 2.0 }, x = { it.first }, y = { it.second }) }
+        val scene = pipeline.scene(spec, 400f, 300f)
+        val panel = pipeline.panel!!
+        val r = scene.layers.first { it.id == "marks" }.items.filterIsInstance<RectBatch>().single().rects
+        val lefts = r.indices.step(4).map { r[it] }
+        val rights = r.indices.step(4).map { r[it + 2] }
+        assertTrue(lefts.min() >= panel.left, "the first bar starts inside the panel: ${lefts.min()} < ${panel.left}")
+        assertTrue(rights.max() <= panel.right, "the last bar ends inside the panel: ${rights.max()} > ${panel.right}")
+    }
 }
