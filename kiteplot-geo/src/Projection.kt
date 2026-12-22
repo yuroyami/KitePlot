@@ -46,6 +46,23 @@ public abstract class Projection(public val name: String, public val centerLongi
         return true
     }
 
+    /** The latitudes that the map shows, in degrees. Regions are cut there. */
+    protected open val shownLatitudes: ClosedFloatingPointRange<Double> get() = -90.0..90.0
+    internal val latitudes: ClosedFloatingPointRange<Double> get() = shownLatitudes
+
+    /** For a globe: the angle from the center, in radians, where it ends. Null for a flat map. */
+    internal open val horizon: Double? get() = null
+
+    /** For a globe: the latitude of the center in degrees. */
+    internal open val centerLatitude: Double get() = 0.0
+
+    /** For a globe: writes the point of the rim in [direction], in radians clockwise from north, into [out]. */
+    internal open fun rim(direction: Double, out: DoubleArray): Unit = error("$this has no rim")
+
+    /** As [project], with a [longitude] from the center that keeps its side at -180 and 180. */
+    internal fun projectFromCenter(longitude: Double, latitude: Double, out: DoubleArray): Boolean =
+        forward(longitude * RAD, latitude * RAD, out) && out[0].isFinite() && out[1].isFinite()
+
     /** [lambda] is the longitude from the center, from -π to π, and [phi] the latitude, both in radians. */
     protected abstract fun forward(lambda: Double, phi: Double, out: DoubleArray): Boolean
 
@@ -119,6 +136,8 @@ private class Equirectangular(center: Double, parallel: Double) : Projection("eq
 }
 
 private class Mercator(center: Double) : Projection("mercator", center) {
+    override val shownLatitudes get() = -85.0511287798066..85.0511287798066
+
     override fun forward(lambda: Double, phi: Double, out: DoubleArray): Boolean {
         val y = if (abs(phi) < PI / 2) ln(tan(PI / 4 + phi / 2)) else Double.POSITIVE_INFINITY
         if (abs(y) > PI + 1e-9) return false
@@ -260,7 +279,9 @@ private class LambertConformal(center: Double, latitude0: Double, parallel1: Dou
     private val f = cos(phi1) * t(phi1).pow(n) / n
     override val rho0 = rho(latitude(latitude0, "center latitude"))
 
-    // The pole on the open side of the cone is infinitely far away.
+    // The pole on the open side of the cone is infinitely far away, and the last degrees before it take most of the map.
+    override val shownLatitudes get() = if (n > 0) -80.0..90.0 else -90.0..80.0
+
     override fun rho(phi: Double): Double = when {
         phi * sign(n) >= PI / 2 - 1e-12 -> 0.0
         phi * sign(n) <= -PI / 2 + 1e-12 -> Double.POSITIVE_INFINITY
@@ -275,6 +296,14 @@ private abstract class Azimuthal(name: String, center: Double, latitude0: Double
     private val phi0 = latitude(latitude0, "center latitude")
     private val sin0 = sin(phi0)
     private val cos0 = cos(phi0)
+
+    override val horizon: Double get() = widest
+    override val centerLatitude: Double = latitude0
+
+    override fun rim(direction: Double, out: DoubleArray) {
+        out[0] = radius(widest) * sin(direction)
+        out[1] = radius(widest) * cos(direction)
+    }
 
     protected abstract fun radius(angle: Double): Double
     protected abstract fun angle(radius: Double): Double
@@ -311,7 +340,8 @@ private abstract class Azimuthal(name: String, center: Double, latitude0: Double
         override fun angle(radius: Double) = 2 * atan(radius / 2)
     }
 
-    class Equidistant(center: Double, latitude0: Double) : Azimuthal("azimuthal equidistant", center, latitude0, PI) {
+    class Equidistant(center: Double, latitude0: Double) : Azimuthal("azimuthal equidistant", center, latitude0, PI - 1e-3) {
+        // The map ends just before the far point, because the rim is that one point in every direction.
         override fun radius(angle: Double) = angle
         override fun angle(radius: Double) = radius
     }

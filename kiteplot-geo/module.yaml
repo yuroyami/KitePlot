@@ -1,4 +1,4 @@
-# Maps: projections and GeoJSON. Plain Kotlin on every target of the core.
+# Maps: projections, map marks and GeoJSON. Plain Kotlin on every target of the core.
 product:
   type: kmp/lib
   platforms:
@@ -26,9 +26,13 @@ apply:
 dependencies:
   - //kiteplot-core: exported
 
+test-dependencies@jvm:
+  # Golden images.
+  - //kiteplot-test
+
 settings:
   kotlin:
-    # Maps will draw into the scene, which is experimental.
+    # Maps draw into the scene, which is experimental.
     optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
   android:
     namespace: io.github.yuroyami.kiteplot.geo

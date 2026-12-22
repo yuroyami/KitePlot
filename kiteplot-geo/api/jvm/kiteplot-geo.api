@@ -29,6 +29,29 @@ public final class io/github/yuroyami/kiteplot/geo/GeoJsonResult {
 	public final fun getProblems ()Ljava/util/List;
 }
 
+public final class io/github/yuroyami/kiteplot/geo/GeoMapScope {
+	public final fun getProjection ()Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun graticule-sAoojTU (DLio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public static synthetic fun graticule-sAoojTU$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;DLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)V
+	public final fun labels (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public final fun regions (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public final fun regions (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun regions$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun regions$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun routes (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun routes$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun sphere-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public static synthetic fun sphere-4NiWFqA$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Lio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)V
+	public final fun symbols (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun symbols$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/geo/MapsKt {
+	public static final fun geoMap (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/geo/Projection;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun geoMap$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/geo/Projection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun greatCirclePath (DDDD)[D
+}
+
 public abstract class io/github/yuroyami/kiteplot/geo/Projection {
 	public static final field Companion Lio/github/yuroyami/kiteplot/geo/Projection$Companion;
 	public fun <init> (Ljava/lang/String;D)V
@@ -36,6 +59,7 @@ public abstract class io/github/yuroyami/kiteplot/geo/Projection {
 	protected abstract fun forward (DD[D)Z
 	public final fun getCenterLongitude ()D
 	public final fun getName ()Ljava/lang/String;
+	protected fun getShownLatitudes ()Lkotlin/ranges/ClosedFloatingPointRange;
 	protected abstract fun inverse (DD[D)Z
 	public final fun invert (DD[D)Z
 	public final fun project (DD[D)Z

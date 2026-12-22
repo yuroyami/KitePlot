@@ -1,0 +1,45 @@
+scene 480x280
+layer background version=0
+  rects count=1 bounds=[0,0,480,280] fills=#ffffff
+layer grid version=0
+layer behind clip=[87.4,8,351.4,272] version=0
+  path verbs=181 bounds=[87.4,8,351.4,272] fill=#e4edf4
+  polylines lines=1 points=96 bounds=[219.4,140,219.4,272] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[153.4,140,219.4,254.32] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[105.08,140,219.4,206] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[87.4,140,219.4,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[105.08,74,219.4,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[153.4,25.68,219.4,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=91 bounds=[219.4,8,219.4,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[219.4,25.68,285.4,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[219.4,74,333.72,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[219.4,140,351.4,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[219.4,140,333.72,206] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=96 bounds=[219.4,140,285.4,254.32] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=181 bounds=[197.39,117.99,241.41,162.01] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=181 bounds=[175.39,95.99,263.41,184.01] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=181 bounds=[153.38,73.98,285.42,206.02] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=181 bounds=[131.37,51.97,307.43,228.03] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=181 bounds=[109.36,29.96,329.44,250.04] stroke=#30000000 w=0.6 cap=Round
+layer marks clip=[87.4,8,351.4,272] version=0
+  path verbs=127 bounds=[105.11,95.08,149.64,212.95] fill=#440154 stroke=#ffffff w=0.6
+  path verbs=114 bounds=[150.41,91.12,193.57,130.94] fill=#443983 stroke=#ffffff w=0.6
+  path verbs=122 bounds=[215.6,50.29,272.47,99.12] fill=#31688e stroke=#ffffff w=0.6
+  path verbs=159 bounds=[225.54,35.03,334.08,174.73] fill=#21918c stroke=#ffffff w=0.6
+  path verbs=82 bounds=[239.3,159.3,265.06,186.61] fill=#35b779 stroke=#ffffff w=0.6
+  path verbs=81 bounds=[189.86,237.63,256.5,253.51] fill=#90d743 stroke=#ffffff w=0.6
+  path verbs=217 bounds=[203.33,124.73,233.33,155.59] fill=#fde725 stroke=#ffffff w=0.6
+layer axes version=0
+layer text version=0
+layer legend version=0
+  image 1x64 into=[446.8,8,458.8,168] smooth
+  text "1" at=464.8,171.6 align=Start width=7.2 size=12 color=#1f2328
+  text "4" at=464.8,91.6 align=Start width=7.2 size=12 color=#1f2328
+  text "7" at=464.8,11.6 align=Start width=7.2 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=shape label="shape 1: Island 1, 1" bounds=[105.11,95.08,149.64,212.95]
+  anchor role=shape label="shape 1: Island 2, 2" bounds=[150.41,91.12,193.57,130.94]
+  anchor role=shape label="shape 1: Island 3, 3" bounds=[215.6,50.29,272.47,99.12]
+  anchor role=shape label="shape 1: Island 4, 4" bounds=[225.54,35.03,334.08,174.73]
+  anchor role=shape label="shape 1: Island 5, 5" bounds=[239.3,159.3,265.06,186.61]
+  anchors +2

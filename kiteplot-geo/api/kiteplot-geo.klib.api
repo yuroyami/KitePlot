@@ -13,6 +13,8 @@ abstract class io.github.yuroyami.kiteplot.geo/Projection { // io.github.yuroyam
         final fun <get-centerLongitude>(): kotlin/Double // io.github.yuroyami.kiteplot.geo/Projection.centerLongitude.<get-centerLongitude>|<get-centerLongitude>(){}[0]
     final val name // io.github.yuroyami.kiteplot.geo/Projection.name|{}name[0]
         final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.geo/Projection.name.<get-name>|<get-name>(){}[0]
+    open val shownLatitudes // io.github.yuroyami.kiteplot.geo/Projection.shownLatitudes|{}shownLatitudes[0]
+        open fun <get-shownLatitudes>(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> // io.github.yuroyami.kiteplot.geo/Projection.shownLatitudes.<get-shownLatitudes>|<get-shownLatitudes>(){}[0]
 
     abstract fun forward(kotlin/Double, kotlin/Double, kotlin/DoubleArray): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/Projection.forward|forward(kotlin.Double;kotlin.Double;kotlin.DoubleArray){}[0]
     abstract fun inverse(kotlin/Double, kotlin/Double, kotlin/DoubleArray): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/Projection.inverse|inverse(kotlin.Double;kotlin.Double;kotlin.DoubleArray){}[0]
@@ -68,6 +70,22 @@ final class io.github.yuroyami.kiteplot.geo/GeoJsonResult { // io.github.yuroyam
         final fun <get-problems>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.geo/GeoJsonResult.problems.<get-problems>|<get-problems>(){}[0]
 }
 
+final class io.github.yuroyami.kiteplot.geo/GeoMapScope { // io.github.yuroyami.kiteplot.geo/GeoMapScope|null[0]
+    final val projection // io.github.yuroyami.kiteplot.geo/GeoMapScope.projection|{}projection[0]
+        final fun <get-projection>(): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/GeoMapScope.projection.<get-projection>|<get-projection>(){}[0]
+
+    final fun <#A1: kotlin/Any?> labels(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<io.github.yuroyami.kiteplot/TextScope<#A1>, kotlin/Unit>) // io.github.yuroyami.kiteplot.geo/GeoMapScope.labels|labels(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<io.github.yuroyami.kiteplot.TextScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> regions(kotlin.collections/List<#A1>, kotlin/Function1<#A1, io.github.yuroyami.kiteplot.geo/GeoGeometry>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<#A1>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.regions|regions(kotlin.collections.List<0:0>;kotlin.Function1<0:0,io.github.yuroyami.kiteplot.geo.GeoGeometry>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> routes(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/DoubleArray>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<#A1>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.routes|routes(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.DoubleArray>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> symbols(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<io.github.yuroyami.kiteplot/PointScope<#A1>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.symbols|symbols(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<io.github.yuroyami.kiteplot.PointScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun graticule(kotlin/Double = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.graticule|graticule(kotlin.Double;io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final fun regions(kotlin.collections/List<io.github.yuroyami.kiteplot.geo/GeoFeature>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.geo/GeoFeature>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.regions|regions(kotlin.collections.List<io.github.yuroyami.kiteplot.geo.GeoFeature>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.geo.GeoFeature>,kotlin.Unit>){}[0]
+    final fun sphere(io.github.yuroyami.kiteplot.color/PlotColor? = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.sphere|sphere(io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+}
+
 final object io.github.yuroyami.kiteplot.geo/GeoJson { // io.github.yuroyami.kiteplot.geo/GeoJson|null[0]
     final fun parse(kotlin/String, kotlin/Int = ...): io.github.yuroyami.kiteplot.geo/GeoJsonResult // io.github.yuroyami.kiteplot.geo/GeoJson.parse|parse(kotlin.String;kotlin.Int){}[0]
 }
+
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.geo/geoMap(io.github.yuroyami.kiteplot.geo/Projection = ..., kotlin/Function1<io.github.yuroyami.kiteplot.geo/GeoMapScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.geo/geoMap|geoMap@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.geo.Projection;kotlin.Function1<io.github.yuroyami.kiteplot.geo.GeoMapScope,kotlin.Unit>){}[0]
+final fun io.github.yuroyami.kiteplot.geo/greatCirclePath(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double): kotlin/DoubleArray // io.github.yuroyami.kiteplot.geo/greatCirclePath|greatCirclePath(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]

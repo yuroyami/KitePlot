@@ -10,7 +10,7 @@ First version. Nothing is published yet.
 - `describe { }` sets the text of a row for tooltips and screen readers, on every mark.
 - `shape` draws a filled shape with holes for each row, and a pointer finds the shape it is inside.
 - Screen readers and SVG labels include the marks made with `markOf`.
-- `kiteplot-geo` has nine map projections and a GeoJSON reader that never throws for a bad file.
+- `kiteplot-geo` draws maps with regions, symbols, routes and a graticule. It has nine map projections and a GeoJSON reader that never throws for a bad file.
 - `kiteplot-render-raster` writes PNG files and `kiteplot-render-svg` writes SVG documents, both with no UI.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
