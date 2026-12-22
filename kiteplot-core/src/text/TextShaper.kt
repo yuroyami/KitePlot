@@ -83,6 +83,12 @@ public class CachingTextShaper(private val shaper: TextShaper, private val capac
     /** The number of cached results. */
     public val size: Int get() = cache.size
 
+    /** Forgets every result, for example after the fonts changed. */
+    public fun clear() {
+        cache.clear()
+        missing.clear()
+    }
+
     override fun measure(text: String, style: TextStyle): TextMetrics {
         val key = Key(text, style)
         cache[key]?.let { return it }

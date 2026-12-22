@@ -9,3 +9,5 @@ internal actual fun reducedMotion(): Boolean =
     js("window.matchMedia('(prefers-reduced-motion: reduce)').matches") as Boolean
 
 internal actual val isPhone: Boolean = false
+
+internal actual val hasBackgroundThreads: Boolean = false

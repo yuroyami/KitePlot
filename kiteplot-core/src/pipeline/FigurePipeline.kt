@@ -22,6 +22,17 @@ import io.github.yuroyami.kiteplot.text.TextShaper
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.max
 
+/** One finished picture of a figure. A frame never changes, so any thread can read it. */
+public class FigureFrame internal constructor(
+    /** What a renderer draws. */
+    @property:ExperimentalKitePlotApi
+    public val scene: Scene,
+    /** The plot area of each panel, in the order of [FigureSpec.panels], in figure units. */
+    public val panels: List<SceneRect>,
+    /** A text for screen readers: the figure title, then a summary of each panel, led by its title or subtitle. */
+    public val summary: String,
+)
+
 /**
  * Turns a [FigureSpec] into one scene. It builds every panel, shares the scales that the figure asks for, lines
  * up the plot areas of each row and each column, and draws one legend for the whole figure.
@@ -33,17 +44,13 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private val text = CachingTextShaper(io.github.yuroyami.kiteplot.text.math.MathAwareShaper(shaper))
     private val layoutEngine = LayoutEngine(text)
 
-    /** The panel rectangles of the last scene, in the order of [FigureSpec.panels], in figure units. */
-    public var panelAreas: List<SceneRect> = emptyList()
-        private set
-
-    private var summaryText = "Empty figure."
-
-    /** A text for screen readers: the figure title, then a summary of each panel, led by its title or subtitle. */
-    public fun summary(): String = summaryText
-
     /** The scene of [figure] at [width] by [height] scene units. [dark] picks the default theme when the figure has none. */
-    public fun scene(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): Scene {
+    @ExperimentalKitePlotApi
+    public fun scene(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): Scene =
+        frame(figure, width, height, dark, pixelScale).scene
+
+    /** The frame of [figure] at [width] by [height] scene units. [dark] picks the default theme when the figure has none. */
+    public fun frame(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): FigureFrame {
         require(width > 0f && height > 0f) { "a figure needs a positive size, got $width by $height" }
         val theme = figure.theme ?: Theme.default(dark)
         val s = theme.spacing
@@ -125,15 +132,14 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         }
         if (title.isNotEmpty()) layers += Layer("figure-title", title)
         legendLayer?.let { layers += it }
-        panelAreas = areas
-        summaryText = buildString {
+        val summary = buildString {
             append((figure.title ?: "Figure").toString()).append(", ").append(figure.panels.size).append(if (figure.panels.size == 1) " panel." else " panels.")
             for ((i, b) in builts.withIndex()) {
                 val name = (b.spec.title ?: b.spec.subtitle ?: "Panel ${i + 1}").toString()
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }
-        return Scene(width, height, layers)
+        return FigureFrame(Scene(width, height, layers), areas, summary)
     }
 
     // Each panel has a writer of its own, so the live layers of two panels never share a buffer.

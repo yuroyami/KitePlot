@@ -40,7 +40,7 @@ class MathGalleryTest {
         }
         val pipeline = PlotPipeline()
         pipeline.scene(spec, 900f, 1500f)
-        assertTrue(pipeline.diagnostics.warnings.isEmpty(), "warnings: ${pipeline.diagnostics.warnings}")
+        assertTrue(pipeline.last!!.diagnostics.warnings.isEmpty(), "warnings: ${pipeline.last!!.diagnostics.warnings}")
         val svg = spec.toSvg(900f, 1500f)
         assertTrue('\uE000' !in svg && '\uE001' !in svg, "no math marker reaches the SVG")
         val file = File("goldens/math-formulas.svg")

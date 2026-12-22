@@ -10,3 +10,5 @@ import platform.AppKit.accessibilityDisplayShouldReduceMotion
 internal actual fun reducedMotion(): Boolean = NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion
 
 internal actual val isPhone: Boolean = false
+
+internal actual val hasBackgroundThreads: Boolean = true

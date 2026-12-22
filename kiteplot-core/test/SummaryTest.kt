@@ -10,7 +10,7 @@ import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalKitePlotApi::class)
 class SummaryTest {
-    private fun summaryOf(spec: PlotSpec): String = PlotPipeline().run { scene(spec, 500f, 300f); summary() }
+    private fun summaryOf(spec: PlotSpec): String = PlotPipeline().frame(spec, 500f, 300f).summary
 
     @Test
     fun aLineSummaryNamesTheTrendTheExtremesAndTheLastValue() {

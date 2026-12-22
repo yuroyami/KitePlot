@@ -10,3 +10,6 @@ internal expect fun reducedMotion(): Boolean
 
 /** True on Android and iOS, where a plot shows on a phone or tablet with less power than a desktop. */
 internal expect val isPhone: Boolean
+
+/** False on the web, where a page has one thread, so work can not move off it. */
+internal expect val hasBackgroundThreads: Boolean

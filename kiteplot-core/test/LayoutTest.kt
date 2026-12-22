@@ -87,7 +87,7 @@ class LayoutTest {
         for ((what, spec) in specs) for ((w, h) in listOf(80f to 20f, 40f to 40f, 24f to 12f, 6f to 6f)) {
             val pipeline = PlotPipeline()
             pipeline.scene(spec, w, h)
-            val panel = pipeline.panel!!
+            val panel = pipeline.last!!.panel
             // A polar panel is square.
             val across = if (spec.coord is CoordSpec.Polar) minOf(w, h) else w
             assertTrue(panel.width >= across * 0.4f && panel.height >= minOf(h, across) * 0.4f, "$what at $w by $h has a panel of ${panel.width} by ${panel.height}")
@@ -114,7 +114,7 @@ class LayoutTest {
             val rest = labels.last().removePrefix("+").toInt()
             assertEquals(200, labels.size - 1 + rest, "$position: $labels")
             assertTrue(labels.size > 5, "$position shows only $labels")
-            assertTrue(pipeline.panel!!.width > 150f && pipeline.panel!!.height > 90f, "$position leaves ${pipeline.panel}")
+            assertTrue(pipeline.last!!.panel.width > 150f && pipeline.last!!.panel.height > 90f, "$position leaves ${pipeline.last!!.panel}")
         }
     }
 
@@ -155,7 +155,7 @@ class LayoutTest {
         val pipeline = PlotPipeline()
         val clip = pipeline.scene(spec, 400f, 400f).layers.first { it.id == "marks" }.clip
         val bounds = assertIs<Clip.Shape>(clip).path.bounds()!!
-        val panel = pipeline.panel!!
+        val panel = pipeline.last!!.panel
         assertTrue(bounds.width in panel.width..panel.width + 20f, "the clip is ${bounds.width} wide and the panel ${panel.width}")
     }
 
@@ -171,7 +171,7 @@ class LayoutTest {
     fun aHiddenAxisTakesNoRoom() {
         fun panel(hidden: Boolean) = PlotPipeline().also { p ->
             p.scene(plot { yAxis { title = "Speed"; if (hidden) hide() }; line(rows, x = { it.x }, y = { it.y }) }, 400f, 300f)
-        }.panel!!
+        }.last!!.panel
         assertTrue(panel(hidden = true).left < 12f, "the hidden axis leaves ${panel(hidden = true).left}")
         assertTrue(panel(hidden = false).left > 40f)
     }

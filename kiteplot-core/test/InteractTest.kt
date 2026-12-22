@@ -57,7 +57,7 @@ class InteractTest {
         assertViewport(Viewport(0.2, 0.6, 0.5, 0.9), Viewport.Full.afterAll(PlotAction.ZoomToBox(0.2, 0.1, 0.6, 0.5)))
     }
 
-    private fun axesOf(spec: PlotSpec): PlotAxes = PlotPipeline().apply { scene(spec, 400f, 300f) }.axes!!
+    private fun axesOf(spec: PlotSpec): PlotAxes = PlotPipeline().apply { scene(spec, 400f, 300f) }.last!!.axes
 
     private fun square(max: Double, block: CartesianScope.() -> Unit = {}) = plot {
         xAxis { limits(0.0, max) }
@@ -156,22 +156,22 @@ class InteractTest {
         val pipeline = PlotPipeline()
         pipeline.scene(spec, 400f, 300f)
         // Row 0 sits at the bottom left, row 1 in the middle.
-        val first = pipeline.nearest(0f, 300f, radius = 1_000f)!!
-        val second = pipeline.nearest(200f, 150f, radius = 1_000f)!!
+        val first = pipeline.last!!.nearest(0f, 300f, radius = 1_000f)!!
+        val second = pipeline.last!!.nearest(200f, 150f, radius = 1_000f)!!
         assertEquals(MarkKey("point 1", 0), first.key)
         assertEquals(MarkKey("point 1", 1), second.key)
-        assertEquals(MarkKey("point 1", 0), pipeline.nearest(first.x + 1f, first.y + 1f, radius = 8f)?.key)
-        assertNull(pipeline.nearest(first.x + 60f, first.y - 60f, radius = 8f))
+        assertEquals(MarkKey("point 1", 0), pipeline.last!!.nearest(first.x + 1f, first.y + 1f, radius = 8f)?.key)
+        assertNull(pipeline.last!!.nearest(first.x + 60f, first.y - 60f, radius = 8f))
         // Just past halfway, row 1 is closer by less than the hysteresis, so row 0 stays.
         val dx = (second.x - first.x) / 2
         val dy = (second.y - first.y) / 2
         val len = kotlin.math.hypot(dx, dy)
         val px = first.x + dx + dx / len * 0.5f
         val py = first.y + dy + dy / len * 0.5f
-        assertEquals(MarkKey("point 1", 1), pipeline.nearest(px, py, radius = 1_000f)?.key)
-        assertEquals(MarkKey("point 1", 0), pipeline.nearest(px, py, radius = 1_000f, previous = first)?.key)
+        assertEquals(MarkKey("point 1", 1), pipeline.last!!.nearest(px, py, radius = 1_000f)?.key)
+        assertEquals(MarkKey("point 1", 0), pipeline.last!!.nearest(px, py, radius = 1_000f, previous = first)?.key)
         // Well past halfway, row 1 wins.
-        assertEquals(MarkKey("point 1", 1), pipeline.nearest(first.x + dx * 1.5f, first.y + dy * 1.5f, radius = 1_000f, previous = first)?.key)
+        assertEquals(MarkKey("point 1", 1), pipeline.last!!.nearest(first.x + dx * 1.5f, first.y + dy * 1.5f, radius = 1_000f, previous = first)?.key)
     }
 
     @Test
@@ -180,11 +180,11 @@ class InteractTest {
         val spec = plot { line((0 until n).toList(), x = { it.toDouble() }, y = { (it % 7).toDouble() }) { name = "load" } }
         val pipeline = PlotPipeline()
         pipeline.scene(spec, 1000f, 300f)
-        val left = pipeline.atX(0f).single()
-        val right = pipeline.atX(10_000f).single()
+        val left = pipeline.last!!.atX(0f).single()
+        val right = pipeline.last!!.atX(10_000f).single()
         assertEquals(0, left.row)
         assertEquals(n - 1, right.row)
-        val middle = pipeline.atX((left.x + right.x) / 2).single()
+        val middle = pipeline.last!!.atX((left.x + right.x) / 2).single()
         assertTrue(kotlin.math.abs(middle.row - n / 2) < n / 500, "row ${middle.row}")
         assertTrue(middle.text.startsWith("load: "), middle.text)
     }
@@ -205,10 +205,10 @@ class InteractTest {
         val pipeline = PlotPipeline()
         val spec = plot { line((0 until 500).toList(), x = { it.toDouble() }, y = { it.toDouble() }) }
         pipeline.scene(spec, 400f, 300f)
-        var view = PlotView.Initial.reduce(PlotAction.ZoomAt(4.0), pipeline.axes)
+        var view = PlotView.Initial.reduce(PlotAction.ZoomAt(4.0), pipeline.last!!.axes)
         pipeline.scene(spec, 400f, 300f, view = view)
         repeat(5) {
-            view = view.reduce(PlotAction.PanBy(0.05, 0.0), pipeline.axes)
+            view = view.reduce(PlotAction.PanBy(0.05, 0.0), pipeline.last!!.axes)
             pipeline.scene(spec, 400f, 300f, view = view)
         }
         assertEquals(1, pipeline.buildRuns)
@@ -229,7 +229,7 @@ class InteractTest {
         assertEquals("A, hidden", hidden.anchors().first { it.role == "legend" }.label)
         // A legend anchor is not a hit target for marks.
         val a = legend.first().bounds
-        assertTrue(pipeline.nearest((a.left + a.right) / 2, (a.top + a.bottom) / 2, radius = 1f)?.series != "A")
+        assertTrue(pipeline.last!!.nearest((a.left + a.right) / 2, (a.top + a.bottom) / 2, radius = 1f)?.series != "A")
     }
 
     @Test
@@ -249,6 +249,6 @@ class InteractTest {
     fun thePipelineGivesItsLegendEntries() {
         val pipeline = PlotPipeline()
         pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ToggleSeries("B")))
-        assertEquals(listOf("A" to false, "B" to true), pipeline.legend.map { it.series to it.hidden })
+        assertEquals(listOf("A" to false, "B" to true), pipeline.last!!.legend.map { it.series to it.hidden })
     }
 }

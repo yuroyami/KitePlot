@@ -25,7 +25,7 @@ class SecondaryAxisTest {
     fun secondaryLayersUseTheirOwnScaleAndAxisOnTheRight() {
         val pipeline = PlotPipeline()
         val scene = pipeline.scene(twin(), 500f, 300f)
-        val panel = pipeline.panel!!
+        val panel = pipeline.last!!.panel
         val marks = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>()
         assertEquals(2, marks.size)
         // On their own scales, both peaks are near the top of the panel.
@@ -47,7 +47,7 @@ class SecondaryAxisTest {
         val scene = pipeline.scene(twin(), 500f, 300f)
         val rainDots = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>()[1]
         // The point of 100 mm at x = 2 sits at the bottom, under the temperature peak at the top.
-        val hit = pipeline.nearest(rainDots.points[2], rainDots.points[3], radius = 4f)
+        val hit = pipeline.last!!.nearest(rainDots.points[2], rainDots.points[3], radius = 4f)
         assertEquals("Rain", hit?.series)
         assertEquals(1, hit?.row)
     }

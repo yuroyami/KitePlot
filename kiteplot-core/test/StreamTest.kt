@@ -38,7 +38,7 @@ class StreamTest {
         val later = pipeline.scene(spec, 400f, 300f)
         assertEquals(2, pipeline.buildRuns)
         assertTrue(later.xLabels().any { it.replace(",", "").toInt() > 10_000 }, "labels ${later.xLabels()}")
-        assertTrue(pipeline.summary().startsWith("Live line plot."), pipeline.summary())
+        assertTrue(pipeline.last!!.summary.startsWith("Live line plot."), pipeline.last!!.summary)
     }
 
     @Test
@@ -49,7 +49,7 @@ class StreamTest {
         // The window is 2,000 to 3,000: new samples up to 2,500, then a gap, then the old samples from 1,550.
         val line = scene.line()
         assertEquals(2, line.lineCount, "two parts")
-        val panel = pipeline.panel!!
+        val panel = pipeline.last!!.panel
         val xs = (0 until line.pointCount).map { line.points[it * 2] }
         val split = line.starts[1]
         // The old part comes first in time, so it is the first line.

@@ -128,7 +128,7 @@ class MathTextTest {
         }
         val pipeline = PlotPipeline()
         pipeline.scene(spec, 300f, 200f)
-        assertEquals(listOf("unknown math command \\foo in the title"), pipeline.diagnostics.warnings)
+        assertEquals(listOf("unknown math command \\foo in the title"), pipeline.last!!.diagnostics.warnings)
     }
 
     @Test

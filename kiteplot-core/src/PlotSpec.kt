@@ -448,6 +448,9 @@ public class PlotSpec internal constructor(
         title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
     ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames)
 
+    /** The number of rows in all layers, before any stat. */
+    public val rowCount: Int get() = layers.sumOf { it.data.size }
+
     /** True when a layer is a [stream], so a host draws the plot again on each frame. */
     public val isLive: Boolean get() = layers.any { it.stream != null }
 

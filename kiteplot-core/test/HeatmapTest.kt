@@ -39,7 +39,7 @@ class HeatmapTest {
     fun aColorbarAtTheBottomLeavesRoomForThePanel() {
         val pipeline = PlotPipeline()
         pipeline.scene(plot { raster(ValueGrid.of(2, 2) { c, r -> c + r }) }, 300f, 200f)
-        val panel = assertNotNull(pipeline.panel)
+        val panel = pipeline.last!!.panel
         assertTrue(panel.height > 100f, "panel $panel")
     }
 
@@ -49,12 +49,12 @@ class HeatmapTest {
         val spec = plot { raster(grid, x = 0.0..10.0, y = -5.0..5.0) }
         val pipeline = PlotPipeline()
         val full = pipeline.scene(spec, 400f, 300f)
-        val panel = assertNotNull(pipeline.panel)
+        val panel = pipeline.last!!.panel
         val img = full.image()
         assertEquals(100 to 50, img.pixelWidth to img.pixelHeight)
         assertEquals(panel.left, img.destination.left, 0.01f)
         assertEquals(panel.bottom, img.destination.bottom, 0.01f)
-        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 0.5), pipeline.axes)).image()
+        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 0.5), pipeline.last!!.axes)).image()
         assertTrue(zoomed.pixelWidth <= 51 && zoomed.pixelHeight <= 26, "zoomed ${zoomed.pixelWidth} × ${zoomed.pixelHeight}")
     }
 
@@ -80,7 +80,7 @@ class HeatmapTest {
         val lefts = (0 until 4).map { rects.rects[it * 4] }.toSet()
         assertTrue(rights.any { r -> lefts.any { kotlin.math.abs(it - r) < 0.01f } }, "lefts $lefts rights $rights")
         assertNotEquals(rects.fills[0], rects.fills[3])
-        val hit = assertNotNull(pipeline.nearest((rects.rects[12] + rects.rects[14]) / 2, (rects.rects[13] + rects.rects[15]) / 2))
+        val hit = assertNotNull(pipeline.last!!.nearest((rects.rects[12] + rects.rects[14]) / 2, (rects.rects[13] + rects.rects[15]) / 2))
         assertTrue(hit.text.endsWith("9"), hit.text)
     }
 
@@ -89,9 +89,9 @@ class HeatmapTest {
         val grid = ValueGrid.of(4, 4) { c, r -> c * 10 + r }
         val pipeline = PlotPipeline()
         pipeline.scene(plot { raster(grid) }, 400f, 300f)
-        val panel = assertNotNull(pipeline.panel)
+        val panel = pipeline.last!!.panel
         // Column 3, row 0: the right end, at the bottom.
-        val hit = assertNotNull(pipeline.nearest(panel.right - 2f, panel.bottom - 2f))
+        val hit = assertNotNull(pipeline.last!!.nearest(panel.right - 2f, panel.bottom - 2f))
         assertEquals(3, hit.row)
         assertTrue(hit.text.endsWith("30"), hit.text)
     }

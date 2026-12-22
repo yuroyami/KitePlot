@@ -12,3 +12,5 @@ internal actual fun reducedMotion(): Boolean =
     Settings.Global.getFloat(LocalContext.current.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
 internal actual val isPhone: Boolean = true
+
+internal actual val hasBackgroundThreads: Boolean = true

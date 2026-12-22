@@ -9,3 +9,5 @@ import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 internal actual fun reducedMotion(): Boolean = UIAccessibilityIsReduceMotionEnabled()
 
 internal actual val isPhone: Boolean = true
+
+internal actual val hasBackgroundThreads: Boolean = true

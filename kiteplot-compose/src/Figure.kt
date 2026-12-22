@@ -5,16 +5,21 @@ package io.github.yuroyami.kiteplot.compose
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntSize
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
-import io.github.yuroyami.kiteplot.scene.Scene
 
 /**
  * Draws a [FigureSpec]: several plots on one grid with aligned plot areas and one legend. The figure is static:
@@ -25,24 +30,12 @@ import io.github.yuroyami.kiteplot.scene.Scene
 public fun Figure(spec: FigureSpec, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme()) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
-    val holder = remember(measurer, density) { FigureHolder(FigurePipeline(ComposeTextShaper(measurer, density.density))) }
-    // The summary needs one layout. A small size is enough, since the summary does not depend on the size.
-    val summary = remember(spec, dark) { holder.pipeline.scene(spec, 400f, 300f, dark); holder.pipeline.summary() }
-    Canvas(modifier.semantics { contentDescription = summary }) {
-        val w = size.width / density.density
-        val h = size.height / density.density
-        if (w > 0f && h > 0f) drawScene(holder.scene(spec, w, h, dark), measurer)
+    val pipeline = remember(measurer, density) { FigurePipeline(ComposeTextShaper(measurer, density.density)) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val frame by remember(pipeline, spec, dark) {
+        derivedStateOf { if (size.width > 0 && size.height > 0) pipeline.frame(spec, size.width / density.density, size.height / density.density, dark, density.density) else null }
     }
-}
-
-// The pipeline and the last scene, so a redraw at the same size does not lay the figure out again.
-private class FigureHolder(val pipeline: FigurePipeline) {
-    private var key: List<Any>? = null
-    private var last: Scene? = null
-
-    fun scene(spec: FigureSpec, width: Float, height: Float, dark: Boolean): Scene {
-        val k = listOf(spec, width, height, dark)
-        if (k != key) { last = pipeline.scene(spec, width, height, dark); key = k }
-        return last!!
+    Canvas(modifier.onSizeChanged { size = it }.semantics { contentDescription = frame?.summary.orEmpty() }) {
+        frame?.let { drawScene(it.scene, measurer) }
     }
 }

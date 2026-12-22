@@ -41,7 +41,7 @@ import kotlin.math.roundToLong
  * Options for [SvgRenderer].
  *
  * @param title the `<title>` of the SVG, which a screen reader reads first.
- * @param description the `<desc>` of the SVG, for example the summary of [PlotPipeline.summary].
+ * @param description the `<desc>` of the SVG, for example the summary of [io.github.yuroyami.kiteplot.pipeline.PlotFrame.summary].
  * @param background a color under the whole plot, or null for none.
  * @param decimals the number of decimals of coordinates.
  * @param markLabels writes each point and bar as a labelled element, so a screen reader can read every value.
@@ -76,9 +76,8 @@ public object SvgRenderer {
  * reader summary as `<desc>`.
  */
 public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
-    val pipeline = PlotPipeline(shaper)
-    val scene = pipeline.scene(this, width, height, dark)
-    return SvgRenderer.render(scene, SvgOptions(title = title?.toString(), description = pipeline.summary()))
+    val frame = PlotPipeline(shaper).frame(this, width, height, dark)
+    return SvgRenderer.render(frame.scene, SvgOptions(title = title?.toString(), description = frame.summary))
 }
 
 /**
@@ -86,9 +85,8 @@ public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, sh
  * summary of its panels as `<desc>`.
  */
 public fun FigureSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
-    val pipeline = FigurePipeline(shaper)
-    val scene = pipeline.scene(this, width, height, dark)
-    return SvgRenderer.render(scene, SvgOptions(title = title?.toString(), description = pipeline.summary()))
+    val frame = FigurePipeline(shaper).frame(this, width, height, dark)
+    return SvgRenderer.render(frame.scene, SvgOptions(title = title?.toString(), description = frame.summary))
 }
 
 /** Stands for the prefix of an id until the SVG is complete. [escape] never lets it through from a text. */

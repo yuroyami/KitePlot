@@ -94,7 +94,7 @@ class RowsTest {
         val spec = plot { bar(rows, x = { it.first }, y = { it.third }) { colorBy { it.second }; stack() } }
         val p = PlotPipeline()
         val b = p.scene(spec, 400f, 300f, view = PlotView(hidden = setOf("A"))).anchors("bar").single()
-        assertEquals(p.panel!!.bottom, b.bounds.bottom, 0.5f)
+        assertEquals(p.last!!.panel.bottom, b.bounds.bottom, 0.5f)
         val whole = p.scene(spec, 400f, 300f).anchors("bar")
         assertEquals(b.bounds.height, whole.single { "B" in it.label }.bounds.height, 0.5f, "the bar keeps its own height")
     }
@@ -126,7 +126,7 @@ class RowsTest {
         val p = PlotPipeline()
         val points = p.scene(plot { point(rows, x = { it.c }, y = { it.y }) { colorBy { it.g }; dodge() } }, 400f, 300f).anchors("point")
         assertTrue(points[1].bounds.left - points[0].bounds.left > 20f)
-        for (a in points) assertEquals(a.row, p.nearest((a.bounds.left + a.bounds.right) / 2, (a.bounds.top + a.bounds.bottom) / 2)!!.row)
+        for (a in points) assertEquals(a.row, p.last!!.nearest((a.bounds.left + a.bounds.right) / 2, (a.bounds.top + a.bounds.bottom) / 2)!!.row)
     }
 
     @Test

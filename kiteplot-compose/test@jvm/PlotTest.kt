@@ -40,6 +40,7 @@ import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.stream
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -132,8 +133,6 @@ class PlotTest {
         val one = plot { point(listOf(5.0), x = { it }, y = { it }) { color(PlotColor.rgb(0x2C29E2)) } }
         setContent { Plot(one, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, readout = readout, animate = false) }
         onNodeWithTag("plot").performTouchInput { click(center) }
-        // A single tap waits for the double tap timeout before it counts.
-        mainClock.advanceTimeBy(500)
         waitForIdle()
         assertEquals(1, readout.hits.size, "hits ${readout.hits}")
     }
@@ -479,6 +478,61 @@ class PlotTest {
         onNodeWithTag("plot").performTouchInput { up() }
         frames()
         assertEquals(0, differ(live, shot()), "release goes back to live")
+    }
+
+    @Test
+    fun theTooltipShowsTheNewValueAfterTheDataChanges() = runComposeUiTest {
+        fun one(y: Double) = plot { point(listOf(y), x = { 5.0 }, y = { it }) { name = "one" } }
+        var spec by mutableStateOf(one(3.0))
+        val readout = PlotReadout()
+        setContent { Plot(spec, Modifier.size(300.dp, 200.dp).testTag("plot"), readout = readout, animate = false) }
+        onNodeWithTag("plot").performTouchInput { click(center) }
+        waitForIdle()
+        assertTrue("3" in readout.hits.single().text, "${readout.hits}")
+        spec = one(8.0)
+        waitForIdle()
+        assertTrue("8" in readout.hits.single().text, "${readout.hits}")
+        spec = plot { point(emptyList<Double>(), x = { it }, y = { it }) }
+        waitForIdle()
+        assertTrue(readout.hits.isEmpty(), "${readout.hits}")
+    }
+
+    @Test
+    fun aPlotInAScrollingColumnHasAHeight() = runComposeUiTest {
+        setContent {
+            androidx.compose.foundation.layout.Column(Modifier.size(300.dp, 300.dp).verticalScroll(androidx.compose.foundation.ScrollState(0))) {
+                Plot(lines(), Modifier.testTag("plot"), animate = false)
+            }
+        }
+        waitForIdle()
+        val size = onNodeWithTag("plot").fetchSemanticsNode().size
+        assertTrue(size.height > 200 && size.width > 200, "the plot is $size")
+    }
+
+    @Test
+    fun aLargePlotAppearsFromTheBackground() = runComposeUiTest {
+        val many = List(30_000) { it.toDouble() }
+        val readout = PlotReadout()
+        setContent { Plot(plot { title = "Large"; line(many, x = { it }, y = { sin(it / 1000) }) }, Modifier.size(300.dp, 200.dp).testTag("plot"), readout = readout, animate = false) }
+        waitUntil(timeoutMillis = 10_000) { readout.host?.frame != null }
+        waitForIdle()
+        onNode(hasContentDescription("Large", substring = true)).assertExists()
+        // The layout ran with the fonts of the screen, not with the guess of the first round.
+        val measured = readout.host!!.frame!!.scene.layers.first { it.id == "text" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().single { it.text == "Large" }
+        assertNotEquals(io.github.yuroyami.kiteplot.text.TextShaper.Monospace.measure("Large", measured.style), measured.metrics)
+    }
+
+    @Test
+    fun withNoBrushAHeldFingerMovesTheTooltip() = runComposeUiTest {
+        val readout = PlotReadout()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), readout = readout, animate = false, brush = BrushMode.None, hover = HoverMode.SharedX) }
+        onNodeWithTag("plot").performTouchInput { down(center); advanceEventTime(1000); moveBy(Offset(1f, 0f)) }
+        waitForIdle()
+        val first = readout.hits.map { it.key }
+        assertEquals(2, first.size)
+        onNodeWithTag("plot").performTouchInput { moveBy(Offset(-80f, 0f)); up() }
+        waitForIdle()
+        assertNotEquals(first, readout.hits.map { it.key })
     }
 
     @Test

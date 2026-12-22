@@ -108,8 +108,8 @@ class PlotTest {
         val withGaps = days.mapIndexed { i, d -> if (i in setOf(2, 5, 9)) Day(d.date, null) else d }
         val pipeline = PlotPipeline()
         val scene = pipeline.scene(plot { line(withGaps, x = { it.date }, y = { it.steps }) }, 500f, 300f)
-        assertEquals("3 missing values not shown", pipeline.diagnostics.summary())
-        assertTrue("3 missing values not shown" in pipeline.summary())
+        assertEquals("3 missing values not shown", pipeline.last!!.diagnostics.summary())
+        assertTrue("3 missing values not shown" in pipeline.last!!.summary)
         // The gaps break the line into four runs.
         assertEquals(4, scene.layer("marks").filterIsInstance<PolylineBatch>().single().starts.size)
     }
@@ -121,7 +121,7 @@ class PlotTest {
             point(listOf(0.0, 1.0, 10.0, 100.0), x = { it }, y = { it })
             yAxis { log() }
         }, 400f, 300f)
-        assertEquals(1, pipeline.diagnostics.dropped.single().count)
+        assertEquals(1, pipeline.last!!.diagnostics.dropped.single().count)
     }
 
     @Test
@@ -319,7 +319,7 @@ class PlotTest {
         assertEquals(listOf(0x26A69A, 0xEF5350, 0x26A69A), bodies.fills.map { it and 0xFFFFFF })
         assertEquals(3, marks.filterIsInstance<PolylineBatch>().sumOf { it.starts.size }, "one wick per day")
         val r = bodies.rects
-        val hit = assertNotNull(pipeline.nearest((r[4] + r[6]) / 2, (r[5] + r[7]) / 2))
+        val hit = assertNotNull(pipeline.last!!.nearest((r[4] + r[6]) / 2, (r[5] + r[7]) / 2))
         assertTrue("open 11, high 11.5, low 8, close 9" in hit.text, hit.text)
     }
 
@@ -379,7 +379,7 @@ class PlotTest {
         assertEquals(p[9], p[11]); assertEquals(p[0], p[8], 0.01f)
         assertTrue(p[4] < p[0] && p[10] > p[0], "the open tick points left and the close tick points right")
         assertTrue(p[9] > p[5], "the close tick of a down day sits lower than the open tick")
-        val hit = assertNotNull(pipeline.nearest(p[0], (p[1] + p[3]) / 2))
+        val hit = assertNotNull(pipeline.last!!.nearest(p[0], (p[1] + p[3]) / 2))
         assertTrue("open 11" in hit.text, hit.text)
     }
 
@@ -432,7 +432,7 @@ class PlotTest {
         val pipeline = PlotPipeline()
         val spec = plot { bar((1..12).map { it.toDouble() to it * 2.0 }, x = { it.first }, y = { it.second }) }
         val scene = pipeline.scene(spec, 400f, 300f)
-        val panel = pipeline.panel!!
+        val panel = pipeline.last!!.panel
         val r = scene.layers.first { it.id == "marks" }.items.filterIsInstance<RectBatch>().single().rects
         val lefts = r.indices.step(4).map { r[it] }
         val rights = r.indices.step(4).map { r[it + 2] }

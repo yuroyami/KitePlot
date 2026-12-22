@@ -57,6 +57,9 @@ plot {
 Every label, title and legend stays inside the plot. A long title wraps, and a legend with no room left counts the
 entries it leaves out. A small plot drops its texts one after another, so the marks keep their room.
 
+In Compose, a plot with more than 20,000 rows is computed on a background thread, except on the web, which has one
+thread. The last picture stays on screen until the next one is ready.
+
 `area(...) { fade() }` lets the fill fade out toward its lower edge. Two different SVG plots in one web page never share an id,
 and `SvgOptions(idPrefix = "sales")` sets a prefix of your own.
 

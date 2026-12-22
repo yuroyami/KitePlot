@@ -64,7 +64,7 @@ class ExtensionTest {
         assertEquals("wind 25 kn from 90 degrees", second.label)
         val cx = (second.bounds.left + second.bounds.right) / 2
         val cy = (second.bounds.top + second.bounds.bottom) / 2
-        val hit = assertNotNull(pipeline.nearest(cx + 10f, cy, radius = 4f), "the hit radius of the mark wins over the host's")
+        val hit = assertNotNull(pipeline.last!!.nearest(cx + 10f, cy, radius = 4f), "the hit radius of the mark wins over the host's")
         assertEquals(MarkKey("Wind", 1), hit.key)
         assertEquals("wind 25 kn from 90 degrees", hit.text)
 
@@ -73,7 +73,7 @@ class ExtensionTest {
         assertTrue(legend.filterIsInstance<TextRun>().any { it.text == "Wind" })
         val alone = PlotPipeline()
         alone.scene(plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) }, 400f, 300f)
-        assertTrue(alone.summary().startsWith("Wind barb plot."), alone.summary())
+        assertTrue(alone.last!!.summary.startsWith("Wind barb plot."), alone.last!!.summary)
     }
 
     @Test
@@ -113,7 +113,7 @@ class ExtensionTest {
         val pipeline = PlotPipeline()
         pipeline.scene(spec, 300f, 200f)
         val p = assertNotNull(at)
-        val panel = pipeline.panel!!
+        val panel = pipeline.last!!.panel
         assertEquals((panel.left + panel.right) / 2, p.x, 1f, "the middle category sits in the middle")
     }
 
@@ -146,7 +146,7 @@ class ExtensionTest {
         val lines = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>()
         assertEquals(2, lines.size, "a line per group")
         assertEquals(2, lines.map { it.stroke.color }.distinct().size, "each group keeps its color")
-        assertTrue(pipeline.summary().contains("highest 10"), pipeline.summary())
+        assertTrue(pipeline.last!!.summary.contains("highest 10"), pipeline.last!!.summary)
     }
 
     @Test
@@ -160,7 +160,7 @@ class ExtensionTest {
         val pipeline = PlotPipeline()
         pipeline.scene(spec, 300f, 200f)
         assertEquals(listOf(0.0, day.toDouble(), 2.0 * day), got!!.toList(), "times arrive as epoch milliseconds")
-        assertTrue(pipeline.summary().contains("1970"), "x stays a time axis: ${pipeline.summary()}")
+        assertTrue(pipeline.last!!.summary.contains("1970"), "x stays a time axis: ${pipeline.last!!.summary}")
     }
 
     @Test
@@ -185,11 +185,11 @@ class ExtensionTest {
         }
         val pipeline = PlotPipeline()
         val scene = pipeline.scene(spec, 400f, 300f)
-        val panel = pipeline.panel!!
+        val panel = pipeline.last!!.panel
         val pts = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single()
         assertEquals(2, pts.points.size / 2, "the negative value is dropped")
         assertEquals(panel.bottom - panel.height * 0.25f, pts.points[1], 0.5f, "5 squared is a quarter of 10 squared")
-        assertTrue(pipeline.diagnostics.summary()?.isNotEmpty() == true, "the dropped value is reported")
+        assertTrue(pipeline.last!!.diagnostics.summary()?.isNotEmpty() == true, "the dropped value is reported")
         val labels = scene.layers.flatMap { it.items }.filterIsInstance<TextRun>().filter { it.align == io.github.yuroyami.kiteplot.scene.TextAnchor.Horizontal.End }
         assertTrue(labels.size >= 3, "the y axis has ticks: ${labels.map { it.text }}")
         assertTrue(labels.all { it.text.toDouble() in 0.0..10.0 })

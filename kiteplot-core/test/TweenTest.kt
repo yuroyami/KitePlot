@@ -24,8 +24,8 @@ class TweenTest {
         val from = bars("a" to 2.0, "b" to 3.0)
         val to = bars("a" to 4.0, "b" to 1.0)
         val p = PlotPipeline()
-        assertEquals(p.scene(from, 400f, 300f).dump(), p.tween(from, to, 0.0, 400f, 300f).dump())
-        assertEquals(p.scene(to, 400f, 300f).dump(), p.tween(from, to, 1.0, 400f, 300f).dump())
+        assertEquals(p.scene(from, 400f, 300f).dump(), p.tween(from, to, 0.0, 400f, 300f).scene.dump())
+        assertEquals(p.scene(to, 400f, 300f).dump(), p.tween(from, to, 1.0, 400f, 300f).scene.dump())
         assertEquals(2, p.buildRuns)
     }
 
@@ -37,7 +37,7 @@ class TweenTest {
         fun topOf(scene: Scene, i: Int) = (scene.marks().single() as RectBatch).rects[i * 4 + 1]
         val start = p.scene(from, 400f, 300f)
         val end = p.scene(to, 400f, 300f)
-        val mid = p.tween(from, to, 0.5, 400f, 300f)
+        val mid = p.tween(from, to, 0.5, 400f, 300f).scene
         for (i in 0..1) {
             val lo = minOf(topOf(start, i), topOf(end, i))
             val hi = maxOf(topOf(start, i), topOf(end, i))
@@ -49,7 +49,7 @@ class TweenTest {
     fun rowsThatComeFadeInAndRowsThatGoFadeOut() {
         val from = bars("a" to 2.0, "b" to 2.0)
         val to = bars("b" to 2.0, "c" to 2.0)
-        val rects = PlotPipeline().tween(from, to, 0.5, 400f, 300f).marks().single() as RectBatch
+        val rects = PlotPipeline().tween(from, to, 0.5, 400f, 300f).scene.marks().single() as RectBatch
         assertEquals(3, rects.count)
         // New rows first (b, c), then the row that leaves (a).
         val alphas = (0 until 3).map { (rects.fills[it] ushr 24) and 0xFF }
@@ -64,12 +64,12 @@ class TweenTest {
         val down = plot { line(xs, x = { it }, y = { 9 - it }) { name = "trend" } }
         val shifted = plot { line(xs, x = { it + 0.5 }, y = { it }) { name = "trend" } }
         val p = PlotPipeline()
-        val morph = p.tween(up, down, 0.5, 400f, 300f).marks().filterIsInstance<PolylineBatch>()
+        val morph = p.tween(up, down, 0.5, 400f, 300f).scene.marks().filterIsInstance<PolylineBatch>()
         assertEquals(1, morph.size)
         // Halfway between rising and falling, the line is flat.
         val ys = (0 until morph[0].pointCount).map { morph[0].points[it * 2 + 1] }
         assertTrue(ys.max() - ys.min() < 0.5f, "a morphed line spans ${ys.max() - ys.min()}")
-        val fade = p.tween(up, shifted, 0.5, 400f, 300f).marks().filterIsInstance<PolylineBatch>()
+        val fade = p.tween(up, shifted, 0.5, 400f, 300f).scene.marks().filterIsInstance<PolylineBatch>()
         assertEquals(2, fade.size)
         fade.forEach { assertTrue(abs(it.stroke.color.alpha - 128) <= 2, "alpha ${it.stroke.color.alpha}") }
     }
@@ -80,7 +80,7 @@ class TweenTest {
         val blue = PlotColor.rgb(0x0000D0)
         val from = plot { point(listOf(1.0), x = { it }, y = { it }) { name = "p"; color(red) } }
         val to = plot { point(listOf(1.0), x = { it }, y = { it }) { name = "p"; color(blue) } }
-        val fill = (PlotPipeline().tween(from, to, 0.5, 300f, 200f).marks().single() as PointBatch).fills[0]
+        val fill = (PlotPipeline().tween(from, to, 0.5, 300f, 200f).scene.marks().single() as PointBatch).fills[0]
         assertEquals(red.toOklab().lerp(blue.toOklab(), 0.5).toColor().argb, fill)
     }
 
@@ -100,7 +100,7 @@ class TweenTest {
         val small = plot { line(xs, x = { it }, y = { it * 5 }) }
         val big = plot { line(xs, x = { it }, y = { it * 500 }) }
         val pipeline = io.github.yuroyami.kiteplot.pipeline.PlotPipeline()
-        fun labels(progress: Double) = pipeline.tween(small, big, progress, 400f, 300f).layers.first { it.id == "text" }.items
+        fun labels(progress: Double) = pipeline.tween(small, big, progress, 400f, 300f).scene.layers.first { it.id == "text" }.items
             .filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>()
         val mid = labels(0.5)
         val faded = mid.filter { it.style.color.alpha < 255 }.map { it.text }

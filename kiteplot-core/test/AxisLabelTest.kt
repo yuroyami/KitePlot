@@ -204,7 +204,7 @@ class AxisLabelTest {
         val texts = scene.layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().map { it.text }
         assertTrue("50%" in texts, "$texts")
         assertTrue(scene.layers.flatMap { it.items }.filterIsInstance<SemanticAnchor>().any { "50%" in it.label })
-        assertTrue("50%" in pipeline.summary())
+        assertTrue("50%" in pipeline.last!!.summary)
         assertEquals(plot { yAxis { format(NumberFormat.percent()) } }, plot { yAxis { format(NumberFormat.percent()) } })
         assertNotEquals(plot { yAxis { format(NumberFormat.percent()) } }, plot { yAxis { format(NumberFormat.compact()) } })
     }

@@ -51,7 +51,7 @@ class DensityTest {
         val anchor = full.layers.first { it.id == "semantics" }.items.filterIsInstance<SemanticAnchor>().single { it.role == "legend" }
         assertEquals("cloud", anchor.series, "the key stays the series name, so a tap still toggles it")
         // A tenth of each axis holds about 50 points, under the limit.
-        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.4, 0.4, 0.5, 0.5), pipeline.axes))
+        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.4, 0.4, 0.5, 0.5), pipeline.last!!.axes))
         assertTrue(zoomed.marks().single() is PointBatch, "points again")
         assertTrue(zoomed.layers.firstOrNull { it.id == "legend" }?.items.orEmpty().filterIsInstance<TextRun>().none { "density" in it.text })
     }
@@ -69,15 +69,15 @@ class DensityTest {
         val pipeline = PlotPipeline()
         val scene = pipeline.scene(plot { point(table, "x", "y") }, 800f, 600f)
         assertTrue(scene.marks().single() is RasterImage)
-        val panel = assertNotNull(pipeline.panel)
-        assertNotNull(pipeline.nearest(panel.left + 100f, panel.top + 100f))
+        val panel = pipeline.last!!.panel
+        assertNotNull(pipeline.last!!.nearest(panel.left + 100f, panel.top + 100f))
         // Inside the data: the axes add 5% of padding around it, where no point is.
         val probes = List(2_000) { (panel.left + (0.1f + 0.8f * rnd.nextFloat()) * panel.width) to (panel.top + (0.1f + 0.8f * rnd.nextFloat()) * panel.height) }
         var found = 0
-        for ((x, y) in probes) if (pipeline.nearest(x, y) != null) found++
+        for ((x, y) in probes) if (pipeline.last!!.nearest(x, y) != null) found++
         assertEquals(probes.size, found)
         // A count of rows, not a time, so a busy machine cannot fail this test. The pointer box holds about 0.6% of them.
-        val each = pipeline.hoverRowsRead / probes.size
+        val each = pipeline.last!!.hoverRowsRead / probes.size
         assertTrue(each < n / 100, "each hover read $each rows")
     }
 }

@@ -44,8 +44,8 @@ class LabelAndKeyTest {
         val scene = p.scene(plot {
             for (n in 1..2) point(rows, x = { it.x }, y = { it.y * n }) { name = "power $n"; legendLabel = math("x^$n") }
         }, 400f, 300f)
-        assertEquals(listOf("power 1", "power 2"), p.legend.map { it.series })
-        assertEquals(listOf("x^1", "x^2"), p.legend.map { it.label.toString() })
+        assertEquals(listOf("power 1", "power 2"), p.last!!.legend.map { it.series })
+        assertEquals(listOf("x^1", "x^2"), p.last!!.legend.map { it.label.toString() })
         assertEquals(listOf("x^1", "x^2"), scene.anchors().filter { it.role == "legend" }.map { it.label })
         assertTrue(scene.layers.flatMap { runs(it.items) }.none { "x^" in it }, "the legend draws the math, not its source")
     }
@@ -69,7 +69,7 @@ class LabelAndKeyTest {
                 yAxis { limits(0.0, 10.0) }
                 point(rows, x = { it.x + shift }, y = { it.y }) { name = "s"; if (keyed) key { it.id } }
             }
-            return PlotPipeline().tween(spec(0.0), spec(0.5), 0.5, 300f, 200f).layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>().sumOf { it.count }
+            return PlotPipeline().tween(spec(0.0), spec(0.5), 0.5, 300f, 200f).scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>().sumOf { it.count }
         }
         assertEquals(3, points(keyed = true))
         assertEquals(6, points(keyed = false))

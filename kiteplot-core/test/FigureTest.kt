@@ -29,7 +29,8 @@ class FigureTest {
     @Test
     fun aSharedXGivesBothColumnsTheSameTicks() {
         val pipeline = FigurePipeline()
-        val scene = pipeline.scene(quad(Share.All), 800f, 600f)
+        val frame = pipeline.frame(quad(Share.All), 800f, 600f)
+        val scene = frame.scene
         val left = xLabels(scene, 2)
         assertTrue(left.size >= 3, "the bottom row has x labels: $left")
         assertEquals(left, xLabels(scene, 3), "both columns show the same x ticks")
@@ -50,8 +51,8 @@ class FigureTest {
     @Test
     fun thePlotAreasOfARowAndAColumnLineUp() {
         val pipeline = FigurePipeline()
-        pipeline.scene(quad(Share.None), 800f, 600f)
-        val a = pipeline.panelAreas
+        val frame = pipeline.frame(quad(Share.None), 800f, 600f)
+        val a = frame.panels
         assertEquals(a[0].top, a[1].top); assertEquals(a[0].bottom, a[1].bottom)
         assertEquals(a[2].top, a[3].top); assertEquals(a[2].bottom, a[3].bottom)
         assertEquals(a[0].left, a[2].left); assertEquals(a[0].right, a[2].right)
@@ -82,8 +83,8 @@ class FigureTest {
             inset(plot { point(listOf(0.0 to 0.0), x = { it.first }, y = { it.second }) }, 0.6f, 0.05f, 0.95f, 0.3f)
         }
         val pipeline = FigurePipeline()
-        pipeline.scene(fig, 800f, 600f)
-        val a = pipeline.panelAreas
+        val frame = pipeline.frame(fig, 800f, 600f)
+        val a = frame.panels
         assertEquals(4, a.size)
         assertEquals(a[1].left, a[0].left); assertEquals(a[2].right, a[0].right)
         assertTrue(a[3].left > 0.6f * 800f - 1 && a[3].top < a[0].bottom, "the inset sits inside the top panel")
@@ -108,10 +109,11 @@ class FigureTest {
             panel(0, 1) { bar(listOf("a" to 3.0, "b" to 5.0), x = { it.first }, y = { it.second }) }
         }
         val pipeline = FigurePipeline()
-        val scene = pipeline.scene(fig, 600f, 300f)
+        val frame = pipeline.frame(fig, 600f, 300f)
+        val scene = frame.scene
         assertTrue(scene.layers.any { it.id == "panel-0/marks" && it.items.isNotEmpty() }, "the pie draws")
         assertTrue(scene.layers.any { it.id == "panel-1/marks" && it.items.isNotEmpty() }, "the bars draw")
-        assertTrue(pipeline.summary().startsWith("Figure, 2 panels."))
+        assertTrue(frame.summary.startsWith("Figure, 2 panels."))
     }
 
     private fun legendTexts(scene: Scene): List<String> = scene.layers.filter { it.id == "legend" || it.id.endsWith("/legend") }

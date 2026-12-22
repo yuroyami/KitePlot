@@ -59,7 +59,7 @@ class RegressionTest {
         assertEquals(2, marks.filterIsInstance<PathItem>().size, "one band per group")
         assertEquals(2, marks.filterIsInstance<PolylineBatch>().sumOf { it.starts.size }, "one line per group")
         val line = marks.filterIsInstance<PolylineBatch>().first()
-        val hit = assertNotNull(pipeline.nearest(line.points[0], line.points[1]))
+        val hit = assertNotNull(pipeline.last!!.nearest(line.points[0], line.points[1]))
         assertTrue("band" in hit.text, hit.text)
         val bare = PlotPipeline().scene(plot { smooth(rows, x = { it.x }, y = { it.y }, level = null) }, 400f, 300f)
         assertEquals(0, bare.layers.first { it.id == "marks" }.items.filterIsInstance<PathItem>().size)

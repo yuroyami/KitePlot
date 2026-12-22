@@ -9,3 +9,5 @@ import androidx.compose.runtime.Composable
 internal actual fun reducedMotion(): Boolean = false
 
 internal actual val isPhone: Boolean = false
+
+internal actual val hasBackgroundThreads: Boolean = true

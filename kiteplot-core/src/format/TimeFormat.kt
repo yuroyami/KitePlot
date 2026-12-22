@@ -50,7 +50,8 @@ public object TimeFormat {
             else -> 0
         }
         val labels = times.mapIndexed { i, t -> label(t, times.getOrNull(i - 1), unit, fractionDigits, names) }
-        return TimeLabels(trimFractions(labels, unit), context(times, unit, names))
+        // A year that already stands under the first tick needs no second place.
+        return TimeLabels(trimFractions(labels, unit), context(times, unit, names).takeIf { it !in labels })
     }
 
     private fun label(t: LocalDateTime, before: LocalDateTime?, unit: TimeUnit, fractionDigits: Int, names: CalendarNames): String {

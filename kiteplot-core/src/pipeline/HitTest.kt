@@ -46,8 +46,6 @@ internal class HitTester(private val frames: List<MarkFrame>) {
     var rowsRead: Long = 0
         private set
 
-    fun isFor(frames: List<MarkFrame>): Boolean = this.frames === frames
-
     fun countRow() {
         rowsRead++
     }

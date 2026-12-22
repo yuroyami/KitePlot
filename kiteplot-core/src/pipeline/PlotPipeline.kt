@@ -3,15 +3,11 @@
 package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
-import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.PlotSpec
-import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.guide.TickFade
-import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
-import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
@@ -19,14 +15,14 @@ import io.github.yuroyami.kiteplot.text.TextShaper
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
- * Turns a [PlotSpec] into a [Scene] in cached stages: build (data, stats, positions, scales), view (zoom,
+ * Turns a [PlotSpec] into a [PlotFrame] in cached stages: build (data, stats, positions, scales), view (zoom,
  * hidden series), layout (text, ticks, panels) and scene. Each stage runs again only when its own inputs change:
  * - a new spec or theme runs every stage,
  * - a new [PlotView] runs view, layout and scene, so a pan does not read the data again,
  * - a new size runs layout and scene,
- * - the same inputs reuse the last scene.
+ * - the same inputs reuse the last frame.
  *
- * A pipeline is not thread-safe. The Compose host runs it off the main thread and keeps the latest result.
+ * A pipeline is not thread-safe: use one thread at a time. Its frames are safe to read on any thread.
  */
 public class PlotPipeline(
     private val shaper: TextShaper = TextShaper.Monospace,
@@ -58,14 +54,13 @@ public class PlotPipeline(
     public var streamAnimate: Boolean
         get() = live.animate
         set(value) { live.animate = value }
-    private var built: BuiltPlot? = null
     private var viewedFor: Triple<BuiltPlot, PlotView, ViewRules>? = null
     private var viewed: BuiltPlot? = null
     private var laidFor: Triple<BuiltPlot, Float, Float>? = null
     private var laid: LayoutResult? = null
-    private var frames: List<MarkFrame> = emptyList()
-    private var sceneScale = 0f
-    private var scene: Scene? = null
+    private var marks: List<MarkFrame> = emptyList()
+    private var settled: PlotFrame? = null
+    private var settledScale = 0f
 
     /**
      * The theme of specs that have none, for example one that follows the app theme. Null uses the default
@@ -81,40 +76,68 @@ public class PlotPipeline(
     public var sceneRuns: Int = 0
         private set
 
-    /** The plot panel of the last scene, in scene units: the area inside the axes. Null before the first scene. */
-    public val panel: io.github.yuroyami.kiteplot.scene.SceneRect? get() = laid?.panel
-
-    /** The full axes of the last scene, for [PlotView.reduce]. Null before the first scene. */
-    public val axes: PlotAxes? get() = built?.let { PlotAxes(it) }
-
-    /** The time of the newest sample that the stream layers of the last build show, or null with no stream. */
-    public val streamNewest: Long?
-        get() = built?.layers?.filter { it.spec.stream != null && it.n > 0 }?.maxOfOrNull { it.streamNow }
-
-    /** The time of the oldest sample that every stream ring of the last build still holds safely, or null. */
-    public val streamOldest: Long?
-        get() = built?.layers?.mapNotNull { l -> l.spec.stream?.ring?.takeIf { it.count > 0 } }
-            ?.maxOfOrNull { it.timeAt(it.seqAt(Long.MIN_VALUE)) }
-
-    /** The widest window of the stream layers of the last build, or null with no stream. */
-    public val streamWindow: Long? get() = built?.layers?.mapNotNull { it.spec.stream?.window }?.maxOrNull()
-
-    /** The legend entries of the last scene, also when the spec places no legend. */
-    public val legend: List<LegendItem>
-        get() = laid?.legend?.model?.entries?.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) } ?: emptyList()
-
-    /** What the last build did not draw, and why. */
-    public val diagnostics: PlotDiagnostics get() = built?.diagnostics ?: PlotDiagnostics.None
+    /** The last frame that [frame] or [tween] made, or null before the first one. */
+    public var last: PlotFrame? = null
+        private set
 
     /** Code points that no font could draw, over all text measured so far. */
     public val missingCodePoints: Set<Int> get() = text.missingCodePoints
 
     /**
-     * The scene of [spec] at [width] by [height] scene units. [dark] picks the default theme when the spec has
+     * Forgets the size of every text, so the next frame measures again. Call it when the fonts behind the text
+     * shaper changed, for example after a web font loaded.
+     */
+    public fun remeasureText() {
+        text.clear()
+        laidFor = null
+        tweenEndsFor = null
+    }
+
+    /**
+     * The frame of [spec] at [width] by [height] scene units. [dark] picks the default theme when the spec has
      * none. [pixelScale] is the number of output pixels per scene unit; long lines are reduced to that pixel grid.
+     * The same inputs give the same frame object again.
      *
      * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built, for example when two
      *   layers need different kinds of x scale.
+     */
+    public fun frame(
+        spec: PlotSpec,
+        width: Float,
+        height: Float,
+        dark: Boolean = false,
+        pixelScale: Float = 1f,
+        view: PlotView = PlotView.Initial,
+        rules: ViewRules = ViewRules.Default,
+    ): PlotFrame {
+        require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
+        require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
+        val built = build(spec, dark)
+        val viewKey = Triple(built, view, rules)
+        if (viewedFor != viewKey) {
+            viewed = ViewStage.apply(built, view, rules)
+            viewedFor = viewKey
+        }
+        val b = viewed!!
+        val layoutKey = Triple(b, width, height)
+        if (laidFor != layoutKey) {
+            laid = layoutEngine.layout(b, width, height)
+            marks = MarkFrame.all(b, laid!!)
+            laidFor = layoutKey
+            layoutRuns++
+            settled = null
+        }
+        if (settledScale != pixelScale) settled = null
+        settledScale = pixelScale
+        val frame = settled ?: PlotFrame(writer.write(b, laid!!, pixelScale, marks), view, built, b, laid!!, marks).also { settled = it; sceneRuns++ }
+        last = frame
+        return frame
+    }
+
+    /**
+     * The scene of [frame] with the same parameters, for a plot that is only drawn.
+     *
+     * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
      */
     @ExperimentalKitePlotApi
     public fun scene(
@@ -125,37 +148,15 @@ public class PlotPipeline(
         pixelScale: Float = 1f,
         view: PlotView = PlotView.Initial,
         rules: ViewRules = ViewRules.Default,
-    ): Scene {
-        require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
-        require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
-        built = build(spec, dark)
-        val viewKey = Triple(built!!, view, rules)
-        if (viewedFor != viewKey) {
-            viewed = ViewStage.apply(built!!, view, rules)
-            viewedFor = viewKey
-        }
-        val b = viewed!!
-        val layoutKey = Triple(b, width, height)
-        if (laidFor != layoutKey) {
-            laid = layoutEngine.layout(b, width, height)
-            frames = MarkFrame.all(b, laid!!)
-            laidFor = layoutKey
-            layoutRuns++
-            scene = null
-        }
-        if (sceneScale != pixelScale) scene = null
-        sceneScale = pixelScale
-        return scene ?: writer.write(b, laid!!, pixelScale, frames).also { scene = it; sceneRuns++ }
-    }
+    ): Scene = frame(spec, width, height, dark, pixelScale, view, rules).scene
 
     /**
-     * The scene between [from] and [to] at [progress] from 0 to 1, for a data change animation. Pass an eased
+     * The frame between [from] and [to] at [progress] from 0 to 1, for a data change animation. Pass an eased
      * progress, for example from [io.github.yuroyami.kiteplot.interact.Motion.fastOutSlowIn]. Progress 0 is the
-     * scene of [from], and 1 the scene of [to].
+     * frame of [from], and 1 the frame of [to].
      *
-     * Frames between the ends are not cached. Both builds are, so a frame runs only view, layout and scene.
+     * Frames between the ends are not cached. Both builds are, so each one runs only view, layout and scene.
      */
-    @ExperimentalKitePlotApi
     public fun tween(
         from: PlotSpec,
         to: PlotSpec,
@@ -166,13 +167,12 @@ public class PlotPipeline(
         pixelScale: Float = 1f,
         view: PlotView = PlotView.Initial,
         rules: ViewRules = ViewRules.Default,
-    ): Scene {
-        if (progress >= 1.0) return scene(to, width, height, dark, pixelScale, view, rules)
-        if (progress <= 0.0) return scene(from, width, height, dark, pixelScale, view, rules)
+    ): PlotFrame {
+        if (progress >= 1.0) return frame(to, width, height, dark, pixelScale, view, rules)
+        if (progress <= 0.0) return frame(from, width, height, dark, pixelScale, view, rules)
         val a = build(from, dark)
         val b = build(to, dark)
         val mixed = ViewStage.apply(Tween.between(a.closedOver(view.hidden), b.closedOver(view.hidden), progress), view, rules)
-        val lay = layoutEngine.layout(mixed, width, height)
         // Ticks of both ends, merged by label: shared ticks slide, the others fade out or in.
         val endsKey = listOf(a, b, view, rules, width, height)
         if (tweenEndsFor != endsKey) {
@@ -181,8 +181,10 @@ public class PlotPipeline(
             tweenEndsFor = endsKey
         }
         val (la, lb) = tweenEnds!!
-        val faded = lay.withTicks { axis -> TickFade.merge(la.axis(axis.side)?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
-        return writer.write(mixed, faded, pixelScale)
+        val lay = layoutEngine.layout(mixed, width, height)
+            .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
+        val marks = MarkFrame.all(mixed, lay)
+        return PlotFrame(writer.write(mixed, lay, pixelScale, marks), view, b, mixed, lay, marks).also { last = it }
     }
 
     private var tweenEndsFor: List<Any>? = null
@@ -208,45 +210,6 @@ public class PlotPipeline(
         while (builds.size > 2) builds.removeFirst()
         return b
     }
-
-    /**
-     * The mark nearest to the scene point ([x], [y]) in the last scene, within [radius] scene units. A bar is hit
-     * when the point is inside it.
-     *
-     * When [previous] is still within [radius], it stays the result unless another mark is [hysteresis] units
-     * closer. So the target does not flicker between two marks at almost the same distance.
-     */
-    public fun nearest(x: Float, y: Float, radius: Float = 24f, previous: PlotHit? = null, hysteresis: Float = 2f): PlotHit? {
-        val tester = tester() ?: return null
-        val hit = tester.nearest(x, y, radius) ?: return null
-        if (previous == null || previous.key == hit.key) return hit
-        val kept = tester.nearest(previous.x, previous.y, 0.5f)?.takeIf { it.key == previous.key } ?: return hit
-        val keptDistance = kotlin.math.hypot(kept.x - x, kept.y - y)
-        return if (keptDistance <= radius && hit.distance > keptDistance - hysteresis) PlotHit(kept.key, kept.row, kept.x, kept.y, keptDistance, kept.text) else hit
-    }
-
-    /** For each shown series, the row nearest to scene x [x] in the last scene: the rows of a shared tooltip. */
-    public fun atX(x: Float): List<PlotHit> = tester()?.atX(x) ?: emptyList()
-
-    /** The marks of the last scene whose middle lies in [area], for a brush. It finds every mark, also in very large plots. */
-    public fun marksIn(area: io.github.yuroyami.kiteplot.scene.SceneRect): Set<MarkKey> = tester()?.within(area) ?: emptySet()
-
-    private fun tester(): HitTester? {
-        if (scene == null) return null
-        return tester?.takeIf { it.isFor(frames) } ?: HitTester(frames).also { tester = it }
-    }
-
-    private var tester: HitTester? = null
-
-    /** How many rows the hover calls on the last scene looked at. A test reads it to check that hover stays fast. */
-    internal val hoverRowsRead: Long get() = tester?.rowsRead ?: 0
-
-    /**
-     * A plain-language summary of the last plot for screen readers: the type, the title, the series, the axis
-     * ranges, the trend, extremes and last value of each series, and the values the plot does not show. The
-     * description of the spec replaces it when there is one.
-     */
-    public fun summary(): String = viewed?.let { Summary.of(it) } ?: "Empty plot."
 }
 
 private class CachedBuild(val spec: PlotSpec, val theme: Theme, val stamp: Long, val plot: BuiltPlot)
@@ -260,12 +223,3 @@ public fun PlotSpec.toScene(
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
 ): Scene = PlotPipeline(shaper).scene(this, width, height, dark, pixelScale)
-
-/** One entry of a legend: the series it stands for, the label to show, its color, and whether the view hides it. */
-public class LegendItem(public val series: String, public val label: Label, public val color: PlotColor, public val hidden: Boolean) {
-    override fun equals(other: Any?): Boolean =
-        other is LegendItem && other.series == series && other.label == label && other.color == color && other.hidden == hidden
-
-    override fun hashCode(): Int = (series.hashCode() * 31 + color.hashCode()) * 31 + hidden.hashCode()
-    override fun toString(): String = "LegendItem($label${if (hidden) ", hidden" else ""})"
-}

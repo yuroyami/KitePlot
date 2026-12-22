@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -118,13 +119,14 @@ public class PlotReadout {
     public var hits: List<PlotHit> by mutableStateOf(emptyList())
         internal set
 
-    /** The legend entries of the last frame. */
-    public var legend: List<LegendItem> by mutableStateOf(emptyList())
-        internal set
+    /** The plot that uses this readout, after its first composition. */
+    internal var host: PlotHost? by mutableStateOf(null)
 
-    /** The visible marks of the last frame, up to the anchor limit of the core. */
-    public var visibleMarks: List<PlotHit> by mutableStateOf(emptyList())
-        internal set
+    /** The legend entries of the plot. */
+    public val legend: List<LegendItem> by derivedStateOf { host?.frame?.legend.orEmpty() }
+
+    /** The marks in view. A very large plot lists only a part of them. */
+    public val visibleMarks: List<PlotHit> get() = host?.frame?.marks.orEmpty()
 
     /** The key of the mark that has keyboard focus, or null. */
     public var focusedMark: MarkKey? by mutableStateOf(null)
@@ -135,6 +137,12 @@ public class PlotReadout {
 
     /** The last keyboard move, read by screen readers as a live region. */
     internal var announcement: String by mutableStateOf("")
+
+    /** Hides the tooltip and drops the keyboard focus. */
+    internal fun clear() {
+        hits = emptyList()
+        focusedMark = null
+    }
 }
 
 /** A [PlotReadout] for one [Plot]. */

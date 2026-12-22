@@ -66,7 +66,7 @@ class DistributionTest {
         assertEquals(4, marks.filterIsInstance<PointBatch>().single().points.size / 2, "two outliers in each box")
         assertEquals(2, marks.filterIsInstance<PolylineBatch>().size)
         val r = marks.filterIsInstance<RectBatch>().single().rects
-        val hit = assertNotNull(pipeline.nearest((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))
+        val hit = assertNotNull(pipeline.last!!.nearest((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))
         assertTrue("median 4" in hit.text && "2 outliers" in hit.text, hit.text)
     }
 
@@ -103,7 +103,7 @@ class DistributionTest {
         val marks = scene.layers.first { it.id == "marks" }.items
         assertEquals(2, marks.filterIsInstance<PathItem>().size)
         val dot = marks.filterIsInstance<PointBatch>().single().points
-        val hit = assertNotNull(pipeline.nearest(dot[0], dot[1]))
+        val hit = assertNotNull(pipeline.last!!.nearest(dot[0], dot[1]))
         assertTrue("median 4" in hit.text, hit.text)
     }
 
@@ -125,7 +125,7 @@ class DistributionTest {
         val marks = scene.layers.first { it.id == "marks" }.items
         assertEquals(12, marks.filterIsInstance<PolylineBatch>().single().starts.size, "a whisker and two caps per row")
         val dot = marks.filterIsInstance<PointBatch>().single().points
-        val hit = assertNotNull(pipeline.nearest(dot[0], dot[1]))
+        val hit = assertNotNull(pipeline.last!!.nearest(dot[0], dot[1]))
         assertTrue("band 0 to 2" in hit.text, hit.text)
     }
 

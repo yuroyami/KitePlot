@@ -95,6 +95,12 @@ class FormatTest {
         assertEquals("2026", labels.labels.first())
         assertEquals("Jan 2026", labels.context)
 
+        // The first tick already reads "2026", so the axis does not repeat it.
+        val months = TimeScale(start, start + 90 * 86_400_000L)
+        val monthLabels = TimeFormat.labels(TimeTickGenerator.ticks(months, 4), months)
+        assertEquals(listOf("2026", "Feb", "Mar"), monthLabels.labels.take(3))
+        assertNull(monthLabels.context)
+
         val hours = TimeScale(start + 3_600_000L, start + 7 * 3_600_000L)
         val hourLabels = TimeFormat.labels(TimeTickGenerator.ticks(hours, 7), hours)
         assertEquals("01:00", hourLabels.labels.first())

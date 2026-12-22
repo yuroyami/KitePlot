@@ -139,7 +139,7 @@ class EdgeCaseTest {
             val p = PlotPipeline()
             val scene = p.scene(plot { order.forEach { it() } }, 300f, 200f)
             assertEquals(2, scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>().flatMap { it.fills.toList() }.distinct().size)
-            assertEquals(listOf("a", "b"), p.legend.map { it.series })
+            assertEquals(listOf("a", "b"), p.last!!.legend.map { it.series })
         }
     }
 
@@ -180,7 +180,7 @@ class EdgeCaseTest {
             p.scene(spec, 400f, 300f)
             var view = PlotView.Initial
             repeat(60) {
-                view = view.reduce(PlotAction.ZoomAt(3.0, 0.37, 0.4), p.axes, ViewRules(minSpan = 1e-15))
+                view = view.reduce(PlotAction.ZoomAt(3.0, 0.37, 0.4), p.last!!.axes, ViewRules(minSpan = 1e-15))
                 p.scene(spec, 400f, 300f, view = view)
             }
         }
@@ -202,7 +202,7 @@ class EdgeCaseTest {
         val p = PlotPipeline()
         val bars = p.scene(plot { bar(rows, x = { date(it.first) }, y = { it.second }) { colorBy { it.third }; dodge() } }, 400f, 300f).bars()
         assertEquals(6, bars.map { it[0] }.distinct().size)
-        assertTrue(bars.minOf { it[0] } >= p.panel!!.left && bars.maxOf { it[2] } <= p.panel!!.right)
+        assertTrue(bars.minOf { it[0] } >= p.last!!.panel.left && bars.maxOf { it[2] } <= p.last!!.panel.right)
         val sorted = bars.sortedBy { it[0] }
         for (k in 1 until sorted.size) assertTrue(sorted[k][0] >= sorted[k - 1][2] - 0.01f, "bars overlap")
     }
@@ -234,7 +234,7 @@ class EdgeCaseTest {
         val rows = listOf("a", "b", "c").flatMapIndexed { k, g -> (0..4).map { Row(it.toDouble(), it + k * 10.0, g) } }
         val p = PlotPipeline()
         p.scene(plot { line(rows, x = { it.x }, y = { it.y }) { colorBy { it.group } } }, 400f, 300f)
-        assertEquals(3, p.atX(p.panel!!.left + p.panel!!.width / 2).size)
+        assertEquals(3, p.last!!.atX(p.last!!.panel.left + p.last!!.panel.width / 2).size)
     }
 
     @Test

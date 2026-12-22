@@ -37,7 +37,7 @@ class MarkGeometryTest {
         val scene = p.scene(plot { tile(cells, x = { it.x }, y = { it.y }, value = { it.x + it.y }) }, 600f, 600f)
         val rects = scene.marks().filterIsInstance<RectBatch>().single().rects
         for (i in listOf(0, 1_999, 2_000, 2_001, 3_599)) {
-            val hit = p.nearest((rects[4 * i] + rects[4 * i + 2]) / 2, (rects[4 * i + 1] + rects[4 * i + 3]) / 2)
+            val hit = p.last!!.nearest((rects[4 * i] + rects[4 * i + 2]) / 2, (rects[4 * i + 1] + rects[4 * i + 3]) / 2)
             assertEquals(i, hit?.row, "tile $i")
         }
     }
@@ -48,10 +48,10 @@ class MarkGeometryTest {
         val rows = List(5_000) { P(rnd.nextDouble(), rnd.nextDouble()) }
         val p = PlotPipeline()
         p.scene(plot { point(rows, x = { it.x }, y = { it.y }) { name = "s" } }, 400f, 300f)
-        val panel = p.panel!!
-        assertEquals(5_000, p.marksIn(panel).size)
+        val panel = p.last!!.panel
+        assertEquals(5_000, p.last!!.marksIn(panel).size)
         val left = SceneRect(panel.left, panel.top, (panel.left + panel.right) / 2, panel.bottom)
-        val keys = p.marksIn(left)
+        val keys = p.last!!.marksIn(left)
         assertTrue(keys.size in 2_300..2_700, "${keys.size} marks in the left half")
         assertTrue(rows.withIndex().filter { it.value.x < 0.4 }.all { MarkKey("s", it.index.toString()) in keys })
     }
@@ -63,7 +63,7 @@ class MarkGeometryTest {
         val p = PlotPipeline()
         val dots = p.scene(plot { point(rows, x = { it.group }, y = { it.y }) { swarm() } }, 400f, 300f).marks().filterIsInstance<PointBatch>().single()
         for (i in 0 until 200 step 7) {
-            val hit = assertNotNull(p.nearest(dots.points[2 * i], dots.points[2 * i + 1], 3f))
+            val hit = assertNotNull(p.last!!.nearest(dots.points[2 * i], dots.points[2 * i + 1], 3f))
             assertEquals(i, hit.row)
             assertTrue(hit.distance < 0.01f)
         }
@@ -74,7 +74,7 @@ class MarkGeometryTest {
         val rows = List(40) { P(0.0, it.toDouble()) }
         val p = PlotPipeline()
         val dots = p.scene(plot { point(rows, x = { it.group }, y = { it.y }) { jitter(0.8f) } }, 400f, 300f).marks().filterIsInstance<PointBatch>().single()
-        for (i in rows.indices) assertEquals(i, p.nearest(dots.points[2 * i], dots.points[2 * i + 1], 3f)?.row)
+        for (i in rows.indices) assertEquals(i, p.last!!.nearest(dots.points[2 * i], dots.points[2 * i + 1], 3f)?.row)
     }
 
     @Test
@@ -97,13 +97,13 @@ class MarkGeometryTest {
         val rows = listOf(P(0.0, 3.0, "a"), P(0.0, 1.0, "b"))
         val p = PlotPipeline()
         p.scene(polarPlot { pie(rows, value = { it.y }, category = { it.group }) }, 300f, 300f)
-        val panel = p.panel!!
+        val panel = p.last!!.panel
         val cx = (panel.left + panel.right) / 2
         val cy = (panel.top + panel.bottom) / 2
         // The first slice covers the right half and the lower left quarter, the second one the upper left quarter.
-        assertTrue("a" in assertNotNull(p.nearest(cx + 30f, cy)).text)
-        assertTrue("b" in assertNotNull(p.nearest(cx - 30f, cy - 30f)).text)
-        assertEquals(null, p.nearest(panel.left + 1f, panel.top + 1f))
+        assertTrue("a" in assertNotNull(p.last!!.nearest(cx + 30f, cy)).text)
+        assertTrue("b" in assertNotNull(p.last!!.nearest(cx - 30f, cy - 30f)).text)
+        assertEquals(null, p.last!!.nearest(panel.left + 1f, panel.top + 1f))
     }
 
     @Test
@@ -140,7 +140,7 @@ class MarkGeometryTest {
         val image = scene.marks().filterIsInstance<RasterImage>().single()
         val d = image.destination
         for (oy in 0 until image.pixelHeight) for (ox in 0 until image.pixelWidth) {
-            val hit = assertNotNull(p.nearest(d.left + (ox + 0.5f) * d.width / image.pixelWidth, d.top + (oy + 0.5f) * d.height / image.pixelHeight))
+            val hit = assertNotNull(p.last!!.nearest(d.left + (ox + 0.5f) * d.width / image.pixelWidth, d.top + (oy + 0.5f) * d.height / image.pixelHeight))
             // x runs up the panel and y to the right.
             assertEquals(ox * 4 + (image.pixelHeight - 1 - oy), hit.row, "pixel $ox, $oy")
         }
@@ -152,6 +152,6 @@ class MarkGeometryTest {
         val p = PlotPipeline()
         val view = PlotView.Initial.zoomedTo(ViewRange(4.5, 8.5), null)
         val rects = p.scene(plot { bar(rows, x = { it.x }, y = { it.y }) }, 400f, 300f, view = view).marks().filterIsInstance<RectBatch>().single().rects
-        assertEquals(6, p.nearest((rects[24] + rects[26]) / 2, rects[27] - 1f)?.row)
+        assertEquals(6, p.last!!.nearest((rects[24] + rects[26]) / 2, rects[27] - 1f)?.row)
     }
 }

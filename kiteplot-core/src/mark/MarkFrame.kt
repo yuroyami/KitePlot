@@ -161,7 +161,7 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
         val lower = layer.yMin?.get(i)
         val upper = layer.y?.numbers?.get(i)
         val stacked = layer.position is PositionSpec.Stack && lower != null && upper != null && lower.isFinite() && upper.isFinite()
-        return if (stacked) plot.y.text(upper!! - lower!!) else valueText(layer.y, plot.y, i)
+        return if (stacked) plot.y.text(upper - lower) else valueText(layer.y, plot.y, i)
     }
 
     /** The interval around row [i] in words, or an empty text. */
