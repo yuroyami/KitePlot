@@ -143,8 +143,10 @@ public final class io/github/yuroyami/kiteplot/ColorNorm : java/lang/Enum {
 }
 
 public final class io/github/yuroyami/kiteplot/Curve : java/lang/Enum {
+	public static final field CatmullRom Lio/github/yuroyami/kiteplot/Curve;
 	public static final field Linear Lio/github/yuroyami/kiteplot/Curve;
 	public static final field Monotone Lio/github/yuroyami/kiteplot/Curve;
+	public static final field Natural Lio/github/yuroyami/kiteplot/Curve;
 	public static final field StepAfter Lio/github/yuroyami/kiteplot/Curve;
 	public static final field StepBefore Lio/github/yuroyami/kiteplot/Curve;
 	public static final field StepMiddle Lio/github/yuroyami/kiteplot/Curve;

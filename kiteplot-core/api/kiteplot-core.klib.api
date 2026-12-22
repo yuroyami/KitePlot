@@ -200,8 +200,10 @@ final enum class io.github.yuroyami.kiteplot/ColorNorm : kotlin/Enum<io.github.y
 }
 
 final enum class io.github.yuroyami.kiteplot/Curve : kotlin/Enum<io.github.yuroyami.kiteplot/Curve> { // io.github.yuroyami.kiteplot/Curve|null[0]
+    enum entry CatmullRom // io.github.yuroyami.kiteplot/Curve.CatmullRom|null[0]
     enum entry Linear // io.github.yuroyami.kiteplot/Curve.Linear|null[0]
     enum entry Monotone // io.github.yuroyami.kiteplot/Curve.Monotone|null[0]
+    enum entry Natural // io.github.yuroyami.kiteplot/Curve.Natural|null[0]
     enum entry StepAfter // io.github.yuroyami.kiteplot/Curve.StepAfter|null[0]
     enum entry StepBefore // io.github.yuroyami.kiteplot/Curve.StepBefore|null[0]
     enum entry StepMiddle // io.github.yuroyami.kiteplot/Curve.StepMiddle|null[0]

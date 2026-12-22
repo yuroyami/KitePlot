@@ -129,6 +129,11 @@ class GalleryTest {
         val rnd = Random(3)
         val days = (0 until 90).map { start.plus(DatePeriod(days = it)) to 6000 + 2500 * sin(it / 9.0) + rnd.nextDouble(-800.0, 800.0) }
         save("line", plot { line(days, x = { it.first }, y = { it.second }) { curve(Curve.Monotone) } })
+        val few = listOf(0.0 to 1.0, 1.0 to 5.0, 2.0 to 4.5, 3.0 to 0.5, 5.0 to 3.0, 6.0 to 3.0)
+        save("curves", plot {
+            for (c in listOf(Curve.Monotone, Curve.CatmullRom, Curve.Natural)) line(few, x = { it.first }, y = { it.second }) { name = c.name; curve(c) }
+            point(few, x = { it.first }, y = { it.second }) { name = "Data" }
+        })
         save("line-dark", plot { line(days, x = { it.first }, y = { it.second }) }, dark = true)
 
         val regions = listOf("North", "South", "East")

@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
 import io.github.yuroyami.kiteplot.scene.ScenePath
+import kotlin.math.hypot
 import kotlin.math.sqrt
 
 /** Writes the scene points of the curve through ([us], [vs]) into [out], in the style of [curve]. */
@@ -26,17 +27,28 @@ internal fun MarkFrame.curve(us: DoubleArray, vs: DoubleArray, curve: Curve, out
             val m = (us[k - 1] + us[k]) / 2
             to(us[k - 1], vs[k - 1], m, vs[k - 1]); to(m, vs[k - 1], m, vs[k]); to(m, vs[k], us[k], vs[k])
         }
-        Curve.Monotone -> {
-            val m = monotoneTangents(us, vs)
+        Curve.Monotone, Curve.CatmullRom, Curve.Natural -> {
+            val w = panel.width.toDouble()
+            val h = panel.height.toDouble()
+            val t = if (curve == Curve.Monotone) us else knots(us, vs, w, h, curve)
+            val mu = when (curve) {
+                Curve.Monotone -> DoubleArray(us.size) { 1.0 }
+                Curve.CatmullRom -> catmullRomTangents(t, us)
+                else -> naturalTangents(t, us)
+            }
+            val mv = when (curve) {
+                Curve.Monotone -> monotoneTangents(us, vs)
+                Curve.CatmullRom -> catmullRomTangents(t, vs)
+                else -> naturalTangents(t, vs)
+            }
             for (k in 1 until us.size) {
-                val h = us[k] - us[k - 1]
+                val steps = (hypot((us[k] - us[k - 1]) * w, (vs[k] - vs[k - 1]) * h) / PIXELS_PER_STEP).let { if (it.isFinite()) it.toInt().coerceIn(8, 48) else 8 }
                 var pu = us[k - 1]
                 var pv = vs[k - 1]
-                for (step in 1..MONOTONE_STEPS) {
-                    val s = step.toDouble() / MONOTONE_STEPS
-                    val nu = us[k - 1] + h * s
-                    val nv = (2 * s * s * s - 3 * s * s + 1) * vs[k - 1] + (s * s * s - 2 * s * s + s) * h * m[k - 1] +
-                        (3 * s * s - 2 * s * s * s) * vs[k] + (s * s * s - s * s) * h * m[k]
+                for (step in 1..steps) {
+                    val s = step.toDouble() / steps
+                    val nu = if (step == steps) us[k] else hermite(t, us, mu, k, s)
+                    val nv = if (step == steps) vs[k] else hermite(t, vs, mv, k, s)
                     to(pu, pv, nu, nv)
                     pu = nu
                     pv = nv
@@ -44,6 +56,66 @@ internal fun MarkFrame.curve(us: DoubleArray, vs: DoubleArray, curve: Curve, out
             }
         }
     }
+}
+
+// The value at the part s of the piece from point k - 1 to point k, for the values p with the slopes m over t.
+private fun hermite(t: DoubleArray, p: DoubleArray, m: DoubleArray, k: Int, s: Double): Double {
+    val h = t[k] - t[k - 1]
+    val s2 = s * s
+    val s3 = s2 * s
+    return (2 * s3 - 3 * s2 + 1) * p[k - 1] + (s3 - 2 * s2 + s) * h * m[k - 1] + (3 * s2 - 2 * s3) * p[k] + (s3 - s2) * h * m[k]
+}
+
+/**
+ * The parameter of a spline at each point. A natural spline over rising x values is a function of x. Every other spline
+ * runs along the distance on the screen, and Catmull-Rom takes its square root, so it makes no loops.
+ */
+internal fun knots(us: DoubleArray, vs: DoubleArray, width: Double, height: Double, curve: Curve): DoubleArray {
+    if (curve == Curve.Natural && (1 until us.size).all { us[it] > us[it - 1] }) return us
+    val t = DoubleArray(us.size)
+    for (k in 1 until us.size) {
+        val d = hypot((us[k] - us[k - 1]) * width, (vs[k] - vs[k - 1]) * height)
+        t[k] = t[k - 1] + maxOf(1e-6, if (curve == Curve.CatmullRom) sqrt(d) else d)
+    }
+    return t
+}
+
+/** The slopes of a Catmull-Rom spline through [p] at the knots [t]. The curvature is zero at both ends. */
+internal fun catmullRomTangents(t: DoubleArray, p: DoubleArray): DoubleArray {
+    val n = p.size
+    val m = DoubleArray(n)
+    if (n < 2) return m
+    fun slope(k: Int) = (p[k + 1] - p[k]) / (t[k + 1] - t[k])
+    for (k in 1 until n - 1) {
+        val before = t[k] - t[k - 1]
+        val after = t[k + 1] - t[k]
+        m[k] = (slope(k - 1) * after + slope(k) * before) / (before + after)
+    }
+    if (n == 2) { m[0] = slope(0); m[1] = slope(0); return m }
+    m[0] = (3 * slope(0) - m[1]) / 2
+    m[n - 1] = (3 * slope(n - 2) - m[n - 2]) / 2
+    return m
+}
+
+/** The slopes of the natural cubic spline through [p] at the knots [t]: the curvature is continuous, and zero at both ends. */
+internal fun naturalTangents(t: DoubleArray, p: DoubleArray): DoubleArray {
+    val n = p.size
+    val m = DoubleArray(n)
+    if (n < 2) return m
+    // One equation per point, solved from the first to the last and back (the Thomas algorithm).
+    val c = DoubleArray(n)
+    for (k in 0 until n) {
+        val before = if (k > 0) 1 / (t[k] - t[k - 1]) else 0.0
+        val after = if (k < n - 1) 1 / (t[k + 1] - t[k]) else 0.0
+        var right = 0.0
+        if (k > 0) right += 3 * (p[k] - p[k - 1]) * before * before
+        if (k < n - 1) right += 3 * (p[k + 1] - p[k]) * after * after
+        val pivot = 2 * (before + after) - if (k > 0) before * c[k - 1] else 0.0
+        c[k] = after / pivot
+        m[k] = (right - if (k > 0) before * m[k - 1] else 0.0) / pivot
+    }
+    for (k in n - 2 downTo 0) m[k] -= c[k] * m[k + 1]
+    return m
 }
 
 /** The closed shape between two curves over the rows of [run]. Both edges follow the same [curve]. */
@@ -64,7 +136,8 @@ internal val MarkFrame.isRadar: Boolean
         return (if (polar.thetaFromV) plot.y else plot.x) is PositionScale.Category
     }
 
-private const val MONOTONE_STEPS = 8
+/** The length of one straight piece of a smooth curve. */
+private const val PIXELS_PER_STEP = 5.0
 
 /** Fritsch and Carlson tangents: the curve through the points never overshoots them. */
 internal fun monotoneTangents(x: DoubleArray, y: DoubleArray): DoubleArray {

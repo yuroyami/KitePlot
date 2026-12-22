@@ -117,6 +117,15 @@ public enum class Curve {
     /** A smooth curve that never overshoots the data (Fritsch and Carlson). */
     Monotone,
 
+    /** A smooth curve through points in any direction, such as a path. It stays close to the straight lines (centripetal Catmull-Rom). */
+    CatmullRom,
+
+    /**
+     * The smoothest curve through the points (a natural cubic spline). It can go past the highest and the lowest point.
+     * The axis covers the data only, so the edge of the plot can cut such a part.
+     */
+    Natural,
+
     /** Steps that change at each point. */
     StepAfter,
 

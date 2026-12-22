@@ -1,0 +1,42 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=4 points=8 bounds=[34.5,13.5,268.5,273] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[22.6,25.5,280,234.5] stroke=#e6e8eb w=1
+layer marks clip=[22.6,13.5,280,273] version=0
+  polylines lines=1 points=132 bounds=[34.3,25.3,268.3,261.2] stroke=#2c29e2 w=2 cap=Round
+  polylines lines=1 points=132 bounds=[34.3,24.46,268.3,261.2] stroke=#eb6c0e w=2 cap=Round
+  polylines lines=1 points=132 bounds=[34.3,1.11,268.3,285.01] stroke=#8a0700 w=2 cap=Round
+  points shape=circle count=6 bounds=[34.3,25.3,268.3,261.2] sizes=7 fills=#a088cb
+layer axes version=0
+  polylines lines=1 points=2 bounds=[22.6,273.5,280,273.5] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[34.5,273,268.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[22.5,13.5,22.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[18.6,25.5,22.6,234.5] stroke=#8c959f w=1
+layer text version=0
+  text "0" at=34.3,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=112.3,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "4" at=190.3,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "6" at=268.3,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=14.6,238.29 align=End width=6.6 size=11 color=#57606a
+  text "2" at=14.6,185.87 align=End width=6.6 size=11 color=#57606a
+  text "3" at=14.6,133.44 align=End width=6.6 size=11 color=#57606a
+  text "4" at=14.6,81.02 align=End width=6.6 size=11 color=#57606a
+  text "5" at=14.6,28.6 align=End width=6.6 size=11 color=#57606a
+layer legend version=0
+  polylines lines=1 points=2 bounds=[296,17,314,17] stroke=#2c29e2 w=2
+  text "Monotone" at=320,20.6 align=Start width=57.6 size=12 color=#1f2328
+  polylines lines=1 points=2 bounds=[296,35,314,35] stroke=#eb6c0e w=2
+  text "CatmullRom" at=320,38.6 align=Start width=72 size=12 color=#1f2328
+  polylines lines=1 points=2 bounds=[296,53,314,53] stroke=#8a0700 w=2
+  text "Natural" at=320,56.6 align=Start width=50.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[305,71,305,71] sizes=7 fills=#a088cb
+  text "Data" at=320,74.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="Monotone: 0, 1" bounds=[29.3,229.99,39.3,239.99]
+  anchor role=point label="Monotone: 1, 5" bounds=[68.3,20.3,78.3,30.3]
+  anchor role=point label="Monotone: 2, 4.5" bounds=[107.3,46.51,117.3,56.51]
+  anchor role=point label="Monotone: 3, 0.5" bounds=[146.3,256.2,156.3,266.2]
+  anchor role=point label="Monotone: 5, 3" bounds=[224.3,125.14,234.3,135.14]
+  anchors +23
