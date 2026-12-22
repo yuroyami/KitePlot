@@ -1,0 +1,32 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=6 points=12 bounds=[64.5,13.5,354.5,215.27] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[35.8,32.5,384,215.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,215.27] version=0
+  rects count=6 bounds=[41.6,23.11,378.2,215.27] fills=#26a69a,#ef5350,#5c6bc0
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,215.5,384,215.5] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[64.5,215.27,354.5,219.27] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,215.27] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[31.8,32.5,35.8,215.5] stroke=#8c959f w=1
+layer text version=0
+  text "Revenue" at=67.15,225.61 align=End width=46.2 size=11 color=#57606a rotation=-45
+  text "Cost of sal…" at=125.18,225.61 align=End width=79.2 size=11 color=#57606a rotation=-45
+  text "Wages" at=183.22,225.61 align=End width=33 size=11 color=#57606a rotation=-45
+  text "Grants" at=241.25,225.61 align=End width=39.6 size=11 color=#57606a rotation=-45
+  text "Tax" at=299.28,225.61 align=End width=19.8 size=11 color=#57606a rotation=-45
+  text "Profit" at=357.32,225.61 align=End width=39.6 size=11 color=#57606a rotation=-45
+  text "0" at=27.8,218.57 align=End width=6.6 size=11 color=#57606a
+  text "100" at=27.8,172.82 align=End width=19.8 size=11 color=#57606a
+  text "200" at=27.8,127.07 align=End width=19.8 size=11 color=#57606a
+  text "300" at=27.8,81.31 align=End width=19.8 size=11 color=#57606a
+  text "400" at=27.8,35.56 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="bar 1: Revenue, 420" bounds=[41.6,23.11,88.03,215.27]
+  anchor role=bar label="bar 1: Cost of sales, 240" bounds=[99.64,23.11,146.06,105.46]
+  anchor role=bar label="bar 1: Wages, 145" bounds=[157.67,105.46,204.1,148.93]
+  anchor role=bar label="bar 1: Grants, 175" bounds=[215.7,135.2,262.13,148.93]
+  anchor role=bar label="bar 1: Tax, 135" bounds=[273.74,135.2,320.16,153.51]
+  anchors +1

@@ -5,6 +5,43 @@ package io.github.yuroyami.kiteplot.scene
 import io.github.yuroyami.kiteplot.color.PlotColor
 import kotlin.jvm.JvmInline
 
+/** What fills a path. */
+public sealed class Fill {
+    /** One color. */
+    public class Solid(public val color: PlotColor) : Fill() {
+        override fun equals(other: Any?): Boolean = other is Solid && other.color == color
+        override fun hashCode(): Int = color.hashCode()
+        override fun toString(): String = "Fill.Solid(${color.toHex()})"
+    }
+
+    /**
+     * Colors that blend along the line from ([x0], [y0]) to ([x1], [y1]), in the coordinates of the path. [colors]
+     * holds ARGB colors and [offsets] their places on the line, from 0 to 1 and rising. The first and the last
+     * color fill the rest of the path.
+     */
+    public class LinearGradient(
+        public val x0: Float,
+        public val y0: Float,
+        public val x1: Float,
+        public val y1: Float,
+        public val offsets: FloatArray,
+        public val colors: IntArray,
+    ) : Fill() {
+        init {
+            require(offsets.size == colors.size && offsets.size >= 2) { "a gradient needs two or more colors with one offset each" }
+            require(offsets.all { it in 0f..1f } && (1 until offsets.size).all { offsets[it] >= offsets[it - 1] }) {
+                "gradient offsets must rise from 0 to 1, got ${offsets.toList()}"
+            }
+        }
+
+        override fun equals(other: Any?): Boolean = other is LinearGradient && other.x0 == x0 && other.y0 == y0 &&
+            other.x1 == x1 && other.y1 == y1 && other.offsets.contentEquals(offsets) && other.colors.contentEquals(colors)
+
+        override fun hashCode(): Int = (x0.hashCode() * 31 + y1.hashCode()) * 31 + colors.contentHashCode()
+        override fun toString(): String = "Fill.LinearGradient(($x0, $y0) to ($x1, $y1), ${colors.size} colors)"
+    }
+}
+
 /** The end shape of an open line. */
 public enum class LineCap { Butt, Round, Square }
 
@@ -116,7 +153,7 @@ public class TextStyle(
     override fun hashCode(): Int = ((size.hashCode() * 31 + color.hashCode()) * 31 + weight.hashCode()) * 31 + (family?.hashCode() ?: 0)
 }
 
-/** Which point of a text run sits on its anchor: a horizontal and a vertical part. */
+/** Which point of a text sits on the point it is placed at: a horizontal and a vertical part. */
 public class TextAnchor(public val horizontal: Horizontal, public val vertical: Vertical) {
     public enum class Horizontal { Start, Center, End }
     public enum class Vertical { Top, Middle, Baseline, Bottom }

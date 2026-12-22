@@ -9,13 +9,13 @@ import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.Share
+import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.scene.Layer
 import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.SceneRect
-import io.github.yuroyami.kiteplot.scene.TextAnchor
-import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
@@ -53,8 +53,8 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         // One legend stands for the whole figure: the entries of every panel, each label once. Shared color levels
         // and series names make a label the same color in every panel.
         var top = 0f
-        val titleRun = figure.title?.let { TextRun(it.markup, s, s, theme.typography.title, TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)) }
-        if (titleRun != null) top = s + layoutEngine.h(titleRun.text, theme.typography.title) + s / 2
+        val title = ArrayList<SceneItem>()
+        figure.title?.let { top = layoutEngine.title(it.markup, theme, width, title) + s / 2 }
         val withLegend = specs.filter { it.legend != LegendPosition.None }.map { spec ->
             spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
         }
@@ -65,14 +65,12 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         var legendLayer: Layer? = null
         var right = width
         if (sourceIndex >= 0) {
-            val built = withLegend[sourceIndex]
-            val lay = layoutEngine.layout(built, width, height - top, legendOf = LegendModel(entries, colorbar))
-            val box = lay.legendBox
-            if (box != null) {
-                right = width - box.width - 2 * s
-                val layer = write(built, lay, pixelScale).layers.first { it.id == "legend" }
-                legendLayer = Layer("legend", layer.items, transform = Transform.translate(right + s - box.left, top - box.top + s))
-            }
+            val legend = PlacedLegend.of(LegendModel(entries, colorbar), layoutEngine, theme.typography.legend, vertical = true, width / 3, height - top - 2 * s)
+            right = width - legend.width - 2 * s
+            val items = ArrayList<SceneItem>()
+            val anchors = ArrayList<SceneItem>()
+            legend.draw(withLegend[sourceIndex], Cartesian(), SceneRect(0f, 0f, right, height), right + s, top + s, items, anchors)
+            legendLayer = Layer("legend", items + anchors)
         }
 
         // The cell edges of the grid area.
@@ -125,7 +123,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             areas += SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
             layers += placed(write(built, lay, pixelScale), k, c)
         }
-        titleRun?.let { layers += Layer("figure-title", listOf(it)) }
+        if (title.isNotEmpty()) layers += Layer("figure-title", title)
         legendLayer?.let { layers += it }
         panelAreas = areas
         summaryText = buildString {
@@ -135,7 +133,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }
-        return Scene(width, height, io.github.yuroyami.kiteplot.text.math.MathText.expand(layers, text))
+        return Scene(width, height, layers)
     }
 
     // Each panel has a writer of its own, so the live layers of two panels never share a buffer.

@@ -156,7 +156,7 @@ class RecipesTest {
         val fills = marks(spec).filterIsInstance<RectBatch>().first().fills.map { it and 0xFFFFFF }
         assertEquals(listOf(0xE8E8E8, 0xD6D6D6, 0xBDBDBD), fills, "each narrower band is darker")
         val paths = marks(plot { gauge(25.0) }).filterIsInstance<io.github.yuroyami.kiteplot.scene.PathItem>()
-        assertTrue(paths.isNotEmpty() && paths.all { it.fill!!.alpha == 255 }, "a polygon with an alpha of 1 fills solid")
+        assertTrue(paths.isNotEmpty() && paths.all { (it.fill as io.github.yuroyami.kiteplot.scene.Fill.Solid).color.alpha == 255 }, "a polygon with an alpha of 1 fills solid")
         val gauge = Builder.build(plot { gauge(25.0) }, Theme.KiteLight)
         val arc = gauge.layers[1]
         // A quarter of 240 degrees: the filled arc ends at 150 degrees, on the outer radius.

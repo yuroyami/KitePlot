@@ -13,13 +13,16 @@ import io.github.yuroyami.kiteplot.scene.TextRun
  * that differs, with both versions of it. Store the expected dump in the test, so a review shows each change.
  */
 public fun assertSceneDump(expected: String, scene: Scene) {
-    val actual = scene.dump()
+    assertSameLines("scene dump", expected, scene.dump())
+}
+
+internal fun assertSameLines(what: String, expected: String, actual: String) {
     if (actual == expected) return
     val a = actual.lines()
     val e = expected.lines()
     val line = (0 until maxOf(a.size, e.size)).first { a.getOrNull(it) != e.getOrNull(it) }
     throw AssertionError(
-        "scene dump differs at line ${line + 1}:\n  expected: ${e.getOrNull(line) ?: "(end)"}\n  actual:   ${a.getOrNull(line) ?: "(end)"}",
+        "$what differs at line ${line + 1}:\n  expected: ${e.getOrNull(line) ?: "(end)"}\n  actual:   ${a.getOrNull(line) ?: "(end)"}",
     )
 }
 

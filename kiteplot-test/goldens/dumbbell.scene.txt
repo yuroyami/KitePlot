@@ -1,0 +1,39 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[49,39.5,323.2,247.5] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[72.5,13.5,315.5,273] stroke=#e6e8eb w=1
+layer marks clip=[49,13.5,323.2,273] version=0
+  polylines lines=5 points=10 bounds=[61.46,39.45,310.74,247.05] stroke=#bdbdbd w=3
+  points shape=circle count=5 bounds=[61.46,39.45,277.63,247.05] sizes=7 fills=#2c29e2
+  points shape=circle count=5 bounds=[112.1,39.45,310.74,247.05] sizes=7 fills=#eb6c0e
+layer axes version=0
+  polylines lines=1 points=2 bounds=[49.5,13.5,49.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[45,39.5,49,247.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[49,273.5,323.2,273.5] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[72.5,273,315.5,277] stroke=#8c959f w=1
+layer text version=0
+  text "Chile" at=41,250.35 align=End width=33 size=11 color=#57606a
+  text "Ghana" at=41,198.45 align=End width=33 size=11 color=#57606a
+  text "India" at=41,146.55 align=End width=33 size=11 color=#57606a
+  text "Japan" at=41,94.65 align=End width=33 size=11 color=#57606a
+  text "Peru" at=41,42.75 align=End width=26.4 size=11 color=#57606a
+  text "60" at=72.17,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "65" at=120.86,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "70" at=169.55,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "75" at=218.23,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "80" at=266.92,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "85" at=315.6,288.8 align=Center width=13.2 size=11 color=#57606a
+layer legend version=0
+  points shape=circle count=1 bounds=[348.2,17,348.2,17] sizes=7 fills=#2c29e2
+  text "2000" at=363.2,20.6 align=Start width=28.8 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[348.2,35,348.2,35] sizes=7 fills=#eb6c0e
+  text "2020" at=363.2,38.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="2000: Chile, 77.1" bounds=[235.18,243.55,242.18,250.55]
+  anchor role=point label="2000: Ghana, 58.9" bounds=[57.96,191.65,64.96,198.65]
+  anchor role=point label="2000: India, 63.4" bounds=[101.78,139.75,108.78,146.75]
+  anchor role=point label="2000: Japan, 81.1" bounds=[274.13,87.85,281.13,94.85]
+  anchor role=point label="2000: Peru, 71.6" bounds=[181.63,35.95,188.63,42.95]
+  anchors +7

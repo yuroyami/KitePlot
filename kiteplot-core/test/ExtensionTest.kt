@@ -99,7 +99,7 @@ class ExtensionTest {
         assertEquals(line.points[2], peak.x, 0.01f, "the hook maps data the way the line does")
         assertEquals(line.points[3], peak.y, 0.01f)
         assertNull(outside, "a value the scale cannot place maps to null")
-        assertEquals(PlotColor(0x2000FF00), (scene.layers.first { it.id == "behind" }.items.single() as PathItem).fill)
+        assertEquals(io.github.yuroyami.kiteplot.scene.Fill.Solid(PlotColor(0x2000FF00)), (scene.layers.first { it.id == "behind" }.items.single() as PathItem).fill)
         assertTrue(scene.layers.first { it.id == "above" }.items.any { it is TextRun && it.text == "peak" })
     }
 
@@ -190,7 +190,7 @@ class ExtensionTest {
         assertEquals(2, pts.points.size / 2, "the negative value is dropped")
         assertEquals(panel.bottom - panel.height * 0.25f, pts.points[1], 0.5f, "5 squared is a quarter of 10 squared")
         assertTrue(pipeline.diagnostics.summary()?.isNotEmpty() == true, "the dropped value is reported")
-        val labels = scene.layers.flatMap { it.items }.filterIsInstance<TextRun>().filter { it.anchor == io.github.yuroyami.kiteplot.scene.TextAnchor.MiddleEnd }
+        val labels = scene.layers.flatMap { it.items }.filterIsInstance<TextRun>().filter { it.align == io.github.yuroyami.kiteplot.scene.TextAnchor.Horizontal.End }
         assertTrue(labels.size >= 3, "the y axis has ticks: ${labels.map { it.text }}")
         assertTrue(labels.all { it.text.toDouble() in 0.0..10.0 })
     }

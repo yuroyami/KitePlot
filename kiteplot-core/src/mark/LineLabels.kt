@@ -3,9 +3,9 @@
 package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.pipeline.LayoutEngine
+import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.TextAnchor
-import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import kotlin.math.PI
 import kotlin.math.abs
@@ -18,7 +18,7 @@ internal class LineLabels(private val text: LayoutEngine, private val panel: Sce
     private val placed = ArrayList<FloatArray>()
 
     /** The labels placed so far. */
-    val runs = ArrayList<TextRun>()
+    val runs = ArrayList<SceneItem>()
 
     /**
      * [lines] with a gap for [label] in each line that has room. The label takes the straight stretch nearest the
@@ -64,7 +64,7 @@ internal class LineLabels(private val text: LayoutEngine, private val panel: Sce
             var angle = (atan2(e[3] - e[1], e[2] - e[0]) * 180.0 / PI).toFloat()
             if (angle > 90f) angle -= 180f
             if (angle <= -90f) angle += 180f
-            runs += TextRun(label, cx, cy, style, TextAnchor.Center, rotation = angle)
+            runs += text.place(label, cx, cy, style, TextAnchor.Center, angle)
             return c
         }
         return null

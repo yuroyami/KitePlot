@@ -6,9 +6,9 @@ import io.github.yuroyami.kiteplot.PieLabels
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.pipeline.BuiltLayer
 import io.github.yuroyami.kiteplot.scene.FontWeight
+import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextAnchor
-import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.theme.ThemeValidator
 import kotlin.math.PI
@@ -61,7 +61,7 @@ private fun MarkFrame.inside(canvas: MarkCanvas, polar: Polar, labels: List<PieL
         // The arc at the label radius must hold the text with a little room.
         if (share * 2 * PI * at < canvas.text.w(text, style) + 6f) continue
         val ink = ThemeValidator.inkOn(layer.colorOf(l.row))
-        canvas.add(TextRun(text, polar.centerX(panel) + at * l.cos, polar.centerY(panel) + at * l.sin, TextStyle(style.size, ink, FontWeight.Bold, style.family), TextAnchor.Center))
+        canvas.add(canvas.text.place(text, polar.centerX(panel) + at * l.cos, polar.centerY(panel) + at * l.sin, TextStyle(style.size, ink, FontWeight.Bold, style.family), TextAnchor.Center))
     }
 }
 
@@ -77,7 +77,7 @@ private fun MarkFrame.outside(canvas: MarkCanvas, polar: Polar, labels: List<Pie
     // off the other slices after the label moved.
     val ring = r + 8f
     val leaders = Lines()
-    val texts = ArrayList<TextRun>()
+    val texts = ArrayList<SceneItem>()
     for (right in listOf(true, false)) {
         val side = labels.filter { (cos(it.angle) >= 0) == right }.sortedBy { sin(it.angle) }
         for (l in side) l.y = cy + ring * l.sin
@@ -88,7 +88,7 @@ private fun MarkFrame.outside(canvas: MarkCanvas, polar: Polar, labels: List<Pie
             val dy = l.y - cy
             val ex = if (abs(dy) < ring) cx + sign * sqrt(ring * ring - dy * dy) else cx + ring * l.cos
             leaders.through(cx + r * l.cos, cy + r * l.sin, ex, l.y, tx, l.y)
-            texts += TextRun(l.text, tx + sign * 3f, l.y, style, TextAnchor(if (right) TextAnchor.Horizontal.Start else TextAnchor.Horizontal.End, TextAnchor.Vertical.Middle))
+            texts += canvas.text.place(l.text, tx + sign * 3f, l.y, style, TextAnchor(if (right) TextAnchor.Horizontal.Start else TextAnchor.Horizontal.End, TextAnchor.Vertical.Middle))
         }
     }
     canvas.add(leaders.build(Stroke(style.color.withAlpha(0.55f), 0.8f)))

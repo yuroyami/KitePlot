@@ -1,0 +1,33 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[62.2,56.5,384,229.5] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[62.5,13.5,368.5,273] stroke=#e6e8eb w=1
+layer marks clip=[62.2,13.5,384,273] version=0
+  rects count=9 bounds=[62.2,22.15,368.68,264.35] fills=#e8e8e8,#d6d6d6,#bdbdbd
+  polylines lines=3 points=6 bounds=[62.2,56.75,338.03,229.75] stroke=#37474f w=8
+  points shape=tick count=3 bounds=[266.52,56.75,327.81,229.75] sizes=20 fills=#000000
+layer axes version=0
+  polylines lines=1 points=2 bounds=[62.5,13.5,62.5,273] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[58.2,56.5,62.2,229.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[62.2,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[62.5,273,368.5,277] stroke=#8c959f w=1
+layer text version=0
+  text "Revenue" at=54.2,60.05 align=End width=46.2 size=11 color=#57606a
+  text "Profit" at=54.2,146.55 align=End width=39.6 size=11 color=#57606a
+  text "Orders" at=54.2,233.05 align=End width=39.6 size=11 color=#57606a
+  text "0" at=62.2,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "50" at=113.28,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "100" at=164.36,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "150" at=215.44,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "200" at=266.52,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "250" at=317.6,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "300" at=368.68,288.8 align=Center width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="bar 1: Revenue, 300" bounds=[62.2,22.15,368.68,91.35]
+  anchor role=bar label="bar 1: Revenue, 225" bounds=[62.2,22.15,292.06,91.35]
+  anchor role=bar label="bar 1: Revenue, 150" bounds=[62.2,22.15,215.44,91.35]
+  anchor role=bar label="bar 1: Profit, 300" bounds=[62.2,108.65,368.68,177.85]
+  anchor role=bar label="bar 1: Profit, 225" bounds=[62.2,108.65,292.06,177.85]
+  anchors +7

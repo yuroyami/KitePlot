@@ -32,6 +32,13 @@ public class Transform(
     public fun mapX(x: Float, y: Float): Float = a * x + c * y + e
     public fun mapY(x: Float, y: Float): Float = b * x + d * y + f
 
+    /** The smallest upright rectangle around [rect] after this transform. */
+    public fun map(rect: SceneRect): SceneRect {
+        val xs = floatArrayOf(mapX(rect.left, rect.top), mapX(rect.right, rect.top), mapX(rect.left, rect.bottom), mapX(rect.right, rect.bottom))
+        val ys = floatArrayOf(mapY(rect.left, rect.top), mapY(rect.right, rect.top), mapY(rect.left, rect.bottom), mapY(rect.right, rect.bottom))
+        return SceneRect(xs.min(), ys.min(), xs.max(), ys.max())
+    }
+
     /** This transform, then [next]. */
     public fun then(next: Transform): Transform = Transform(
         next.a * a + next.c * b, next.b * a + next.d * b,
@@ -56,6 +63,19 @@ public class Transform(
             return Transform(cos(r), sin(r), -sin(r), cos(r), 0f, 0f)
         }
     }
+}
+
+/** The area where a layer or a group shows. */
+public sealed class Clip {
+    /** Shows what is inside [rect]. */
+    public class Rect(public val rect: SceneRect) : Clip() {
+        override fun equals(other: Any?): Boolean = other is Rect && other.rect == rect
+        override fun hashCode(): Int = rect.hashCode()
+        override fun toString(): String = "Clip.Rect($rect)"
+    }
+
+    /** Shows what is inside [path], by the nonzero rule. */
+    public class Shape(public val path: ScenePath) : Clip()
 }
 
 /**

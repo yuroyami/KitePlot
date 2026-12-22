@@ -81,7 +81,7 @@ public class Theme(
     public val typography: Typography,
     public val axisLine: LineElement,
     public val tick: LineElement,
-    /** The length of a major tick. Minor ticks are half as long. */
+    /** The length of a major tick. Minor ticks, which only uneven axes such as a log axis draw, are half as long. */
     public val tickLength: Float,
     public val gridMajor: LineElement,
     public val gridMinor: LineElement,
@@ -97,6 +97,8 @@ public class Theme(
     public val isDark: Boolean,
     /** The color of a plot with one series, such as the primary color of an app. Null uses the first palette color. */
     public val accent: PlotColor? = null,
+    /** False leaves out the tick labels and the axis titles that KitePlot would pick. A title that a plot sets still shows. */
+    public val axisLabels: Boolean = true,
 ) {
     public fun copy(
         name: String = this.name,
@@ -116,14 +118,15 @@ public class Theme(
         spacing: Float = this.spacing,
         isDark: Boolean = this.isDark,
         accent: PlotColor? = this.accent,
+        axisLabels: Boolean = this.axisLabels,
     ): Theme = Theme(
         name, background, panelBackground, typography, axisLine, tick, tickLength, gridMajor, gridMinor, palette,
-        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent,
+        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent, axisLabels,
     )
 
     private fun parts(): List<Any?> = listOf(
         name, background, panelBackground, typography, axisLine, tick, tickLength, gridMajor, gridMinor, palette,
-        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent,
+        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent, axisLabels,
     )
 
     override fun equals(other: Any?): Boolean = this === other || (other is Theme && other.parts() == parts())
@@ -178,6 +181,7 @@ public class Theme(
             spacing = 2f,
             lineWidth = 1.5f,
             pointSize = 4f,
+            axisLabels = false,
         )
 
         /** Larger text and thicker lines, for slides. */

@@ -11,28 +11,30 @@ import io.github.yuroyami.kiteplot.format.NumberFormat
 // the JVM and JavaScript ("1.0" against "1").
 @OptIn(ExperimentalKitePlotApi::class)
 internal object SceneDump {
-    fun write(scene: Scene): String = buildString {
+    fun write(scene: Scene, maxAnchors: Int): String = buildString {
         append("scene ").append(n(scene.width)).append('x').append(n(scene.height)).append('\n')
         for (layer in scene.layers) {
             append("layer ").append(layer.id)
-            layer.clip?.let { append(" clip=").append(rect(it)) }
+            layer.clip?.let { append(" clip=").append(clip(it)) }
             if (!layer.transform.isIdentity) append(" transform=").append(transform(layer.transform))
             if (layer.opacity != 1f) append(" opacity=").append(n(layer.opacity))
             if (layer.blend != BlendMode.Normal) append(" blend=").append(layer.blend.name)
             if (layer.volatile) append(" volatile")
             append(" version=").append(layer.version).append('\n')
-            items(layer.items, "  ")
+            items(layer.items, "  ", maxAnchors)
         }
     }
 
-    private fun StringBuilder.items(items: List<SceneItem>, indent: String) {
+    private fun StringBuilder.items(items: List<SceneItem>, indent: String, maxAnchors: Int) {
+        var anchors = 0
         for (item in items) {
+            if (item is SemanticAnchor && ++anchors > maxAnchors) continue
             append(indent)
             when (item) {
                 is PathItem -> {
                     append("path verbs=").append(item.path.size)
                     item.path.bounds()?.let { append(" bounds=").append(rect(it)) }
-                    item.fill?.let { append(" fill=").append(it.toHex()) }
+                    item.fill?.let { append(" fill=").append(fill(it)) }
                     item.stroke?.let { append(" stroke=").append(stroke(it)) }
                 }
                 is PolylineBatch -> append("polylines lines=").append(item.lineCount).append(" points=").append(item.pointCount)
@@ -56,18 +58,18 @@ internal object SceneDump {
                     .append(" into=").append(rect(item.destination)).append(if (item.smooth) " smooth" else "")
                 is TextRun -> {
                     append("text \"").append(item.text).append("\" at=").append(n(item.x)).append(',').append(n(item.y))
-                        .append(" anchor=").append(item.anchor).append(" size=").append(n(item.style.size))
+                        .append(" align=").append(item.align.name).append(" width=").append(n(item.metrics.width)).append(" size=").append(n(item.style.size))
                         .append(" color=").append(item.style.color.toHex())
                     if (item.style.weight != FontWeight.Normal) append(" weight=").append(item.style.weight.value)
                     if (item.rotation != 0f) append(" rotation=").append(n(item.rotation))
                 }
                 is Group -> {
                     append("group items=").append(item.items.size)
-                    item.clip?.let { append(" clip=").append(rect(it)) }
+                    item.clip?.let { append(" clip=").append(clip(it)) }
                     if (!item.transform.isIdentity) append(" transform=").append(transform(item.transform))
                     if (item.opacity != 1f) append(" opacity=").append(n(item.opacity))
                     append('\n')
-                    items(item.items, "$indent  ")
+                    items(item.items, "$indent  ", maxAnchors)
                     continue
                 }
                 is SemanticAnchor -> append("anchor role=").append(item.role).append(" label=\"").append(item.label)
@@ -75,12 +77,24 @@ internal object SceneDump {
             }
             append('\n')
         }
+        if (anchors > maxAnchors) append(indent).append("anchors +").append(anchors - maxAnchors).append('\n')
     }
 
     // Two decimals are enough to see a real change and hide float noise.
     fun n(v: Float): String = if (v.isFinite()) NumberFormat.plain(Decimal.rounded(v.toDouble(), 2)) else v.toString()
 
     private fun rect(r: SceneRect) = "[${n(r.left)},${n(r.top)},${n(r.right)},${n(r.bottom)}]"
+
+    private fun clip(c: Clip): String = when (c) {
+        is Clip.Rect -> rect(c.rect)
+        is Clip.Shape -> "path(verbs=${c.path.size}${c.path.bounds()?.let { " bounds=" + rect(it) } ?: ""})"
+    }
+
+    private fun fill(f: Fill): String = when (f) {
+        is Fill.Solid -> f.color.toHex()
+        is Fill.LinearGradient -> "gradient(${n(f.x0)},${n(f.y0)} to ${n(f.x1)},${n(f.y1)}: " +
+            f.colors.indices.joinToString(",") { PlotColor(f.colors[it]).toHex() + "@" + n(f.offsets[it]) } + ")"
+    }
 
     private fun transform(t: Transform) = listOf(t.a, t.b, t.c, t.d, t.e, t.f).joinToString(",", "(", ")") { n(it) }
 

@@ -26,6 +26,9 @@ dependencies:
 # A module file has no host condition, so all six Skiko native runtimes are listed.
 # Skiko loads the one that matches the host.
 test-dependencies@jvm:
+  # One test draws the same scene with every backend and compares the pictures.
+  - //kiteplot-test
+  - //kiteplot-render-svg
   - $libs.compose.ui.test
   - $libs.skiko.awt.runtime.macos.arm64
   - $libs.skiko.awt.runtime.macos.x64

@@ -1,0 +1,45 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[41.5,13.5,289.5,273] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[29.2,45.5,301.6,244.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,301.6,273] version=0
+  points shape=circle count=120 bounds=[41.58,26.47,289.22,259.55] sizes=7 fills=#2c29e2,#eb6c0e,#8a0700
+  path verbs=201 bounds=[42.78,158.57,286.68,252.2] fill=#332c29e2
+  path verbs=201 bounds=[50.36,97.53,289.21,251.4] fill=#33eb6c0e
+  path verbs=201 bounds=[41.58,25.3,289.22,261.2] fill=#338a0700
+  polylines lines=1 points=100 bounds=[42.78,171.9,286.68,241.78] stroke=#2c29e2 w=2 cap=Round
+  polylines lines=1 points=100 bounds=[50.36,107.95,289.21,239.53] stroke=#eb6c0e w=2 cap=Round
+  polylines lines=1 points=100 bounds=[41.58,34.95,289.22,250.94] stroke=#8a0700 w=2 cap=Round
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,301.6,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[41.5,273,289.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[25.2,45.5,29.2,244.5] stroke=#8c959f w=1
+layer text version=0
+  text "0.0" at=41.51,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "2.5" at=103.54,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "5.0" at=165.56,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "7.5" at=227.59,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "10.0" at=289.61,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "2" at=21.2,247.77 align=End width=6.6 size=11 color=#57606a
+  text "4" at=21.2,208.04 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,168.31 align=End width=6.6 size=11 color=#57606a
+  text "8" at=21.2,128.58 align=End width=6.6 size=11 color=#57606a
+  text "10" at=21.2,88.85 align=End width=13.2 size=11 color=#57606a
+  text "12" at=21.2,49.12 align=End width=13.2 size=11 color=#57606a
+layer legend version=0
+  points shape=circle count=1 bounds=[326.6,17,326.6,17] sizes=7 fills=#2c29e2
+  text "Control" at=341.6,20.6 align=Start width=50.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[326.6,35,326.6,35] sizes=7 fills=#eb6c0e
+  text "Dose A" at=341.6,38.6 align=Start width=43.2 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[326.6,53,326.6,53] sizes=7 fills=#8a0700
+  text "Dose B" at=341.6,56.6 align=Start width=43.2 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="point 1: Control, 4.798, 4.669" bounds=[157.05,187.95,164.05,194.95]
+  anchor role=point label="point 1: Control, 2.927, 3.169" bounds=[110.64,217.74,117.64,224.74]
+  anchor role=point label="point 1: Control, 2.062, 4.324" bounds=[89.17,194.8,96.17,201.8]
+  anchor role=point label="point 1: Control, 3.417, 1.979" bounds=[122.8,241.38,129.8,248.38]
+  anchor role=point label="point 1: Control, 5.495, 4.465" bounds=[174.34,191.99,181.34,198.99]
+  anchors +418

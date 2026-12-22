@@ -1,0 +1,37 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[36.5,13.5,328.5,273] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[29.2,47.5,336.4,270.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,336.4,273] version=0
+  mesh triangles=428 bounds=[29.2,25.3,346,261.2] colors=#fde725,#27808e,#443983,#7cd250+72
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,336.4,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[36.5,273,328.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[25.2,47.5,29.2,270.5] stroke=#8c959f w=1
+layer text version=0
+  text "−2" at=36.6,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "−1" at=109.69,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=182.77,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=255.86,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=328.94,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "−1" at=21.2,274.26 align=End width=13.2 size=11 color=#57606a
+  text "0" at=21.2,229.55 align=End width=6.6 size=11 color=#57606a
+  text "1" at=21.2,184.84 align=End width=6.6 size=11 color=#57606a
+  text "2" at=21.2,140.14 align=End width=6.6 size=11 color=#57606a
+  text "3" at=21.2,95.43 align=End width=6.6 size=11 color=#57606a
+  text "4" at=21.2,50.72 align=End width=6.6 size=11 color=#57606a
+layer legend version=0
+  image 1x64 into=[352.4,8,364.4,168] smooth
+  text "1" at=370.4,171.6 align=Start width=7.2 size=12 color=#1f2328
+  text "303" at=370.4,91.6 align=Start width=21.6 size=12 color=#1f2328
+  text "605" at=370.4,11.6 align=Start width=21.6 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="hex 1: 0.0004016, 0.2189, 605" bounds=[178.8,212.46,186.8,220.46]
+  anchor role=point label="hex 1: 1.183, 1.584, 261" bounds=[265.2,151.45,273.2,159.45]
+  anchor role=point label="hex 1: 1.445, 1.584, 102" bounds=[284.4,151.45,292.4,159.45]
+  anchor role=point label="hex 1: −0.131, 0.4919, 487" bounds=[169.2,200.26,177.2,208.26]
+  anchor role=point label="hex 1: −0.9191, 1.038, 323" bounds=[111.6,175.86,119.6,183.86]
+  anchors +102

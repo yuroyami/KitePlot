@@ -49,7 +49,7 @@ class EdgeCaseTest {
     private fun Scene.bars(): List<FloatArray> = layers.first { it.id == "marks" }.items.filterIsInstance<RectBatch>()
         .flatMap { b -> (0 until b.rects.size / 4).map { b.rects.copyOfRange(it * 4, it * 4 + 4) } }
 
-    private fun Scene.yLabels() = layers.flatMap { it.items }.filterIsInstance<TextRun>().filter { it.anchor == TextAnchor.MiddleEnd }.map { it.text }
+    private fun Scene.yLabels() = layers.flatMap { it.items }.filterIsInstance<TextRun>().filter { it.align == TextAnchor.Horizontal.End }.map { it.text }
 
     private fun assertFinite(items: List<SceneItem>, what: String) {
         for (item in items) {

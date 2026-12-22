@@ -1,0 +1,30 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[88.5,13.5,324.5,273] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[29.2,14.5,384,230.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,384,273] version=0
+  rects count=3 bounds=[59.95,139.25,353.25,213.19] fills=#4d2c29e2
+  polylines lines=15 points=39 bounds=[59.95,112.49,353.25,238.15] stroke=#2c29e2 w=1.2
+  polylines lines=3 points=6 bounds=[59.95,156.2,353.25,207.01] stroke=#2c29e2 w=2.4
+  points shape=circle count=14 bounds=[88.33,25.3,324.87,261.2] sizes=4.9 fills=#2c29e2
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[88.5,273,324.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[25.2,14.5,29.2,230.5] stroke=#8c959f w=1
+layer text version=0
+  text "Control" at=88.33,288.8 align=Center width=46.2 size=11 color=#57606a
+  text "Dose A" at=206.6,288.8 align=Center width=39.6 size=11 color=#57606a
+  text "Dose B" at=324.87,288.8 align=Center width=39.6 size=11 color=#57606a
+  text "3" at=21.2,234.11 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,190.82 align=End width=6.6 size=11 color=#57606a
+  text "9" at=21.2,147.54 align=End width=6.6 size=11 color=#57606a
+  text "12" at=21.2,104.25 align=End width=13.2 size=11 color=#57606a
+  text "15" at=21.2,60.96 align=End width=13.2 size=11 color=#57606a
+  text "18" at=21.2,17.68 align=End width=13.2 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="box 1: Control, median 4.65, quartiles 4.221 to 5.549, whiskers 2.492 to 7.261, 8 outliers" bounds=[59.95,194.04,116.72,213.19]
+  anchor role=bar label="box 1: Dose A, median 6.765, quartiles 5.559 to 7.917, whiskers 4.361 to 9.598, 3 outliers" bounds=[178.22,159.87,234.98,193.89]
+  anchor role=bar label="box 1: Dose B, median 8.171, quartiles 7.254 to 9.346, whiskers 4.516 to 11.2, 3 outliers" bounds=[296.48,139.25,353.25,169.43]

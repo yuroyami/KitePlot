@@ -1,0 +1,31 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[49.5,13.5,271.5,260] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[49,57.5,384,260.5] stroke=#e6e8eb w=1
+layer marks clip=[49,13.5,384,260] version=0
+  path verbs=181 bounds=[49,25.24,384,260] fill=#4d2c29e2
+  polylines lines=1 points=90 bounds=[49,25.24,384,189.21] stroke=#2c29e2 w=1.5
+layer axes version=0
+  polylines lines=1 points=2 bounds=[49,260.5,384,260.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[49.5,260,271.5,264] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[49.5,13.5,49.5,260] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[45,57.5,49,260.5] stroke=#8c959f w=1
+layer text version=0
+  text "2026" at=49,275.8 align=Center width=26.4 size=11 color=#57606a
+  text "Feb" at=165.69,275.8 align=Center width=19.8 size=11 color=#57606a
+  text "Mar" at=271.08,275.8 align=Center width=19.8 size=11 color=#57606a
+  text "2026" at=384,289.8 align=End width=26.4 size=11 color=#57606a
+  text "0" at=41,263.3 align=End width=6.6 size=11 color=#57606a
+  text "2,000" at=41,212.74 align=End width=33 size=11 color=#57606a
+  text "4,000" at=41,162.18 align=End width=33 size=11 color=#57606a
+  text "6,000" at=41,111.63 align=End width=33 size=11 color=#57606a
+  text "8,000" at=41,61.07 align=End width=33 size=11 color=#57606a
+layer semantics version=0
+  anchor role=point label="area 1: 2026-01-01, 6,009" bounds=[44.5,103.61,53.5,112.61]
+  anchor role=point label="area 1: 2026-01-02, 6,982" bounds=[48.26,79.01,57.26,88.01]
+  anchor role=point label="area 1: 2026-01-03, 6,501" bounds=[52.03,91.16,61.03,100.16]
+  anchor role=point label="area 1: 2026-01-04, 7,571" bounds=[55.79,64.12,64.79,73.12]
+  anchor role=point label="area 1: 2026-01-05, 7,326" bounds=[59.56,70.31,68.56,79.31]
+  anchors +85

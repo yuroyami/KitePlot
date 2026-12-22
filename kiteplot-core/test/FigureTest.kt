@@ -24,7 +24,7 @@ class FigureTest {
 
     // The bottom tick labels of panel [i]: top-centered text runs under its plot area.
     private fun xLabels(scene: Scene, i: Int): List<String> = scene.layers.filter { it.id == "panel-$i/axes" || it.id == "panel-$i/text" }
-        .flatMap { it.items }.filterIsInstance<TextRun>().filter { it.anchor == TextAnchor.TopCenter }.map { it.text }
+        .flatMap { it.items }.filterIsInstance<TextRun>().filter { it.align == TextAnchor.Horizontal.Center }.map { it.text }
 
     @Test
     fun aSharedXGivesBothColumnsTheSameTicks() {

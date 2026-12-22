@@ -6,16 +6,19 @@ import io.github.yuroyami.imagekodec.ImageKodec
 import io.github.yuroyami.imagekodec.KiteBitmap
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
 import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
+import io.github.yuroyami.kitecanvas.vector.Cap
+import io.github.yuroyami.kitecanvas.vector.GradientStop
+import io.github.yuroyami.kitecanvas.vector.Join
 import io.github.yuroyami.kitecanvas.vector.KiteBlendMode
 import io.github.yuroyami.kitecanvas.vector.KiteMatrix
 import io.github.yuroyami.kitecanvas.vector.KitePath
 import io.github.yuroyami.kitecanvas.vector.Paint
 import io.github.yuroyami.kitecanvas.vector.RasterSurface
 import io.github.yuroyami.kitecanvas.vector.StrokeStyle
-import io.github.yuroyami.kitecanvas.vector.Cap
-import io.github.yuroyami.kitecanvas.vector.Join
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.BlendMode
+import io.github.yuroyami.kiteplot.scene.Clip
+import io.github.yuroyami.kiteplot.scene.Fill
 import io.github.yuroyami.kiteplot.scene.GradientPolyline
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.LineCap
@@ -101,11 +104,15 @@ private class Painter(private val surface: RasterSurface) {
     val skipped = LinkedHashMap<String, Int>()
     private val markers = HashMap<String, KitePath>()
 
-    fun group(items: List<SceneItem>, matrix: KiteMatrix, clip: SceneRect?, opacity: Float, blend: BlendMode) {
+    fun group(items: List<SceneItem>, matrix: KiteMatrix, clip: Clip?, opacity: Float, blend: BlendMode) {
         val layered = opacity != 1f || blend != BlendMode.Normal
         if (blend == BlendMode.Plus) skip("blend Plus (drawn as Screen)")
         if (layered) surface.pushLayer(alpha = opacity.toDouble(), blendMode = blendOf(blend))
-        clip?.let { surface.pushClip(rect(it), matrix) }
+        when (clip) {
+            null -> Unit
+            is Clip.Rect -> surface.pushClip(rect(clip.rect), matrix)
+            is Clip.Shape -> surface.pushClip(path(clip.path), matrix)
+        }
         for (item in items) draw(item, matrix)
         if (clip != null) surface.popClip()
         if (layered) surface.popLayer()
@@ -115,7 +122,7 @@ private class Painter(private val surface: RasterSurface) {
         when (item) {
             is PathItem -> {
                 val path = path(item.path)
-                item.fill?.let { surface.fill(path, m, Paint.Solid(it.argb)) }
+                item.fill?.let { surface.fill(path, m, paint(it)) }
                 item.stroke?.let { surface.stroke(path, m, Paint.Solid(it.color.argb), style(it)) }
             }
             is PolylineBatch -> {
@@ -188,6 +195,14 @@ private class Painter(private val surface: RasterSurface) {
         }
     }
 
+    private fun paint(fill: Fill): Paint = when (fill) {
+        is Fill.Solid -> Paint.Solid(fill.color.argb)
+        is Fill.LinearGradient -> Paint.LinearGradient(
+            fill.x0.toDouble(), fill.y0.toDouble(), fill.x1.toDouble(), fill.y1.toDouble(),
+            fill.colors.indices.map { GradientStop(fill.offsets[it].toDouble(), fill.colors[it]) },
+        )
+    }
+
     private fun skip(kind: String) {
         skipped[kind] = (skipped[kind] ?: 0) + 1
     }
@@ -198,6 +213,7 @@ private class Painter(private val surface: RasterSurface) {
         join = when (s.join) { LineJoin.Miter -> Join.Miter; LineJoin.Round -> Join.Round; LineJoin.Bevel -> Join.Bevel },
         dashes = s.dash?.let { d -> DoubleArray(d.size) { d[it] / perUnit } },
         dashPhase = s.dashPhase / perUnit,
+        miterLimit = MITER_LIMIT,
     )
 
     private fun blendOf(b: BlendMode): KiteBlendMode = when (b) {
@@ -206,6 +222,9 @@ private class Painter(private val surface: RasterSurface) {
         BlendMode.Screen, BlendMode.Plus -> KiteBlendMode.Screen
     }
 }
+
+/** The miter limit of SVG and Compose. */
+private const val MITER_LIMIT = 4.0
 
 private fun path(p: ScenePath): KitePath {
     val b = KitePath.Builder()

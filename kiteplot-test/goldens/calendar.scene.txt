@@ -1,0 +1,36 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=2 points=4 bounds=[88.5,13.5,231.5,260] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[35.8,31.5,322,242.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,322,260] version=0
+  rects count=182 bounds=[35.8,13.5,322,260] fills=#73d056,#89d548,#ece51b,#c5e021+121
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,260.5,322,260.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[88.5,260,231.5,264] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,260] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[31.8,31.5,35.8,242.5] stroke=#8c959f w=1
+layer text version=0
+  text "Apr" at=88.48,275.8 align=Center width=19.8 size=11 color=#57606a
+  text "Jul" at=231.58,275.8 align=Center width=19.8 size=11 color=#57606a
+  text "2026" at=322,289.8 align=End width=26.4 size=11 color=#57606a
+  text "Mon" at=27.8,34.41 align=End width=19.8 size=11 color=#57606a
+  text "Tue" at=27.8,69.62 align=End width=19.8 size=11 color=#57606a
+  text "Wed" at=27.8,104.84 align=End width=19.8 size=11 color=#57606a
+  text "Thu" at=27.8,140.05 align=End width=19.8 size=11 color=#57606a
+  text "Fri" at=27.8,175.26 align=End width=19.8 size=11 color=#57606a
+  text "Sat" at=27.8,210.48 align=End width=19.8 size=11 color=#57606a
+  text "Sun" at=27.8,245.69 align=End width=19.8 size=11 color=#57606a
+layer legend version=0
+  image 1x64 into=[338,8,350,168] smooth
+  text "0.255" at=356,171.6 align=Start width=36 size=12 color=#1f2328
+  text "6.12" at=356,91.6 align=Start width=28.8 size=12 color=#1f2328
+  text "12" at=356,11.6 align=Start width=14.4 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=bar label="tile 1: 2026-03-02, Mon, 9.485" bounds=[35.8,13.5,46.81,48.71]
+  anchor role=bar label="tile 1: 2026-03-02, Tue, 9.883" bounds=[35.8,48.71,46.81,83.93]
+  anchor role=bar label="tile 1: 2026-03-02, Wed, 11.65" bounds=[35.8,83.93,46.81,119.14]
+  anchor role=bar label="tile 1: 2026-03-02, Thu, 10.96" bounds=[35.8,119.14,46.81,154.36]
+  anchor role=bar label="tile 1: 2026-03-02, Fri, 9.667" bounds=[35.8,154.36,46.81,189.57]
+  anchors +177

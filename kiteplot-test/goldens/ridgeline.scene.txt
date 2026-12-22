@@ -1,0 +1,47 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[10.5,8,298.5,273] stroke=#e6e8eb w=1
+layer marks clip=[8,8,330.4,273] version=0
+  path verbs=401 bounds=[8,20.62,330.4,77.95] fill=#412c29e2
+  polylines lines=1 points=200 bounds=[8,20.62,330.4,77.95] stroke=#d92c29e2 w=1.5
+  path verbs=401 bounds=[8,54.55,330.4,116.96] fill=#41eb6c0e
+  polylines lines=1 points=200 bounds=[8,54.55,330.4,116.96] stroke=#d9eb6c0e w=1.5
+  path verbs=401 bounds=[8,103.16,330.4,155.97] fill=#418a0700
+  polylines lines=1 points=200 bounds=[8,103.16,330.4,155.97] stroke=#d98a0700 w=1.5
+  path verbs=401 bounds=[8,136.16,330.4,194.98] fill=#41a088cb
+  polylines lines=1 points=200 bounds=[8,136.16,330.4,194.98] stroke=#d9a088cb w=1.5
+  path verbs=401 bounds=[8,173.28,330.4,233.99] fill=#417b5088
+  polylines lines=1 points=200 bounds=[8,173.28,330.4,233.99] stroke=#d97b5088 w=1.5
+  path verbs=401 bounds=[8,220.31,330.4,273] fill=#415b2c82
+  polylines lines=1 points=200 bounds=[8,220.31,330.4,273] stroke=#d95b2c82 w=1.5
+layer axes version=0
+  polylines lines=1 points=2 bounds=[8,273.5,330.4,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[10.5,273,298.5,277] stroke=#8c959f w=1
+layer text version=0
+  text "−10" at=10.5,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "0" at=82.42,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "10" at=154.33,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "20" at=226.24,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "30" at=298.15,288.8 align=Center width=13.2 size=11 color=#57606a
+layer legend version=0
+  rects count=1 bounds=[348.4,11,362.4,23] fills=#2c29e2 radii=2
+  text "Jan" at=370.4,20.6 align=Start width=21.6 size=12 color=#1f2328
+  rects count=1 bounds=[348.4,29,362.4,41] fills=#eb6c0e radii=2
+  text "Mar" at=370.4,38.6 align=Start width=21.6 size=12 color=#1f2328
+  rects count=1 bounds=[348.4,47,362.4,59] fills=#8a0700 radii=2
+  text "May" at=370.4,56.6 align=Start width=21.6 size=12 color=#1f2328
+  rects count=1 bounds=[348.4,65,362.4,77] fills=#a088cb radii=2
+  text "Jul" at=370.4,74.6 align=Start width=21.6 size=12 color=#1f2328
+  rects count=1 bounds=[348.4,83,362.4,95] fills=#7b5088 radii=2
+  text "Sep" at=370.4,92.6 align=Start width=21.6 size=12 color=#1f2328
+  rects count=1 bounds=[348.4,101,362.4,113] fills=#5b2c82 radii=2
+  text "Nov" at=370.4,110.6 align=Start width=21.6 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="area 1: Jan, −10.35, 5" bounds=[3.5,73.45,12.5,82.45]
+  anchor role=point label="area 1: Jan, −10.12, 5" bounds=[5.12,73.45,14.12,82.45]
+  anchor role=point label="area 1: Jan, −9.897, 5" bounds=[6.74,73.45,15.74,82.45]
+  anchor role=point label="area 1: Jan, −9.672, 5" bounds=[8.36,73.44,17.36,82.44]
+  anchor role=point label="area 1: Jan, −9.447, 5" bounds=[9.98,73.43,18.98,82.43]
+  anchors +1201

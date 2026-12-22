@@ -1,0 +1,32 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[38.5,13.5,314.5,257] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[38.6,13.5,314.8,257.5] stroke=#e6e8eb w=1
+layer marks clip=[38.6,13.5,314.8,257] version=0
+  image 120x80 into=[38.6,13.5,314.8,257]
+layer axes version=0
+  polylines lines=1 points=2 bounds=[38.6,257.5,314.8,257.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[38.5,257,314.5,261] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[38.5,13.5,38.5,257] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[34.6,13.5,38.6,257.5] stroke=#8c959f w=1
+layer text version=0
+  text "0" at=38.6,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "3" at=107.65,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "6" at=176.7,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "9" at=245.75,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "12" at=314.8,272.8 align=Center width=13.2 size=11 color=#57606a
+  text "x" at=176.7,289.6 align=Center width=7.2 size=12 color=#57606a
+  text "0" at=30.6,260.3 align=End width=6.6 size=11 color=#57606a
+  text "2" at=30.6,199.43 align=End width=6.6 size=11 color=#57606a
+  text "4" at=30.6,138.55 align=End width=6.6 size=11 color=#57606a
+  text "6" at=30.6,77.68 align=End width=6.6 size=11 color=#57606a
+  text "8" at=30.6,16.8 align=End width=6.6 size=11 color=#57606a
+  text "y" at=17.6,135.25 align=Center width=7.2 size=12 color=#57606a rotation=-90
+layer legend version=0
+  image 1x64 into=[330.8,8,342.8,168] smooth
+  text "−0.999" at=348.8,171.6 align=Start width=43.2 size=12 color=#1f2328
+  text "0.397" at=348.8,91.6 align=Start width=36 size=12 color=#1f2328
+  text "1.79" at=348.8,11.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0

@@ -21,7 +21,7 @@ class StreamTest {
     private fun Scene.line(): PolylineBatch = layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>().single()
 
     private fun Scene.xLabels(): List<String> = layers.first { it.id == "text" }.items.filterIsInstance<TextRun>()
-        .filter { it.anchor == io.github.yuroyami.kiteplot.scene.TextAnchor.TopCenter }.map { it.text }
+        .filter { it.align == io.github.yuroyami.kiteplot.scene.TextAnchor.Horizontal.Center }.map { it.text }
 
     @Test
     fun aScrollingStreamFollowsTheNewestSampleAndBuildsOnlyWhenTheRingGrows() {

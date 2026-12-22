@@ -177,7 +177,7 @@ class PlotTest {
         for (width in listOf(160f, 320f, 640f)) {
             val scene = plot { bar(words, x = { it }, y = { it.length }) }.toScene(width, 240f)
             val runs = scene.layer("text").filterIsInstance<TextRun>().filter { it.rotation == 0f && it.text in words }
-            val boxes = runs.map { r -> val w = r.text.length * 0.6f * r.style.size; SceneRect(r.x - w / 2, r.y, r.x + w / 2, r.y + r.style.size) }
+            val boxes = runs.map { it.bounds() }
             for (i in boxes.indices) for (j in 0 until i) {
                 val a = boxes[i]; val b = boxes[j]
                 assertFalse(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, "labels overlap at width $width")
@@ -354,7 +354,7 @@ class PlotTest {
         val runs = marks.filterIsInstance<TextRun>()
         assertEquals(setOf("North 50%", "South 30%", "East 17%", "West 1%", "Isle 1%", "Port 1%"), runs.map { it.text }.toSet())
         assertEquals(6, marks.filterIsInstance<PolylineBatch>().single().starts.size, "one leader per slice")
-        for (side in runs.groupBy { it.anchor.horizontal }.values) {
+        for (side in runs.groupBy { it.align }.values) {
             val ys = side.map { it.y }.sorted()
             for (k in 1 until ys.size) assertTrue(ys[k] - ys[k - 1] >= 10f, "labels overlap: $ys")
         }

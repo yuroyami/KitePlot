@@ -1,0 +1,30 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[88.5,13.5,324.5,273] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[29.2,14.5,384,230.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,384,273] version=0
+  points shape=circle count=180 bounds=[20.19,25.3,375.15,261.2] sizes=7 fills=#2c29e2
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[88.5,273,324.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[25.2,14.5,29.2,230.5] stroke=#8c959f w=1
+layer text version=0
+  text "Control" at=88.33,288.8 align=Center width=46.2 size=11 color=#57606a
+  text "Dose A" at=206.6,288.8 align=Center width=39.6 size=11 color=#57606a
+  text "Dose B" at=324.87,288.8 align=Center width=39.6 size=11 color=#57606a
+  text "3" at=21.2,234.11 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,190.82 align=End width=6.6 size=11 color=#57606a
+  text "9" at=21.2,147.54 align=End width=6.6 size=11 color=#57606a
+  text "12" at=21.2,104.25 align=End width=13.2 size=11 color=#57606a
+  text "15" at=21.2,60.96 align=End width=13.2 size=11 color=#57606a
+  text "18" at=21.2,17.68 align=End width=13.2 size=11 color=#57606a
+layer semantics version=0
+  anchor role=point label="point 1: Control, 9.515" bounds=[84.83,133.31,91.83,140.31]
+  anchor role=point label="point 1: Control, 4.787" bounds=[153.38,201.53,160.38,208.53]
+  anchor role=point label="point 1: Control, 4.549" bounds=[137.91,204.96,144.91,211.96]
+  anchor role=point label="point 1: Control, 5.727" bounds=[55.4,187.96,62.4,194.96]
+  anchor role=point label="point 1: Control, 3.812" bounds=[102.26,215.6,109.26,222.6]
+  anchors +175

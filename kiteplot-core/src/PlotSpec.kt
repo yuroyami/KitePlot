@@ -311,6 +311,8 @@ public class LayerSpec internal constructor(
     internal val custom: CustomMark<*>? = null,
     /** What the legend shows in place of the name. */
     internal val legendLabel: Label? = null,
+    /** For an area: the share of its opacity that the fill keeps at the lower edge, or null for an even fill. */
+    internal val fade: Float? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -319,14 +321,14 @@ public class LayerSpec internal constructor(
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
         other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom &&
-        other.legendLabel == legendLabel
+        other.legendLabel == legendLabel && other.fade == fade
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
 
     internal fun renamed(name: String): LayerSpec = LayerSpec(
         name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
-        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel,
+        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade,
     )
 }
 

@@ -35,7 +35,7 @@ class SecondaryAxisTest {
         }
         assertNotEquals(marks[0].fills[0], marks[1].fills[0], "the two series get different colors")
         val texts = scene.layers.first { it.id == "text" }.items.filterIsInstance<TextRun>()
-        val right = texts.filter { it.anchor == TextAnchor.MiddleStart && it.x > panel.right }
+        val right = texts.filter { it.align == TextAnchor.Horizontal.Start && it.x > panel.right }
         assertTrue(right.any { it.text.contains("00") }, "the right axis labels the rain scale: ${right.map { it.text }}")
         assertTrue(texts.any { it.text == "Rain (mm)" && it.rotation == 90f })
         assertEquals("Rain (mm)", twin().y2?.title.toString())

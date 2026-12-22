@@ -1,0 +1,20 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=4 points=8 bounds=[62.2,48.5,384,257.5] stroke=#e6e8eb w=1
+layer marks clip=[62.2,13.5,384,292] version=0
+  rects count=4 bounds=[76.83,20.46,369.37,285.04] fills=#2c29e2
+layer axes version=0
+  polylines lines=1 points=2 bounds=[62.5,13.5,62.5,292] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[58.2,48.5,62.2,257.5] stroke=#8c959f w=1
+layer text version=0
+  text "Visit" at=54.2,51.61 align=End width=33 size=11 color=#57606a
+  text "Sign up" at=54.2,121.24 align=End width=46.2 size=11 color=#57606a
+  text "Trial" at=54.2,190.86 align=End width=33 size=11 color=#57606a
+  text "Paid" at=54.2,260.49 align=End width=26.4 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="bar 1: Visit, 500" bounds=[76.83,20.46,369.37,76.16]
+  anchor role=bar label="bar 1: Sign up, 210" bounds=[161.67,90.09,284.53,145.79]
+  anchor role=bar label="bar 1: Trial, 130" bounds=[185.07,159.71,261.13,215.41]
+  anchor role=bar label="bar 1: Paid, 45" bounds=[209.94,229.34,236.26,285.04]

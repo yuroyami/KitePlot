@@ -1,0 +1,34 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=4 points=8 bounds=[40.5,13.5,301.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[35.8,17.5,384,265.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,273] version=0
+  polylines lines=23 points=46 bounds=[40.15,25.3,370.94,258.98] stroke=#26a69a w=1
+  polylines lines=17 points=34 bounds=[74.97,33.61,379.65,261.2] stroke=#ef5350 w=1
+  rects count=40 bounds=[37.54,39.13,382.26,248.6] fills=#26a69a,#ef5350
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[40.5,273,301.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[31.8,17.5,35.8,265.5] stroke=#8c959f w=1
+layer text version=0
+  text "0" at=40.15,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "10" at=127.2,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "20" at=214.25,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "30" at=301.3,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "88" at=27.8,268.96 align=End width=13.2 size=11 color=#57606a
+  text "92" at=27.8,227.54 align=End width=13.2 size=11 color=#57606a
+  text "96" at=27.8,186.11 align=End width=13.2 size=11 color=#57606a
+  text "100" at=27.8,144.68 align=End width=19.8 size=11 color=#57606a
+  text "104" at=27.8,103.25 align=End width=19.8 size=11 color=#57606a
+  text "108" at=27.8,61.83 align=End width=19.8 size=11 color=#57606a
+  text "112" at=27.8,20.4 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="candle 1: 0, open 100, high 101.96, low 99.005, close 100.78" bounds=[37.54,133.35,42.76,141.38]
+  anchor role=bar label="candle 1: 1, open 100.78, high 103.88, low 100.45, close 103.16" bounds=[46.25,108.61,51.47,133.35]
+  anchor role=bar label="candle 1: 2, open 103.16, high 105.11, low 103.13, close 104.81" bounds=[54.95,91.56,60.17,108.61]
+  anchor role=bar label="candle 1: 3, open 104.81, high 107.89, low 104.76, close 106.86" bounds=[63.66,70.31,68.88,91.56]
+  anchor role=bar label="candle 1: 4, open 106.86, high 107.87, low 103.56, close 104.64" bounds=[72.36,70.31,77.58,93.34]
+  anchors +35

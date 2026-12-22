@@ -1,0 +1,27 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[68.8,38.5,384,235.5] stroke=#e6e8eb w=1
+  polylines lines=1 points=2 bounds=[265.5,13.5,265.5,260] stroke=#e6e8eb w=1
+layer marks clip=[68.8,13.5,384,260] version=0
+  rects count=5 bounds=[68.8,18.43,384,255.07] fills=#2c29e2
+layer axes version=0
+  polylines lines=1 points=2 bounds=[68.5,13.5,68.5,260] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[64.8,38.5,68.8,235.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[68.8,260.5,384,260.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[265.5,260,265.5,264] stroke=#8c959f w=1
+layer text version=0
+  text "Research" at=60.8,41.45 align=End width=52.8 size=11 color=#57606a
+  text "Design" at=60.8,90.75 align=End width=39.6 size=11 color=#57606a
+  text "Build" at=60.8,140.05 align=End width=33 size=11 color=#57606a
+  text "Test" at=60.8,189.35 align=End width=26.4 size=11 color=#57606a
+  text "Launch" at=60.8,238.65 align=End width=39.6 size=11 color=#57606a
+  text "Apr" at=265.8,275.8 align=Center width=19.8 size=11 color=#57606a
+  text "2026" at=384,289.8 align=End width=26.4 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="bar 1: Research, 2026-03-11" bounds=[68.8,18.43,127.9,57.87]
+  anchor role=bar label="bar 1: Design, 2026-03-20" bounds=[114.77,67.73,187,107.17]
+  anchor role=bar label="bar 1: Build, 2026-04-11" bounds=[160.73,117.03,331.47,156.47]
+  anchor role=bar label="bar 1: Test, 2026-04-16" bounds=[265.8,166.33,364.3,205.77]
+  anchor role=bar label="bar 1: Launch, 2026-04-19" bounds=[357.73,215.63,384,255.07]

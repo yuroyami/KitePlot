@@ -1,0 +1,11 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+layer marks clip=[8,9,384,291] version=0
+  path verbs=243 bounds=[25.09,21.82,366.91,278.18] fill=#e0e0e0 stroke=#e0e0e0 w=1.2
+  path verbs=165 bounds=[25.09,21.84,313,278.18] fill=#2c29e2 stroke=#2c29e2 w=1.2
+  text "68" at=196,201.13 align=Center width=33.6 size=28 color=#1f2328
+layer axes version=0
+layer text version=0
+layer semantics version=0

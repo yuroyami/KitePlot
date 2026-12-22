@@ -27,6 +27,7 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
     internal var dash: FloatArray? = null
     internal var cornerRadius: Float = 0f
     internal var lineLabels: Boolean = false
+    internal var fade: Float? = null
 
     @PublishedApi
     internal var lineWidth: Float? = null
@@ -213,6 +214,15 @@ public class AreaScope<T> @PublishedApi internal constructor(table: DataTable? =
     /** How the edges go from one point to the next. */
     public fun curve(curve: Curve) {
         this.curve = curve
+    }
+
+    /**
+     * Fades the fill from the line to the lower edge, where it has [to] times its opacity. The fade follows the
+     * highest and the lowest point of the area. An area in a polar plot stays even.
+     */
+    public fun fade(to: Float = 0f) {
+        require(to in 0f..1f) { "a fade needs a share from 0 to 1, got $to" }
+        fade = to
     }
 
     /** The lower edge, per row. By default it is zero. */

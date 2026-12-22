@@ -1,3 +1,15 @@
+public final class io/github/yuroyami/kiteplot/test/ConformanceScene {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/test/ConformanceScene;
+	public final fun getCells ()Ljava/util/List;
+	public final fun getScene ()Lio/github/yuroyami/kiteplot/scene/Scene;
+}
+
+public final class io/github/yuroyami/kiteplot/test/ConformanceScene$Cell {
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/SceneRect;)V
+	public final fun getArea ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public final fun getName ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/test/GoldenImages {
 	public static final field Companion Lio/github/yuroyami/kiteplot/test/GoldenImages$Companion;
 	public static final field RECORD_VARIABLE Ljava/lang/String;

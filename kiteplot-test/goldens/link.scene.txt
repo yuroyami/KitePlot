@@ -1,0 +1,32 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[45.5,13.5,367.5,273] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[29.2,36.5,384,250.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,384,273] version=0
+  polylines lines=6 points=150 bounds=[45.33,25.3,367.87,261.2] stroke=#2c29e2 w=1.2
+  points shape=circle count=7 bounds=[45.33,25.3,367.87,261.2] sizes=7 fills=#eb6c0e
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[45.5,273,367.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[25.2,36.5,29.2,250.5] stroke=#8c959f w=1
+layer text version=0
+  text "0.0" at=45.33,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "0.5" at=125.96,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "1.0" at=206.6,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "1.5" at=287.24,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "2.0" at=367.87,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "−2" at=21.2,253.78 align=End width=13.2 size=11 color=#57606a
+  text "−1" at=21.2,200.17 align=End width=13.2 size=11 color=#57606a
+  text "0" at=21.2,146.55 align=End width=6.6 size=11 color=#57606a
+  text "1" at=21.2,92.93 align=End width=6.6 size=11 color=#57606a
+  text "2" at=21.2,39.32 align=End width=6.6 size=11 color=#57606a
+layer semantics version=0
+  anchor role=point label="point 2: 0, 0" bounds=[41.83,139.75,48.83,146.75]
+  anchor role=point label="point 2: 1, 1.5" bounds=[203.1,59.33,210.1,66.33]
+  anchor role=point label="point 2: 1, −1.5" bounds=[203.1,220.17,210.1,227.17]
+  anchor role=point label="point 2: 2, 2.2" bounds=[364.37,21.8,371.37,28.8]
+  anchor role=point label="point 2: 2, 0.8" bounds=[364.37,96.86,371.37,103.86]
+  anchors +2

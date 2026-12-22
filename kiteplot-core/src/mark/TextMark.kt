@@ -6,7 +6,6 @@ import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.TextAnchor
-import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
 
 /** The label of each row, centered on its place. */
@@ -24,7 +23,7 @@ internal object TextMark : Mark("text") {
             val text = layer.labels?.get(i) ?: continue
             if (!place(i)) continue
             at(placeU, placeV)
-            canvas.add(TextRun(text, buf[0], buf[1], style, TextAnchor.Center))
+            canvas.add(canvas.text.place(text, buf[0], buf[1], style, TextAnchor.Center))
         }
     }
 }

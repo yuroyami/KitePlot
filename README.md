@@ -54,6 +54,12 @@ plot {
 }
 ```
 
+Every label, title and legend stays inside the plot. A long title wraps, and a legend with no room left counts the
+entries it leaves out. A small plot drops its texts one after another, so the marks keep their room.
+
+`area(...) { fade() }` lets the fill fade out toward its lower edge. Two different SVG plots in one web page never share an id,
+and `SvgOptions(idPrefix = "sales")` sets a prefix of your own.
+
 Titles, legend labels and text marks take TeX math: `title = labelOf("Speed (", math("m\\,s^{-1}"), ")")`. It covers
 scripts, fractions, radicals, growing delimiters, Greek letters, symbols, large operators, accents and math fonts.
 

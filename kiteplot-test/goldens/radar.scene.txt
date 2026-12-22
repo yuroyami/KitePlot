@@ -1,0 +1,23 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=12 points=594 bounds=[58,8,342,292] stroke=#e6e8eb w=1
+layer marks clip=path(verbs=6 bounds=[51,1,349,299]) version=0
+  polylines lines=1 points=7 bounds=[86.4,27.02,313.6,272.98] stroke=#2c29e2 w=2 cap=Round
+  points shape=circle count=6 bounds=[86.4,27.02,313.6,272.98] sizes=7 fills=#eb6c0e
+layer axes version=0
+layer text version=0
+  text "Jan" at=274,21 align=Start width=19.8 size=11 color=#57606a
+  text "Feb" at=348,153.3 align=Start width=19.8 size=11 color=#57606a
+  text "Mar" at=274,285.6 align=Start width=19.8 size=11 color=#57606a
+  text "Apr" at=126,285.6 align=End width=19.8 size=11 color=#57606a
+  text "May" at=52,153.3 align=End width=19.8 size=11 color=#57606a
+  text "Jun" at=126,21 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=point label="line 1: Jan, 3" bounds=[237.6,71.21,247.6,81.21]
+  anchor role=point label="line 1: Feb, 4" bounds=[308.6,145,318.6,155]
+  anchor role=point label="line 1: Mar, 5" bounds=[266,267.98,276,277.98]
+  anchor role=point label="line 1: Apr, 3" bounds=[152.4,218.79,162.4,228.79]
+  anchor role=point label="line 1: May, 4" bounds=[81.4,145,91.4,155]
+  anchors +7

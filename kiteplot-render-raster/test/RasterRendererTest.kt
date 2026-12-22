@@ -17,6 +17,7 @@ import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
+import io.github.yuroyami.kiteplot.text.TextMetrics
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -30,7 +31,7 @@ class RasterRendererTest {
         100f, 50f,
         listOf(
             Layer("bars", listOf(RectBatch(floatArrayOf(10f, 10f, 30f, 50f, 60f, 20f, 80f, 50f), intArrayOf(blue.argb)))),
-            Layer("label", listOf(TextRun("x", 0f, 0f, TextStyle()))),
+            Layer("label", listOf(TextRun("x", 0f, 0f, TextStyle(), TextMetrics(7f, 9f, 3f)))),
         ),
     )
 

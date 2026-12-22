@@ -1,0 +1,43 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=2 points=4 bounds=[100.5,13.5,244.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[29.2,32.5,316,261.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,316,273] version=0
+  polylines lines=1 points=2 bounds=[100.9,25.3,244.3,93.79] stroke=#2c29e2 w=2 cap=Round
+  polylines lines=1 points=2 bounds=[100.9,124.23,244.3,169.88] stroke=#eb6c0e w=2 cap=Round
+  polylines lines=1 points=2 bounds=[100.9,131.84,244.3,147.05] stroke=#8a0700 w=2 cap=Round
+  polylines lines=1 points=2 bounds=[100.9,223.15,244.3,261.2] stroke=#a088cb w=2 cap=Round
+  points shape=circle count=8 bounds=[100.9,25.3,244.3,261.2] sizes=7 fills=#2c29e2,#eb6c0e,#8a0700,#a088cb
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,316,273.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[100.5,273,244.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[25.2,32.5,29.2,261.5] stroke=#8c959f w=1
+layer text version=0
+  text "2015" at=100.9,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "2025" at=244.3,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "10" at=21.2,264.5 align=End width=13.2 size=11 color=#57606a
+  text "15" at=21.2,226.45 align=End width=13.2 size=11 color=#57606a
+  text "20" at=21.2,188.4 align=End width=13.2 size=11 color=#57606a
+  text "25" at=21.2,150.35 align=End width=13.2 size=11 color=#57606a
+  text "30" at=21.2,112.31 align=End width=13.2 size=11 color=#57606a
+  text "35" at=21.2,74.26 align=End width=13.2 size=11 color=#57606a
+  text "40" at=21.2,36.21 align=End width=13.2 size=11 color=#57606a
+layer legend version=0
+  polylines lines=1 points=2 bounds=[332,17,350,17] stroke=#2c29e2 w=2
+  text "North" at=356,20.6 align=Start width=36 size=12 color=#1f2328
+  polylines lines=1 points=2 bounds=[332,35,350,35] stroke=#eb6c0e w=2
+  text "South" at=356,38.6 align=Start width=36 size=12 color=#1f2328
+  polylines lines=1 points=2 bounds=[332,53,350,53] stroke=#8a0700 w=2
+  text "East" at=356,56.6 align=Start width=28.8 size=12 color=#1f2328
+  polylines lines=1 points=2 bounds=[332,71,350,71] stroke=#a088cb w=2
+  text "West" at=356,74.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="line 1: North, 2015, 32" bounds=[95.9,88.79,105.9,98.79]
+  anchor role=point label="line 1: North, 2025, 41" bounds=[239.3,20.3,249.3,30.3]
+  anchor role=point label="line 1: South, 2015, 28" bounds=[95.9,119.23,105.9,129.23]
+  anchor role=point label="line 1: South, 2025, 22" bounds=[239.3,164.88,249.3,174.88]
+  anchor role=point label="line 1: East, 2015, 25" bounds=[95.9,142.05,105.9,152.05]
+  anchors +15

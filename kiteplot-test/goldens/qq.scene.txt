@@ -1,0 +1,32 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[71.5,13.5,341.5,273] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[29.2,61.5,384,254.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,384,273] version=0
+  points shape=circle count=60 bounds=[45.33,25.3,367.87,232.16] sizes=7 fills=#2c29e2
+  polylines lines=1 points=2 bounds=[45.33,126.8,367.87,261.2] stroke=#2c29e2 w=2 cap=Round
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[71.5,273,341.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[25.2,61.5,29.2,254.5] stroke=#8c959f w=1
+layer text version=0
+  text "−2" at=71.87,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "−1" at=139.23,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=206.6,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=273.97,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=341.33,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "3" at=21.2,257.32 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,209.15 align=End width=6.6 size=11 color=#57606a
+  text "9" at=21.2,160.97 align=End width=6.6 size=11 color=#57606a
+  text "12" at=21.2,112.8 align=End width=13.2 size=11 color=#57606a
+  text "15" at=21.2,64.62 align=End width=13.2 size=11 color=#57606a
+layer semantics version=0
+  anchor role=point label="point 1: −2.394, 4.361" bounds=[41.83,228.66,48.83,235.66]
+  anchor role=point label="point 1: −1.96, 4.362" bounds=[71.07,228.64,78.07,235.64]
+  anchor role=point label="point 1: −1.732, 4.407" bounds=[86.44,227.94,93.44,234.94]
+  anchor role=point label="point 1: −1.569, 4.476" bounds=[97.41,226.83,104.41,233.83]
+  anchor role=point label="point 1: −1.44, 4.611" bounds=[106.12,224.65,113.12,231.65]
+  anchors +57

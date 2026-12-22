@@ -1,0 +1,326 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.coord.Polar
+import io.github.yuroyami.kiteplot.guide.AxisTicks
+import io.github.yuroyami.kiteplot.mark.Lines
+import io.github.yuroyami.kiteplot.scene.SceneItem
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.Stroke
+import io.github.yuroyami.kiteplot.scene.TextAnchor
+import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.theme.LineElement
+import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+
+/** The side of the panel where an axis sits. */
+internal enum class Side { Bottom, Left, Right }
+
+/**
+ * One straight axis: it picks its ticks, says how much room it needs beside the panel, and draws its grid lines, its
+ * line, its ticks and its texts. The room and the drawing come from the same numbers, so no text leaves the plot.
+ *
+ * [fit] runs during the layout. After it, the axis only draws.
+ */
+internal class Axis(
+    val side: Side,
+    val scale: PositionScale,
+    private val title: String?,
+    private val showLabels: Boolean,
+    private val text: LayoutEngine,
+    private val theme: Theme,
+    /** The size of the whole plot. Every text stays inside it. */
+    private val width: Float,
+    private val height: Float,
+) {
+    private val style = theme.typography.tickLabel
+    private val titleStyle = theme.typography.axisTitle
+    private val line = text.h("0", style)
+    private val titleRoom = if (title == null) 0f else text.h(title, titleStyle) + theme.spacing / 2
+    private val gap = if (showLabels || theme.tickLength > 0f) GAP else 0f
+    private var labelRoom = if (showLabels && side == Side.Bottom) line else 0f
+    private var most = Int.MAX_VALUE
+    private var isTurned = false
+
+    /** The ticks of the last [fit], or of an animation frame. */
+    var ticks: AxisTicks = AxisTicks(DoubleArray(0), emptyList(), DoubleArray(0), null)
+        private set
+
+    /** The room the axis needs beside the panel. */
+    val depth: Float get() = theme.tickLength + gap + labelRoom + titleRoom
+
+    /** The room above the panel for the label that all ticks share, such as a year. */
+    val headRoom: Float get() = if (side != Side.Bottom && showLabels && ticks.context != null) line + 2f else 0f
+
+    /**
+     * Picks the ticks for a panel that gives this axis [length], and grows the room for their labels when they need
+     * more. True when nothing changed, so the panel can stay.
+     */
+    fun fit(length: Float): Boolean {
+        val before = depth + headRoom
+        val mostBefore = most
+        ticks = scale.ticks(length, side == Side.Bottom, most)
+        if (showLabels && ticks.labels.isNotEmpty()) {
+            val widest = ticks.labels.maxOf { text.w(it, style) }
+            labelRoom = max(labelRoom, if (side == Side.Bottom) bottomRoom(length, widest) else min(widest, width * MAX_SHARE))
+        }
+        return depth + headRoom == before && most == mostBefore
+    }
+
+    private fun bottomRoom(length: Float, widest: Float): Float {
+        val count = ticks.labels.size
+        if (scale is PositionScale.Category) {
+            val step = length / count
+            if (widest <= step * 0.9f && !isTurned) return line
+            isTurned = true
+            // Turned labels can still collide: keep every k-th one.
+            if (line * 1.5f > step) most = max(1, floor(length / (line * 1.6f)).toInt())
+            return min(widest * SLANT + line * SLANT, height * MAX_SHARE)
+        }
+        // Long numbers get fewer ticks. They never turn, because a turned number is hard to read.
+        val room = widest + 8f
+        if (count > 2 && room * count > length) most = min(most, max(2, floor(length / room).toInt()))
+        return if (ticks.context == null) line else line * 2 + 2f
+    }
+
+    /** The same axis in a frame of an animation, with [ticks] in place of its own. */
+    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, title, showLabels, text, theme, width, height).also {
+        it.labelRoom = labelRoom
+        it.isTurned = isTurned
+        it.ticks = ticks ?: this.ticks
+    }
+
+    private fun at(panel: SceneRect, position: Double): Float =
+        (if (side == Side.Bottom) panel.left + position * panel.width else panel.bottom - position * panel.height).toFloat()
+
+    /** The grid lines of this axis over [panel]. */
+    fun grid(panel: SceneRect, out: MutableList<SceneItem>) {
+        lines(panel, theme.gridMinor, ticks.minor, null, out) { across(panel, it) }
+        lines(panel, theme.gridMajor, ticks.positions, ticks, out) { across(panel, it) }
+    }
+
+    private fun across(panel: SceneRect, at: Float): FloatArray =
+        if (side == Side.Bottom) floatArrayOf(at, panel.top, at, panel.bottom) else floatArrayOf(panel.left, at, panel.right, at)
+
+    // One line for each position. The ones of a tick in [fading] take the opacity of that tick.
+    private inline fun lines(
+        panel: SceneRect, element: LineElement, positions: DoubleArray, fading: AxisTicks?, out: MutableList<SceneItem>, line: (Float) -> FloatArray,
+    ) {
+        if (!element.visible || positions.isEmpty()) return
+        val solid = Lines()
+        for (i in positions.indices) {
+            val p = line(snap(at(panel, positions[i])))
+            val alpha = fading?.alphaAt(i) ?: 1f
+            // A tick that fades during an animation is a batch of its own with its own opacity.
+            val target = if (alpha < 1f) Lines() else solid
+            target.through(p[0], p[1], p[2], p[3])
+            if (alpha < 1f) out += target.build(stroke(element, element.color.withAlpha(element.color.alpha / 255f * alpha)))
+        }
+        if (!solid.isEmpty) out += solid.build(stroke(element, element.color))
+    }
+
+    /** The line of this axis along [panel], and its ticks. */
+    fun marks(panel: SceneRect, out: MutableList<SceneItem>) {
+        val c = theme.axisLine
+        if (c.visible) {
+            val edge = Lines()
+            when (side) {
+                Side.Bottom -> snap(panel.bottom).let { edge.through(panel.left, it, panel.right, it) }
+                Side.Left -> snap(panel.left).let { edge.through(it, panel.top, it, panel.bottom) }
+                Side.Right -> snap(panel.right).let { edge.through(it, panel.top, it, panel.bottom) }
+            }
+            out += edge.build(stroke(c, c.color))
+        }
+        if (theme.tickLength <= 0f) return
+        lines(panel, theme.tick, ticks.positions, ticks, out) { tick(panel, it, theme.tickLength) }
+        // Minor ticks show how a log axis spreads its values. On an even axis they only add ink.
+        if (!scale.isEven) lines(panel, theme.tick, ticks.minor, null, out) { tick(panel, it, theme.tickLength / 2) }
+    }
+
+    private fun tick(panel: SceneRect, at: Float, length: Float): FloatArray = when (side) {
+        Side.Bottom -> floatArrayOf(at, panel.bottom, at, panel.bottom + length)
+        Side.Left -> floatArrayOf(panel.left - length, at, panel.left, at)
+        Side.Right -> floatArrayOf(panel.right, at, panel.right + length, at)
+    }
+
+    /** The labels, the label they share, and the title. */
+    fun texts(panel: SceneRect, out: MutableList<SceneItem>) {
+        val reach = theme.tickLength + gap
+        if (showLabels) for (i in ticks.positions.indices) label(panel, reach, i, out)
+        val shared = ticks.context.takeIf { showLabels }
+        when (side) {
+            Side.Bottom -> {
+                shared?.let { out += text.place(it, panel.right, panel.bottom + reach + line + 2f, style, TOP_END) }
+                title?.let {
+                    val fitted = text.fit(it, titleStyle, width)
+                    out += text.place(fitted, inside((panel.left + panel.right) / 2, text.w(fitted, titleStyle), width), panel.bottom + reach + labelRoom + 4f, titleStyle, TextAnchor.TopCenter)
+                }
+            }
+            Side.Left -> {
+                shared?.let { out += text.place(it, max(panel.left - reach, text.w(it, style)), panel.top - line / 2 - 2f, style, BOTTOM_END) }
+                title?.let { upright(it, theme.spacing, -90f, panel, out) }
+            }
+            Side.Right -> {
+                shared?.let { out += text.place(it, min(panel.right + reach, width - text.w(it, style)), panel.top - line / 2 - 2f, style, BOTTOM_START) }
+                // Turned a quarter clockwise, so the top of the text faces right.
+                title?.let { upright(it, panel.right + reach + labelRoom + 4f + text.h(it, titleStyle), 90f, panel, out) }
+            }
+        }
+    }
+
+    private fun upright(title: String, x: Float, turn: Float, panel: SceneRect, out: MutableList<SceneItem>) {
+        val fitted = text.fit(title, titleStyle, height)
+        out += text.place(fitted, x, inside((panel.top + panel.bottom) / 2, text.w(fitted, titleStyle), height), titleStyle, TextAnchor.TopCenter, turn)
+    }
+
+    private fun label(panel: SceneRect, reach: Float, i: Int, out: MutableList<SceneItem>) {
+        val at = at(panel, ticks.positions[i])
+        val look = style.faded(ticks.alphaAt(i))
+        val full = ticks.labels[i]
+        out += when {
+            isTurned -> {
+                // A turned label runs down to the left. It stops at the edge of the plot and at the end of its room.
+                val room = min(at - line / 2 * SLANT, labelRoom - line * SLANT) / SLANT
+                text.place(text.fit(full, style, max(room, line)), at, panel.bottom + reach, look, TextAnchor.MiddleEnd, -45f)
+            }
+            // A label at the end of an axis moves inward when it would leave the plot.
+            side == Side.Bottom -> text.place(full, inside(at, text.w(full, style), width), panel.bottom + reach - 1f, look, TextAnchor.TopCenter)
+            side == Side.Left -> text.place(text.fit(full, style, max(labelRoom, line)), panel.left - reach, inside(at, line, height), look, TextAnchor.MiddleEnd)
+            else -> text.place(text.fit(full, style, max(labelRoom, line)), panel.right + reach, inside(at, line, height), look, TextAnchor.MiddleStart)
+        }
+    }
+
+    private companion object {
+        /** The space between a tick and its label. */
+        const val GAP = 4f
+
+        /** The sine of 45 degrees, the turn of long category labels. */
+        const val SLANT = 0.71f
+
+        /** The most of the plot that the labels of one axis can take. Longer labels get an ellipsis. */
+        const val MAX_SHARE = 0.4f
+
+        val TOP_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Top)
+        val BOTTOM_START = TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Bottom)
+        val BOTTOM_END = TextAnchor(TextAnchor.Horizontal.End, TextAnchor.Vertical.Bottom)
+
+        /** The center nearest to [center] that keeps a text of length [size] between 0 and [end]. */
+        fun inside(center: Float, size: Float, end: Float): Float = if (size >= end) end / 2 else center.coerceIn(size / 2, end - size / 2)
+    }
+}
+
+/** The rings, the spokes and the angle labels of a polar plot. */
+internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val text: LayoutEngine, showLabels: Boolean) {
+    private val theme = plot.theme
+    private val style = theme.typography.tickLabel
+    private val line = text.h("0", style)
+    private val x = plot.x
+    private val y = plot.y
+
+    /** A pie has no scale to show. */
+    private val isPlain = coords.thetaFromV
+    private val showLabels = showLabels && !isPlain
+
+    private fun spokes(radius: Float): AxisTicks = x.ticks(radius * 6.28f, true)
+
+    // The first and the last angle of a full turn meet, so the last label would cover the first.
+    private fun isCovered(ticks: AxisTicks, i: Int): Boolean = ticks.positions[i] - ticks.positions[0] > 1 - 1e-6
+
+    /** The largest square in [area] that leaves room for the labels around it. */
+    fun panel(area: SceneRect): SceneRect {
+        val w = max(1f, area.width) / 2
+        val h = max(1f, area.height) / 2
+        var r = min(w, h)
+        if (showLabels) {
+            val ticks = spokes(r)
+            var fits = r
+            for (i in ticks.positions.indices) {
+                if (isCovered(ticks, i)) continue
+                val a = coords.angle(ticks.positions[i])
+                val dx = abs(cos(a)).toFloat()
+                val dy = abs(sin(a)).toFloat()
+                val wide = text.w(ticks.labels[i], style)
+                // A label beside the circle needs its whole width. A label above or below it needs half.
+                if (dx > UPRIGHT) fits = min(fits, (w - wide) / dx - GAP) else fits = min(fits, h - line - GAP)
+                if (dy > UPRIGHT) fits = min(fits, (h - line / 2 - line / 2 * dy) / dy - GAP)
+            }
+            // Long labels never take more than half of the circle. They get an ellipsis instead.
+            r = max(fits, r / 2)
+        }
+        val cx = (area.left + area.right) / 2
+        val cy = (area.top + area.bottom) / 2
+        return SceneRect(cx - r, cy - r, cx + r, cy + r)
+    }
+
+    fun grid(panel: SceneRect, out: MutableList<SceneItem>) {
+        val g = theme.gridMajor
+        if (isPlain || !g.visible) return
+        val lines = Lines()
+        val buf = FloatArray(4)
+        for (v in y.ticks(coords.radius(panel), false).positions) {
+            lines.start()
+            for (i in 0..RING_POINTS) {
+                coords.forward(i.toDouble() / RING_POINTS, v, panel, buf, 0)
+                lines.points.add(buf[0], buf[1])
+            }
+        }
+        for (u in spokes(coords.radius(panel)).positions) {
+            coords.forward(u, 0.0, panel, buf, 0)
+            coords.forward(u, 1.0, panel, buf, 2)
+            lines.through(buf[0], buf[1], buf[2], buf[3])
+        }
+        if (!lines.isEmpty) out += lines.build(stroke(g, g.color))
+    }
+
+    /** The labels around the circle, inside a plot of [width] by [height]. */
+    fun texts(panel: SceneRect, width: Float, height: Float, out: MutableList<SceneItem>) {
+        if (!showLabels) return
+        val r = coords.radius(panel)
+        val ticks = spokes(r)
+        for (i in ticks.positions.indices) {
+            if (isCovered(ticks, i)) continue
+            val a = coords.angle(ticks.positions[i])
+            val dx = cos(a).toFloat()
+            val dy = sin(a).toFloat()
+            val px = coords.centerX(panel) + (r + GAP) * dx
+            val py = coords.centerY(panel) + (r + GAP + line / 2 * abs(dy)) * dy
+            val align = when {
+                dx > UPRIGHT -> TextAnchor.Horizontal.Start
+                dx < -UPRIGHT -> TextAnchor.Horizontal.End
+                else -> TextAnchor.Horizontal.Center
+            }
+            val room = when (align) {
+                TextAnchor.Horizontal.Start -> width - px
+                TextAnchor.Horizontal.End -> px
+                TextAnchor.Horizontal.Center -> 2 * min(px, width - px)
+            }
+            out += text.place(text.fit(ticks.labels[i], style, room), px, py.coerceIn(line / 2, max(line / 2, height - line / 2)), style, TextAnchor(align, TextAnchor.Vertical.Middle))
+        }
+    }
+
+    private companion object {
+        const val RING_POINTS = 96
+
+        /** The space between the circle and a label. */
+        const val GAP = 6f
+
+        /** Below this, a direction counts as straight up or down, and the label sits centered. */
+        const val UPRIGHT = 0.1f
+    }
+}
+
+/** The middle of the pixel under [v], so a thin line is sharp. */
+internal fun snap(v: Float): Float = floor(v) + 0.5f
+
+private fun stroke(element: LineElement, color: PlotColor): Stroke = Stroke(color, element.width, dash = element.dash)
+
+/** This style at [share] of its own opacity. */
+internal fun TextStyle.faded(share: Float): TextStyle =
+    if (share >= 1f) this else TextStyle(size, color.withAlpha(color.alpha / 255f * share), weight, family, italic)

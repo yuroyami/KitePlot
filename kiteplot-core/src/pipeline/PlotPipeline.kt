@@ -101,7 +101,7 @@ public class PlotPipeline(
 
     /** The legend entries of the last scene, also when the spec places no legend. */
     public val legend: List<LegendItem>
-        get() = laid?.legend?.entries?.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) } ?: emptyList()
+        get() = laid?.legend?.model?.entries?.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) } ?: emptyList()
 
     /** What the last build did not draw, and why. */
     public val diagnostics: PlotDiagnostics get() = built?.diagnostics ?: PlotDiagnostics.None
@@ -181,10 +181,7 @@ public class PlotPipeline(
             tweenEndsFor = endsKey
         }
         val (la, lb) = tweenEnds!!
-        val faded = lay.withTicks(
-            TickFade.merge(la.bottomTicks, lb.bottomTicks, lay.bottomScale, progress),
-            TickFade.merge(la.leftTicks, lb.leftTicks, lay.leftScale, progress),
-        )
+        val faded = lay.withTicks { axis -> TickFade.merge(la.axis(axis.side)?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
         return writer.write(mixed, faded, pixelScale)
     }
 

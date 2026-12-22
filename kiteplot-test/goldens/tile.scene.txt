@@ -1,0 +1,39 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=7 points=14 bounds=[70.5,13.5,322.5,273] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[49,35.5,343.6,251.5] stroke=#e6e8eb w=1
+layer marks clip=[49,13.5,343.6,273] version=0
+  rects count=42 bounds=[49,13.5,343.6,273] fills=#287c8e,#21918c,#fde725,#9bd93c+28
+layer axes version=0
+  polylines lines=1 points=2 bounds=[49,273.5,343.6,273.5] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[70.5,273,322.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[49.5,13.5,49.5,273] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[45,35.5,49,251.5] stroke=#8c959f w=1
+layer text version=0
+  text "Mon" at=70.04,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "Tue" at=112.13,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "Wed" at=154.21,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "Thu" at=196.3,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "Fri" at=238.39,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "Sat" at=280.47,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "Sun" at=322.56,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "0-4" at=41,254.68 align=End width=19.8 size=11 color=#57606a
+  text "4-8" at=41,211.43 align=End width=19.8 size=11 color=#57606a
+  text "8-12" at=41,168.18 align=End width=26.4 size=11 color=#57606a
+  text "12-16" at=41,124.93 align=End width=33 size=11 color=#57606a
+  text "16-20" at=41,81.68 align=End width=33 size=11 color=#57606a
+  text "20-24" at=41,38.42 align=End width=33 size=11 color=#57606a
+layer legend version=0
+  image 1x64 into=[359.6,8,371.6,168] smooth
+  text "5" at=377.6,171.6 align=Start width=7.2 size=12 color=#1f2328
+  text "52" at=377.6,91.6 align=Start width=14.4 size=12 color=#1f2328
+  text "99" at=377.6,11.6 align=Start width=14.4 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=bar label="tile 1: Mon, 0-4, 44" bounds=[49,229.75,91.09,273]
+  anchor role=bar label="tile 1: Mon, 4-8, 52" bounds=[49,186.5,91.09,229.75]
+  anchor role=bar label="tile 1: Mon, 8-12, 99" bounds=[49,143.25,91.09,186.5]
+  anchor role=bar label="tile 1: Mon, 12-16, 85" bounds=[49,100,91.09,143.25]
+  anchor role=bar label="tile 1: Mon, 16-20, 88" bounds=[49,56.75,91.09,100]
+  anchors +37

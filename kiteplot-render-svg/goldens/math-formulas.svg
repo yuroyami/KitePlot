@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1500" viewBox="0 0 900 1500" role="img" aria-labelledby="kp-title kp-desc">
-<title id="kp-title">Math text</title>
-<desc id="kp-desc">Text plot: Math text. 1 series. x from 0.25 to 0.75. y from −24 to 0. Text 1: no clear trend, lowest −24 at 0.25, highest 0 at 0.25.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1500" viewBox="0 0 900 1500" role="img" aria-labelledby="kp1lhd9tz-title kp1lhd9tz-desc">
+<title id="kp1lhd9tz-title">Math text</title>
+<desc id="kp1lhd9tz-desc">Text plot: Math text. 1 series. x from 0.25 to 0.75. y from −24 to 0. Text 1: no clear trend, lowest −24 at 0.25, highest 0 at 0.25.</desc>
 <defs>
-<clipPath id="kp-clip-0"><rect x="35.8" y="33.5" width="848.2" height="1458.5"/></clipPath>
+<clipPath id="kp1lhd9tz-clip-0"><rect x="35.8" y="33.5" width="848.2" height="1458.5"/></clipPath>
 </defs>
-<g id="background">
+<g id="kp1lhd9tz-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="900" height="1500"/>
 </g>
 </g>
-<g id="grid">
+<g id="kp1lhd9tz-grid">
 <path d="M35.8 1480.5l 848.2 0M35.8 1425.5l 848.2 0M35.8 1370.5l 848.2 0M35.8 1315.5l 848.2 0M35.8 1259.5l 848.2 0M35.8 1204.5l 848.2 0M35.8 1149.5l 848.2 0M35.8 1094.5l 848.2 0M35.8 1038.5l 848.2 0M35.8 983.5l 848.2 0M35.8 928.5l 848.2 0M35.8 873.5l 848.2 0M35.8 817.5l 848.2 0M35.8 762.5l 848.2 0M35.8 707.5l 848.2 0M35.8 652.5l 848.2 0M35.8 597.5l 848.2 0M35.8 541.5l 848.2 0M35.8 486.5l 848.2 0M35.8 431.5l 848.2 0M35.8 376.5l 848.2 0M35.8 320.5l 848.2 0M35.8 265.5l 848.2 0M35.8 210.5l 848.2 0M35.8 155.5l 848.2 0M35.8 99.5l 848.2 0M35.8 44.5l 848.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="marks" clip-path="url(#kp-clip-0)">
+<g id="kp1lhd9tz-marks" clip-path="url(#kp1lhd9tz-clip-0)">
 <g transform="matrix(1 0 0 1 241.64 103.78)">
 <text x="0" y="0" font-size="11" font-family="sans-serif" font-style="italic" fill="#1f2328">x</text>
 <text x="7.26" y="-4.62" font-size="7.7" font-family="sans-serif" fill="#1f2328">2</text>
@@ -411,10 +411,11 @@
 <path d="M13.07 -10.58l0 15.66l-1.59 0" fill="none" stroke="#1f2328" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g id="axes">
-<path d="M35.5 33.5l 0 1458.5M31.8 1480.5l 4 0M31.8 1425.5l 4 0M31.8 1370.5l 4 0M31.8 1315.5l 4 0M31.8 1259.5l 4 0M31.8 1204.5l 4 0M31.8 1149.5l 4 0M31.8 1094.5l 4 0M31.8 1038.5l 4 0M31.8 983.5l 4 0M31.8 928.5l 4 0M31.8 873.5l 4 0M31.8 817.5l 4 0M31.8 762.5l 4 0M31.8 707.5l 4 0M31.8 652.5l 4 0M31.8 597.5l 4 0M31.8 541.5l 4 0M31.8 486.5l 4 0M31.8 431.5l 4 0M31.8 376.5l 4 0M31.8 320.5l 4 0M31.8 265.5l 4 0M31.8 210.5l 4 0M31.8 155.5l 4 0M31.8 99.5l 4 0M31.8 44.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<g id="kp1lhd9tz-axes">
+<path d="M35.5 33.5l 0 1458.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M31.8 1480.5l 4 0M31.8 1425.5l 4 0M31.8 1370.5l 4 0M31.8 1315.5l 4 0M31.8 1259.5l 4 0M31.8 1204.5l 4 0M31.8 1149.5l 4 0M31.8 1094.5l 4 0M31.8 1038.5l 4 0M31.8 983.5l 4 0M31.8 928.5l 4 0M31.8 873.5l 4 0M31.8 817.5l 4 0M31.8 762.5l 4 0M31.8 707.5l 4 0M31.8 652.5l 4 0M31.8 597.5l 4 0M31.8 541.5l 4 0M31.8 486.5l 4 0M31.8 431.5l 4 0M31.8 376.5l 4 0M31.8 320.5l 4 0M31.8 265.5l 4 0M31.8 210.5l 4 0M31.8 155.5l 4 0M31.8 99.5l 4 0M31.8 44.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="text">
+<g id="kp1lhd9tz-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Math text</text>
 <text x="27.8" y="1484.25" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−25</text>
 <text x="27.8" y="1429" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−24</text>
@@ -444,6 +445,6 @@
 <text x="27.8" y="103.1" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
 <text x="27.8" y="47.85" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1</text>
 </g>
-<g id="semantics">
+<g id="kp1lhd9tz-semantics">
 </g>
 </svg>

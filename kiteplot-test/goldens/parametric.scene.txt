@@ -1,0 +1,29 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[154.5,13.5,272.5,273] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[95.25,48.5,331.15,237.5] stroke=#e6e8eb w=1
+layer marks clip=[95.25,13.5,331.15,273] version=0
+  polylines lines=1 points=600 bounds=[95.25,25.3,331.15,261.2] stroke=#2c29e2 w=2 cap=Round
+layer axes version=0
+  polylines lines=1 points=2 bounds=[95.25,273.5,331.15,273.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[154.5,273,272.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[95.5,13.5,95.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[91.25,48.5,95.25,237.5] stroke=#8c959f w=1
+layer text version=0
+  text "−0.5" at=154.22,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "0.0" at=213.2,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "0.5" at=272.18,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "−0.8" at=87.25,240.91 align=End width=26.4 size=11 color=#57606a
+  text "−0.4" at=87.25,193.73 align=End width=26.4 size=11 color=#57606a
+  text "0.0" at=87.25,146.55 align=End width=19.8 size=11 color=#57606a
+  text "0.4" at=87.25,99.37 align=End width=19.8 size=11 color=#57606a
+  text "0.8" at=87.25,52.19 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=point label="line 1: 0, 0" bounds=[208.2,138.25,218.2,148.25]
+  anchor role=point label="line 1: 0.03146, 0.04195" bounds=[211.91,133.3,221.91,143.3]
+  anchor role=point label="line 1: 0.0629, 0.08382" bounds=[215.62,128.36,225.62,138.36]
+  anchor role=point label="line 1: 0.09426, 0.1255" bounds=[219.32,123.44,229.32,133.44]
+  anchor role=point label="line 1: 0.1255, 0.167" bounds=[223.01,118.55,233.01,128.55]
+  anchors +595

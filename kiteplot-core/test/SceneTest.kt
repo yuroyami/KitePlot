@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.scale.TimeScale
+import io.github.yuroyami.kiteplot.scene.Clip
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.Layer
 import io.github.yuroyami.kiteplot.scene.MarkerShape
@@ -22,6 +23,7 @@ import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.scene.Transform
+import io.github.yuroyami.kiteplot.text.TextMetrics
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,12 +68,12 @@ class SceneTest {
                             transform = Transform.translate(5f, 0f),
                         ),
                     ),
-                    clip = SceneRect(0f, 0f, 400f, 300f),
+                    clip = Clip.Rect(SceneRect(0f, 0f, 400f, 300f)),
                     version = 3,
                 ),
                 Layer(
                     "labels",
-                    listOf(TextRun("Steps", 200f, 290f, TextStyle(size = 12f), TextAnchor.TopCenter, rotation = 0f)),
+                    listOf(TextRun("Steps", 200f, 290f, TextStyle(size = 12f), TextMetrics(36f, 9f, 3f), TextAnchor.Horizontal.Center)),
                     volatile = true,
                 ),
             ),
@@ -87,7 +89,7 @@ class SceneTest {
               group items=1 transform=(1,0,0,1,5,0)
                 anchor role=bar label="Apples: 40" bounds=[50,100,70,300]
             layer labels volatile version=0
-              text "Steps" at=200,290 anchor=Center-Top size=12 color=#000000
+              text "Steps" at=200,290 align=Center width=36 size=12 color=#000000
         """.trimIndent() + "\n"
         assertEquals(expected, scene.dump())
         assertEquals(listOf("Apples: 40"), scene.anchors().map { it.label })

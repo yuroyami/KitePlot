@@ -59,9 +59,9 @@ internal class MathLayout(private val shaper: TextShaper, private val base: Text
 
     // The text around a math part keeps the label style: its weight, its slant and its size.
     private fun text(s: String): MathBox {
-        val w = shaper.measure(s, base).width
+        val m = shaper.measure(s, base)
         val d = if (s.any { it in DESCENDERS }) 0.22f * base.size else 0f
-        return MathBox(w, 0.72f * base.size, d) { dx, dy, out -> out += TextRun(s, dx, dy, base) }
+        return MathBox(m.width, 0.72f * base.size, d) { dx, dy, out -> out += TextRun(s, dx, dy, base, m) }
     }
 
     private fun glyph(s: String, font: MathFont, level: Int): MathBox {
@@ -73,7 +73,7 @@ internal class MathLayout(private val shaper: TextShaper, private val base: Text
             family = if (font == MathFont.Mono) "monospace" else base.family,
             italic = font == MathFont.Italic || font == MathFont.BoldItalic,
         )
-        val w = shaper.measure(s, style).width
+        val m = shaper.measure(s, style)
         var a = 0f
         var d = 0f
         for (c in s) {
@@ -89,7 +89,7 @@ internal class MathLayout(private val shaper: TextShaper, private val base: Text
                 else -> 0f
             })
         }
-        return MathBox(w, a, d, italic = style.italic) { dx, dy, out -> out += TextRun(s, dx, dy, style) }
+        return MathBox(m.width, a, d, italic = style.italic) { dx, dy, out -> out += TextRun(s, dx, dy, style, m) }
     }
 
     private fun row(items: List<MathNode>, level: Int): MathBox {
@@ -306,7 +306,10 @@ internal class MathLayout(private val shaper: TextShaper, private val base: Text
             "\u2308" -> stroke(out, t) { moveTo(px(0.8f), y); lineTo(px(0.35f), y); lineTo(px(0.35f), bottom) }
             "/" -> stroke(out, t) { moveTo(x + 0.8f * w, y); lineTo(x + 0.2f * w, bottom) }
             "\\" -> stroke(out, t) { moveTo(x + 0.2f * w, y); lineTo(x + 0.8f * w, bottom) }
-            else -> out += TextRun(d, x, mid + 0.3f * base.size, TextStyle(base.size, color, family = base.family))
+            else -> {
+                val style = TextStyle(base.size, color, family = base.family)
+                out += TextRun(d, x, mid + 0.3f * base.size, style, shaper.measure(d, style))
+            }
         }
     }
 
@@ -359,10 +362,10 @@ internal class MathLayout(private val shaper: TextShaper, private val base: Text
         val s = size(level)
         val gs = s * (if (n.integral) 1.5f else 1.35f)
         val style = TextStyle(gs, color, family = base.family)
-        val w = shaper.measure(n.text, style).width
+        val m = shaper.measure(n.text, style)
         val shift = 0.25f * gs - axis(level)
-        return MathBox(w, 0.75f * gs - shift, 0.25f * gs + shift, italic = n.integral) { dx, dy, out ->
-            out += TextRun(n.text, dx, dy + shift, style)
+        return MathBox(m.width, 0.75f * gs - shift, 0.25f * gs + shift, italic = n.integral) { dx, dy, out ->
+            out += TextRun(n.text, dx, dy + shift, style, m)
         }
     }
 

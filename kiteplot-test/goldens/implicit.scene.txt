@@ -1,0 +1,33 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[103.5,13.5,325.5,257] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[103.92,24.5,325.28,245.5] stroke=#e6e8eb w=1
+layer marks clip=[103.92,13.5,325.28,257] version=0
+  polylines lines=1 points=473 bounds=[151.59,66.83,277.61,189.55] stroke=#2c29e2 w=2 cap=Round
+layer axes version=0
+  polylines lines=1 points=2 bounds=[103.92,257.5,325.28,257.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[103.5,257,325.5,261] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[103.5,13.5,103.5,257] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[99.92,24.5,103.92,245.5] stroke=#8c959f w=1
+layer text version=0
+  text "−2" at=103.92,272.8 align=Center width=13.2 size=11 color=#57606a
+  text "−1" at=159.26,272.8 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=214.6,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=269.94,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=325.28,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "x" at=214.6,289.6 align=Center width=7.2 size=12 color=#57606a
+  text "−2" at=95.92,249.23 align=End width=13.2 size=11 color=#57606a
+  text "−1" at=95.92,193.89 align=End width=13.2 size=11 color=#57606a
+  text "0" at=95.92,138.55 align=End width=6.6 size=11 color=#57606a
+  text "1" at=95.92,83.21 align=End width=6.6 size=11 color=#57606a
+  text "2" at=95.92,27.87 align=End width=6.6 size=11 color=#57606a
+  text "y" at=17.6,135.25 align=Center width=7.2 size=12 color=#57606a rotation=-90
+layer semantics version=0
+  anchor role=point label="line 1: −0.01, −0.9812" bounds=[209.05,184.55,219.05,194.55]
+  anchor role=point label="line 1: −0.01309, −0.97" bounds=[208.88,183.93,218.88,193.93]
+  anchor role=point label="line 1: −0.03, −0.9534" bounds=[207.94,183.01,217.94,193.01]
+  anchor role=point label="line 1: −0.03183, −0.95" bounds=[207.84,182.82,217.84,192.82]
+  anchor role=point label="line 1: −0.05, −0.934" bounds=[206.83,181.94,216.83,191.94]
+  anchors +468

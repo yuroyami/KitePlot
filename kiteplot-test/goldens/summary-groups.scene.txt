@@ -1,0 +1,38 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[74.5,13.5,256.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[29.2,43.5,301.6,268.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,301.6,273] version=0
+  polylines lines=9 points=18 bounds=[51.44,81.44,243.04,261.2] stroke=#2c29e2 w=2
+  polylines lines=9 points=18 bounds=[87.76,25.3,279.36,202.88] stroke=#eb6c0e w=2
+  points shape=circle count=6 bounds=[56.44,48.51,274.36,232.01] sizes=7 fills=#2c29e2,#eb6c0e
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,301.6,273.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[74.5,273,256.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[25.2,43.5,29.2,268.5] stroke=#8c959f w=1
+layer text version=0
+  text "Control" at=74.6,288.8 align=Center width=46.2 size=11 color=#57606a
+  text "Dose A" at=165.4,288.8 align=Center width=39.6 size=11 color=#57606a
+  text "Dose B" at=256.2,288.8 align=Center width=39.6 size=11 color=#57606a
+  text "4" at=21.2,271.85 align=End width=6.6 size=11 color=#57606a
+  text "5" at=21.2,234.32 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,196.79 align=End width=6.6 size=11 color=#57606a
+  text "7" at=21.2,159.26 align=End width=6.6 size=11 color=#57606a
+  text "8" at=21.2,121.73 align=End width=6.6 size=11 color=#57606a
+  text "9" at=21.2,84.2 align=End width=6.6 size=11 color=#57606a
+  text "10" at=21.2,46.68 align=End width=13.2 size=11 color=#57606a
+layer legend version=0
+  points shape=circle count=1 bounds=[326.6,17,326.6,17] sizes=7 fills=#2c29e2
+  text "placebo" at=341.6,20.6 align=Start width=50.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[326.6,35,326.6,35] sizes=7 fills=#eb6c0e
+  text "drug" at=341.6,38.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="range 1: placebo, Control, 4.974, band 4.196 to 5.752" bounds=[46.44,222.01,66.44,242.01]
+  anchor role=point label="range 1: drug, Control, 6.499, band 5.75 to 7.248" bounds=[82.76,164.77,102.76,184.77]
+  anchor role=point label="range 1: placebo, Dose A, 6.819, band 6 to 7.637" bounds=[137.24,152.76,157.24,172.76]
+  anchor role=point label="range 1: drug, Dose A, 8.723, band 7.855 to 9.591" bounds=[173.56,81.29,193.56,101.29]
+  anchor role=point label="range 1: placebo, Dose B, 8.22, band 7.454 to 8.986" bounds=[228.04,100.19,248.04,120.19]
+  anchors +3

@@ -1,0 +1,54 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=12 points=404 bounds=[36.52,24.12,288.28,275.88] stroke=#e6e8eb w=1
+layer marks clip=path(verbs=6 bounds=[19.15,6.75,305.65,293.25]) version=0
+  path verbs=13 bounds=[162.4,64.79,220.29,150] fill=#2c29e2
+  path verbs=20 bounds=[165.75,38.09,238.42,87.38] fill=#eb6c0e
+  path verbs=20 bounds=[166.8,13.86,254.88,67.76] fill=#8a0700
+  path verbs=9 bounds=[162.4,132.07,188.79,150] fill=#2c29e2
+  path verbs=12 bounds=[181.8,118.38,208.95,148.96] fill=#eb6c0e
+  path verbs=16 bounds=[196.61,92.91,246.44,148.17] fill=#8a0700
+  path verbs=9 bounds=[162.4,150,213.88,184.97] fill=#2c29e2
+  path verbs=16 bounds=[200.23,152.02,231.5,196.94] fill=#eb6c0e
+  path verbs=20 bounds=[213.18,152.72,240.53,203.07] fill=#8a0700
+  path verbs=13 bounds=[162.4,150,208.73,218.2] fill=#2c29e2
+  path verbs=20 bounds=[165.08,200.12,213.96,225.9] fill=#eb6c0e
+  path verbs=20 bounds=[165.38,205.77,222.43,238.37] fill=#8a0700
+  path verbs=13 bounds=[109.48,150,162.4,227.91] fill=#2c29e2
+  path verbs=20 bounds=[92.58,207.25,159.34,252.79] fill=#eb6c0e
+  path verbs=20 bounds=[87.13,225.54,158.36,260.8] fill=#8a0700
+  path verbs=9 bounds=[104.87,150,162.4,189.08] fill=#2c29e2
+  path verbs=16 bounds=[75.19,152.26,120.12,209.25] fill=#eb6c0e
+  path verbs=20 bounds=[64.4,153.43,98.31,216.57] fill=#8a0700
+  path verbs=9 bounds=[112.51,116.11,162.4,150] fill=#2c29e2
+  path verbs=16 bounds=[64.85,83.73,125.74,148.04] fill=#eb6c0e
+  path verbs=20 bounds=[34.65,63.22,90.71,146.17] fill=#8a0700
+  path verbs=13 bounds=[116.1,81.84,162.4,150] fill=#2c29e2
+  path verbs=20 bounds=[89.91,43.29,159.72,99.91] fill=#eb6c0e
+  path verbs=20 bounds=[69.98,13.96,158.21,71.58] fill=#8a0700
+layer axes version=0
+layer text version=0
+  text "N" at=216.84,17.19 align=Start width=6.6 size=11 color=#57606a
+  text "NE" at=293.82,98.06 align=Start width=13.2 size=11 color=#57606a
+  text "E" at=293.82,208.54 align=Start width=6.6 size=11 color=#57606a
+  text "SE" at=216.84,289.41 align=Start width=13.2 size=11 color=#57606a
+  text "S" at=107.96,289.41 align=End width=6.6 size=11 color=#57606a
+  text "SW" at=30.98,208.54 align=End width=13.2 size=11 color=#57606a
+  text "W" at=30.98,98.06 align=End width=6.6 size=11 color=#57606a
+  text "NW" at=107.96,17.19 align=End width=13.2 size=11 color=#57606a
+layer legend version=0
+  rects count=1 bounds=[326.8,11,340.8,23] fills=#2c29e2 radii=2
+  text "calm" at=348.8,20.6 align=Start width=28.8 size=12 color=#1f2328
+  rects count=1 bounds=[326.8,29,340.8,41] fills=#eb6c0e radii=2
+  text "breeze" at=348.8,38.6 align=Start width=43.2 size=12 color=#1f2328
+  rects count=1 bounds=[326.8,47,340.8,59] fills=#8a0700 radii=2
+  text "gale" at=348.8,56.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=bar label="bar 1: calm, N, 11.73" bounds=[162.4,64.79,220.29,150]
+  anchor role=bar label="bar 1: breeze, N, 8.5" bounds=[165.75,38.09,238.42,87.38]
+  anchor role=bar label="bar 1: gale, N, 9.711" bounds=[166.8,13.86,254.88,67.76]
+  anchor role=bar label="bar 1: calm, NE, 1.125" bounds=[162.4,132.07,188.79,150]
+  anchor role=bar label="bar 1: breeze, NE, 2.375" bounds=[181.8,118.38,208.95,148.96]
+  anchors +22

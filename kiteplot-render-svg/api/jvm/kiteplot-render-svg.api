@@ -1,10 +1,11 @@
 public final class io/github/yuroyami/kiteplot/render/svg/SvgOptions {
 	public fun <init> ()V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/color/PlotColor;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/color/PlotColor;IZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/color/PlotColor;IZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/color/PlotColor;IZLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBackground-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
 	public final fun getDecimals ()I
 	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIdPrefix ()Ljava/lang/String;
 	public final fun getMarkLabels ()Z
 	public final fun getTitle ()Ljava/lang/String;
 }

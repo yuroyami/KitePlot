@@ -6,6 +6,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode as ComposeBlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -16,14 +18,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke as ComposeStroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
@@ -32,6 +35,8 @@ import io.github.yuroyami.kitecanvas.pixels.compose.toImageBitmap
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.BlendMode
+import io.github.yuroyami.kiteplot.scene.Clip
+import io.github.yuroyami.kiteplot.scene.Fill
 import io.github.yuroyami.kiteplot.scene.GradientPolyline
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.LineCap
@@ -44,17 +49,13 @@ import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.ScenePath
-import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
+import io.github.yuroyami.kiteplot.scene.Stroke as SceneStroke
 import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextRun
+import io.github.yuroyami.kiteplot.scene.TextStyle as SceneTextStyle
 import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
-import io.github.yuroyami.kiteplot.scene.Stroke as SceneStroke
-import io.github.yuroyami.kiteplot.scene.TextStyle as SceneTextStyle
-import androidx.compose.ui.graphics.BlendMode as ComposeBlendMode
-import androidx.compose.ui.graphics.drawscope.Stroke as ComposeStroke
-import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 
 /** This color as a Compose [Color]. */
 public fun PlotColor.toColor(): Color = Color(argb)
@@ -96,27 +97,32 @@ internal class SceneDrawer(
     private val images: ImageCache,
 ) {
     private var k = 1f
-    private var blend = ComposeBlendMode.SrcOver
     private val path = Path()
+
+    private companion object {
+        /** The bounds of a group layer. A turned or moved group can reach any side of its own origin, so nothing is cut here. */
+        val EVERYWHERE = Rect(-1e6f, -1e6f, 1e6f, 1e6f)
+    }
 
     fun draw(scene: Scene) {
         k = minOf(scope.size.width / scene.width, scope.size.height / scene.height)
         for (layer in scene.layers) group(layer.items, layer.clip, layer.transform, layer.opacity, layer.blend)
     }
 
-    private fun group(items: List<SceneItem>, clip: SceneRect?, transform: Transform, opacity: Float, mode: BlendMode?) {
-        val before = blend
-        if (mode != null) blend = mode.toCompose()
+    // Opacity and blend mode apply to the finished group, so its own items never show through each other.
+    private fun group(items: List<SceneItem>, clip: Clip?, transform: Transform, opacity: Float, mode: BlendMode) {
+        val isLayer = opacity < 1f || mode != BlendMode.Normal
+        val canvas = scope.drawContext.canvas
+        if (isLayer) canvas.saveLayer(EVERYWHERE, Paint().apply { alpha = opacity; blendMode = mode.toCompose() })
         scope.withTransform({
             if (!transform.isIdentity) transform(matrix(transform))
-            if (clip != null) clipRect(clip.left * k, clip.top * k, clip.right * k, clip.bottom * k)
-        }) {
-            val canvas = drawContext.canvas
-            if (opacity < 1f) canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = opacity })
-            items.forEach(::item)
-            if (opacity < 1f) canvas.restore()
-        }
-        blend = before
+            when (clip) {
+                null -> Unit
+                is Clip.Rect -> clip.rect.let { clipRect(it.left * k, it.top * k, it.right * k, it.bottom * k) }
+                is Clip.Shape -> clipPath(Path().also { build(clip.path, it) })
+            }
+        }) { items.forEach(::item) }
+        if (isLayer) canvas.restore()
     }
 
     // Scene transforms are in scene units, so only the translation scales.
@@ -132,9 +138,13 @@ internal class SceneDrawer(
     private fun item(item: SceneItem) {
         when (item) {
             is PathItem -> {
-                build(item.path)
-                item.fill?.let { scope.drawPath(path, it.toColor(), blendMode = blend) }
-                item.stroke?.let { scope.drawPath(path, it.color.toColor(), style = it.toCompose(), blendMode = blend) }
+                build(item.path, path)
+                when (val f = item.fill) {
+                    null -> Unit
+                    is Fill.Solid -> scope.drawPath(path, f.color.toColor())
+                    is Fill.LinearGradient -> scope.drawPath(path, brush(f))
+                }
+                item.stroke?.let { scope.drawPath(path, it.color.toColor(), style = it.toCompose()) }
             }
             is PolylineBatch -> polylines(item)
             is GradientPolyline -> gradient(item)
@@ -143,12 +153,18 @@ internal class SceneDrawer(
             is TriangleMesh -> mesh(item)
             is RasterImage -> image(item)
             is TextRun -> text(item)
-            is Group -> group(item.items, item.clip, item.transform, item.opacity, null)
+            is Group -> group(item.items, item.clip, item.transform, item.opacity, BlendMode.Normal)
             is SemanticAnchor -> Unit
         }
     }
 
-    private fun build(source: ScenePath) {
+    private fun brush(f: Fill.LinearGradient): Brush = Brush.linearGradient(
+        colorStops = Array(f.colors.size) { f.offsets[it] to Color(f.colors[it]) },
+        start = Offset(f.x0 * k, f.y0 * k),
+        end = Offset(f.x1 * k, f.y1 * k),
+    )
+
+    private fun build(source: ScenePath, path: Path) {
         path.reset()
         source.forEach { verb, p ->
             when (verb) {
@@ -171,7 +187,7 @@ internal class SceneDrawer(
             path.moveTo(p[start * 2] * k, p[start * 2 + 1] * k)
             for (i in start + 1 until end) path.lineTo(p[i * 2] * k, p[i * 2 + 1] * k)
         }
-        scope.drawPath(path, item.stroke.color.toColor(), style = item.stroke.toCompose(), blendMode = blend)
+        scope.drawPath(path, item.stroke.color.toColor(), style = item.stroke.toCompose())
     }
 
     // Each segment in the mean color of its two ends, as in the SVG output.
@@ -184,7 +200,6 @@ internal class SceneDrawer(
                 Offset(p[i * 2] * k, p[i * 2 + 1] * k),
                 strokeWidth = item.width * k,
                 cap = StrokeCap.Round,
-                blendMode = blend,
             )
         }
     }
@@ -199,15 +214,15 @@ internal class SceneDrawer(
             val s = item.sizeAt(i) * k
             val fill = item.fillAt(i).toColor()
             if (outline == null) {
-                scope.drawCircle(fill, s / 2, Offset(cx, cy), blendMode = blend)
-                if (stroke != null) scope.drawCircle(item.stroke!!.color.toColor(), s / 2, Offset(cx, cy), style = stroke, blendMode = blend)
+                scope.drawCircle(fill, s / 2, Offset(cx, cy))
+                if (stroke != null) scope.drawCircle(item.stroke!!.color.toColor(), s / 2, Offset(cx, cy), style = stroke)
             } else {
                 path.reset()
                 path.moveTo(cx + outline[0].toFloat() * s, cy + outline[1].toFloat() * s)
                 for (j in 2 until outline.size step 2) path.lineTo(cx + outline[j].toFloat() * s, cy + outline[j + 1].toFloat() * s)
                 path.close()
-                scope.drawPath(path, fill, blendMode = blend)
-                if (stroke != null) scope.drawPath(path, item.stroke!!.color.toColor(), style = stroke, blendMode = blend)
+                scope.drawPath(path, fill)
+                if (stroke != null) scope.drawPath(path, item.stroke!!.color.toColor(), style = stroke)
             }
         }
     }
@@ -215,17 +230,17 @@ internal class SceneDrawer(
     private fun rects(item: RectBatch) {
         val stroke = item.stroke?.toCompose()
         for (i in 0 until item.count) {
-            val l = item.rects[i * 4] * k
-            val t = item.rects[i * 4 + 1] * k
-            val size = Size(item.rects[i * 4 + 2] * k - l, item.rects[i * 4 + 3] * k - t)
+            val l = minOf(item.rects[i * 4], item.rects[i * 4 + 2]) * k
+            val t = minOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3]) * k
+            val size = Size(maxOf(item.rects[i * 4], item.rects[i * 4 + 2]) * k - l, maxOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3]) * k - t)
             val r = (item.radii?.let { if (it.size == 1) it[0] else it[i] } ?: 0f) * k
             val color = item.fillAt(i).toColor()
             if (r > 0f) {
-                scope.drawRoundRect(color, Offset(l, t), size, CornerRadius(r), blendMode = blend)
-                if (stroke != null) scope.drawRoundRect(item.stroke!!.color.toColor(), Offset(l, t), size, CornerRadius(r), style = stroke, blendMode = blend)
+                scope.drawRoundRect(color, Offset(l, t), size, CornerRadius(r))
+                if (stroke != null) scope.drawRoundRect(item.stroke!!.color.toColor(), Offset(l, t), size, CornerRadius(r), style = stroke)
             } else {
-                scope.drawRect(color, Offset(l, t), size, blendMode = blend)
-                if (stroke != null) scope.drawRect(item.stroke!!.color.toColor(), Offset(l, t), size, style = stroke, blendMode = blend)
+                scope.drawRect(color, Offset(l, t), size)
+                if (stroke != null) scope.drawRect(item.stroke!!.color.toColor(), Offset(l, t), size, style = stroke)
             }
         }
     }
@@ -241,44 +256,42 @@ internal class SceneDrawer(
                 path.lineTo(pts[i + 4] * k, pts[i + 5] * k)
                 path.close()
             }
-            scope.drawPath(path, Color(color), blendMode = blend)
+            scope.drawPath(path, Color(color))
         }
     }
 
+    // Drawn at its own pixel size under a scale, because Compose takes only whole pixels as the size of an image.
     private fun image(item: RasterImage) {
         val d = item.destination
-        scope.drawImage(
-            images.get(item),
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(item.pixelWidth, item.pixelHeight),
-            dstOffset = IntOffset((d.left * k).toInt(), (d.top * k).toInt()),
-            dstSize = IntSize((d.width * k + 0.5f).toInt(), (d.height * k + 0.5f).toInt()),
-            filterQuality = if (item.smooth) FilterQuality.Low else FilterQuality.None,
-            blendMode = blend,
-        )
+        scope.withTransform({
+            translate(d.left * k, d.top * k)
+            scale(d.width * k / item.pixelWidth, d.height * k / item.pixelHeight, Offset.Zero)
+        }) {
+            drawImage(
+                images.get(item),
+                dstSize = IntSize(item.pixelWidth, item.pixelHeight),
+                filterQuality = if (item.smooth) FilterQuality.Low else FilterQuality.None,
+            )
+        }
     }
 
+    // The scene holds the baseline and which point of it is fixed. The font of the screen can be wider than the one
+    // that measured the scene, so the left end comes from the size here.
     private fun text(item: TextRun) {
         val layout = measurer.measure(item.text, item.style.toCompose(), softWrap = false, maxLines = 1)
         val w = layout.size.width.toFloat()
-        val h = layout.size.height.toFloat()
         val x = item.x * k
         val y = item.y * k
-        val left = when (item.anchor.horizontal) {
+        val left = when (item.align) {
             TextAnchor.Horizontal.Start -> x
             TextAnchor.Horizontal.Center -> x - w / 2
             TextAnchor.Horizontal.End -> x - w
         }
-        val top = when (item.anchor.vertical) {
-            TextAnchor.Vertical.Top -> y
-            TextAnchor.Vertical.Middle -> y - h / 2
-            TextAnchor.Vertical.Baseline -> y - layout.firstBaseline
-            TextAnchor.Vertical.Bottom -> y - h
-        }
+        val corner = Offset(left, y - layout.firstBaseline)
         if (item.rotation == 0f) {
-            scope.drawText(layout, topLeft = Offset(left, top), blendMode = blend)
+            scope.drawText(layout, topLeft = corner)
         } else {
-            scope.rotate(item.rotation, Offset(x, y)) { drawText(layout, topLeft = Offset(left, top), blendMode = blend) }
+            scope.rotate(item.rotation, Offset(x, y)) { drawText(layout, topLeft = corner) }
         }
     }
 

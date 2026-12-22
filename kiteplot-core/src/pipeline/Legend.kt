@@ -2,13 +2,31 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.Label
+import io.github.yuroyami.kiteplot.PanelDrawScope
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.mark.LegendKey
+import io.github.yuroyami.kiteplot.mark.faded
+import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.scene.PointBatch
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.RasterImage
+import io.github.yuroyami.kiteplot.scene.RectBatch
+import io.github.yuroyami.kiteplot.scene.SceneItem
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.SemanticAnchor
+import io.github.yuroyami.kiteplot.scene.Stroke
+import io.github.yuroyami.kiteplot.scene.TextAnchor
+import io.github.yuroyami.kiteplot.scene.TextStyle
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
 
-/** One row of a legend. */
+/** One entry of a legend. */
 internal class LegendEntry(
     val series: String, val color: PlotColor, val key: LegendKey, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float,
     /** For a custom mark: the code that draws its legend key. */
@@ -27,6 +45,132 @@ internal class LegendEntry(
 
 internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorScales.Continuous?) {
     val isEmpty: Boolean get() = entries.isEmpty() && colorbar == null
+}
+
+/** A legend with each of its rows in place, from its top left corner. */
+internal class PlacedLegend(
+    val model: LegendModel, val isVertical: Boolean, val width: Float, val height: Float, private val rows: List<Row>,
+    private val text: LayoutEngine, private val style: TextStyle,
+) {
+    /** One row: an entry with the text it shows, or a note in place of the entries that have no room. */
+    class Row(val entry: LegendEntry?, val text: String, val x: Float, val y: Float)
+
+    /** Draws the legend with its corner at ([left], [top]), and gives each entry an anchor, so a host can toggle it. */
+    fun draw(plot: BuiltPlot, coords: Coordinates, panel: SceneRect, left: Float, top: Float, out: MutableList<SceneItem>, anchors: MutableList<SceneItem>) {
+        model.colorbar?.let { return colorbar(it, left, top, out) }
+        val lineHeight = text.legendLine(style)
+        for (row in rows) {
+            val x = left + row.x
+            val y = top + row.y
+            val e = row.entry
+            if (e == null) {
+                out += text.place(row.text, x, y + lineHeight / 2, style, TextAnchor.MiddleStart)
+                continue
+            }
+            val share = if (e.hidden) 0.3f else 1f
+            out += key(plot, coords, panel, e, x, y + lineHeight / 2, e.color.faded(share))
+            val end = x + KEY_WIDTH + KEY_GAP + text.w(row.text, style)
+            anchors += SemanticAnchor(SceneRect(x, y, end, y + lineHeight), "legend", Label(e.text).toString() + if (e.hidden) ", hidden" else "", series = e.series)
+            out += text.place(row.text, x + KEY_WIDTH + KEY_GAP, y + lineHeight / 2, style.faded(share), TextAnchor.MiddleStart)
+        }
+    }
+
+    private fun colorbar(bar: ColorScales.Continuous, left: Float, top: Float, out: MutableList<SceneItem>) {
+        val labels = colorbarLabels(bar)
+        // Labels sit where the norm puts them, so they match the colors of a log or histogram norm.
+        fun share(value: Double) = bar.scale.norm.normalize(value).toFloat()
+        if (isVertical) {
+            val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map(1.0 - (it + 0.5) / BAR_STEPS).argb }
+            out += RasterImage(pixels, 1, BAR_STEPS, SceneRect(left, top, left + BAR, top + height), smooth = true)
+            for ((v, label) in labels) out += text.place(label, left + BAR + BAR_GAP, top + height - share(v) * height, style, TextAnchor.MiddleStart)
+            return
+        }
+        val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map((it + 0.5) / BAR_STEPS).argb }
+        out += RasterImage(pixels, BAR_STEPS, 1, SceneRect(left, top, left + width, top + BAR), smooth = true)
+        for ((k, pair) in labels.withIndex()) {
+            val side = when (k) {
+                0 -> TextAnchor.Horizontal.Start
+                labels.lastIndex -> TextAnchor.Horizontal.End
+                else -> TextAnchor.Horizontal.Center
+            }
+            out += text.place(pair.second, left + share(pair.first) * width, top + BAR + 4f, style, TextAnchor(side, TextAnchor.Vertical.Top))
+        }
+    }
+
+    // A legend key draws the mark itself, so it always matches: a dashed line stays dashed.
+    private fun key(plot: BuiltPlot, coords: Coordinates, panel: SceneRect, e: LegendEntry, x: Float, cy: Float, color: PlotColor): SceneItem {
+        val draw = e.custom?.legendKey
+        if (draw != null) {
+            val items = ArrayList<SceneItem>()
+            val scope = PanelDrawScope(plot, coords, panel, plot.theme, text.shaper, items)
+            scope.color = color
+            scope.draw(SceneRect(x, cy - 6f, x + KEY_WIDTH, cy + 6f))
+            return Group(items)
+        }
+        return when (e.key) {
+            LegendKey.Line -> PolylineBatch(floatArrayOf(x, cy, x + KEY_WIDTH, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
+            LegendKey.Dot -> PointBatch(e.shape, floatArrayOf(x + KEY_WIDTH / 2, cy), floatArrayOf(min(plot.theme.pointSize, 12f)), intArrayOf(color.argb))
+            LegendKey.Block -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + KEY_WIDTH - 2f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+        }
+    }
+
+    companion object {
+        private const val KEY_WIDTH = 18f
+        private const val KEY_GAP = 6f
+        private const val ENTRY_GAP = 12f
+        private const val BAR = 12f
+        private const val BAR_GAP = 6f
+        private const val BAR_LENGTH = 160f
+        private const val BAR_STEPS = 64
+
+        /**
+         * Places the rows of [model] in at most [maxWidth] by [maxHeight]. A vertical legend stacks its entries and
+         * starts a new column when one is full. A flat legend fills lines from left to right. The entries that find
+         * no room become one row that counts them.
+         */
+        fun of(model: LegendModel, text: LayoutEngine, style: TextStyle, vertical: Boolean, maxWidth: Float, maxHeight: Float): PlacedLegend {
+            fun placed(width: Float, height: Float, rows: List<Row> = emptyList()) = PlacedLegend(model, vertical, width, height, rows, text, style)
+            if (model.colorbar != null) {
+                val widest = colorbarLabels(model.colorbar).maxOf { text.w(it.second, style) }
+                // At the top or bottom, the colorbar lies flat with its labels under it.
+                return if (vertical) placed(BAR + BAR_GAP + widest, min(BAR_LENGTH, max(40f, maxHeight))) else placed(min(maxWidth, 240f), BAR + 4f + text.h("0", style))
+            }
+            if (model.entries.isEmpty()) return placed(0f, 0f)
+            val line = text.legendLine(style)
+            val lines = max(1, floor(maxHeight / line + 0.01f).toInt())
+            val lead = KEY_WIDTH + KEY_GAP
+            val texts = model.entries.map { text.fit(it.text, style, max(line, maxWidth - lead)) }
+            val sizes = texts.map { lead + text.w(it, style) }
+            // Places the first [count] entries, and a note about the others when there are any. Null when they do not fit.
+            fun flow(count: Int): PlacedLegend? {
+                val rest = model.entries.size - count
+                val note = "+$rest"
+                val rows = ArrayList<Row>()
+                var x = 0f
+                var at = 0
+                var column = 0f
+                var widest = 0f
+                for (k in 0 until count + (if (rest > 0) 1 else 0)) {
+                    val size = if (k < count) sizes[k] else text.w(note, style)
+                    if (vertical) {
+                        if (at == lines) { x += column + ENTRY_GAP; at = 0; column = 0f }
+                        column = max(column, size)
+                        widest = max(widest, x + column)
+                        if (widest > maxWidth + 0.5f && x > 0f) return null
+                    } else {
+                        if (x > 0f && x + size + ENTRY_GAP > maxWidth) { x = 0f; at++ }
+                        if (at >= lines) return null
+                        widest = max(widest, x + size + ENTRY_GAP)
+                    }
+                    rows += Row(model.entries.getOrNull(k).takeIf { k < count }, if (k < count) texts[k] else note, x, at * line)
+                    if (vertical) at++ else x += size + ENTRY_GAP
+                }
+                return placed(min(widest, maxWidth), (rows.maxOf { it.y } + line), rows)
+            }
+            for (count in model.entries.size downTo 1) flow(count)?.let { return it }
+            return flow(0) ?: placed(0f, 0f)
+        }
+    }
 }
 
 /** The low, middle and high label of a colorbar with their values. */

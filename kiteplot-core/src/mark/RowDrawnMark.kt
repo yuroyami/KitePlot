@@ -17,7 +17,7 @@ internal object RowDrawnMark : Mark("custom") {
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         val mark = spec.custom ?: return
-        val scope = PanelDrawScope(plot, lay.coords, panel, plot.theme, canvas.items)
+        val scope = PanelDrawScope(plot, lay.coords, panel, plot.theme, canvas.text.shaper, canvas.items)
         for (i in 0 until layer.n) {
             if (!place(i) || isPlaceOutside) continue
             at(placeU, placeV)

@@ -1,0 +1,34 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=6 points=12 bounds=[90.5,13.5,369.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[35.8,14.5,384,273.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,273] version=0
+  rects count=30 bounds=[35.8,25.86,384,273] fills=#2c29e2
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,273.5,384,273.5] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[90.5,273,369.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[31.8,14.5,35.8,273.5] stroke=#8c959f w=1
+layer text version=0
+  text "−2" at=90.13,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "−1" at=146.01,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=201.88,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=257.76,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=313.64,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "3" at=369.52,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "0" at=27.8,276.3 align=End width=6.6 size=11 color=#57606a
+  text "30" at=27.8,233.19 align=End width=13.2 size=11 color=#57606a
+  text "60" at=27.8,190.09 align=End width=13.2 size=11 color=#57606a
+  text "90" at=27.8,146.98 align=End width=13.2 size=11 color=#57606a
+  text "120" at=27.8,103.87 align=End width=19.8 size=11 color=#57606a
+  text "150" at=27.8,60.77 align=End width=19.8 size=11 color=#57606a
+  text "180" at=27.8,17.66 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="bar 1: −2.868, 1" bounds=[35.8,271.56,47.41,273]
+  anchor role=bar label="bar 1: −2.661, 6" bounds=[47.41,264.38,59.01,273]
+  anchor role=bar label="bar 1: −2.453, 7" bounds=[59.01,262.94,70.62,273]
+  anchor role=bar label="bar 1: −2.245, 12" bounds=[70.62,255.76,82.23,273]
+  anchor role=bar label="bar 1: −2.038, 22" bounds=[82.23,241.39,93.83,273]
+  anchors +25

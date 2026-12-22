@@ -12,6 +12,7 @@ import io.github.yuroyami.kiteplot.levelKey
 import io.github.yuroyami.kiteplot.scale.BandScale
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.Interval
+import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
@@ -47,6 +48,9 @@ internal sealed class PositionScale {
     /** The ticks of an axis [length] scene units long. [maxCount] caps their number when labels are crowded. */
     abstract fun ticks(length: Float, horizontal: Boolean, maxCount: Int = Int.MAX_VALUE): AxisTicks
 
+    /** True when equal steps in the data are equal steps on the axis. */
+    open val isEven: Boolean get() = true
+
     /** The plain number at [position], the inverse of [positionOf]. Null for category scales. */
     abstract fun valueAt(position: Double): Double?
 
@@ -69,6 +73,7 @@ internal sealed class PositionScale {
     /** A number scale. [format] writes its labels, or null for the format that fits the ticks. */
     class Continuous(val scale: ContinuousScale, override val reversed: Boolean, val format: NumberFormat?) : PositionScale() {
         override val kind: ScaleKind get() = ScaleKind.Continuous
+        override val isEven: Boolean get() = scale.transform === ScaleTransform.Linear
         override fun place(value: Double): Double = scale.map(value)
         override fun position(r: Values, i: Int): Double = positionOf(r.numbers!![i])
         override fun positionOfAny(value: Any?): Double? = (value as? Number)?.let { positionOf(it.toDouble()) }?.takeIf { it.isFinite() }

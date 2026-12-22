@@ -57,6 +57,17 @@ public class ScenePath private constructor(private val verbs: ByteArray, private
         public fun rect(r: SceneRect): Builder =
             moveTo(r.left, r.top).lineTo(r.right, r.top).lineTo(r.right, r.bottom).lineTo(r.left, r.bottom).close()
 
+        public fun circle(cx: Float, cy: Float, radius: Float): Builder {
+            // The distance of the control points that makes a quarter of a circle.
+            val k = 0.5523f * radius
+            return moveTo(cx + radius, cy)
+                .cubicTo(cx + radius, cy + k, cx + k, cy + radius, cx, cy + radius)
+                .cubicTo(cx - k, cy + radius, cx - radius, cy + k, cx - radius, cy)
+                .cubicTo(cx - radius, cy - k, cx - k, cy - radius, cx, cy - radius)
+                .cubicTo(cx + k, cy - radius, cx + radius, cy - k, cx + radius, cy)
+                .close()
+        }
+
         public fun build(): ScenePath = ScenePath(verbs.toByteArray(), points.toFloatArray())
 
         private fun add(verb: Verb, vararg p: Float): Builder {

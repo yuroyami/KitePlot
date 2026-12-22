@@ -1,0 +1,109 @@
+scene 600x400
+layer figure-background version=0
+  rects count=1 bounds=[0,0,600,400] fills=#ffffff
+layer panel-0/background version=0
+  rects count=1 bounds=[0,0,258,196] fills=#ffffff
+layer panel-0/grid version=0
+  polylines lines=3 points=6 bounds=[45.5,30.5,233.5,180] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[35.8,69.5,242,147.5] stroke=#e6e8eb w=1
+layer panel-0/marks clip=[35.8,30.5,242,180] version=0
+  points shape=circle count=60 bounds=[45.12,100.87,230.16,176.23] sizes=4 fills=#2c29e2,#eb6c0e,#8a0700
+layer panel-0/axes version=0
+  polylines lines=1 points=2 bounds=[35.8,180.5,242,180.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[45.5,180,233.5,184] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,30.5,35.5,180] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[31.8,69.5,35.8,147.5] stroke=#8c959f w=1
+layer panel-0/text version=0
+  text "Coast" at=8,18.4 align=Start width=39 size=13 color=#57606a
+  text "2.5" at=27.8,150.7 align=End width=19.8 size=11 color=#57606a
+  text "5.0" at=27.8,111.59 align=End width=19.8 size=11 color=#57606a
+  text "7.5" at=27.8,72.48 align=End width=19.8 size=11 color=#57606a
+layer panel-0/semantics version=0
+  anchor role=point label="point 1: oak, 7.958, 2.234" bounds=[192.77,149.57,196.77,153.57]
+  anchor role=point label="point 1: pine, 4.323, 2.713" bounds=[124.39,142.08,128.39,146.08]
+  anchor role=point label="point 1: birch, 6.505, 3.726" bounds=[165.44,126.23,169.44,130.23]
+  anchor role=point label="point 1: oak, 8.268, 3.052" bounds=[198.61,136.77,202.61,140.77]
+  anchor role=point label="point 1: pine, 3.721, 2.36" bounds=[113.06,147.59,117.06,151.59]
+  anchors +55
+layer panel-1/background transform=(1,0,0,1,266,0) version=0
+  rects count=1 bounds=[0,0,258,196] fills=#ffffff
+layer panel-1/grid transform=(1,0,0,1,266,0) version=0
+  polylines lines=3 points=6 bounds=[26.5,30.5,232.5,180] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[16,69.5,242,147.5] stroke=#e6e8eb w=1
+layer panel-1/marks clip=[16,30.5,242,180] transform=(1,0,0,1,266,0) version=0
+  points shape=circle count=60 bounds=[31.5,80.47,227.53,153.18] sizes=4 fills=#2c29e2,#eb6c0e,#8a0700
+layer panel-1/axes transform=(1,0,0,1,266,0) version=0
+  polylines lines=1 points=2 bounds=[16,180.5,242,180.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[26.5,180,232.5,184] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[16.5,30.5,16.5,180] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[12,69.5,16,147.5] stroke=#8c959f w=1
+layer panel-1/text transform=(1,0,0,1,266,0) version=0
+  text "Valley" at=8,18.4 align=Start width=46.8 size=13 color=#57606a
+layer panel-1/semantics transform=(1,0,0,1,266,0) version=0
+  anchor role=point label="point 1: oak, 1.422, 2.893" bounds=[53.47,139.26,57.47,143.26]
+  anchor role=point label="point 1: pine, 6.713, 5.381" bounds=[162.56,100.34,166.56,104.34]
+  anchor role=point label="point 1: birch, 2.187, 5.057" bounds=[69.25,105.41,73.25,109.41]
+  anchor role=point label="point 1: oak, 1.763, 4.475" bounds=[60.51,114.51,64.51,118.51]
+  anchor role=point label="point 1: pine, 6.359, 5.626" bounds=[155.26,96.5,159.26,100.5]
+  anchors +55
+layer panel-2/background transform=(1,0,0,1,0,204) version=0
+  rects count=1 bounds=[0,0,258,196] fills=#ffffff
+layer panel-2/grid transform=(1,0,0,1,0,204) version=0
+  polylines lines=3 points=6 bounds=[45.5,30.5,233.5,169] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[35.8,66.5,242,138.5] stroke=#e6e8eb w=1
+layer panel-2/marks clip=[35.8,30.5,242,169] transform=(1,0,0,1,0,204) version=0
+  points shape=circle count=60 bounds=[45.13,51.85,231.82,124.28] sizes=4 fills=#2c29e2,#eb6c0e,#8a0700
+layer panel-2/axes transform=(1,0,0,1,0,204) version=0
+  polylines lines=1 points=2 bounds=[35.8,169.5,242,169.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[45.5,169,233.5,173] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,30.5,35.5,169] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[31.8,66.5,35.8,138.5] stroke=#8c959f w=1
+layer panel-2/text transform=(1,0,0,1,0,204) version=0
+  text "Ridge" at=8,18.4 align=Start width=39 size=13 color=#57606a
+  text "0" at=45.06,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "5" at=139.12,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "10" at=233.19,184.8 align=Center width=13.2 size=11 color=#57606a
+  text "2.5" at=27.8,142.1 align=End width=19.8 size=11 color=#57606a
+  text "5.0" at=27.8,105.87 align=End width=19.8 size=11 color=#57606a
+  text "7.5" at=27.8,69.64 align=End width=19.8 size=11 color=#57606a
+layer panel-2/semantics transform=(1,0,0,1,0,204) version=0
+  anchor role=point label="point 1: oak, 5.2, 5.277" bounds=[140.88,96.55,144.88,100.55]
+  anchor role=point label="point 1: pine, 9.266, 7.324" bounds=[217.37,66.88,221.37,70.88]
+  anchor role=point label="point 1: birch, 9.171, 5.504" bounds=[215.6,93.27,219.6,97.27]
+  anchor role=point label="point 1: oak, 1.263, 4.357" bounds=[66.82,109.89,70.82,113.89]
+  anchor role=point label="point 1: pine, 5.487, 4.672" bounds=[146.28,105.33,150.28,109.33]
+  anchors +55
+layer panel-3/background transform=(1,0,0,1,266,204) version=0
+  rects count=1 bounds=[0,0,258,196] fills=#ffffff
+layer panel-3/grid transform=(1,0,0,1,266,204) version=0
+  polylines lines=3 points=6 bounds=[26.5,30.5,232.5,169] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[16,66.5,242,138.5] stroke=#e6e8eb w=1
+layer panel-3/marks clip=[16,30.5,242,169] transform=(1,0,0,1,266,204) version=0
+  points shape=circle count=60 bounds=[27.42,33.84,231.78,100.6] sizes=4 fills=#2c29e2,#eb6c0e,#8a0700
+layer panel-3/axes transform=(1,0,0,1,266,204) version=0
+  polylines lines=1 points=2 bounds=[16,169.5,242,169.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[26.5,169,232.5,173] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[16.5,30.5,16.5,169] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[12,66.5,16,138.5] stroke=#8c959f w=1
+layer panel-3/text transform=(1,0,0,1,266,204) version=0
+  text "Plain" at=8,18.4 align=Start width=39 size=13 color=#57606a
+  text "0" at=26.15,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "5" at=129.24,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "10" at=232.34,184.8 align=Center width=13.2 size=11 color=#57606a
+layer panel-3/semantics transform=(1,0,0,1,266,204) version=0
+  anchor role=point label="point 1: oak, 6.743, 7.951" bounds=[163.18,57.8,167.18,61.8]
+  anchor role=point label="point 1: pine, 0.4608, 7.941" bounds=[33.65,57.94,37.65,61.94]
+  anchor role=point label="point 1: birch, 1.496, 9.245" bounds=[55,39.04,59,43.04]
+  anchor role=point label="point 1: oak, 5.126, 5.917" bounds=[129.84,87.28,133.84,91.28]
+  anchor role=point label="point 1: pine, 1.533, 6.332" bounds=[55.76,81.27,59.76,85.27]
+  anchors +55
+layer legend version=0
+  points shape=circle count=1 bounds=[541,17,541,17] sizes=7 fills=#2c29e2
+  text "oak" at=556,20.6 align=Start width=21.6 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[541,35,541,35] sizes=7 fills=#eb6c0e
+  text "pine" at=556,38.6 align=Start width=28.8 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[541,53,541,53] sizes=7 fills=#8a0700
+  text "birch" at=556,56.6 align=Start width=36 size=12 color=#1f2328
+  anchor role=legend label="oak" bounds=[532,8,577.6,26]
+  anchor role=legend label="pine" bounds=[532,26,584.8,44]
+  anchor role=legend label="birch" bounds=[532,44,592,62]

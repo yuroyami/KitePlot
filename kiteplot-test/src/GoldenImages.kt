@@ -15,14 +15,16 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 
 /**
- * Compares scenes with stored PNG files, the golden images, in [directory].
+ * Compares scenes with stored files in [directory]: a PNG file, the golden image, and a text dump of the scene.
  *
- * A scene renders through the raster backend on a white background. The comparison allows [tolerance] steps per
+ * The raster backend draws no text yet, so the dump `<name>.scene.txt` is what catches a wrong label.
+ *
+ * For the image, a scene renders through the raster backend on a white background. The comparison allows [tolerance] steps per
  * channel. Use 0 for scenes with only straight lines and rectangles: their pixels are the same on every platform.
  * Use the default of 1 for scenes with curves, which use trigonometry.
  *
- * When [record] is true, each call writes the golden image and passes. A failure writes `<name>.actual.png` and
- * `<name>.diff.png` next to the golden image. In the diff, red pixels differ and the rest is a faded copy.
+ * When [record] is true, each call writes both files and passes. A failure of the image writes `<name>.actual.png`
+ * and `<name>.diff.png` next to the golden image. In the diff, red pixels differ and the rest is a faded copy.
  */
 public class GoldenImages(
     public val directory: String,
@@ -42,21 +44,30 @@ public class GoldenImages(
         require(name.isNotEmpty() && '/' !in name && '\\' !in name) { "a golden name must be a plain file name, got '$name'" }
         val png = RasterRenderer.renderToPng(scene, pixelScale, PlotColor.White)
         val golden = Path(directory, "$name.png")
+        val dump = Path(directory, "$name.scene.txt")
         if (record) {
             fileSystem.createDirectories(Path(directory))
             write(golden, png)
+            write(dump, sceneDump(scene).encodeToByteArray())
             return
         }
         if (!fileSystem.exists(golden)) {
             throw AssertionError("no golden image at $golden. Record it with record = true.")
         }
+        if (!fileSystem.exists(dump)) throw AssertionError("no scene dump at $dump. Record it with record = true.")
         val expected = ImageKodec.decode(read(golden))
         val actual = ImageKodec.decode(png)
-        val diff = compare(expected, actual, tolerance) ?: return
-        write(Path(directory, "$name.actual.png"), png)
-        if (diff.image != null) write(Path(directory, "$name.diff.png"), ImageKodec.encodePng(diff.image))
-        throw AssertionError("golden image '$name': ${diff.message}. Wrote $name.actual.png and $name.diff.png to $directory.")
+        val diff = compare(expected, actual, tolerance)
+        if (diff != null) {
+            write(Path(directory, "$name.actual.png"), png)
+            if (diff.image != null) write(Path(directory, "$name.diff.png"), ImageKodec.encodePng(diff.image))
+            throw AssertionError("golden image '$name': ${diff.message}. Wrote $name.actual.png and $name.diff.png to $directory.")
+        }
+        assertSameLines("the scene of golden image '$name'", read(dump).decodeToString().replace("\r\n", "\n"), sceneDump(scene))
     }
+
+    // A large plot has up to 2,000 anchors. A few of them show that their texts are right.
+    private fun sceneDump(scene: Scene): String = scene.dump(maxAnchors = 5)
 
     private fun read(path: Path): ByteArray = fileSystem.source(path).buffered().use { it.readByteArray() }
 

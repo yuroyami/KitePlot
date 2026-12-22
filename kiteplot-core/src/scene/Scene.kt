@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.scene
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.text.TextMetrics
 
 /**
  * The drawing of one plot: a list of [layers] in a [width] by [height] area.
@@ -13,8 +14,11 @@ import io.github.yuroyami.kiteplot.color.PlotColor
  */
 @ExperimentalKitePlotApi
 public class Scene(public val width: Float, public val height: Float, public val layers: List<Layer>) {
-    /** A stable text form of the scene, the same on every platform. */
-    public fun dump(): String = SceneDump.write(this)
+    /**
+     * A stable text form of the scene, the same on every platform. Each group of items lists at most [maxAnchors]
+     * semantic anchors, then their number.
+     */
+    public fun dump(maxAnchors: Int = Int.MAX_VALUE): String = SceneDump.write(this, maxAnchors)
 
     /** The semantic anchors of the scene in drawing order, for accessibility and hit tests. */
     public fun anchors(): List<SemanticAnchor> = buildList {
@@ -39,8 +43,10 @@ public class Scene(public val width: Float, public val height: Float, public val
 public class Layer(
     public val id: String,
     public val items: List<SceneItem>,
-    public val clip: SceneRect? = null,
+    /** The area that shows, in the coordinates of the items. Null shows everything. */
+    public val clip: Clip? = null,
     public val transform: Transform = Transform.Identity,
+    /** The opacity and the [blend] mode apply to the finished layer, not to each item. */
     public val opacity: Float = 1f,
     public val blend: BlendMode = BlendMode.Normal,
     public val volatile: Boolean = false,
@@ -53,7 +59,10 @@ public sealed class SceneItem
 
 /** A vector path with a fill, a stroke, or both. */
 @ExperimentalKitePlotApi
-public class PathItem(public val path: ScenePath, public val fill: PlotColor? = null, public val stroke: Stroke? = null) : SceneItem()
+public class PathItem(public val path: ScenePath, public val fill: Fill? = null, public val stroke: Stroke? = null) : SceneItem() {
+    /** A path filled with one color. */
+    public constructor(path: ScenePath, fill: PlotColor, stroke: Stroke? = null) : this(path, Fill.Solid(fill), stroke)
+}
 
 /**
  * Many lines with one [stroke]. [points] holds x, y pairs. Line i runs from point `starts[i]` up to the start of
@@ -193,23 +202,41 @@ public class RasterImage(
     }
 }
 
-/** A run of text at ([x], [y]), placed by [anchor] and turned by [rotation] degrees around the anchor. */
+/**
+ * One line of text on its baseline. ([x], [y]) is the point of the baseline that [align] names: its start, its
+ * center or its end. The run turns by [rotation] degrees around that point.
+ *
+ * [metrics] is the size that the layout measured. A backend with other fonts still keeps the text on this
+ * baseline, with its start, center or end in place.
+ */
 @ExperimentalKitePlotApi
 public class TextRun(
     public val text: String,
     public val x: Float,
     public val y: Float,
     public val style: TextStyle,
-    public val anchor: TextAnchor = TextAnchor.BaselineStart,
+    public val metrics: TextMetrics,
+    public val align: TextAnchor.Horizontal = TextAnchor.Horizontal.Start,
     public val rotation: Float = 0f,
-) : SceneItem()
+) : SceneItem() {
+    /** The box around the measured text, turned text included. */
+    public fun bounds(): SceneRect {
+        val left = when (align) {
+            TextAnchor.Horizontal.Start -> 0f
+            TextAnchor.Horizontal.Center -> -metrics.width / 2
+            TextAnchor.Horizontal.End -> -metrics.width
+        }
+        return Transform.rotate(rotation).then(Transform.translate(x, y))
+            .map(SceneRect(left, -metrics.ascent, left + metrics.width, metrics.descent))
+    }
+}
 
 /** Items drawn together with their own transform, clip and opacity. */
 @ExperimentalKitePlotApi
 public class Group(
     public val items: List<SceneItem>,
     public val transform: Transform = Transform.Identity,
-    public val clip: SceneRect? = null,
+    public val clip: Clip? = null,
     public val opacity: Float = 1f,
 ) : SceneItem()
 

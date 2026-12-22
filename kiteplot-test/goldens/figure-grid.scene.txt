@@ -1,0 +1,113 @@
+scene 720x400
+layer figure-background version=0
+  rects count=1 bounds=[0,0,720,400] fills=#ffffff
+layer panel-0/background version=0
+  rects count=1 bounds=[0,0,352,400] fills=#ffffff
+layer panel-0/grid version=0
+  polylines lines=5 points=10 bounds=[35.5,13.5,280.5,373] stroke=#e6e8eb w=1
+  polylines lines=9 points=18 bounds=[35.8,29.5,336,356.5] stroke=#e6e8eb w=1
+layer panel-0/marks clip=[35.8,13.5,336,373] version=0
+  polylines lines=1 points=50 bounds=[35.8,29.84,336,356.66] stroke=#2c29e2 w=2 cap=Round
+layer panel-0/axes version=0
+  polylines lines=1 points=2 bounds=[35.8,373.5,336,373.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[35.5,373,280.5,377] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,373] stroke=#8c959f w=1
+  polylines lines=9 points=18 bounds=[31.8,29.5,35.8,356.5] stroke=#8c959f w=1
+layer panel-0/text version=0
+  text "0" at=35.8,388.8 align=Center width=6.6 size=11 color=#57606a
+  text "10" at=97.07,388.8 align=Center width=13.2 size=11 color=#57606a
+  text "20" at=158.33,388.8 align=Center width=13.2 size=11 color=#57606a
+  text "30" at=219.6,388.8 align=Center width=13.2 size=11 color=#57606a
+  text "40" at=280.86,388.8 align=Center width=13.2 size=11 color=#57606a
+  text "−40" at=27.8,360.13 align=End width=19.8 size=11 color=#57606a
+  text "−30" at=27.8,319.25 align=End width=19.8 size=11 color=#57606a
+  text "−20" at=27.8,278.37 align=End width=19.8 size=11 color=#57606a
+  text "−10" at=27.8,237.5 align=End width=19.8 size=11 color=#57606a
+  text "0" at=27.8,196.62 align=End width=6.6 size=11 color=#57606a
+  text "10" at=27.8,155.74 align=End width=13.2 size=11 color=#57606a
+  text "20" at=27.8,114.86 align=End width=13.2 size=11 color=#57606a
+  text "30" at=27.8,73.98 align=End width=13.2 size=11 color=#57606a
+  text "40" at=27.8,33.11 align=End width=13.2 size=11 color=#57606a
+layer panel-0/semantics version=0
+  anchor role=point label="line 1: 0, 0" bounds=[30.8,188.32,40.8,198.32]
+  anchor role=point label="line 1: 1, 6.636" bounds=[36.93,161.19,46.93,171.19]
+  anchor role=point label="line 1: 2, 13.09" bounds=[43.05,134.82,53.05,144.82]
+  anchor role=point label="line 1: 3, 19.18" bounds=[49.18,109.93,59.18,119.93]
+  anchor role=point label="line 1: 4, 24.73" bounds=[55.31,87.21,65.31,97.21]
+  anchors +45
+layer panel-1/background transform=(1,0,0,1,360,0) version=0
+  rects count=1 bounds=[0,0,360,196] fills=#ffffff
+layer panel-1/grid transform=(1,0,0,1,360,0) version=0
+  polylines lines=3 points=6 bounds=[87.5,13.5,292.5,169] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[35.8,63.5,344,169.5] stroke=#e6e8eb w=1
+layer panel-1/marks clip=[35.8,13.5,344,169] transform=(1,0,0,1,360,0) version=0
+  rects count=3 bounds=[46.07,20.9,333.73,169] fills=#2c29e2
+layer panel-1/axes transform=(1,0,0,1,360,0) version=0
+  polylines lines=1 points=2 bounds=[35.8,169.5,344,169.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[87.5,169,292.5,173] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,169] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[31.8,63.5,35.8,169.5] stroke=#8c959f w=1
+layer panel-1/text transform=(1,0,0,1,360,0) version=0
+  text "a" at=87.17,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "b" at=189.9,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "c" at=292.63,184.8 align=Center width=6.6 size=11 color=#57606a
+  text "0.0" at=27.8,172.3 align=End width=19.8 size=11 color=#57606a
+  text "2.5" at=27.8,119.41 align=End width=19.8 size=11 color=#57606a
+  text "5.0" at=27.8,66.52 align=End width=19.8 size=11 color=#57606a
+layer panel-1/semantics transform=(1,0,0,1,360,0) version=0
+  anchor role=bar label="bar 1: a, 3" bounds=[46.07,105.53,128.26,169]
+  anchor role=bar label="bar 1: b, 7" bounds=[148.81,20.9,230.99,169]
+  anchor role=bar label="bar 1: c, 5" bounds=[251.54,63.22,333.73,169]
+layer panel-2/background transform=(1,0,0,1,360,204) version=0
+  rects count=1 bounds=[0,0,176,196] fills=#ffffff
+layer panel-2/grid transform=(1,0,0,1,360,204) version=0
+  polylines lines=3 points=6 bounds=[75.5,13.5,155.5,169] stroke=#e6e8eb w=1
+  polylines lines=4 points=8 bounds=[35.8,27.5,160,169.5] stroke=#e6e8eb w=1
+layer panel-2/marks clip=[35.8,13.5,160,169] transform=(1,0,0,1,360,204) version=0
+  rects count=8 bounds=[35.8,20.9,160,169] fills=#2c29e2
+layer panel-2/axes transform=(1,0,0,1,360,204) version=0
+  polylines lines=1 points=2 bounds=[35.8,169.5,160,169.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[75.5,169,155.5,173] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,169] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[31.8,27.5,35.8,169.5] stroke=#8c959f w=1
+layer panel-2/text transform=(1,0,0,1,360,204) version=0
+  text "250" at=75.86,184.8 align=Center width=19.8 size=11 color=#57606a
+  text "500" at=115.92,184.8 align=Center width=19.8 size=11 color=#57606a
+  text "750" at=155.99,184.8 align=Center width=19.8 size=11 color=#57606a
+  text "0" at=27.8,172.3 align=End width=6.6 size=11 color=#57606a
+  text "20" at=27.8,125.29 align=End width=13.2 size=11 color=#57606a
+  text "40" at=27.8,78.27 align=End width=13.2 size=11 color=#57606a
+  text "60" at=27.8,31.26 align=End width=13.2 size=11 color=#57606a
+layer panel-2/semantics transform=(1,0,0,1,360,204) version=0
+  anchor role=bar label="bar 1: 48.46, 63" bounds=[35.8,20.9,51.33,169]
+  anchor role=bar label="bar 1: 145.3, 36" bounds=[51.33,84.37,66.85,169]
+  anchor role=bar label="bar 1: 242.2, 35" bounds=[66.85,86.72,82.38,169]
+  anchor role=bar label="bar 1: 339.1, 23" bounds=[82.38,114.93,97.9,169]
+  anchor role=bar label="bar 1: 436, 21" bounds=[97.9,119.63,113.43,169]
+  anchors +3
+layer panel-3/background transform=(1,0,0,1,544,204) version=0
+  rects count=1 bounds=[0,0,176,196] fills=#ffffff
+layer panel-3/grid transform=(1,0,0,1,544,204) version=0
+  polylines lines=3 points=6 bounds=[53.5,13.5,157.5,169] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[49,20.5,160,163.5] stroke=#e6e8eb w=1
+layer panel-3/marks clip=[49,13.5,160,169] transform=(1,0,0,1,544,204) version=0
+  points shape=circle count=60 bounds=[54.05,20.57,154.95,161.93] sizes=7 fills=#2c29e2
+layer panel-3/axes transform=(1,0,0,1,544,204) version=0
+  polylines lines=1 points=2 bounds=[49,169.5,160,169.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[53.5,169,157.5,173] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[49.5,13.5,49.5,169] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[45,20.5,49,163.5] stroke=#8c959f w=1
+layer panel-3/text transform=(1,0,0,1,544,204) version=0
+  text "0.0" at=53.5,184.8 align=Center width=19.8 size=11 color=#57606a
+  text "0.5" at=105.32,184.8 align=Center width=19.8 size=11 color=#57606a
+  text "1.0" at=157.15,184.8 align=Center width=19.8 size=11 color=#57606a
+  text "0.000" at=41,166.87 align=End width=33 size=11 color=#57606a
+  text "0.005" at=41,95.15 align=End width=33 size=11 color=#57606a
+  text "0.010" at=41,23.43 align=End width=33 size=11 color=#57606a
+layer panel-3/semantics transform=(1,0,0,1,544,204) version=0
+  anchor role=point label="point 1: 0.464, 0.0001145" bounds=[98.09,158.43,105.09,165.43]
+  anchor role=point label="point 1: 0.7183, 0.003905" bounds=[124.45,104.06,131.45,111.06]
+  anchor role=point label="point 1: 0.5046, 0.005661" bounds=[102.31,78.87,109.31,85.87]
+  anchor role=point label="point 1: 0.3338, 0.002482" bounds=[84.6,124.48,91.6,131.48]
+  anchor role=point label="point 1: 0.7581, 0.006291" bounds=[128.58,69.83,135.58,76.83]
+  anchors +55

@@ -3,7 +3,11 @@
 package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.PositionSpec
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.coord.Cartesian
+import io.github.yuroyami.kiteplot.scene.Fill
 import io.github.yuroyami.kiteplot.scene.PathItem
+import io.github.yuroyami.kiteplot.scene.ScenePath
 import io.github.yuroyami.kiteplot.scene.Stroke
 
 /** The space under a line, down to zero, to its own lower values, or to the area below it in a stack. */
@@ -28,8 +32,23 @@ internal object AreaMark : Mark("area") {
             val top = Lines()
             top.start()
             curve(DoubleArray(run.size) { u(run[it]) }, DoubleArray(run.size) { v(run[it]) }, spec.curve, top.points)
-            canvas.add(PathItem(ribbon(run, spec.curve, ::base, top.points), fill = color.faded(opacity)))
+            val shape = ribbon(run, spec.curve, ::base, top.points)
+            canvas.add(PathItem(shape, fill = spec.fade?.let { fading(shape, color.faded(opacity), it) } ?: Fill.Solid(color.faded(opacity))))
             canvas.add(top.build(Stroke(color, width)))
+        }
+    }
+
+    // From the high side of the shape to its low side, along the y axis of the data.
+    private fun MarkFrame.fading(shape: ScenePath, color: PlotColor, to: Float): Fill? {
+        val box = shape.bounds() ?: return null
+        val coords = lay.coords as? Cartesian ?: return null
+        val colors = intArrayOf(color.argb, color.faded(to).argb)
+        val offsets = floatArrayOf(0f, 1f)
+        val isUp = !plot.y.reversed
+        return if (coords.flip) {
+            Fill.LinearGradient(if (isUp) box.right else box.left, 0f, if (isUp) box.left else box.right, 0f, offsets, colors)
+        } else {
+            Fill.LinearGradient(0f, if (isUp) box.top else box.bottom, 0f, if (isUp) box.bottom else box.top, offsets, colors)
         }
     }
 }

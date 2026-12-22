@@ -1,0 +1,43 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[89.5,13.5,227.5,273] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[29.2,64.5,235.6,273.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,235.6,273] version=0
+  rects count=12 bounds=[30.92,25.86,233.88,273] fills=#2c29e2
+  polylines lines=1 points=12 bounds=[37.8,25.3,227,261.2] stroke=#eb6c0e w=2 cap=Round
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,235.6,273.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[89.5,273,227.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[25.2,64.5,29.2,273.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[235.5,13.5,235.5,273] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[235.6,13.5,239.6,249.5] stroke=#8c959f w=1
+layer text version=0
+  text "4" at=89.4,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "8" at=158.2,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "12" at=227,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=21.2,276.3 align=End width=6.6 size=11 color=#57606a
+  text "20" at=21.2,224.27 align=End width=13.2 size=11 color=#57606a
+  text "40" at=21.2,172.24 align=End width=13.2 size=11 color=#57606a
+  text "60" at=21.2,120.21 align=End width=13.2 size=11 color=#57606a
+  text "80" at=21.2,68.18 align=End width=13.2 size=11 color=#57606a
+  text "5" at=243.6,252.71 align=Start width=6.6 size=11 color=#57606a
+  text "10" at=243.6,193.73 align=Start width=13.2 size=11 color=#57606a
+  text "15" at=243.6,134.75 align=Start width=13.2 size=11 color=#57606a
+  text "20" at=243.6,75.78 align=Start width=13.2 size=11 color=#57606a
+  text "25" at=243.6,16.8 align=Start width=13.2 size=11 color=#57606a
+  text "Temperature" at=263.2,143.25 align=Center width=79.2 size=12 color=#57606a rotation=90
+layer legend version=0
+  rects count=1 bounds=[290.8,11,304.8,23] fills=#2c29e2 radii=2
+  text "Rain" at=312.8,20.6 align=Start width=28.8 size=12 color=#1f2328
+  polylines lines=1 points=2 bounds=[288.8,35,306.8,35] stroke=#eb6c0e w=2
+  text "Temperature" at=312.8,38.6 align=Start width=79.2 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=bar label="Rain: 1, 80" bounds=[30.92,64.88,44.68,273]
+  anchor role=bar label="Rain: 2, 60" bounds=[48.12,116.91,61.88,273]
+  anchor role=bar label="Rain: 3, 55" bounds=[65.32,129.92,79.08,273]
+  anchor role=bar label="Rain: 4, 45" bounds=[82.52,155.93,96.28,273]
+  anchor role=bar label="Rain: 5, 50" bounds=[99.72,142.92,113.48,273]
+  anchors +21

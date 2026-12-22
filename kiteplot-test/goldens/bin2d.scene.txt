@@ -1,0 +1,38 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[65.5,13.5,313.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[42.4,27.5,336.4,259.5] stroke=#e6e8eb w=1
+layer marks clip=[42.4,13.5,336.4,273] version=0
+  rects count=1226 bounds=[42.4,13.5,336.4,273] fills=#450559,#472c7a,#34618d,#287c8e+98
+layer axes version=0
+  polylines lines=1 points=2 bounds=[42.4,273.5,336.4,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[65.5,273,313.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[42.5,13.5,42.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[38.4,27.5,42.4,259.5] stroke=#8c959f w=1
+layer text version=0
+  text "−1.0" at=65.07,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "−0.5" at=127.08,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "0.0" at=189.09,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "0.5" at=251.1,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "1.0" at=313.11,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "0.00" at=34.4,262.41 align=End width=26.4 size=11 color=#57606a
+  text "0.25" at=34.4,223.82 align=End width=26.4 size=11 color=#57606a
+  text "0.50" at=34.4,185.23 align=End width=26.4 size=11 color=#57606a
+  text "0.75" at=34.4,146.63 align=End width=26.4 size=11 color=#57606a
+  text "1.00" at=34.4,108.04 align=End width=26.4 size=11 color=#57606a
+  text "1.25" at=34.4,69.45 align=End width=26.4 size=11 color=#57606a
+  text "1.50" at=34.4,30.86 align=End width=26.4 size=11 color=#57606a
+layer legend version=0
+  image 1x64 into=[352.4,8,364.4,168] smooth
+  text "1" at=370.4,171.6 align=Start width=7.2 size=12 color=#1f2328
+  text "116" at=370.4,91.6 align=Start width=21.6 size=12 color=#1f2328
+  text "232" at=370.4,11.6 align=Start width=21.6 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=bar label="tile 1: −0.3827, −0.06896, 4" bounds=[137.95,266.51,145.3,273]
+  anchor role=bar label="tile 1: −0.3235, −0.06896, 29" bounds=[145.3,266.51,152.65,273]
+  anchor role=bar label="tile 1: −0.2642, −0.06896, 72" bounds=[152.65,266.51,160,273]
+  anchor role=bar label="tile 1: −0.2049, −0.06896, 97" bounds=[160,266.51,167.35,273]
+  anchor role=bar label="tile 1: −0.1457, −0.06896, 153" bounds=[167.35,266.51,174.7,273]
+  anchors +1221

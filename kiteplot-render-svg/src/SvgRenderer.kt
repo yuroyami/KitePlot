@@ -4,10 +4,14 @@ package io.github.yuroyami.kiteplot.render.svg
 
 import io.github.yuroyami.imagekodec.ImageKodec
 import io.github.yuroyami.imagekodec.KiteBitmap
+import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.BlendMode
+import io.github.yuroyami.kiteplot.scene.Clip
+import io.github.yuroyami.kiteplot.scene.Fill
 import io.github.yuroyami.kiteplot.scene.GradientPolyline
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.LineCap
@@ -21,7 +25,6 @@ import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.ScenePath
-import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextAnchor
@@ -43,6 +46,8 @@ import kotlin.math.roundToLong
  * @param decimals the number of decimals of coordinates.
  * @param markLabels writes each point and bar as a labelled element, so a screen reader can read every value.
  *   It makes the file larger, about 100 bytes per mark, up to the anchor limit of the scene.
+ * @param idPrefix the start of every id in the SVG. Ids are shared by a whole web page, so two plots in one page need
+ *   different ones. By default it comes from the content of the plot, so two different plots never share an id.
  */
 public class SvgOptions(
     public val title: String? = null,
@@ -50,8 +55,12 @@ public class SvgOptions(
     public val background: PlotColor? = null,
     public val decimals: Int = 2,
     public val markLabels: Boolean = false,
+    public val idPrefix: String? = null,
 ) {
     init {
+        require(idPrefix == null || Regex("[A-Za-z_][A-Za-z0-9_-]*").matches(idPrefix)) {
+            "idPrefix must start with a letter and hold only letters, digits, '-' and '_', got '$idPrefix'"
+        }
         require(decimals in 0..6) { "decimals must be from 0 to 6, got $decimals" }
     }
 }
@@ -72,16 +81,24 @@ public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, sh
     return SvgRenderer.render(scene, SvgOptions(title = title?.toString(), description = pipeline.summary()))
 }
 
-/** This figure as SVG text at [width] by [height] scene units, with the figure title as `<title>`. */
-public fun io.github.yuroyami.kiteplot.FigureSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
-    val scene = io.github.yuroyami.kiteplot.pipeline.FigurePipeline(shaper).scene(this, width, height, dark)
-    return SvgRenderer.render(scene, SvgOptions(title = title?.toString()))
+/**
+ * This figure as SVG text at [width] by [height] scene units, with the figure title as `<title>` and the
+ * summary of its panels as `<desc>`.
+ */
+public fun FigureSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
+    val pipeline = FigurePipeline(shaper)
+    val scene = pipeline.scene(this, width, height, dark)
+    return SvgRenderer.render(scene, SvgOptions(title = title?.toString(), description = pipeline.summary()))
 }
+
+/** Stands for the prefix of an id until the SVG is complete. [escape] never lets it through from a text. */
+private const val ID = '\u0001'
 
 private class SvgWriter(private val scene: Scene, private val options: SvgOptions) {
     private val out = StringBuilder()
     private val defs = StringBuilder()
     private val symbols = LinkedHashSet<String>()
+    private val gradients = LinkedHashMap<Fill.LinearGradient, String>()
     private var clipCount = 0
     private val scale = pow10(options.decimals)
 
@@ -90,22 +107,30 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         swap(body) {
             options.background?.let { rect(0f, 0f, scene.width, scene.height, it, 0f) }
             for (layer in scene.layers) {
-                val attrs = StringBuilder(" id=\"").append(escape(layer.id)).append('"')
+                val attrs = StringBuilder(" id=\"").append(ID).append(escape(layer.id)).append('"')
                 group(attrs, layer.clip, layer.transform, layer.opacity, layer.blend) { layer.items.forEach(::item) }
             }
         }
         out.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(num(scene.width)).append("\" height=\"")
             .append(num(scene.height)).append("\" viewBox=\"0 0 ").append(num(scene.width)).append(' ').append(num(scene.height))
             .append("\" role=\"img\"")
-        val labelled = listOfNotNull(options.title?.let { "kp-title" }, options.description?.let { "kp-desc" })
+        val labelled = listOfNotNull(options.title?.let { ID + "title" }, options.description?.let { ID + "desc" })
         if (labelled.isNotEmpty()) out.append(" aria-labelledby=\"").append(labelled.joinToString(" ")).append('"')
         out.append(">\n")
-        options.title?.let { out.append("<title id=\"kp-title\">").append(escape(it)).append("</title>\n") }
-        options.description?.let { out.append("<desc id=\"kp-desc\">").append(escape(it)).append("</desc>\n") }
+        options.title?.let { out.append("<title id=\"${ID}title\">").append(escape(it)).append("</title>\n") }
+        options.description?.let { out.append("<desc id=\"${ID}desc\">").append(escape(it)).append("</desc>\n") }
         if (defs.isNotEmpty()) out.append("<defs>\n").append(defs).append("</defs>\n")
         out.append(body)
         out.append("</svg>\n")
-        return out.toString()
+        val text = out.toString()
+        return text.replace(ID.toString(), (options.idPrefix ?: ("kp" + hash(text))) + "-")
+    }
+
+    // FNV-1a over the whole SVG, so the ids of two different plots differ and the same plot always gives the same text.
+    private fun hash(text: String): String {
+        var h = 0x811C9DC5u
+        for (c in text) h = (h xor c.code.toUInt()) * 0x01000193u
+        return h.toString(36)
     }
 
     // Writes into [target] for the time of [block].
@@ -117,11 +142,16 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         sink = before
     }
 
-    private inline fun group(attrs: StringBuilder, clip: SceneRect?, transform: Transform, opacity: Float, blend: BlendMode, block: () -> Unit) {
+    private inline fun group(attrs: StringBuilder, clip: Clip?, transform: Transform, opacity: Float, blend: BlendMode, block: () -> Unit) {
         if (clip != null) {
-            val id = "kp-clip-${clipCount++}"
-            defs.append("<clipPath id=\"").append(id).append("\"><rect x=\"").append(num(clip.left)).append("\" y=\"").append(num(clip.top))
-                .append("\" width=\"").append(num(clip.width)).append("\" height=\"").append(num(clip.height)).append("\"/></clipPath>\n")
+            val id = "${ID}clip-${clipCount++}"
+            defs.append("<clipPath id=\"").append(id).append("\">")
+            when (clip) {
+                is Clip.Rect -> defs.append("<rect x=\"").append(num(clip.rect.left)).append("\" y=\"").append(num(clip.rect.top))
+                    .append("\" width=\"").append(num(clip.rect.width)).append("\" height=\"").append(num(clip.rect.height)).append("\"/>")
+                is Clip.Shape -> defs.append("<path d=\"").append(pathData(clip.path)).append("\"/>")
+            }
+            defs.append("</clipPath>\n")
             attrs.append(" clip-path=\"url(#").append(id).append(")\"")
         }
         if (transform != Transform.Identity) {
@@ -143,7 +173,11 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         when (item) {
             is PathItem -> {
                 sink.append("<path d=\"").append(pathData(item.path)).append('"')
-                fill(item.fill)
+                when (val f = item.fill) {
+                    null -> fill(null)
+                    is Fill.Solid -> fill(f.color)
+                    is Fill.LinearGradient -> sink.append(" fill=\"url(#").append(gradientId(f)).append(")\"")
+                }
                 item.stroke?.let { stroke(it) }
                 sink.append("/>\n")
             }
@@ -205,16 +239,78 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         sink.append("</g>\n")
     }
 
-    // A marker is one <symbol> with a diameter of 1, placed with <use> at the point size.
+    private fun gradientId(f: Fill.LinearGradient): String = gradients.getOrPut(f) {
+        val id = "${ID}fill-${gradients.size}"
+        defs.append("<linearGradient id=\"").append(id).append("\" gradientUnits=\"userSpaceOnUse\" x1=\"").append(num(f.x0)).append("\" y1=\"")
+            .append(num(f.y0)).append("\" x2=\"").append(num(f.x1)).append("\" y2=\"").append(num(f.y1)).append("\">")
+        stop(f.offsets[0], f.colors[0])
+        for (k in 1 until f.colors.size) blend(f.offsets[k - 1], f.colors[k - 1], f.offsets[k], f.colors[k])
+        defs.append("</linearGradient>\n")
+        id
+    }
+
+    private fun stop(offset: Float, argb: Int) {
+        val c = PlotColor(argb)
+        defs.append("<stop offset=\"").append(fmt4(offset.toDouble())).append("\" stop-color=\"").append(hex(c)).append('"')
+        if (c.alpha < 255) defs.append(" stop-opacity=\"").append(num(c.alpha / 255f)).append('"')
+        defs.append("/>")
+    }
+
+    // The stops after [a] up to [b]. The other renderers weigh a color by its opacity, so green fades out as green.
+    // SVG blends color and opacity apart, which would let the color of an invisible end shine through.
+    private fun blend(from: Float, a: Int, to: Float, b: Int) {
+        val sameColor = (a xor b) and 0xFFFFFF == 0
+        val sameAlpha = a ushr 24 == b ushr 24
+        when {
+            sameColor || sameAlpha -> Unit
+            b ushr 24 == 0 -> stop(to, a and 0xFFFFFF)
+            a ushr 24 == 0 -> stop(from, b and 0xFFFFFF)
+            else -> for (i in 1 until BLEND_STEPS) stop(from + (to - from) * i / BLEND_STEPS, weighted(a, b, i.toFloat() / BLEND_STEPS))
+        }
+        stop(to, b)
+    }
+
+    private fun weighted(a: Int, b: Int, t: Float): Int {
+        val wa = (a ushr 24) * (1 - t)
+        val wb = (b ushr 24) * t
+        fun channel(shift: Int) = (((a ushr shift and 255) * wa + (b ushr shift and 255) * wb) / (wa + wb)).roundToInt() shl shift
+        return ((wa + wb).roundToInt() shl 24) or channel(16) or channel(8) or channel(0)
+    }
+
+    // A marker is one shape with a diameter of 1, placed with <use> and scaled to the point size.
     private fun points(item: PointBatch) {
+        // The scale would also change the width of a stroke, so outlined markers are shapes of their own.
+        if (item.stroke != null) return outlined(item, item.stroke!!)
         val id = symbol(item.shape)
+        sink.append("<g>\n")
+        for (i in 0 until item.count) {
+            sink.append("<use href=\"#").append(id).append("\" transform=\"translate(").append(num(item.points[i * 2])).append(' ')
+                .append(num(item.points[i * 2 + 1])).append(")scale(").append(num(item.sizeAt(i))).append(")\"")
+            fill(item.fillAt(i))
+            sink.append("/>\n")
+        }
+        sink.append("</g>\n")
+    }
+
+    private fun outlined(item: PointBatch, line: Stroke) {
+        val outline = item.shape.polygon()
         sink.append("<g")
-        item.stroke?.let { stroke(it) }
+        stroke(line)
         sink.append(">\n")
         for (i in 0 until item.count) {
+            val x = item.points[i * 2]
+            val y = item.points[i * 2 + 1]
             val size = item.sizeAt(i)
-            sink.append("<use href=\"#").append(id).append("\" x=\"").append(num(item.points[i * 2] - size / 2)).append("\" y=\"")
-                .append(num(item.points[i * 2 + 1] - size / 2)).append("\" width=\"").append(num(size)).append("\" height=\"").append(num(size)).append('"')
+            if (outline == null) {
+                sink.append("<circle cx=\"").append(num(x)).append("\" cy=\"").append(num(y)).append("\" r=\"").append(num(size / 2)).append('"')
+            } else {
+                sink.append("<polygon points=\"")
+                for (k in outline.indices step 2) {
+                    if (k > 0) sink.append(' ')
+                    sink.append(num(x + outline[k] * size)).append(',').append(num(y + outline[k + 1] * size))
+                }
+                sink.append('"')
+            }
             fill(item.fillAt(i))
             sink.append("/>\n")
         }
@@ -222,16 +318,14 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
     }
 
     private fun symbol(shape: MarkerShape): String {
-        val id = "kp-m-" + shape.name.filter { it.isLetterOrDigit() || it == '-' }
+        val id = "${ID}m-" + shape.name.filter { it.isLetterOrDigit() || it == '-' }
         if (symbols.add(id)) {
-            defs.append("<symbol id=\"").append(id).append("\" viewBox=\"-0.5 -0.5 1 1\" overflow=\"visible\">")
             val xy = shape.polygon()
             if (xy == null) {
-                defs.append("<circle r=\"0.5\"/>")
+                defs.append("<circle id=\"").append(id).append("\" r=\"0.5\"/>\n")
             } else {
-                defs.append("<polygon points=\"").append(xy.toList().chunked(2).joinToString(" ") { (x, y) -> "${fmt4(x)},${fmt4(y)}" }).append("\"/>")
+                defs.append("<polygon id=\"").append(id).append("\" points=\"").append(xy.toList().chunked(2).joinToString(" ") { (x, y) -> "${fmt4(x)},${fmt4(y)}" }).append("\"/>\n")
             }
-            defs.append("</symbol>\n")
         }
         return id
     }
@@ -243,23 +337,30 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         item.stroke?.let { stroke(it) }
         sink.append(">\n")
         for (i in 0 until item.count) {
-            val l = item.rects[i * 4]
-            val t = item.rects[i * 4 + 1]
-            val r = item.rects[i * 4 + 2]
-            val b = item.rects[i * 4 + 3]
+            // SVG draws nothing for a negative width or height, so the corners go in order.
+            val l = minOf(item.rects[i * 4], item.rects[i * 4 + 2])
+            val t = minOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3])
+            val r = maxOf(item.rects[i * 4], item.rects[i * 4 + 2])
+            val b = maxOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3])
             val radius = item.radii?.let { if (it.size == 1) it[0] else it[i] } ?: 0f
             sink.append("<rect x=\"").append(num(l)).append("\" y=\"").append(num(t)).append("\" width=\"").append(num(r - l))
                 .append("\" height=\"").append(num(b - t)).append('"')
-            if (radius > 0f) sink.append(" rx=\"").append(num(radius)).append('"')
+            radius(radius, r - l, b - t)
             if (!sameFill) fill(item.fillAt(i))
             sink.append("/>\n")
         }
         sink.append("</g>\n")
     }
 
+    // SVG limits the radius of each direction on its own, which turns a large radius into an ellipse.
+    private fun radius(radius: Float, width: Float, height: Float) {
+        val r = minOf(radius, width / 2, height / 2)
+        if (r > 0f) sink.append(" rx=\"").append(num(r)).append('"')
+    }
+
     private fun rect(l: Float, t: Float, r: Float, b: Float, c: PlotColor, radius: Float) {
         sink.append("<rect x=\"").append(num(l)).append("\" y=\"").append(num(t)).append("\" width=\"").append(num(r - l)).append("\" height=\"").append(num(b - t)).append('"')
-        if (radius > 0f) sink.append(" rx=\"").append(num(radius)).append('"')
+        radius(radius, r - l, b - t)
         fill(c)
         sink.append("/>\n")
     }
@@ -291,23 +392,16 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         sink.append(" href=\"data:image/png;base64,").append(Base64.encode(png)).append("\"/>\n")
     }
 
-    // The baseline follows the same font metrics as the layout: ascent 0.8 and descent 0.2 of the size.
+    // The scene holds the baseline, which is where SVG puts text.
     private fun text(item: TextRun) {
         val s = item.style
-        val dy = when (item.anchor.vertical) {
-            TextAnchor.Vertical.Top -> 0.8f * s.size
-            TextAnchor.Vertical.Middle -> 0.3f * s.size
-            TextAnchor.Vertical.Baseline -> 0f
-            TextAnchor.Vertical.Bottom -> -0.2f * s.size
-        }
-        val anchor = when (item.anchor.horizontal) {
-            TextAnchor.Horizontal.Start -> "start"
-            TextAnchor.Horizontal.Center -> "middle"
-            TextAnchor.Horizontal.End -> "end"
-        }
-        sink.append("<text x=\"").append(num(item.x)).append("\" y=\"").append(num(item.y + dy)).append("\" font-size=\"").append(num(s.size))
+        sink.append("<text x=\"").append(num(item.x)).append("\" y=\"").append(num(item.y)).append("\" font-size=\"").append(num(s.size))
             .append("\" font-family=\"").append(escape(s.family ?: "sans-serif")).append('"')
-        if (anchor != "start") sink.append(" text-anchor=\"").append(anchor).append('"')
+        when (item.align) {
+            TextAnchor.Horizontal.Start -> Unit
+            TextAnchor.Horizontal.Center -> sink.append(" text-anchor=\"middle\"")
+            TextAnchor.Horizontal.End -> sink.append(" text-anchor=\"end\"")
+        }
         if (s.weight.value != 400) sink.append(" font-weight=\"").append(s.weight.value).append('"')
         if (s.italic) sink.append(" font-style=\"italic\"")
         if (item.rotation != 0f) sink.append(" transform=\"rotate(").append(num(item.rotation)).append(' ').append(num(item.x)).append(' ').append(num(item.y)).append(")\"")
@@ -373,9 +467,11 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
     }
 
     private fun color(attribute: String, c: PlotColor) {
-        sink.append(' ').append(attribute).append("=\"#").append((c.argb and 0xFFFFFF).toString(16).padStart(6, '0')).append('"')
+        sink.append(' ').append(attribute).append("=\"").append(hex(c)).append('"')
         if (c.alpha < 255) sink.append(' ').append(attribute).append("-opacity=\"").append(num(c.alpha / 255f)).append('"')
     }
+
+    private fun hex(c: PlotColor): String = "#" + (c.argb and 0xFFFFFF).toString(16).padStart(6, '0')
 
     private fun round(v: Float): Float = ((v * scale).roundToLong() / scale).toFloat()
 
@@ -422,6 +518,9 @@ private fun pow10(n: Int): Double {
     repeat(n) { p *= 10.0 }
     return p
 }
+
+/** Two colors with different opacities blend in this many straight steps. */
+private const val BLEND_STEPS = 8
 
 private fun mix(a: Int, b: Int): Int = mixAll(intArrayOf(a, b))
 

@@ -1,0 +1,42 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[42.5,13.5,305.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[29.2,14.5,316,267.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,316,273] version=0
+  points shape=circle count=300 bounds=[42.24,25.3,302.96,261.2] sizes=7 fills=#2c29e2,#eb6c0e,#8a0700
+  polylines lines=1 points=400 bounds=[29.2,50.25,316,233.48] stroke=#a088cb w=2 cap=Round
+  polylines lines=1 points=2 bounds=[29.2,141.05,316,141.05] stroke=#57606a w=1 dash=4,3
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,316,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[42.5,273,305.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[25.2,14.5,29.2,267.5] stroke=#8c959f w=1
+layer text version=0
+  text "0.0" at=42.22,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "2.5" at=108.05,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "5.0" at=173.87,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "7.5" at=239.69,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "10.0" at=305.51,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "−2" at=21.2,270.51 align=End width=13.2 size=11 color=#57606a
+  text "0" at=21.2,228.46 align=End width=6.6 size=11 color=#57606a
+  text "2" at=21.2,186.41 align=End width=6.6 size=11 color=#57606a
+  text "4" at=21.2,144.35 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,102.3 align=End width=6.6 size=11 color=#57606a
+  text "8" at=21.2,60.25 align=End width=6.6 size=11 color=#57606a
+  text "10" at=21.2,18.2 align=End width=13.2 size=11 color=#57606a
+layer legend version=0
+  points shape=circle count=1 bounds=[341,17,341,17] sizes=7 fills=#2c29e2
+  text "East" at=356,20.6 align=Start width=28.8 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[341,35,341,35] sizes=7 fills=#eb6c0e
+  text "South" at=356,38.6 align=Start width=36 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[341,53,341,53] sizes=7 fills=#8a0700
+  text "North" at=356,56.6 align=Start width=36 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="point 1: East, 9.811, 8.789" bounds=[297.05,36.85,304.05,43.85]
+  anchor role=point label="point 1: South, 6.107, 4.766" bounds=[199.52,121.45,206.52,128.45]
+  anchor role=point label="point 1: North, 4.655, 2.435" bounds=[161.28,170.46,168.28,177.46]
+  anchor role=point label="point 1: North, 2.589, 0.1009" bounds=[106.89,219.54,113.89,226.54]
+  anchor role=point label="point 1: East, 0.0004815, −1.714" bounds=[38.74,257.7,45.74,264.7]
+  anchors +298

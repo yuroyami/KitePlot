@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.pipeline.BuiltPlot
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
+import io.github.yuroyami.kiteplot.scene.Fill
 import io.github.yuroyami.kiteplot.scene.LineCap
 import io.github.yuroyami.kiteplot.scene.LineJoin
 import io.github.yuroyami.kiteplot.scene.PathItem
@@ -15,14 +16,15 @@ import io.github.yuroyami.kiteplot.scene.ScenePath
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextAnchor
-import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.text.TextShaper
+import io.github.yuroyami.kiteplot.text.place
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlin.time.Instant
 
 /** A point on the scene, in scene units from the top left. */
 public class ScenePoint(public val x: Float, public val y: Float) {
@@ -41,6 +43,7 @@ public class PanelDrawScope internal constructor(
     /** The plot area, in scene units. */
     public val panel: SceneRect,
     public val theme: Theme,
+    private val shaper: TextShaper,
     internal val out: MutableList<SceneItem>,
 ) {
     private val buf = FloatArray(2)
@@ -70,26 +73,26 @@ public class PanelDrawScope internal constructor(
     }
 
     public fun rect(rect: SceneRect, fill: PlotColor? = this.color, stroke: Stroke? = null) {
-        out += PathItem(ScenePath.Builder().rect(rect).build(), fill, stroke)
+        out += PathItem(ScenePath.Builder().rect(rect).build(), fill?.let { Fill.Solid(it) }, stroke)
     }
 
     public fun circle(cx: Float, cy: Float, radius: Float, fill: PlotColor? = this.color, stroke: Stroke? = null) {
-        val k = 0.5523f * radius
-        val p = ScenePath.Builder().moveTo(cx + radius, cy)
-            .cubicTo(cx + radius, cy + k, cx + k, cy + radius, cx, cy + radius)
-            .cubicTo(cx - k, cy + radius, cx - radius, cy + k, cx - radius, cy)
-            .cubicTo(cx - radius, cy - k, cx - k, cy - radius, cx, cy - radius)
-            .cubicTo(cx + k, cy - radius, cx + radius, cy - k, cx + radius, cy)
-            .close().build()
-        out += PathItem(p, fill, stroke)
+        out += PathItem(ScenePath.Builder().circle(cx, cy, radius).build(), fill?.let { Fill.Solid(it) }, stroke)
     }
 
     public fun path(path: ScenePath, fill: PlotColor? = null, stroke: Stroke? = Stroke(color, theme.lineWidth)) {
-        out += PathItem(path, fill, stroke)
+        out += PathItem(path, fill?.let { Fill.Solid(it) }, stroke)
     }
 
-    public fun text(text: String, x: Float, y: Float, style: TextStyle = theme.typography.dataLabel, anchor: TextAnchor = TextAnchor.Center) {
-        out += TextRun(text, x, y, style, anchor)
+    /**
+     * Writes [text], a plain string or a [Label] with math, so that its point [anchor] sits at ([x], [y]). The text
+     * turns by [rotation] degrees around that point.
+     */
+    public fun text(
+        text: CharSequence, x: Float, y: Float, style: TextStyle = theme.typography.dataLabel, anchor: TextAnchor = TextAnchor.Center,
+        rotation: Float = 0f,
+    ) {
+        out += shaper.place(markupOf(text), x, y, style, anchor, rotation)
     }
 
     /** Adds any scene item as it is. */

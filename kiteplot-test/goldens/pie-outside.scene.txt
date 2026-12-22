@@ -1,0 +1,29 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+layer marks version=0
+  path verbs=37 bounds=[167.97,82.2,267.79,217.75] fill=#2c29e2
+  path verbs=13 bounds=[132.31,131.01,200,209.76] fill=#eb6c0e
+  path verbs=9 bounds=[134.91,100.02,200,150] fill=#8a0700
+  path verbs=9 bounds=[154.19,84.43,200,150] fill=#a088cb
+  path verbs=6 bounds=[182.74,82.83,200,150] fill=#7b5088
+  path verbs=6 bounds=[190.79,82.32,200,150] fill=#5b2c82
+  path verbs=6 bounds=[195.9,82.2,200,150] fill=#ba480d
+  polylines lines=7 points=21 bounds=[110.2,71.2,289.8,179.34] stroke=#8c57606a w=0.8
+  text "Rent 58%" at=292.8,171.76 align=Start width=52.8 size=11 color=#57606a
+  text "Books 1%" at=107.2,74.5 align=End width=52.8 size=11 color=#57606a
+  text "Gifts 1%" at=107.2,85.5 align=End width=52.8 size=11 color=#57606a
+  text "Phone 2%" at=107.2,96.5 align=End width=52.8 size=11 color=#57606a
+  text "Fun 8%" at=107.2,107.5 align=End width=39.6 size=11 color=#57606a
+  text "Transport 9%" at=107.2,118.5 align=End width=79.2 size=11 color=#57606a
+  text "Food 22%" at=107.2,182.64 align=End width=52.8 size=11 color=#57606a
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=bar label="bar 1: Rent, 0.5783" bounds=[167.97,82.2,267.79,217.75]
+  anchor role=bar label="bar 1: Food, 0.2169" bounds=[132.31,131.01,200,209.76]
+  anchor role=bar label="bar 1: Transport, 0.08675" bounds=[134.91,100.02,200,150]
+  anchor role=bar label="bar 1: Fun, 0.07711" bounds=[154.19,84.43,200,150]
+  anchor role=bar label="bar 1: Phone, 0.01928" bounds=[182.74,82.83,200,150]
+  anchors +2

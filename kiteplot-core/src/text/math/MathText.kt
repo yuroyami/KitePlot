@@ -2,13 +2,7 @@
 
 package io.github.yuroyami.kiteplot.text.math
 
-import io.github.yuroyami.kiteplot.scene.Group
-import io.github.yuroyami.kiteplot.scene.Layer
-import io.github.yuroyami.kiteplot.scene.SceneItem
-import io.github.yuroyami.kiteplot.scene.TextAnchor
-import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
-import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.text.TextMetrics
 import io.github.yuroyami.kiteplot.text.TextShaper
 import kotlin.math.max
@@ -80,55 +74,6 @@ internal object MathText {
 
     // A script or a fraction part, in parentheses when it is more than one character.
     private fun group(n: MathNode): String = plain(n).let { if (it.length <= 1) it else "($it)" }
-
-    /** [layers] with each math text run replaced by a group of glyph runs and paths. Layers with no math come back as they are. */
-    fun expand(layers: List<Layer>, shaper: TextShaper): List<Layer> {
-        var any = false
-        for (k in layers.indices) if (hasMath(layers[k].items)) { any = true; break }
-        if (!any) return layers
-        return layers.map { l ->
-            if (!hasMath(l.items)) l else Layer(l.id, expandItems(l.items, shaper), l.clip, l.transform, l.opacity, l.blend, l.volatile, l.version)
-        }
-    }
-
-    private fun hasMath(items: List<SceneItem>): Boolean {
-        for (k in items.indices) {
-            val it = items[k]
-            if (it is TextRun && has(it.text)) return true
-            if (it is Group && hasMath(it.items)) return true
-        }
-        return false
-    }
-
-    private fun expandItems(items: List<SceneItem>, shaper: TextShaper): List<SceneItem> = items.map { item ->
-        when {
-            item is TextRun && has(item.text) -> group(item, shaper)
-            item is Group && hasMath(item.items) -> Group(expandItems(item.items, shaper), item.transform, item.clip, item.opacity)
-            else -> item
-        }
-    }
-
-    // The anchor and the rotation of the run become the transform of the group.
-    private fun group(run: TextRun, shaper: TextShaper): Group {
-        val box = layout(run.text, run.style, shaper)
-        val m = metrics(box, run.style, shaper)
-        val ox = when (run.anchor.horizontal) {
-            TextAnchor.Horizontal.Start -> 0f
-            TextAnchor.Horizontal.Center -> -m.width / 2
-            TextAnchor.Horizontal.End -> -m.width
-        }
-        val oy = when (run.anchor.vertical) {
-            TextAnchor.Vertical.Top -> m.ascent
-            TextAnchor.Vertical.Middle -> (m.ascent - m.descent) / 2
-            TextAnchor.Vertical.Baseline -> 0f
-            TextAnchor.Vertical.Bottom -> -m.descent
-        }
-        val items = ArrayList<SceneItem>()
-        box.emit(0f, 0f, items)
-        var t = Transform.translate(ox, oy)
-        if (run.rotation != 0f) t = t.then(Transform.rotate(run.rotation))
-        return Group(items, t.then(Transform.translate(run.x, run.y)))
-    }
 }
 
 /** Measures math labels with [MathLayout], and other text with [inner]. */
