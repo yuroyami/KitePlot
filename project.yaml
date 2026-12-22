@@ -3,6 +3,7 @@ modules:
   - build-plugins/dokka
   - kiteplot-core
   - kiteplot-3d
+  - kiteplot-geo
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test

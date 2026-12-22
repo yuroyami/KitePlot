@@ -1,0 +1,73 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-geo>
+abstract class io.github.yuroyami.kiteplot.geo/Projection { // io.github.yuroyami.kiteplot.geo/Projection|null[0]
+    constructor <init>(kotlin/String, kotlin/Double = ...) // io.github.yuroyami.kiteplot.geo/Projection.<init>|<init>(kotlin.String;kotlin.Double){}[0]
+
+    final val centerLongitude // io.github.yuroyami.kiteplot.geo/Projection.centerLongitude|{}centerLongitude[0]
+        final fun <get-centerLongitude>(): kotlin/Double // io.github.yuroyami.kiteplot.geo/Projection.centerLongitude.<get-centerLongitude>|<get-centerLongitude>(){}[0]
+    final val name // io.github.yuroyami.kiteplot.geo/Projection.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.geo/Projection.name.<get-name>|<get-name>(){}[0]
+
+    abstract fun forward(kotlin/Double, kotlin/Double, kotlin/DoubleArray): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/Projection.forward|forward(kotlin.Double;kotlin.Double;kotlin.DoubleArray){}[0]
+    abstract fun inverse(kotlin/Double, kotlin/Double, kotlin/DoubleArray): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/Projection.inverse|inverse(kotlin.Double;kotlin.Double;kotlin.DoubleArray){}[0]
+    final fun invert(kotlin/Double, kotlin/Double, kotlin/DoubleArray): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/Projection.invert|invert(kotlin.Double;kotlin.Double;kotlin.DoubleArray){}[0]
+    final fun project(kotlin/Double, kotlin/Double, kotlin/DoubleArray): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/Projection.project|project(kotlin.Double;kotlin.Double;kotlin.DoubleArray){}[0]
+    open fun toString(): kotlin/String // io.github.yuroyami.kiteplot.geo/Projection.toString|toString(){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.geo/Projection.Companion|null[0]
+        final fun albers(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.albers|albers(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+        final fun azimuthalEquidistant(kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.azimuthalEquidistant|azimuthalEquidistant(kotlin.Double;kotlin.Double){}[0]
+        final fun equalEarth(kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.equalEarth|equalEarth(kotlin.Double){}[0]
+        final fun equirectangular(kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.equirectangular|equirectangular(kotlin.Double;kotlin.Double){}[0]
+        final fun lambertConformal(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.lambertConformal|lambertConformal(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+        final fun mercator(kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.mercator|mercator(kotlin.Double){}[0]
+        final fun naturalEarth(kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.naturalEarth|naturalEarth(kotlin.Double){}[0]
+        final fun orthographic(kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.orthographic|orthographic(kotlin.Double;kotlin.Double){}[0]
+        final fun stereographic(kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.stereographic|stereographic(kotlin.Double;kotlin.Double){}[0]
+    }
+}
+
+final class io.github.yuroyami.kiteplot.geo/GeoFeature { // io.github.yuroyami.kiteplot.geo/GeoFeature|null[0]
+    constructor <init>(io.github.yuroyami.kiteplot.geo/GeoGeometry, kotlin.collections/Map<kotlin/String, kotlin/Any?> = ..., kotlin/String? = ...) // io.github.yuroyami.kiteplot.geo/GeoFeature.<init>|<init>(io.github.yuroyami.kiteplot.geo.GeoGeometry;kotlin.collections.Map<kotlin.String,kotlin.Any?>;kotlin.String?){}[0]
+
+    final val geometry // io.github.yuroyami.kiteplot.geo/GeoFeature.geometry|{}geometry[0]
+        final fun <get-geometry>(): io.github.yuroyami.kiteplot.geo/GeoGeometry // io.github.yuroyami.kiteplot.geo/GeoFeature.geometry.<get-geometry>|<get-geometry>(){}[0]
+    final val id // io.github.yuroyami.kiteplot.geo/GeoFeature.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // io.github.yuroyami.kiteplot.geo/GeoFeature.id.<get-id>|<get-id>(){}[0]
+    final val properties // io.github.yuroyami.kiteplot.geo/GeoFeature.properties|{}properties[0]
+        final fun <get-properties>(): kotlin.collections/Map<kotlin/String, kotlin/Any?> // io.github.yuroyami.kiteplot.geo/GeoFeature.properties.<get-properties>|<get-properties>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.geo/GeoFeature.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.geo/GeoGeometry { // io.github.yuroyami.kiteplot.geo/GeoGeometry|null[0]
+    constructor <init>(kotlin/DoubleArray = ..., kotlin.collections/List<kotlin/DoubleArray> = ..., kotlin.collections/List<kotlin.collections/List<kotlin/DoubleArray>> = ...) // io.github.yuroyami.kiteplot.geo/GeoGeometry.<init>|<init>(kotlin.DoubleArray;kotlin.collections.List<kotlin.DoubleArray>;kotlin.collections.List<kotlin.collections.List<kotlin.DoubleArray>>){}[0]
+
+    final val isEmpty // io.github.yuroyami.kiteplot.geo/GeoGeometry.isEmpty|{}isEmpty[0]
+        final fun <get-isEmpty>(): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/GeoGeometry.isEmpty.<get-isEmpty>|<get-isEmpty>(){}[0]
+    final val lines // io.github.yuroyami.kiteplot.geo/GeoGeometry.lines|{}lines[0]
+        final fun <get-lines>(): kotlin.collections/List<kotlin/DoubleArray> // io.github.yuroyami.kiteplot.geo/GeoGeometry.lines.<get-lines>|<get-lines>(){}[0]
+    final val points // io.github.yuroyami.kiteplot.geo/GeoGeometry.points|{}points[0]
+        final fun <get-points>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.geo/GeoGeometry.points.<get-points>|<get-points>(){}[0]
+    final val polygons // io.github.yuroyami.kiteplot.geo/GeoGeometry.polygons|{}polygons[0]
+        final fun <get-polygons>(): kotlin.collections/List<kotlin.collections/List<kotlin/DoubleArray>> // io.github.yuroyami.kiteplot.geo/GeoGeometry.polygons.<get-polygons>|<get-polygons>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.geo/GeoJsonResult { // io.github.yuroyami.kiteplot.geo/GeoJsonResult|null[0]
+    constructor <init>(kotlin.collections/List<io.github.yuroyami.kiteplot.geo/GeoFeature>, kotlin.collections/List<kotlin/String>) // io.github.yuroyami.kiteplot.geo/GeoJsonResult.<init>|<init>(kotlin.collections.List<io.github.yuroyami.kiteplot.geo.GeoFeature>;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val features // io.github.yuroyami.kiteplot.geo/GeoJsonResult.features|{}features[0]
+        final fun <get-features>(): kotlin.collections/List<io.github.yuroyami.kiteplot.geo/GeoFeature> // io.github.yuroyami.kiteplot.geo/GeoJsonResult.features.<get-features>|<get-features>(){}[0]
+    final val problems // io.github.yuroyami.kiteplot.geo/GeoJsonResult.problems|{}problems[0]
+        final fun <get-problems>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.geo/GeoJsonResult.problems.<get-problems>|<get-problems>(){}[0]
+}
+
+final object io.github.yuroyami.kiteplot.geo/GeoJson { // io.github.yuroyami.kiteplot.geo/GeoJson|null[0]
+    final fun parse(kotlin/String, kotlin/Int = ...): io.github.yuroyami.kiteplot.geo/GeoJsonResult // io.github.yuroyami.kiteplot.geo/GeoJson.parse|parse(kotlin.String;kotlin.Int){}[0]
+}

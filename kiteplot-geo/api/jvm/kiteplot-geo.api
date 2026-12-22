@@ -1,0 +1,63 @@
+public final class io/github/yuroyami/kiteplot/geo/GeoFeature {
+	public fun <init> (Lio/github/yuroyami/kiteplot/geo/GeoGeometry;Ljava/util/Map;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/geo/GeoGeometry;Ljava/util/Map;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getGeometry ()Lio/github/yuroyami/kiteplot/geo/GeoGeometry;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getProperties ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/geo/GeoGeometry {
+	public fun <init> ()V
+	public fun <init> ([DLjava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> ([DLjava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLines ()Ljava/util/List;
+	public final fun getPoints ()[D
+	public final fun getPolygons ()Ljava/util/List;
+	public final fun isEmpty ()Z
+}
+
+public final class io/github/yuroyami/kiteplot/geo/GeoJson {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/geo/GeoJson;
+	public final fun parse (Ljava/lang/String;I)Lio/github/yuroyami/kiteplot/geo/GeoJsonResult;
+	public static synthetic fun parse$default (Lio/github/yuroyami/kiteplot/geo/GeoJson;Ljava/lang/String;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/GeoJsonResult;
+}
+
+public final class io/github/yuroyami/kiteplot/geo/GeoJsonResult {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun getFeatures ()Ljava/util/List;
+	public final fun getProblems ()Ljava/util/List;
+}
+
+public abstract class io/github/yuroyami/kiteplot/geo/Projection {
+	public static final field Companion Lio/github/yuroyami/kiteplot/geo/Projection$Companion;
+	public fun <init> (Ljava/lang/String;D)V
+	public synthetic fun <init> (Ljava/lang/String;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	protected abstract fun forward (DD[D)Z
+	public final fun getCenterLongitude ()D
+	public final fun getName ()Ljava/lang/String;
+	protected abstract fun inverse (DD[D)Z
+	public final fun invert (DD[D)Z
+	public final fun project (DD[D)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/geo/Projection$Companion {
+	public final fun albers (DDDD)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun azimuthalEquidistant (DD)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun azimuthalEquidistant$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun equalEarth (D)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun equalEarth$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun equirectangular (DD)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun equirectangular$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun lambertConformal (DDDD)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun mercator (D)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun mercator$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun naturalEarth (D)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun naturalEarth$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun orthographic (DD)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun orthographic$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun stereographic (DD)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun stereographic$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+}
+
