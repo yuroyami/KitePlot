@@ -46,7 +46,8 @@ internal object Stats {
     /** The rows of [layer] after its stat. [zone] is the time zone of the x axis. */
     fun apply(layer: BuiltLayer, zone: TimeZone): Rows {
         val spec = layer.spec
-        val rows = layer.rows
+        val byCategory = spec.stat is StatSpec.Count || spec.stat is StatSpec.Summary || spec.stat is StatSpec.Box || spec.mark == MarkKind.Violin
+        val rows = if (byCategory) layer.rows.copy(x = layer.rows.x?.asCategories(zone)) else layer.rows
         val out = when (val stat = spec.stat) {
             StatSpec.Identity, is StatSpec.Sample -> rows
             StatSpec.InOrder -> rows.copy(path = true)
@@ -252,7 +253,7 @@ internal object Stats {
         val x = rows.x ?: return emptyList()
         val byPlace = LinkedHashMap<String, Array<ArrayList<Int>?>>()
         for (i in 0 until rows.n) {
-            val place = x.place(i)?.toString() ?: continue
+            val place = x.categories!![i] ?: continue
             val groups = byPlace.getOrPut(place) { arrayOfNulls(rows.groupCount) }
             (groups[rows.groups[i]] ?: ArrayList<Int>().also { groups[rows.groups[i]] = it }) += i
         }

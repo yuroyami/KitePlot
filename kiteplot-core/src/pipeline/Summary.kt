@@ -4,7 +4,6 @@ package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
-import io.github.yuroyami.kiteplot.format.NumberFormat
 import kotlin.math.abs
 
 /**
@@ -12,7 +11,6 @@ import kotlin.math.abs
  * and for each series its trend, extremes and last value. It ends with the values the plot does not show.
  */
 internal object Summary {
-    private val number = NumberFormat.significant(4)
 
     fun of(plot: BuiltPlot): String {
         plot.spec.description?.let { return it }
@@ -63,9 +61,9 @@ internal object Summary {
         return when (scale) {
             is PositionScale.Continuous -> {
                 val values = series.flatMap { l -> (if (isX) l.x else l.y)?.numbers?.take(l.n).orEmpty() }.filter { it.isFinite() }
-                if (values.isEmpty()) null else "$title from ${number.format(values.min())} to ${number.format(values.max())}."
+                if (values.isEmpty()) null else "$title from ${scale.text(values.min())} to ${scale.text(values.max())}."
             }
-            is PositionScale.Time -> "$title from ${timeText(scale.scale.start, scale.scale.unit, scale)} to ${timeText(scale.scale.end, scale.scale.unit, scale)}."
+            is PositionScale.Time -> "$title from ${timeText(scale.scale.start, scale.scale.unit, scale.scale.zone)} to ${timeText(scale.scale.end, scale.scale.unit, scale.scale.zone)}."
             is PositionScale.Category -> {
                 val levels = scale.band.levels
                 if (levels.size <= 6) "$title: ${levels.joinToString(", ")}." else "$title: ${levels.size} categories, ${levels.first()} to ${levels.last()}."
@@ -88,9 +86,9 @@ internal object Summary {
         val last = ordered.last()
         val parts = ArrayList<String>()
         if (layer.spec.mark != MarkKind.Bar && layer.spec.mark != MarkKind.Point && ordered.size >= 3) parts += trend(plot, layer, ordered, own)
-        parts += "lowest ${number.format(own[low])} at ${valueText(layer.x, plot.x, low)}"
-        parts += "highest ${number.format(own[high])} at ${valueText(layer.x, plot.x, high)}"
-        if (layer.spec.mark == MarkKind.Line || layer.spec.mark == MarkKind.Area) parts += "last ${number.format(own[last])}"
+        parts += "lowest ${plot.y.text(own[low])} at ${valueText(layer.x, plot.x, low)}"
+        parts += "highest ${plot.y.text(own[high])} at ${valueText(layer.x, plot.x, high)}"
+        if (layer.spec.mark == MarkKind.Line || layer.spec.mark == MarkKind.Area) parts += "last ${plot.y.text(own[last])}"
         return "${layer.spec.name.replaceFirstChar { it.uppercase() }}: ${parts.joinToString(", ")}."
     }
 

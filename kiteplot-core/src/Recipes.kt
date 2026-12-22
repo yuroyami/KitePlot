@@ -54,10 +54,10 @@ public fun <T> CartesianScope.dumbbell(
 /** A slope chart: for each [series], a line with dots from one category of [x] to the next, such as two years. */
 public fun <T> CartesianScope.slope(data: List<T>, x: (T) -> Any?, y: (T) -> Number, series: (T) -> Any?) {
     addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), LineScope<T>().apply {
-        colorBy { series(it)?.toString() }
+        colorBy { row -> series(row)?.let { levelKey(it) } }
     })
     addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply {
-        colorBy { series(it)?.toString() }
+        colorBy { row -> series(row)?.let { levelKey(it) } }
     })
 }
 
@@ -67,11 +67,11 @@ public fun <T> CartesianScope.slope(data: List<T>, x: (T) -> Any?, y: (T) -> Num
  */
 public inline fun <T, reified X> CartesianScope.bump(data: List<T>, noinline x: (T) -> X, noinline rank: (T) -> Int, noinline series: (T) -> Any?) {
     addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel<T>({ rank(it).toDouble() }, ScaleKind.Continuous), LineScope<T>().apply {
-        colorBy { series(it)?.toString() }
+        colorBy { row -> series(row)?.let { levelKey(it) } }
         lineWidth = 3f
     })
     addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel<T>({ rank(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply {
-        colorBy { series(it)?.toString() }
+        colorBy { row -> series(row)?.let { levelKey(it) } }
         size(9f)
     })
     yAxisForRecipe = { it.reversed() }

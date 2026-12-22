@@ -29,6 +29,7 @@ public final class io/github/yuroyami/kiteplot/AreaScope : io/github/yuroyami/ki
 }
 
 public final class io/github/yuroyami/kiteplot/AxisScope {
+	public final fun format (Lio/github/yuroyami/kiteplot/format/NumberFormat;)V
 	public final fun getIncludeZero ()Ljava/lang/Boolean;
 	public final fun getTitle ()Ljava/lang/CharSequence;
 	public final fun hide ()V
@@ -189,6 +190,7 @@ public final class io/github/yuroyami/kiteplot/FigureKt {
 	public static final fun facetWrap (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/CharSequence;Lkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/FigureSpec;
 	public static synthetic fun facetWrap$default (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/CharSequence;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/FigureSpec;
 	public static final fun figure (IILkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/FigureSpec;
+	public static final fun levelKey (Ljava/lang/Object;)Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/FigurePanel {
@@ -1410,11 +1412,13 @@ public final class io/github/yuroyami/kiteplot/format/NumberSymbols {
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDecimal ()Ljava/lang/String;
 	public final fun getDigits ()Ljava/lang/String;
 	public final fun getGroup ()Ljava/lang/String;
 	public final fun getMinus ()Ljava/lang/String;
 	public final fun getPercent ()Ljava/lang/String;
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/format/NumberSymbols$Companion {
@@ -1705,6 +1709,7 @@ public final class io/github/yuroyami/kiteplot/scale/AxisBreaks : io/github/yuro
 	public fun getName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun inverse (D)D
+	public fun ticks (DDI)Ljava/util/List;
 }
 
 public final class io/github/yuroyami/kiteplot/scale/BandScale {
@@ -1798,6 +1803,9 @@ public abstract class io/github/yuroyami/kiteplot/scale/ScaleTransform {
 	public abstract fun forward (D)D
 	public abstract fun getName ()Ljava/lang/String;
 	public abstract fun inverse (D)D
+	public fun minorTicks (Ljava/util/List;DD)Ljava/util/List;
+	public fun ticks (DDI)Ljava/util/List;
+	public static synthetic fun ticks$default (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;DDIILjava/lang/Object;)Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
 }
 

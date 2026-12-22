@@ -38,7 +38,7 @@ internal object ViewStage {
     fun window(scale: PositionScale, start: Double, end: Double): PositionScale {
         val (a, b) = if (scale.reversed) (1.0 - end) to (1.0 - start) else start to end
         return when (scale) {
-            is PositionScale.Continuous -> PositionScale.Continuous(scale.scale.window(a, b), scale.reversed)
+            is PositionScale.Continuous -> scale.with(scale.scale.window(a, b))
             is PositionScale.Time -> PositionScale.Time(scale.scale.window(a, b), scale.reversed)
             is PositionScale.Category -> {
                 val w = scale.window
@@ -96,7 +96,7 @@ internal object ViewStage {
         val end = tr.inverse(b + pad)
         if (!start.isFinite() || !end.isFinite() || !tr.accepts(start) || !tr.accepts(end) || start == end) return null
         val turned = isDescending(yScale)
-        return PositionScale.Continuous(yScale.scale.withDomain(if (turned) Interval(end, start) else Interval(start, end)), yScale.reversed)
+        return yScale.with(yScale.scale.withDomain(if (turned) Interval(end, start) else Interval(start, end)))
     }
 
     // True when the domain of the scale runs from high to low.

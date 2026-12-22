@@ -207,19 +207,20 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
 /** The value of row [i] of [r] as text: a number, a date, a category or "missing". */
 @OptIn(ExperimentalTime::class)
 internal fun valueText(r: Values?, scale: PositionScale, i: Int): String = when (r?.kind) {
-    ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else NumberFormat.significant(4).format(it) }
-    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) "missing" else timeText(t, r.unit, scale) }
+    ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else scale.text(it) }
+    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) "missing" else timeText(t, r.unit, scale.zone) }
     ScaleKind.Category -> r.categories!![i] ?: "missing"
     null -> ""
 }
 
-/** A time in [unit] as a date, or a date and time when it is not midnight, in the zone of [scale]. */
+/** A time in [unit] as a date, or a date and time when it is not midnight, in [zone]. */
 @OptIn(ExperimentalTime::class)
-internal fun timeText(time: Long, unit: EpochUnit, scale: PositionScale): String {
-    val zone = (scale as? PositionScale.Time)?.scale?.zone ?: TimeZone.UTC
+internal fun timeText(time: Long, unit: EpochUnit, zone: TimeZone): String {
     val t = TimeTickGenerator.toInstant(time, unit).toLocalDateTime(zone)
     return if (t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0) t.date.toString() else t.toString()
 }
+
+private val PositionScale.zone: TimeZone get() = (this as? PositionScale.Time)?.scale?.zone ?: TimeZone.UTC
 
 /** A plain description of row [i] of [layer], for tooltips and screen readers. */
 internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
@@ -227,15 +228,15 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     val parts = ArrayList<String>()
     layer.colorKeys?.categories?.get(i)?.let { parts += it }
     layer.opens?.getOrNull(i)?.let { o ->
-        val f = NumberFormat.significant(5)
-        return "${layer.spec.name}: ${valueText(layer.x, plot.x, i)}, open ${f.format(o)}, high ${f.format(layer.yMax?.get(i) ?: Double.NaN)}, " +
-            "low ${f.format(layer.yMin?.get(i) ?: Double.NaN)}, close ${f.format(layer.y?.numbers?.get(i) ?: Double.NaN)}"
+        fun price(v: Double?) = plot.y.text(v ?: Double.NaN, digits = 5)
+        return "${layer.spec.name}: ${valueText(layer.x, plot.x, i)}, open ${price(o)}, high ${price(layer.yMax?.get(i))}, " +
+            "low ${price(layer.yMin?.get(i))}, close ${price(layer.y?.numbers?.get(i))}"
     }
     layer.boxes?.getOrNull(i)?.let { b ->
-        val f = NumberFormat.significant(4)
+        val y = plot.y
         val outliers = if (b.outliers.isEmpty()) "" else ", ${b.outliers.size} outlier" + (if (b.outliers.size > 1) "s" else "")
-        return "${layer.spec.name}: ${valueText(layer.x, plot.x, i)}, median ${f.format(b.median)}, quartiles ${f.format(b.q1)} to " +
-            "${f.format(b.q3)}, whiskers ${f.format(b.low)} to ${f.format(b.high)}$outliers"
+        return "${layer.spec.name}: ${valueText(layer.x, plot.x, i)}, median ${y.text(b.median)}, quartiles ${y.text(b.q1)} to " +
+            "${y.text(b.q3)}, whiskers ${y.text(b.low)} to ${y.text(b.high)}$outliers"
     }
     parts += valueText(layer.x, plot.x, i)
     if (layer.spec.mark == MarkKind.Tile || layer.spec.mark == MarkKind.Hex) {
@@ -247,15 +248,14 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     val upper = layer.y?.numbers?.get(i)
     // A stacked row shows its own value, not the top of the stack.
     parts += if (layer.position is PositionSpec.Stack && lower != null && upper != null && lower.isFinite() && upper.isFinite()) {
-        NumberFormat.significant(4).format(upper - lower)
+        plot.y.text(upper - lower)
     } else {
         valueText(layer.y, plot.y, i)
     }
     // A line with a band, such as a fit, or an error bar also shows the interval.
     val top = layer.yMax?.get(i)
     if ((layer.spec.mark == MarkKind.Line || layer.spec.mark == MarkKind.Range) && lower != null && top != null && lower.isFinite() && top.isFinite()) {
-        val f = NumberFormat.significant(4)
-        parts += "band ${f.format(lower)} to ${f.format(top)}"
+        parts += "band ${plot.y.text(lower)} to ${plot.y.text(top)}"
     }
     return "${layer.spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"
 }

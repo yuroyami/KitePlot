@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.format.NumberFormat
 import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
@@ -362,17 +363,19 @@ public class AxisSpec internal constructor(
     internal val labelsHidden: Boolean = false,
     /** The time zone of a time axis. */
     internal val zone: TimeZone = TimeZone.UTC,
+    /** Writes the labels of a number axis. Null picks the format that fits the ticks. */
+    internal val format: NumberFormat? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
-        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone
+        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
         reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone)
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)

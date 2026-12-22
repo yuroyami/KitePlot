@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /** Which panels of a figure share a position scale. */
@@ -203,7 +205,14 @@ public fun <T> facetGrid(
 }
 
 // The text that names a category level. An enum uses its name, also when it overrides toString.
-internal fun levelKey(value: Any?): String = if (value is Enum<*>) value.name else value.toString()
+/** The name of [value] as a category. A number reads the same on every platform: 3.0 is "3". */
+@PublishedApi
+internal fun levelKey(value: Any?): String = when (value) {
+    is Enum<*> -> value.name
+    is Float -> levelKey(value.toString().toDouble())
+    is Double -> if (value.isFinite()) NumberFormat.plain(Decimal.of(value)) else value.toString()
+    else -> value.toString()
+}
 
 // The rows of each level, in the order the levels first appear. Enums keep their declaration order.
 private fun <T> levelsOf(data: List<T>, by: (T) -> Any?): Map<String, List<T>> {

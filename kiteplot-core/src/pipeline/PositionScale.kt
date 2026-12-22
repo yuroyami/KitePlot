@@ -1,0 +1,190 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.format.Decimal
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.TickLabels
+import io.github.yuroyami.kiteplot.format.TimeFormat
+import io.github.yuroyami.kiteplot.guide.AxisTicks
+import io.github.yuroyami.kiteplot.levelKey
+import io.github.yuroyami.kiteplot.scale.BandScale
+import io.github.yuroyami.kiteplot.scale.ContinuousScale
+import io.github.yuroyami.kiteplot.scale.Interval
+import io.github.yuroyami.kiteplot.scale.Ticks
+import io.github.yuroyami.kiteplot.scale.TimeScale
+import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
+import kotlin.math.floor
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
+import kotlinx.datetime.ExperimentalTransitionHandlerApi
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TransitionHandler
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toInstant
+
+/**
+ * A trained position scale. It places values on an axis, and it makes the ticks and the labels of that axis.
+ *
+ * A plain number stands for a value, a time in epoch milliseconds, or the index of a band. Only this class turns
+ * it into the unit of a time scale.
+ */
+internal sealed class PositionScale {
+    abstract val kind: ScaleKind
+    abstract val reversed: Boolean
+
+    /** The position of plain number [value] before the axis is reversed. */
+    protected abstract fun place(value: Double): Double
+
+    /** The position from 0 to 1 of row [i] of [r], or NaN when it has none. */
+    abstract fun position(r: Values, i: Int): Double
+
+    /** The position from 0 to 1 of a value that a user gives, such as a date. Null when the scale has no place for it. */
+    abstract fun positionOfAny(value: Any?): Double?
+
+    /** The ticks of an axis [length] scene units long. [maxCount] caps their number when labels are crowded. */
+    abstract fun ticks(length: Float, horizontal: Boolean, maxCount: Int = Int.MAX_VALUE): AxisTicks
+
+    /** The plain number at [position], the inverse of [positionOf]. Null for category scales. */
+    abstract fun valueAt(position: Double): Double?
+
+    /** The position of the plain number [value]. */
+    fun positionOf(value: Double): Double = turned(place(value))
+
+    /**
+     * [positionOf] for an edge of a shape. A finite value that the scale cannot show, such as zero on a log scale,
+     * goes to the end of the axis on its side, so the shape still reaches the edge of the panel.
+     */
+    open fun edgeOf(value: Double): Double = positionOf(value)
+
+    /** [value] as text for a tooltip or a summary. */
+    open fun text(value: Double, digits: Int = 4): String = NumberFormat.significant(digits).format(value)
+
+    protected fun turned(p: Double): Double = if (reversed) 1.0 - p else p
+    protected fun target(length: Float, horizontal: Boolean, maxCount: Int): Int =
+        minOf(maxCount, Ticks.targetCount(length.toDouble(), horizontal)).coerceAtLeast(2)
+
+    /** A number scale. [format] writes its labels, or null for the format that fits the ticks. */
+    class Continuous(val scale: ContinuousScale, override val reversed: Boolean, val format: NumberFormat?) : PositionScale() {
+        override val kind: ScaleKind get() = ScaleKind.Continuous
+        override fun place(value: Double): Double = scale.map(value)
+        override fun position(r: Values, i: Int): Double = positionOf(r.numbers!![i])
+        override fun positionOfAny(value: Any?): Double? = (value as? Number)?.let { positionOf(it.toDouble()) }?.takeIf { it.isFinite() }
+        override fun valueAt(position: Double): Double = scale.invert(turned(position))
+
+        override fun edgeOf(value: Double): Double {
+            val p = positionOf(value)
+            if (p.isFinite()) return p
+            val d = scale.domain
+            val atEnd = (value >= d.high) == (d.end >= d.start)
+            return if (atEnd != reversed) 1.0 else 0.0
+        }
+
+        // The format of the axis gets the value without the noise of float math, such as 0.30000000000000004.
+        override fun text(value: Double, digits: Int): String =
+            if (format == null || !value.isFinite()) super.text(value, digits) else format.format(Decimal.significant(value, 12))
+
+        fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format)
+
+        // The search for round ticks can find more than the axis has room for. Then every k-th one stays.
+        private fun atMost(ticks: List<Decimal>, count: Int): List<Decimal> {
+            if (ticks.size <= count) return ticks
+            val k = (ticks.size + count - 1) / count
+            if (Ticks.isEven(ticks)) {
+                // Counting the steps from zero keeps the same ticks while the axis pans.
+                val step = ticks[1].toDouble() - ticks[0].toDouble()
+                val kept = ticks.filter { floor(it.toDouble() / step + 1e-6).mod(k.toDouble()) == 0.0 }
+                if (kept.size in 2..count) return kept
+            }
+            return ticks.filterIndexed { i, _ -> i % k == 0 }
+        }
+
+        // About [count] ticks. Only the ones on the axis count.
+        private fun shown(count: Int): List<Decimal> =
+            scale.transform.ticks(scale.domain.low, scale.domain.high, count).filter { positionOf(it.toDouble()) in -EPS..1 + EPS }
+
+        override fun ticks(length: Float, horizontal: Boolean, maxCount: Int): AxisTicks {
+            val d = scale.domain
+            val target = target(length, horizontal, maxCount)
+            // One tick gives no scale to read. A few more ticks than asked are better.
+            val found = (target..target + 6).firstNotNullOfOrNull { count -> shown(count).takeIf { it.size >= 2 } } ?: shown(target)
+            val majors = atMost(found, maxOf(2, maxCount))
+            val named = majors.toSet()
+            val minors = scale.transform.minorTicks(majors, d.low, d.high).filter { it !in named }.map { positionOf(it.toDouble()) }.filter { it in 0.0..1.0 }
+            return AxisTicks(
+                DoubleArray(majors.size) { positionOf(majors[it].toDouble()) },
+                format?.formatAll(majors) ?: TickLabels.of(majors),
+                minors.toDoubleArray(), null,
+                DoubleArray(majors.size) { majors[it].toDouble() },
+            )
+        }
+    }
+
+    class Time(val scale: TimeScale, override val reversed: Boolean) : PositionScale() {
+        override val kind: ScaleKind get() = ScaleKind.Time
+        override fun place(value: Double): Double = if (value.isFinite()) scale.map(timeOf(value, scale.unit)) else Double.NaN
+
+        override fun position(r: Values, i: Int): Double {
+            val t = r.times!![i]
+            return if (t == MISSING_TIME) Double.NaN else turned(scale.map(timeIn(t, r.unit, scale.unit)))
+        }
+
+        @OptIn(ExperimentalTime::class, ExperimentalTransitionHandlerApi::class)
+        override fun positionOfAny(value: Any?): Double? = when (value) {
+            is Instant -> value
+            is LocalDate -> value.atStartOfDayIn(scale.zone)
+            is LocalDateTime -> value.toInstant(scale.zone, TransitionHandler.FIND_EARLIEST_VALID_TIME)
+            is Number -> return positionOf(value.toDouble()).takeIf { it.isFinite() }
+            else -> null
+        }?.let { turned(scale.map(TimeTickGenerator.fromInstant(it, scale.unit))) }
+
+        override fun valueAt(position: Double): Double = millisOf(scale.invert(turned(position)), scale.unit)
+
+        override fun ticks(length: Float, horizontal: Boolean, maxCount: Int): AxisTicks {
+            val ticks = TimeTickGenerator.ticks(scale, target(length, horizontal, maxCount))
+            val labels = TimeFormat.labels(ticks, scale)
+            val times = ticks.values
+            return AxisTicks(
+                DoubleArray(times.size) { turned(scale.map(times[it])) }, labels.labels, DoubleArray(0), labels.context,
+                DoubleArray(times.size) { millisOf(times[it], scale.unit) },
+            )
+        }
+    }
+
+    /** A band scale. [window] is the visible part of the band range, for zoom. */
+    class Category(val band: BandScale, override val reversed: Boolean, val window: Interval = FULL) : PositionScale() {
+        override val kind: ScaleKind get() = ScaleKind.Category
+        private val index = band.levels.withIndex().associate { it.value to it.index }
+        fun indexOf(level: String?): Int = level?.let { index[it] } ?: -1
+
+        /** A band position seen through [window]. */
+        fun toWindow(p: Double): Double = (p - window.start) / window.span
+
+        override fun place(value: Double): Double = toWindow(band.center(value.toInt()))
+        override fun position(r: Values, i: Int): Double = at(r.categories!![i])
+        override fun positionOfAny(value: Any?): Double? = value?.let { at(levelKey(it)) }?.takeIf { it.isFinite() }
+        override fun valueAt(position: Double): Double? = null
+        private fun at(level: String?): Double = indexOf(level).let { if (it < 0) Double.NaN else turned(toWindow(band.center(it))) }
+
+        override fun ticks(length: Float, horizontal: Boolean, maxCount: Int): AxisTicks {
+            // Only levels inside the zoom window get a tick, and every k-th one when the axis is too short for all.
+            val visible = band.levels.indices.filter { positionOf(it.toDouble()) in -EPS..1 + EPS }
+            val k = if (visible.size > maxCount && maxCount > 0) (visible.size + maxCount - 1) / maxCount else 1
+            val shown = visible.filterIndexed { i, _ -> i % k == 0 }
+            return AxisTicks(
+                DoubleArray(shown.size) { positionOf(shown[it].toDouble()) }, shown.map { band.levels[it] }, DoubleArray(0), null,
+                DoubleArray(shown.size) { shown[it].toDouble() },
+            )
+        }
+
+        private companion object {
+            val FULL = Interval(0.0, 1.0)
+        }
+    }
+
+    private companion object {
+        const val EPS = 1e-9
+    }
+}

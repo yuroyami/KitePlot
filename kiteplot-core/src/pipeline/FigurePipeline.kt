@@ -215,7 +215,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             }
             scales.all { it is PositionScale.Time } -> {
                 val d = scales.map { (it as PositionScale.Time).scale }
-                Domain(d.minOf { it.start }.toDouble(), d.maxOf { it.end }.toDouble(), null)
+                Domain(d.minOf { millisOf(it.start, it.unit) }, d.maxOf { millisOf(it.end, it.unit) }, null)
             }
             scales.all { it is PositionScale.Category } -> {
                 val levels = LinkedHashSet<String>()

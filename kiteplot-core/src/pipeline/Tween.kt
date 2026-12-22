@@ -77,7 +77,7 @@ internal object Tween {
             val tr = b.scale.transform
             fun mix(x: Double, y: Double) = tr.inverse(lerp(tr.forward(x), tr.forward(y), t))
             val d = Interval(mix(a.scale.domain.start, b.scale.domain.start), mix(a.scale.domain.end, b.scale.domain.end))
-            runCatching { PositionScale.Continuous(ContinuousScale(tr, d), b.reversed) }.getOrDefault(b)
+            runCatching { b.with(ContinuousScale(tr, d)) }.getOrDefault(b)
         }
         a is PositionScale.Time && b is PositionScale.Time -> {
             val unit = b.scale.unit

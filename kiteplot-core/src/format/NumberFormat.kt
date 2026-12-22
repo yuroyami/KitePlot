@@ -21,6 +21,11 @@ public class NumberSymbols(
         require(digits.length == 10) { "digits must hold the 10 digits 0 to 9, got '$digits'" }
     }
 
+    override fun equals(other: Any?): Boolean = other is NumberSymbols && other.decimal == decimal && other.group == group &&
+        other.minus == minus && other.percent == percent && other.digits == digits
+
+    override fun hashCode(): Int = listOf(decimal, group, minus, percent, digits).hashCode()
+
     public companion object {
         /** English: `1,234.5` with a typographic minus. */
         public val English: NumberSymbols = NumberSymbols()
@@ -103,7 +108,16 @@ public abstract class NumberFormat {
     }
 }
 
-internal class FixedFormat(private val fractionDigits: Int?, private val symbols: NumberSymbols) : NumberFormat() {
+/** The labels with the fewest digits, from [from] up, that keep different [values] apart. */
+private inline fun firstDistinct(values: List<Decimal>, from: Int, write: (Int) -> List<String>): List<String> {
+    val wanted = values.distinct().size
+    var labels = write(from)
+    var digits = from
+    while (labels.distinct().size < wanted && digits < 17) labels = write(++digits)
+    return labels
+}
+
+internal data class FixedFormat(private val fractionDigits: Int?, private val symbols: NumberSymbols) : NumberFormat() {
     override fun format(value: Decimal): String =
         writeFixed(round(value), fractionDigits ?: value.fractionDigits, symbols)
 
@@ -118,7 +132,7 @@ internal class FixedFormat(private val fractionDigits: Int?, private val symbols
         else Decimal.rounded(value.toDouble(), fractionDigits)
 }
 
-internal class SignificantFormat(private val digits: Int, private val symbols: NumberSymbols) : NumberFormat() {
+internal data class SignificantFormat(private val digits: Int, private val symbols: NumberSymbols) : NumberFormat() {
     init {
         require(digits >= 1) { "digits must be 1 or more, got $digits" }
     }
@@ -127,29 +141,40 @@ internal class SignificantFormat(private val digits: Int, private val symbols: N
         val r = roundSignificant(value, digits)
         return writeFixed(r, r.fractionDigits, symbols)
     }
+
+    // More digits than asked when two values would read the same.
+    override fun formatAll(values: List<Decimal>): List<String> =
+        firstDistinct(values, digits) { d -> SignificantFormat(d, symbols).let { f -> values.map { f.format(it) } } }
 }
 
-internal class CompactFormat(private val symbols: NumberSymbols) : NumberFormat() {
-    override fun format(value: Decimal): String = formatAll(listOf(value)).single()
-
-    override fun formatAll(values: List<Decimal>): List<String> {
-        val parts = values.map { v ->
-            val a = abs(v.toDouble())
-            val (power, suffix) = when {
-                a >= 1e12 -> 12 to "T"
-                a >= 1e9 -> 9 to "B"
-                a >= 1e6 -> 6 to "M"
-                a >= 1e3 -> 3 to "K"
-                else -> 0 to ""
-            }
-            roundSignificant(shift(v, -power), 3) to suffix
-        }
-        val digits = parts.maxOfOrNull { it.first.fractionDigits } ?: 0
-        return parts.map { (d, suffix) -> writeFixed(d, digits, symbols) + suffix }
+/** The power of ten and the letter of a compact number. */
+internal fun suffixOf(value: Decimal): Pair<Int, String> {
+    val a = abs(value.toDouble())
+    return when {
+        a >= 1e12 -> 12 to "T"
+        a >= 1e9 -> 9 to "B"
+        a >= 1e6 -> 6 to "M"
+        a >= 1e3 -> 3 to "K"
+        else -> 0 to ""
     }
 }
 
-internal class ScientificFormat(private val symbols: NumberSymbols) : NumberFormat() {
+internal data class CompactFormat(private val symbols: NumberSymbols) : NumberFormat() {
+    override fun format(value: Decimal): String = formatAll(listOf(value)).single()
+
+    override fun formatAll(values: List<Decimal>): List<String> = firstDistinct(values, 3) { write(values, it) }
+
+    private fun write(values: List<Decimal>, digits: Int): List<String> {
+        val parts = values.map { v ->
+            val (power, suffix) = suffixOf(v)
+            roundSignificant(shift(v, -power), digits) to suffix
+        }
+        val shared = parts.maxOfOrNull { it.first.fractionDigits } ?: 0
+        return parts.map { (d, suffix) -> writeFixed(d, shared, symbols) + suffix }
+    }
+}
+
+internal data class ScientificFormat(private val symbols: NumberSymbols) : NumberFormat() {
     override fun format(value: Decimal): String {
         if (value.mantissa == 0L) return symbols.digits[0].toString()
         val digits = value.digits
@@ -160,7 +185,7 @@ internal class ScientificFormat(private val symbols: NumberSymbols) : NumberForm
     }
 }
 
-internal class SiFormat(private val symbols: NumberSymbols) : NumberFormat() {
+internal data class SiFormat(private val symbols: NumberSymbols) : NumberFormat() {
     private val prefixes = mapOf(
         -24 to "y", -21 to "z", -18 to "a", -15 to "f", -12 to "p", -9 to "n", -6 to "\u00b5", -3 to "m",
         0 to "", 3 to "k", 6 to "M", 9 to "G", 12 to "T", 15 to "P", 18 to "E", 21 to "Z", 24 to "Y",
@@ -176,14 +201,14 @@ internal class SiFormat(private val symbols: NumberSymbols) : NumberFormat() {
     }
 }
 
-internal class PercentFormat(private val fractionDigits: Int?, private val symbols: NumberSymbols) : NumberFormat() {
+internal data class PercentFormat(private val fractionDigits: Int?, private val symbols: NumberSymbols) : NumberFormat() {
     private val fixed = FixedFormat(fractionDigits, symbols)
     override fun format(value: Decimal): String = fixed.format(shift(value, 2)) + symbols.percent
     override fun formatAll(values: List<Decimal>): List<String> =
         fixed.formatAll(values.map { shift(it, 2) }).map { it + symbols.percent }
 }
 
-internal class CurrencyFormat(private val code: String, private val symbols: NumberSymbols) : NumberFormat() {
+internal data class CurrencyFormat(private val code: String, private val symbols: NumberSymbols) : NumberFormat() {
     private val upper = code.uppercase()
     private val sign: String? = mapOf("USD" to "$", "EUR" to "\u20ac", "GBP" to "\u00a3", "JPY" to "\u00a5", "INR" to "\u20b9")[upper]
     private val digits = if (upper in setOf("JPY", "KRW", "VND", "CLP", "ISK")) 0 else 2
@@ -201,7 +226,7 @@ internal class CurrencyFormat(private val code: String, private val symbols: Num
     }
 }
 
-internal class BytesFormat(private val binary: Boolean, private val symbols: NumberSymbols) : NumberFormat() {
+internal data class BytesFormat(private val binary: Boolean, private val symbols: NumberSymbols) : NumberFormat() {
     private val units = if (binary) listOf("B", "KiB", "MiB", "GiB", "TiB", "PiB") else listOf("B", "kB", "MB", "GB", "TB", "PB")
 
     override fun format(value: Decimal): String {
@@ -217,7 +242,7 @@ internal class BytesFormat(private val binary: Boolean, private val symbols: Num
     }
 }
 
-internal class OrdinalFormat(private val symbols: NumberSymbols) : NumberFormat() {
+internal data class OrdinalFormat(private val symbols: NumberSymbols) : NumberFormat() {
     override fun format(value: Decimal): String {
         val n = floor(value.toDouble()).toLong()
         val a = abs(n)

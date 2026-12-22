@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ChannelSpec
@@ -22,7 +23,6 @@ import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.lod.MinMaxIndex
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.format.NumberFormat
-import io.github.yuroyami.kiteplot.guide.AxisGuide
 import io.github.yuroyami.kiteplot.guide.AxisTicks
 import io.github.yuroyami.kiteplot.scene.Layer
 import io.github.yuroyami.kiteplot.scene.MarkerShape
@@ -211,7 +211,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             val leftTitleW = if (leftTitle != null) h(leftTitle, t.axisTitle) + s / 2 else 0f
             val bottomTitleH = if (bottomTitle != null) h(bottomTitle, t.axisTitle) + s / 2 else 0f
             val rightTitleW = if (rightTitle != null) h(rightTitle, t.axisTitle) + s / 2 else 0f
-            repeat(3) {
+            for (round in 0..2) {
                 panel = SceneRect(
                     s + leftTitleW + (if (leftVisible) leftLabelW + tickLen + 4f else 0f),
                     top + labelH / 2,
@@ -222,12 +222,13 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                     max(panel.left, minInsets[0]), max(panel.top, minInsets[1]),
                     min(panel.right, width - minInsets[2]), min(panel.bottom, height - minInsets[3]),
                 )
-                if (panel.width < 10f || panel.height < 10f) return@repeat
+                if (panel.width < 10f || panel.height < 10f) break
+                val countBefore = maxBottomCount
                 // [tickSpans] picks the tick count for a given length, so panels that share an axis get the same ticks.
-                bt = if (bottomVisible) AxisGuide.ticks(bottomScale!!, tickSpans?.get(0) ?: panel.width, true, maxBottomCount) else null
-                lt = if (leftVisible) AxisGuide.ticks(leftScale!!, tickSpans?.get(1) ?: panel.height, false) else null
+                bt = if (bottomVisible) bottomScale!!.ticks(tickSpans?.get(0) ?: panel.width, true, maxBottomCount) else null
+                lt = if (leftVisible) leftScale!!.ticks(tickSpans?.get(1) ?: panel.height, false) else null
                 val newLeft = if (leftHidden) 0f else lt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
-                rt = rightScale?.let { AxisGuide.ticks(it, tickSpans?.get(1) ?: panel.height, false) }
+                rt = rightScale?.let { it.ticks(tickSpans?.get(1) ?: panel.height, false) }
                 val newRight = rt?.labels?.maxOfOrNull { w(it, t.tickLabel) } ?: 0f
                 var newBottom = if (bottomVisible && !bottomHidden) labelH else 0f
                 val b = bt
@@ -241,8 +242,13 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                         if (labelH * 1.5f > step) maxBottomCount = max(1, floor(panel.width / (labelH * 1.6f)).toInt())
                     }
                 }
+                // Long numbers get fewer ticks. They never turn, because a turned number is hard to read.
+                if (b != null && !bottomHidden && bottomScale !is PositionScale.Category && b.labels.size > 2) {
+                    val room = b.labels.maxOf { w(it, t.tickLabel) } + 8f
+                    if (room * b.labels.size > panel.width) maxBottomCount = min(maxBottomCount, max(2, floor(panel.width / room).toInt()))
+                }
                 if (!bottomHidden) b?.context?.let { newBottom += labelH + 2f }
-                if (newLeft <= leftLabelW && newBottom <= bottomLabelH && newRight <= rightLabelW && it > 0) return@repeat
+                if (newLeft <= leftLabelW && newBottom <= bottomLabelH && newRight <= rightLabelW && maxBottomCount == countBefore) break
                 leftLabelW = max(leftLabelW, newLeft)
                 rightLabelW = max(rightLabelW, newRight)
                 bottomLabelH = max(bottomLabelH, newBottom)
@@ -368,8 +374,7 @@ internal fun colorbarLabels(bar: ColorScales.Continuous): List<Pair<Double, Stri
         if (bar.scale.norm.normalize(m) < 0.5) lo = m else hi = m
     }
     val values = listOf(d.low, (lo + hi) / 2, d.high)
-    val labels = NumberFormat.significant(3).let { f -> values.map { f.format(it) } }
-    return values.zip(labels)
+    return values.zip(NumberFormat.significant(3).formatAll(values.map { Decimal.of(it) }))
 }
 
 /** Turns a built plot and its layout into a scene. */
@@ -477,14 +482,14 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val coords = lay.coords
         if (coords is Polar) {
             if (coords.thetaFromV || !theme.gridMajor.visible) return out
-            val rings = AxisGuide.ticks(plot.y, coords.radius(panel), false)
+            val rings = plot.y.ticks(coords.radius(panel), false)
             val pts = ArrayList<Float>()
             val starts = ArrayList<Int>()
             for (v in rings.positions) {
                 starts += pts.size / 2
                 circle(coords, panel, v, pts)
             }
-            val spokes = AxisGuide.ticks(plot.x, (coords.radius(panel) * 6.28f), true)
+            val spokes = plot.x.ticks((coords.radius(panel) * 6.28f), true)
             val buf = FloatArray(4)
             for (u in spokes.positions) {
                 starts += pts.size / 2
@@ -635,7 +640,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val coords = lay.coords
         if (coords is Polar && !coords.thetaFromV) {
             // Angle labels around the circle.
-            val spokes = AxisGuide.ticks(plot.x, coords.radius(panel) * 6.28f, true)
+            val spokes = plot.x.ticks(coords.radius(panel) * 6.28f, true)
             val buf = FloatArray(2)
             for (i in spokes.positions.indices) {
                 coords.forward(spokes.positions[i], 1.0, panel, buf, 0)

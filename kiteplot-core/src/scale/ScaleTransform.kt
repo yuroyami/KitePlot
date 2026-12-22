@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.scale
 
+import io.github.yuroyami.kiteplot.format.Decimal
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
@@ -27,6 +28,16 @@ public abstract class ScaleTransform {
 
     /** True when [forward] accepts [value]. */
     public fun accepts(value: Double): Boolean = !value.isNaN() && !forward(value).isNaN()
+
+    /**
+     * The ticks of an axis from [min] to [max], about [count] of them. They are round numbers with similar gaps
+     * between them on the axis. Override it for a transform that has its own natural ticks.
+     */
+    public open fun ticks(min: Double, max: Double, count: Int = 5): List<Decimal> = Ticks.spread(this, min, max, count)
+
+    /** The small ticks between [majors] on an axis from [min] to [max]. */
+    public open fun minorTicks(majors: List<Decimal>, min: Double, max: Double): List<Decimal> =
+        if (Ticks.isEven(majors)) Ticks.minor(majors) else emptyList()
 
     override fun toString(): String = name
 
@@ -64,6 +75,7 @@ internal object LinearTransform : ScaleTransform() {
     override val name: String get() = "linear"
     override fun forward(value: Double): Double = value
     override fun inverse(value: Double): Double = value
+    override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.linear(min, max, count)
 }
 
 internal class LogTransform(val base: Double) : ScaleTransform() {
@@ -76,6 +88,10 @@ internal class LogTransform(val base: Double) : ScaleTransform() {
     override val name: String get() = if (base == 10.0) "log10" else "log$base"
     override fun forward(value: Double): Double = if (value > 0.0) ln(value) / lnBase else Double.NaN
     override fun inverse(value: Double): Double = if (base == 10.0) 10.0.pow(value) else exp(value * lnBase)
+    override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.log(min, max, count, base)
+    override fun minorTicks(majors: List<Decimal>, min: Double, max: Double): List<Decimal> =
+        if (base == 10.0) Ticks.logMinor(min, max) else emptyList()
+
     override fun equals(other: Any?): Boolean = other is LogTransform && other.base == base
     override fun hashCode(): Int = base.hashCode()
 }
@@ -88,6 +104,7 @@ internal class SymlogTransform(val threshold: Double) : ScaleTransform() {
     override val name: String get() = "symlog($threshold)"
     override fun forward(value: Double): Double = sign(value) * kotlin.math.log10(1.0 + abs(value) / threshold)
     override fun inverse(value: Double): Double = sign(value) * threshold * (10.0.pow(abs(value)) - 1.0)
+    override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.symmetricLog(this, threshold, min, max, count)
     override fun equals(other: Any?): Boolean = other is SymlogTransform && other.threshold == threshold
     override fun hashCode(): Int = threshold.hashCode()
 }
@@ -119,6 +136,7 @@ internal class AsinhTransform(val width: Double) : ScaleTransform() {
     override val name: String get() = "asinh($width)"
     override fun forward(value: Double): Double = kotlin.math.asinh(value / width)
     override fun inverse(value: Double): Double = sinh(value) * width
+    override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.symmetricLog(this, width, min, max, count)
     override fun equals(other: Any?): Boolean = other is AsinhTransform && other.width == width
     override fun hashCode(): Int = width.hashCode()
 }
@@ -127,6 +145,7 @@ internal object LogitTransform : ScaleTransform() {
     override val name: String get() = "logit"
     override fun forward(value: Double): Double = if (value > 0.0 && value < 1.0) ln(value / (1.0 - value)) else Double.NaN
     override fun inverse(value: Double): Double = 1.0 / (1.0 + exp(-value))
+    override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.logit(this, min, max, count)
 }
 
 internal object ReciprocalTransform : ScaleTransform() {
@@ -172,6 +191,8 @@ public class AxisBreaks(gaps: List<Interval>) : ScaleTransform() {
         }
         return v
     }
+
+    override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.broken(this, min, max, count)
 
     override fun equals(other: Any?): Boolean = other is AxisBreaks && other.gaps == gaps
     override fun hashCode(): Int = gaps.hashCode()

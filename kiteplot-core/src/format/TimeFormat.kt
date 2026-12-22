@@ -30,7 +30,8 @@ public class CalendarNames(
  * The labels of a time axis.
  *
  * Each label shows the part of the time that changes at that tick: "14" between day ticks, "Apr" at the first
- * of a month, "2026" at the first of a year. [context] holds the larger part that all ticks share, for example
+ * of a month, "2026" at the first of a year. When the first tick of a month is on a later day, it reads "Apr 6",
+ * so the days after it are clear. [context] holds the larger part that all ticks share, for example
  * "Apr 2026", or null when the ticks share nothing larger.
  */
 public class TimeLabels(public val labels: List<String>, public val context: String?)
@@ -48,25 +49,29 @@ public object TimeFormat {
             TimeUnit.Nanosecond -> 9
             else -> 0
         }
-        val labels = times.map { label(it, unit, fractionDigits, names) }
+        val labels = times.mapIndexed { i, t -> label(t, times.getOrNull(i - 1), unit, fractionDigits, names) }
         return TimeLabels(trimFractions(labels, unit), context(times, unit, names))
     }
 
-    private fun label(t: LocalDateTime, unit: TimeUnit, fractionDigits: Int, names: CalendarNames): String {
+    private fun label(t: LocalDateTime, before: LocalDateTime?, unit: TimeUnit, fractionDigits: Int, names: CalendarNames): String {
         val month = names.shortMonths[t.month.number - 1]
         val newYear = t.month.number == 1 && t.day == 1 && t.hour == 0 && t.minute == 0
         val newMonth = t.day == 1 && t.hour == 0 && t.minute == 0
         val midnight = t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0
+        // Some days have no midnight, because the clock moves forward then.
+        val day = if (before != null && before.date != t.date) "$month ${t.day} " else ""
         return when (unit) {
             TimeUnit.Year -> t.year.toString()
             TimeUnit.Month -> if (t.month.number == 1) t.year.toString() else month
             TimeUnit.Week, TimeUnit.Day -> when {
                 newYear -> t.year.toString()
                 newMonth -> month
+                before != null && before.year != t.year -> "$month ${t.day}, ${t.year}"
+                before != null && before.month != t.month -> "$month ${t.day}"
                 else -> t.day.toString()
             }
-            TimeUnit.Hour, TimeUnit.Minute -> if (midnight) "$month ${t.day}" else hm(t)
-            TimeUnit.Second -> if (midnight) "$month ${t.day}" else hm(t) + ":" + two(t.second)
+            TimeUnit.Hour, TimeUnit.Minute -> if (midnight) "$month ${t.day}" else day + hm(t)
+            TimeUnit.Second -> if (midnight) "$month ${t.day}" else day + hm(t) + ":" + two(t.second)
             TimeUnit.Millisecond, TimeUnit.Microsecond, TimeUnit.Nanosecond ->
                 if (t.second == 0 && t.nanosecond == 0) hm(t)
                 else two(t.second) + "." + t.nanosecond.toString().padStart(9, '0').take(fractionDigits)

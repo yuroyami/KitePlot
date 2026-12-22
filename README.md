@@ -43,6 +43,17 @@ heights, and insets. `facetGrid` makes one panel per pair of two levels. In Comp
 
 `secondaryY { ... }` draws its layers against a second y scale, with its axis on the right.
 
+An axis picks tick labels that show each tick exactly, so no two ticks read the same. To write them your own way,
+give the axis a format. The tooltip and the screen reader text use it too:
+
+```kotlin
+plot {
+    line(sales, x = { it.at }, y = { it.share })
+    xAxis { timeZone(TimeZone.of("Europe/Paris")) }
+    yAxis { format(NumberFormat.percent()) }
+}
+```
+
 Titles, legend labels and text marks take TeX math: `title = labelOf("Speed (", math("m\\,s^{-1}"), ")")`. It covers
 scripts, fractions, radicals, growing delimiters, Greek letters, symbols, large operators, accents and math fonts.
 

@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.format.NumberFormat
 import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.data.DataTable
@@ -223,6 +224,16 @@ public class AxisScope internal constructor() {
     private var reversed = false
     private var visible = true
     private var zone: TimeZone = TimeZone.UTC
+    private var format: NumberFormat? = null
+
+    /**
+     * Writes the numbers of this axis with [format], for example `NumberFormat.percent()` or
+     * `NumberFormat.currency("EUR")`. Tooltips and screen readers use it too. Without it, the axis picks a format
+     * that shows every tick exactly.
+     */
+    public fun format(format: NumberFormat) {
+        this.format = format
+    }
 
     /**
      * The time zone of a time axis: an `Instant` shows at its local time in [zone], and ticks sit on local hours
@@ -262,7 +273,7 @@ public class AxisScope internal constructor() {
         visible = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format)
 }
 
 @PublishedApi

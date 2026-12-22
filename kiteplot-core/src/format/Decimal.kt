@@ -62,6 +62,9 @@ public class Decimal private constructor(public val mantissa: Long, public val e
             return parse(value.toString())
         }
 
+        /** [value] rounded to [digits] significant digits. */
+        internal fun significant(value: Double, digits: Int): Decimal = roundSignificant(of(value), digits)
+
         /** [value] rounded to [fractionDigits] digits after the decimal point. */
         public fun rounded(value: Double, fractionDigits: Int): Decimal {
             require(value.isFinite()) { "a decimal needs a finite value, got $value" }

@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import kotlin.math.abs
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
@@ -30,76 +31,6 @@ import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.theme.Theme
-
-/** A trained position scale. */
-internal sealed class PositionScale {
-    abstract val kind: ScaleKind
-    abstract val reversed: Boolean
-
-    class Continuous(val scale: ContinuousScale, override val reversed: Boolean) : PositionScale() {
-        override val kind: ScaleKind get() = ScaleKind.Continuous
-    }
-
-    class Time(val scale: TimeScale, override val reversed: Boolean) : PositionScale() {
-        override val kind: ScaleKind get() = ScaleKind.Time
-    }
-
-    /** A band scale. [window] is the visible part of the band range, for zoom. */
-    class Category(val band: BandScale, override val reversed: Boolean, val window: Interval = FULL) : PositionScale() {
-        override val kind: ScaleKind get() = ScaleKind.Category
-        private val index = band.levels.withIndex().associate { it.value to it.index }
-        fun indexOf(level: String?): Int = level?.let { index[it] } ?: -1
-
-        /** A band position seen through [window]. */
-        fun toWindow(p: Double): Double = (p - window.start) / window.span
-
-        private companion object {
-            val FULL = Interval(0.0, 1.0)
-        }
-    }
-
-    /** The position from 0 to 1 of row [i] of [r], or NaN when it has none. */
-    fun position(r: Values, i: Int): Double {
-        val p = when (this) {
-            is Continuous -> scale.map(r.numbers!![i])
-            is Time -> r.times!![i].let { if (it == MISSING_TIME) Double.NaN else scale.map(timeIn(it, r.unit, scale.unit)) }
-            is Category -> indexOf(r.categories!![i]).let { if (it < 0) Double.NaN else toWindow(band.center(it)) }
-        }
-        return if (reversed) 1.0 - p else p
-    }
-
-    /**
-     * [positionOf] for an edge of a shape. A finite value that the scale cannot show, such as zero on a log scale,
-     * goes to the end of the axis on its side, so the shape still reaches the edge of the panel.
-     */
-    fun edgeOf(value: Double): Double {
-        val p = positionOf(value)
-        if (p.isFinite() || this !is Continuous) return p
-        val d = scale.domain
-        val atEnd = (value >= d.high) == (d.end >= d.start)
-        return if (atEnd != reversed) 1.0 else 0.0
-    }
-
-    /** The data value at [position], the inverse of [positionOf]. Null for category scales. */
-    fun valueAt(position: Double): Double? {
-        val p = if (reversed) 1.0 - position else position
-        return when (this) {
-            is Continuous -> scale.invert(p)
-            is Time -> millisOf(scale.invert(p), scale.unit)
-            is Category -> null
-        }
-    }
-
-    /** The position of a plain number in this scale: a value, a time in epoch milliseconds, or the index of a band. */
-    fun positionOf(value: Double): Double {
-        val p = when (this) {
-            is Continuous -> scale.map(value)
-            is Time -> if (value.isFinite()) scale.map(timeOf(value, scale.unit)) else Double.NaN
-            is Category -> toWindow(band.center(value.toInt()))
-        }
-        return if (reversed) 1.0 - p else p
-    }
-}
 
 /** The trained color scales: one for category colors and one for number colors. A plot can use both. */
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
@@ -241,7 +172,9 @@ internal object Builder {
                     val ordered = r.order
                     if (ordered != null) levels += ordered else r.categories!!.forEach { c -> if (c != null) levels += c }
                 }
-                val list = levels.toList()
+                // Two layers of numbers can each hold some of the levels, so their union is sorted again.
+                val numbers = if (axis.levels == null && parts.all { it.second.order != null }) levels.map { it.toDoubleOrNull() } else emptyList()
+                val list = if (numbers.isNotEmpty() && null !in numbers) levels.sortedBy { it.toDouble() } else levels.toList()
                 val band = when {
                     // Around a circle the first and the last level are neighbors: equal slices, no padding at the ends.
                     role == PolarRole.Angle -> BandScale(list, paddingInner = if (hasBars) 0.1 else 0.0, paddingOuter = if (hasBars) 0.05 else 0.0)
@@ -253,8 +186,7 @@ internal object Builder {
                 PositionScale.Category(band, axis.reversed)
             }
             ScaleKind.Time -> {
-                // The scale counts in the finest unit of its layers, so no value is rounded.
-                val unit = parts.minOf { it.second.unit }.takeIf { it.nanos < EpochUnit.Milliseconds.nanos } ?: EpochUnit.Milliseconds
+                val unit = unitFor(parts.map { it.second })
                 var lo = Long.MAX_VALUE
                 var hi = Long.MIN_VALUE
                 fun add(t: Long) { if (t != MISSING_TIME) { lo = minOf(lo, t); hi = maxOf(hi, t) } }
@@ -318,9 +250,17 @@ internal object Builder {
                     if (lowest >= 0.0) domain = Interval(0.0, domain.end)
                 }
                 domain = Interval(axis.min ?: domain.start, axis.max ?: domain.end)
-                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed)
+                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed, axis.format)
             }
         }
+    }
+
+    // The finest unit of the layers, so no value is rounded. A coarser one when the times do not fit a Long in it.
+    private fun unitFor(times: List<Values>): EpochUnit {
+        val finest = maxOf(times.maxOf { it.unit }, EpochUnit.Milliseconds)
+        return EpochUnit.entries.filter { it in EpochUnit.Milliseconds..finest }.asReversed().firstOrNull { unit ->
+            times.all { v -> v.unit.nanos <= unit.nanos || v.times!!.all { it == MISSING_TIME || abs(it) <= Long.MAX_VALUE / 2 / (v.unit.nanos / unit.nanos) } }
+        } ?: EpochUnit.Milliseconds
     }
 
     private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?): ColorScales {

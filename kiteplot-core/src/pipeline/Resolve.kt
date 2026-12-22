@@ -168,17 +168,22 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             }
         }
         ScaleKind.Category -> {
-            // Enums keep their declaration order; other values keep the order they first appear in.
-            val isEnum = values.firstOrNull { it != null } is Enum<*>
-            val cats = Array(values.size) { i ->
-                when (val v = values[i]) {
-                    null -> null.also { diag.add(spec.name, name, DropReason.Missing) }
-                    is Enum<*> -> v.name
-                    else -> v.toString()
-                }
-            }
-            Values(cats, if (isEnum) values.filterIsInstance<Enum<*>>().distinct().sortedBy { it.ordinal }.map { it.name } else null)
+            for (v in values) if (v == null) diag.add(spec.name, name, DropReason.Missing)
+            Values(Array(values.size) { i -> values[i]?.let { levelKey(it) } }, orderOf(values))
         }
+    }
+
+    // Enums keep the order of their declaration, and numbers and times are sorted. Null: the order of first appearance.
+    @Suppress("UNCHECKED_CAST")
+    private fun orderOf(values: List<Any?>): List<String>? {
+        val levels = values.filterNotNull().distinct()
+        return when {
+            levels.isEmpty() -> return null
+            levels.all { it is Enum<*> } -> levels.sortedBy { (it as Enum<*>).ordinal }
+            levels.all { it is Number } -> levels.sortedBy { (it as Number).toDouble() }
+            levels.all { it is Instant } || levels.all { it is LocalDate } || levels.all { it is LocalDateTime } -> (levels as List<Comparable<Any>>).sorted()
+            else -> return null
+        }.map { levelKey(it) }.distinct()
     }
 
     // Reports a number that the plot can not draw.

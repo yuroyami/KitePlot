@@ -54,29 +54,10 @@ public class PanelDrawScope internal constructor(
      * `Instant`, a `LocalDate`, a `LocalDateTime` or a category, as the scale of that axis takes.
      */
     public fun at(x: Any?, y: Any?): ScenePoint? {
-        val u = position(plot.x, x) ?: return null
-        val v = position(plot.y, y) ?: return null
+        val u = plot.x.positionOfAny(x) ?: return null
+        val v = plot.y.positionOfAny(y) ?: return null
         coords.forward(u, v, panel, buf, 0)
         return ScenePoint(buf[0], buf[1])
-    }
-
-    private fun position(scale: PositionScale, value: Any?): Double? {
-        val p = when (scale) {
-            is PositionScale.Continuous -> (value as? Number)?.let { scale.positionOf(it.toDouble()) }
-            is PositionScale.Time -> when (value) {
-                is Instant -> scale.positionOf(value.toEpochMilliseconds().toDouble())
-                is LocalDate -> scale.positionOf(value.toEpochDays() * 86_400_000.0)
-                is LocalDateTime -> scale.positionOf(value.toInstant(TimeZone.UTC).toEpochMilliseconds().toDouble())
-                is Number -> scale.positionOf(value.toDouble())
-                else -> null
-            }
-            is PositionScale.Category -> {
-                val level = (value as? Enum<*>)?.name ?: value?.toString()
-                val i = scale.indexOf(level)
-                if (i < 0) null else scale.positionOf(i.toDouble())
-            }
-        }
-        return p?.takeIf { it.isFinite() }
     }
 
     public fun line(x0: Float, y0: Float, x1: Float, y1: Float, color: PlotColor = this.color, width: Float = theme.lineWidth, dash: FloatArray? = null) {

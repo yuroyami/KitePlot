@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.levelKey
+import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import kotlin.math.floor
@@ -47,6 +49,16 @@ internal class Values private constructor(
         ScaleKind.Continuous -> numbers!![i].takeIf { it.isFinite() }?.let { it + 0.0 }
         ScaleKind.Time -> times!![i].takeIf { it != MISSING_TIME }
         ScaleKind.Category -> categories!![i]
+    }
+
+    /** The values as categories: numbers and times in their own order, and a time in [zone]. */
+    fun asCategories(zone: TimeZone): Values {
+        fun text(place: Any): String = if (kind == ScaleKind.Time) timeText(place as Long, unit, zone) else levelKey(place)
+        return when (kind) {
+            ScaleKind.Category -> this
+            ScaleKind.Continuous -> Values(Array(size) { i -> place(i)?.let { text(it) } }, numbers!!.filter { it.isFinite() }.map { it + 0.0 }.distinct().sorted().map { text(it) })
+            ScaleKind.Time -> Values(Array(size) { i -> place(i)?.let { text(it) } }, times!!.filter { it != MISSING_TIME }.distinct().sorted().map { text(it) })
+        }
     }
 
     /** The values of [rows], in that order. */
