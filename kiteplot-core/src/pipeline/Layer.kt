@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.ChannelSpec
+import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.LayerSpec
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.StatSpec
@@ -57,6 +60,8 @@ internal data class Rows(
     val colorKeys: Values? = null,
     /** The raw values of a scaled size channel. */
     val sizeValues: DoubleArray? = null,
+    /** The categories of a scaled shape channel. */
+    val shapeKeys: Values? = null,
     val labels: Array<String?>? = null,
     /** The id of each row from `key { }`, or null to use the row number. */
     val ids: Array<String>? = null,
@@ -135,6 +140,8 @@ internal class Paint(
     val sizes: FloatArray? = null,
     /** The color of each grid cell of a raster, row 0 at the lowest y. */
     val pixels: IntArray? = null,
+    /** One marker shape per row, or null when all rows have the shape of the layer. */
+    val shapes: List<MarkerShape>? = null,
 )
 
 /** One layer of a built plot: its rows, how it places groups, and its paint. */
@@ -188,9 +195,16 @@ internal class BuiltLayer(
     /** The color of row [i]. */
     fun colorOf(i: Int): PlotColor = if (i < colors.size) PlotColor(colors[i]) else seriesColor
 
-    /** Whether row [i] belongs to a series in [hidden]: the layer itself, or its color level. */
+    /** The marker shape of row [i]. */
+    fun shapeOf(i: Int): MarkerShape = paint.shapes?.get(i) ?: markerShape
+
+    /** The one marker shape of the layer. */
+    val markerShape: MarkerShape get() = (spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
+
+    /** Whether row [i] belongs to a series in [hidden]: the layer itself, or its color or shape level. */
     fun isHidden(i: Int, hidden: Set<String>): Boolean =
-        hidden.isNotEmpty() && (spec.name in hidden || colorKeys?.categories?.get(i)?.let { it in hidden } == true)
+        hidden.isNotEmpty() && (spec.name in hidden || colorKeys?.categories?.get(i)?.let { it in hidden } == true ||
+            rows.shapeKeys?.categories?.get(i)?.let { it in hidden } == true)
 
     private var closed: Pair<Set<String>, BuiltLayer>? = null
 

@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.scale.Interval
+import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigurePanel
@@ -66,7 +68,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
         }
         val models = withLegend.map { layoutEngine.legendOf(it) }
-        val entries = models.flatMap { it.entries }.distinctBy { it.label }
+        val entries = models.flatMap { it.entries }.distinctBy { it.label to it.size }
         val colorbar = models.firstNotNullOfOrNull { it.colorbar }
         val sourceIndex = models.indexOfFirst { !it.isEmpty }
         var legendLayer: Layer? = null
@@ -174,6 +176,12 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
         val colorLevels = LinkedHashSet<String>()
         for (b in built) b.color.keyed?.let { colorLevels += it.levels }
+        val shapeLevels = built.flatMap { it.markers.levels }.distinct()
+        val sizes = built.mapNotNull { it.markers.sizes }
+        val markers = MarkerScales(
+            colorLevels.toList().takeIf { it.toSet() == shapeLevels.toSet() } ?: shapeLevels,
+            if (sizes.isEmpty()) null else Interval(sizes.minOf { it.low }, sizes.maxOf { it.high }),
+        )
         // Named series take palette colors by name over the whole figure, so two panels never give two names one
         // color, and one name keeps its color in every panel. An unnamed series keeps the color it has alone.
         val seriesNames = grid.flatMap { p -> p.spec.layers.filter { it.channels[Aes.Color] == null && it.showInLegend }.map { it.name } }.distinct()
@@ -195,7 +203,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 if (xs[i] != null && figure.shareX in setOf(Share.Column, Share.All) && p.row + p.rowSpan - 1 < bottomRow[p.column]) x = x.withLabelsHidden()
                 if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && p.column > 0) y = y.withLabelsHidden()
             }
-            spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null }, seriesNames = seriesNames)
+            spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null }, seriesNames = seriesNames, markers = markers)
         }
     }
 

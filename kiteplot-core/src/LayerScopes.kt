@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.stat.BinRule
 
 // Each family of marks has its own scope, so a setting that a mark cannot use does not compile.
 
@@ -110,7 +111,10 @@ public class PointScope<T> @PublishedApi internal constructor(table: DataTable? 
         channels[Aes.Size] = ChannelSpec.Constant(size)
     }
 
-    /** A size for each row that goes through a scale. */
+    /**
+     * A size for each row that goes through a scale, with a legend. The area of a point grows with its value, and all
+     * layers of the plot share the scale.
+     */
     public inline fun <reified K : Number> sizeBy(noinline read: (T) -> K) {
         setScaled(Aes.Size, read, ScaleKind.Continuous)
     }
@@ -118,6 +122,14 @@ public class PointScope<T> @PublishedApi internal constructor(table: DataTable? 
     /** One marker shape for every point. */
     public fun shape(shape: MarkerShape) {
         channels[Aes.Shape] = ChannelSpec.Constant(shape)
+    }
+
+    /**
+     * A marker shape for each category, from the shapes of the theme, with a legend. With `colorBy` on the same
+     * categories, one legend shows both. Readers tell about six shapes apart, so keep the categories few.
+     */
+    public fun shapeBy(read: (T) -> Any?) {
+        setScaled(Aes.Shape, read, ScaleKind.Category)
     }
 
     /**
@@ -259,6 +271,44 @@ public open class BinScope<T> @PublishedApi internal constructor(table: DataTabl
     }
 }
 
+/** The settings of a histogram. Without a rule, a width or edges, the `bins` of the mark sets the number of bins. */
+public class HistogramScope<T> @PublishedApi internal constructor(table: DataTable? = null) : BinScope<T>(table) {
+    private var cut: BinCut? = null
+    private var isCumulative = false
+
+    /** Picks the number of bins by [rule]. */
+    public fun rule(rule: BinRule) {
+        cut = BinCut.Rule(rule)
+    }
+
+    /** Makes every bin [width] wide. The edges are multiples of [width], so they sit on round values. */
+    public fun binWidth(width: Double) {
+        require(width > 0.0 && width.isFinite()) { "a bin width must be positive, got $width" }
+        cut = BinCut.Width(width)
+    }
+
+    /**
+     * Sets the edges of the bins, in rising order. The bins can have different widths. Use `BinOutput.Density`
+     * then, so the area of a bar shows its share. A value outside the edges is not counted.
+     */
+    public fun edges(edges: List<Double>) {
+        require(edges.size >= 2 && edges.all { it.isFinite() } && edges.zipWithNext().all { (a, b) -> a < b }) { "bins need 2 or more edges in rising order, got $edges" }
+        cut = BinCut.Edges(edges.toList())
+    }
+
+    /** Adds each bin to the ones before it, so the last bar holds the total. */
+    public fun cumulative() {
+        isCumulative = true
+    }
+
+    @PublishedApi
+    internal fun stat(bins: Int?, output: BinOutput): StatSpec {
+        require(bins == null || bins >= 1) { "a histogram needs 1 bin or more, got $bins" }
+        if (bins != null && cut != null) throw PlotSpecException("the histogram has bins = $bins and also a rule, a width or edges. Keep one of them.")
+        return StatSpec.Bin(cut ?: bins?.let { BinCut.Count(it) } ?: BinCut.Auto, output, isCumulative)
+    }
+}
+
 /** The settings of bars. */
 public class BarScope<T> @PublishedApi internal constructor(table: DataTable? = null) : BinScope<T>(table) {
     /** The lower edge, per row. By default it is zero. */
@@ -285,6 +335,11 @@ public fun SeriesScope<TableRow>.group(column: String) {
 /** Sizes the points of a table layer by [column]. */
 public fun PointScope<TableRow>.sizeBy(column: String) {
     setColumn(Aes.Size, column, ScaleKind.Continuous)
+}
+
+/** Gives the points of a table layer a marker shape for each category of [column]. */
+public fun PointScope<TableRow>.shapeBy(column: String) {
+    setColumn(Aes.Shape, column, ScaleKind.Category)
 }
 
 /** Reads the text of each row of a table layer from [column]. */

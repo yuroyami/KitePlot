@@ -2,6 +2,10 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.mark.LegendKey
+import io.github.yuroyami.kiteplot.scale.Ticks
+import io.github.yuroyami.kiteplot.format.TickLabels
+import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
@@ -210,7 +214,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 detail > Detail.Full || spec.labelsHidden -> null
                 else -> spec.title?.markup ?: default.takeIf { theme.axisLabels }
             }
-            return Axis(side, scale, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height)
+            return Axis(side, scale, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height)
         }
         val x = axis(if (flip) Side.Left else Side.Bottom, plot.x, plot.spec.x, defaultTitle(plot, Aes.X))
         val y = axis(if (flip) Side.Bottom else Side.Left, plot.y, plot.spec.y, defaultTitle(plot, Aes.Y))
@@ -266,26 +270,41 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
     private fun legendModel(plot: BuiltPlot, density: Set<String>): LegendModel {
         val entries = ArrayList<LegendEntry>()
         val theme = plot.theme
+        val markers = plot.markers
         val keyed = plot.color.keyed?.takeIf { plot.layers.none { it.spec.pieLabels == PieLabels.Outside } }
+        // Colors and shapes of the same levels share their entries.
+        val merged = keyed != null && markers.levels.isNotEmpty() && keyed.levels.toSet() == markers.levels.toSet()
         if (keyed != null) {
             val layer = plot.layers.first { it.colorKeys?.kind == ScaleKind.Category }
             for (level in keyed.levels) {
-                entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.shape.legendKey, MarkerShape.Circle, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
+                entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.shape.legendKey, if (merged) markers.shapeOf(level, theme) else MarkerShape.Circle, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
             }
         }
         for (layer in plot.layers) {
             val dense = layer.spec.name in density
             if ((!layer.spec.showInLegend && !dense) || layer.colorKeys != null) continue
-            val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
             entries += LegendEntry(
-                layer.spec.name, layer.seriesColor, layer.spec.shape.legendKey, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth,
+                layer.spec.name, layer.seriesColor, layer.spec.shape.legendKey, layer.markerShape, layer.spec.dash ?: layer.spec.shape.dash, layer.spec.lineWidth ?: theme.lineWidth,
                 note = if (dense) "density" else null, custom = layer.spec.custom, label = layer.spec.legendLabel?.markup ?: layer.spec.name,
             )
         }
-        for (e in entries) e.hidden = e.series in plot.hidden
+        val ink = theme.typography.legend.color
+        if (!merged) for (level in markers.levels) entries += LegendEntry(level, ink, LegendKey.Dot, markers.shapeOf(level, theme), null, theme.lineWidth)
+        val sized = markers.sizes
+        if (sized != null) {
+            // Round values show how size grows. Ask for more of them until at least two lie in the range.
+            val values = if (sized.high > sized.low) {
+                (3..8).firstNotNullOfOrNull { count -> Ticks.linear(sized.low, sized.high, count).filter { it.toDouble() in sized.low..sized.high }.takeIf { it.size >= 2 } }
+                    ?: listOf(sized.low, sized.high).map { Decimal.significant(it, 3) }
+            } else listOf(Decimal.significant(sized.low, 3))
+            for ((value, label) in values.zip(TickLabels.of(values))) {
+                entries += LegendEntry(label, ink, LegendKey.Dot, MarkerShape.Circle, null, theme.lineWidth, size = markers.sizeOf(value.toDouble(), theme))
+            }
+        }
+        for (e in entries) e.hidden = e.size == null && e.series in plot.hidden
         val bar = plot.color.continuous
         // One unnamed series needs no legend, unless the legend must say that it shows density.
-        val show = bar != null || keyed != null || entries.size >= 2 || density.isNotEmpty()
+        val show = bar != null || keyed != null || sized != null || markers.levels.isNotEmpty() || entries.size >= 2 || density.isNotEmpty()
         return LegendModel(if (show) entries else emptyList(), bar)
     }
 

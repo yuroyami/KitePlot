@@ -1,0 +1,47 @@
+scene 400x300
+layer background version=0
+  rects count=1 bounds=[0,0,400,300] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[42.5,13.5,307.5,273] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[29.2,43.5,315.36,267.5] stroke=#e6e8eb w=1
+layer marks clip=[29.2,13.5,315.36,273] version=0
+  points shape=circle count=13 bounds=[42.21,25.3,302.35,261.2] sizes=4.2..21 fills=#b32c29e2
+  points shape=square count=20 bounds=[45.72,47.27,282.35,245.9] sizes=4.21..19.45 fills=#b3eb6c0e
+  points shape=triangle-up count=27 bounds=[45.74,62.41,288.65,237.19] sizes=4.21..19.94 fills=#b38a0700
+layer axes version=0
+  polylines lines=1 points=2 bounds=[29.2,273.5,315.36,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[42.5,273,307.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[29.5,13.5,29.5,273] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[25.2,43.5,29.2,267.5] stroke=#8c959f w=1
+layer text version=0
+  text "0.0" at=42.19,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "2.5" at=108.48,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "5.0" at=174.77,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "7.5" at=241.06,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "10.0" at=307.35,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "−2" at=21.2,270.92 align=End width=13.2 size=11 color=#57606a
+  text "0" at=21.2,226 align=End width=6.6 size=11 color=#57606a
+  text "2" at=21.2,181.08 align=End width=6.6 size=11 color=#57606a
+  text "4" at=21.2,136.16 align=End width=6.6 size=11 color=#57606a
+  text "6" at=21.2,91.24 align=End width=6.6 size=11 color=#57606a
+  text "8" at=21.2,46.32 align=End width=6.6 size=11 color=#57606a
+layer legend version=0
+  points shape=circle count=1 bounds=[340.68,18.32,340.68,18.32] sizes=7 fills=#2c29e2
+  text "East" at=356,21.92 align=Start width=28.8 size=12 color=#1f2328
+  points shape=square count=1 bounds=[340.68,38.96,340.68,38.96] sizes=7 fills=#eb6c0e
+  text "South" at=356,42.56 align=Start width=36 size=12 color=#1f2328
+  points shape=triangle-up count=1 bounds=[340.68,59.6,340.68,59.6] sizes=7 fills=#8a0700
+  text "North" at=356,63.2 align=Start width=36 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[340.68,80.24,340.68,80.24] sizes=11.3 fills=#1f2328
+  text "25" at=356,83.84 align=Start width=14.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[340.68,100.88,340.68,100.88] sizes=15.41 fills=#1f2328
+  text "50" at=356,104.48 align=Start width=14.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[340.68,121.53,340.68,121.53] sizes=18.64 fills=#1f2328
+  text "75" at=356,125.13 align=Start width=14.4 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="point 1: East, 9.811, 8.789, size 96.26" bounds=[291.85,14.8,312.85,35.8]
+  anchor role=point label="point 1: South, 6.107, 4.766, size 37.3" bounds=[197.39,108.92,210.87,122.4]
+  anchor role=point label="point 1: North, 4.655, 2.435, size 21.67" bounds=[160.3,162.7,170.93,173.33]
+  anchor role=point label="point 1: North, 2.589, 0.1009, size 6.702" bounds=[107.41,217,114.27,223.87]
+  anchor role=point label="point 1: East, 0.0004815, −1.714, size 0.0000002318" bounds=[40.11,259.1,44.31,263.3]
+  anchors +58

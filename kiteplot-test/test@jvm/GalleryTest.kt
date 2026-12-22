@@ -44,6 +44,7 @@ import io.github.yuroyami.kiteplot.ecdf
 import io.github.yuroyami.kiteplot.function
 import io.github.yuroyami.kiteplot.hexbin
 import io.github.yuroyami.kiteplot.histogram
+import io.github.yuroyami.kiteplot.hband
 import io.github.yuroyami.kiteplot.hline
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.pie
@@ -56,7 +57,9 @@ import io.github.yuroyami.kiteplot.raster
 import io.github.yuroyami.kiteplot.smooth
 import io.github.yuroyami.kiteplot.summary
 import io.github.yuroyami.kiteplot.tile
+import io.github.yuroyami.kiteplot.vband
 import io.github.yuroyami.kiteplot.violin
+import io.github.yuroyami.kiteplot.vline
 import java.io.File
 import kotlin.math.cos
 import kotlin.math.exp
@@ -139,6 +142,17 @@ class GalleryTest {
             point(pts, x = { it.first }, y = { it.second }) { colorBy { it.third } }
             function { it * 0.8 }
             hline(4.0)
+        })
+        save("bubbles", plot {
+            point(pts.take(60), x = { it.first }, y = { it.second }) { colorBy { it.third }; shapeBy { it.third }; sizeBy { it.first * it.first }; alpha(0.7f) }
+        })
+        save("reference-bands", plot {
+            hband(60.0, 100.0) { name = "Normal" }
+            line((0..48).map { it * 0.5 to 80 + 30 * kotlin.math.sin(it * 0.35) }, x = { it.first }, y = { it.second }) { name = "Pulse" }
+            vband(18.0, Double.POSITIVE_INFINITY) { name = "Night"; color(PlotColor.rgb(0x6366F1)) }
+            vline(6.0) { name = "Dose" }
+            xAxis { ticks(listOf(0, 6, 12, 18, 24), listOf("midnight", "6 am", "noon", "6 pm", "midnight")) }
+            yAxis { tickCount(3) }
         })
         save("histogram", plot { histogram((0 until 2000).map { (0 until 12).sumOf { rnd.nextDouble() } - 6 }, x = { it }) })
         save("area", plot { area(days, x = { it.first }, y = { it.second }) })

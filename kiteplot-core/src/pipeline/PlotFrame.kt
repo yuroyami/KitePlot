@@ -45,7 +45,7 @@ public class PlotFrame internal constructor(
 
     /** The legend entries, also when the spec places no legend. */
     public val legend: List<LegendItem> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        layout.legend.model.entries.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) }
+        layout.legend.model.entries.filter { it.size == null }.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) }
     }
 
     /** What the plot does not draw, and why. */

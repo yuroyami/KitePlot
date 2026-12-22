@@ -62,6 +62,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             groups = groups,
             groupCount = groupCount,
             colorKeys = colorKeys,
+            shapeKeys = (spec.channels[Aes.Shape] as? ChannelSpec.Scaled)?.let { resolve(it, "shape", TimeZone.UTC) },
             sizeValues = (spec.channels[Aes.Size] as? ChannelSpec.Scaled)?.let { sizes(it) },
             labels = labels(),
             ids = (spec.channels[Aes.Key] as? ChannelSpec.Literal)?.let { ch ->

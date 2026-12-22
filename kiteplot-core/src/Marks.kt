@@ -8,6 +8,9 @@ import io.github.yuroyami.kiteplot.data.DoubleColumn
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.stat.Aggregate
 import io.github.yuroyami.kiteplot.stat.TimeStep
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 // Each inline function only captures the types of its accessors and passes them on, so the inline bodies hold
 // no logic.
@@ -56,16 +59,18 @@ public inline fun <T, reified X, reified Y> CartesianScope.text(
 
 /**
  * A histogram of x. [bins] null picks the count by the Freedman-Diaconis rule. With colorBy or group, the groups
- * share their bins and stack. Use `dodge()` to put them side by side.
+ * share their bins and stack. Use `dodge()` to put them side by side. The [style] block can also set the width or
+ * the edges of the bins.
  */
 public inline fun <T, reified X : Number> CartesianScope.histogram(
     data: List<T>,
     noinline x: (T) -> X,
     bins: Int? = null,
     output: BinOutput = BinOutput.Count,
-    noinline style: BinScope<T>.() -> Unit = {},
+    noinline style: HistogramScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, BinScope<T>().apply(style), histogramStat(bins, output))
+    val scope = HistogramScope<T>().apply(style)
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, scope, scope.stat(bins, output))
 }
 
 /**
@@ -370,7 +375,51 @@ public fun CartesianScope.hline(y: Double, style: SegmentScope<Nothing>.() -> Un
 
 /** A vertical reference line at [x]. */
 public fun CartesianScope.vline(x: Double, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    rule(x, style)
+}
+
+/** A vertical reference line at the time [x]. */
+@OptIn(ExperimentalTime::class)
+public fun CartesianScope.vline(x: Instant, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    rule(x, style)
+}
+
+/** A vertical reference line at the start of the day [x]. */
+public fun CartesianScope.vline(x: LocalDate, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    rule(x, style)
+}
+
+private fun CartesianScope.rule(x: Any, style: SegmentScope<Nothing>.() -> Unit) {
     addLayer(MarkKind.VRule, null, null, null, null, SegmentScope<Nothing>().apply(style), ruleValue = x)
+}
+
+/**
+ * A shaded band across the panel, from [from] to [to] on the y axis. An infinite end reaches the edge of the panel.
+ * The layers draw in order, so put the band first to have it behind the data.
+ */
+public fun CartesianScope.hband(from: Double, to: Double, style: SeriesScope<Nothing>.() -> Unit = {}) {
+    band(MarkKind.HBand, from, to, style)
+}
+
+/** A shaded band up the panel, from [from] to [to] on the x axis. An infinite end reaches the edge of the panel. */
+public fun CartesianScope.vband(from: Double, to: Double, style: SeriesScope<Nothing>.() -> Unit = {}) {
+    band(MarkKind.VBand, from, to, style)
+}
+
+/** A shaded band up the panel, from the time [from] to the time [to]. */
+@OptIn(ExperimentalTime::class)
+public fun CartesianScope.vband(from: Instant, to: Instant, style: SeriesScope<Nothing>.() -> Unit = {}) {
+    band(MarkKind.VBand, from, to, style)
+}
+
+/** A shaded band up the panel, from the start of the day [from] to the start of the day [to]. */
+public fun CartesianScope.vband(from: LocalDate, to: LocalDate, style: SeriesScope<Nothing>.() -> Unit = {}) {
+    band(MarkKind.VBand, from, to, style)
+}
+
+private fun CartesianScope.band(mark: MarkKind, from: Any, to: Any, style: SeriesScope<Nothing>.() -> Unit) {
+    require((from as? Double)?.isNaN() != true && (to as? Double)?.isNaN() != true) { "a band needs two values, got $from and $to" }
+    addLayer(mark, null, null, null, null, SeriesScope<Nothing>().apply(style), ruleValue = from, ruleEnd = to)
 }
 
 /**
@@ -543,9 +592,6 @@ internal fun <T> CartesianScope.qqLine(data: List<T>?, table: DataTable?, y: Cha
     line.showInLegend = false
     addLayer(MarkKind.Line, data, table, null, y, line, qqStat(true))
 }
-
-@PublishedApi
-internal fun histogramStat(bins: Int?, output: BinOutput): StatSpec = StatSpec.Bin(bins, null, output, cumulative = false)
 
 @PublishedApi
 internal fun countStat(): StatSpec = StatSpec.Count

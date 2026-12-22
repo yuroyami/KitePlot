@@ -3,11 +3,13 @@
 package io.github.yuroyami.kiteplot.stat
 
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.pow
+import kotlin.math.round
 
 /** The result of [Bins.compute]: [edges] has one more entry than [counts]. */
 public class BinResult(public val edges: DoubleArray, public val counts: IntArray) {
@@ -46,7 +48,7 @@ public object Bins {
             BinRule.Sturges -> (hi - lo) / (ln(n.toDouble()) / ln(2.0) + 1)
         }
         // The width is zero when all values between the quartiles are equal. Sturges then sets the count.
-        val count = if (width > 0.0) ceil((hi - lo) / width).toInt().coerceIn(1, 100_000) else ceil(ln(n.toDouble()) / ln(2.0) + 1).toInt()
+        val count = if (width > 0.0) ceil((hi - lo) / width).toInt().coerceIn(1, MAX_BINS) else ceil(ln(n.toDouble()) / ln(2.0) + 1).toInt()
         return equalWidth(finite, lo, hi, count)
     }
 
@@ -77,22 +79,47 @@ public object Bins {
         return BinResult(edges, counts)
     }
 
-    /** The number of finite [values] in each bin of [edges], which are the edges of equal bins. */
+    /** Bins between [edges], which rise. The last bin holds its upper edge. A value outside the edges is not counted. */
+    public fun compute(values: DoubleArray, edges: DoubleArray): BinResult {
+        require(edges.size >= 2 && (1 until edges.size).all { edges[it - 1] < edges[it] }) { "edges must be 2 or more rising values" }
+        return BinResult(edges.copyOf(), count(values, edges))
+    }
+
+    /** Bins of one [width] whose edges are multiples of it. */
+    public fun ofWidth(values: DoubleArray, width: Double): BinResult {
+        require(width > 0.0 && width.isFinite()) { "width must be positive, got $width" }
+        val finite = values.filter { it.isFinite() }
+        if (finite.isEmpty()) return BinResult(doubleArrayOf(0.0, width), IntArray(1))
+        // Dividing by 10 gives 0.3 for the third tenth. Multiplying by 0.1 gives 0.30000000000000004.
+        val perUnit = round(1 / width)
+        val isShare = perUnit >= 1 && abs(perUnit * width - 1) < 1e-12
+        fun edge(k: Double) = if (isShare) k / perUnit else k * width
+        // The last edge at or below a value starts its bin.
+        fun binOf(v: Double): Double = floor(v / width).let { if (edge(it) > v) it - 1 else if (edge(it + 1) <= v) it + 1 else it }
+        val first = binOf(finite.min())
+        val count = binOf(finite.max()) - first + 1
+        require(count <= MAX_BINS) { "a bin width of $width makes more than $MAX_BINS bins" }
+        return compute(values, DoubleArray(count.toInt() + 1) { edge(first + it) })
+    }
+
+    /** The number of [values] in each bin of [edges]. */
     internal fun count(values: DoubleArray, edges: DoubleArray): IntArray {
         val counts = IntArray(edges.size - 1)
-        val norm = counts.size / (edges.last() - edges.first())
-        for (v in values) if (v.isFinite()) counts[binOf(v, edges, norm)]++
+        for (v in values) {
+            if (!(v >= edges.first() && v <= edges.last())) continue
+            var lo = 0
+            var hi = counts.size
+            // The last edge at or below the value starts its bin.
+            while (hi - lo > 1) {
+                val mid = (lo + hi) / 2
+                if (edges[mid] <= v) lo = mid else hi = mid
+            }
+            counts[lo]++
+        }
         return counts
     }
 
-    // The bin of a value, corrected for rounding at the edges, as NumPy does.
-    private fun binOf(v: Double, edges: DoubleArray, norm: Double): Int {
-        val last = edges.size - 2
-        var i = ((v - edges[0]) * norm).toInt().coerceIn(0, last)
-        if (i > 0 && v < edges[i]) i--
-        if (i < last && v >= edges[i + 1]) i++
-        return i
-    }
+    private const val MAX_BINS = 100_000
 
     /** True when every finite value is a whole number. */
     public fun allIntegers(values: DoubleArray): Boolean = values.all { !it.isFinite() || it == floor(it) }
@@ -102,12 +129,7 @@ public object Bins {
     private fun equalWidth(sorted: DoubleArray, lo: Double, hi: Double, count: Int): BinResult {
         val step = (hi - lo) / count
         val edges = DoubleArray(count + 1) { if (it == count) hi else it * step + lo }
-        val counts = IntArray(count)
-        val norm = count / (hi - lo)
-        for (v in sorted) {
-            counts[binOf(v, edges, norm)]++
-        }
-        return BinResult(edges, counts)
+        return BinResult(edges, count(sorted, edges))
     }
 
     // Linear interpolation between the closest ranks, as NumPy `percentile` by default.

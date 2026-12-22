@@ -39,7 +39,7 @@ internal object Tween {
         }
         for (la in a.layers) if (la.spec.name !in newNames) layers += faded(la, 1 - t, layers.size)
         val y2 = if (a.y2 != null && b.y2 != null) scale(a.y2, b.y2, t) else b.y2
-        return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2)
+        return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2, b.markers)
     }
 
     private fun canMorph(a: BuiltLayer, b: BuiltLayer): Boolean {
@@ -110,6 +110,8 @@ internal object Tween {
                 else Values(Array(n) { k -> newest(k, { b.colorKeys?.categories?.get(it) }, { a.colorKeys?.categories?.get(it) }) }),
             labels = if (a.labels == null && b.labels == null) null else Array(n) { k -> newest(k, { b.labels?.get(it) }, { a.labels?.get(it) }) },
             ids = if (byId(a, b)) Array(n) { k -> newest(k, { b.ids!![it] }, { a.ids!![it] }) } else null,
+            shapeKeys = if (a.rows.shapeKeys == null && b.rows.shapeKeys == null) null
+                else Values(Array(n) { k -> newest(k, { b.rows.shapeKeys?.categories?.get(it) }, { a.rows.shapeKeys?.categories?.get(it) }) }),
             path = b.path,
         )
         val colors = IntArray(n) { k ->
@@ -123,7 +125,8 @@ internal object Tween {
         val sizes = if (a.sizes == null && b.sizes == null) null else FloatArray(n) { k ->
             mix(rows[k], { (sizeOf(a, it) ?: sizeOf(b, 0) ?: 0f).toDouble() }, { (sizeOf(b, it) ?: sizeOf(a, 0) ?: 0f).toDouble() }, t).toFloat()
         }
-        return BuiltLayer(b.spec, index, mixed, b.position, paint = Paint(colors, mixColor(a.seriesColor, b.seriesColor, t), sizes))
+        val shapes = if (a.paint.shapes == null && b.paint.shapes == null) null else List(n) { k -> newest(k, { b.shapeOf(it) }, { a.shapeOf(it) }) }
+        return BuiltLayer(b.spec, index, mixed, b.position, paint = Paint(colors, mixColor(a.seriesColor, b.seriesColor, t), sizes, shapes = shapes))
     }
 
     private fun sizeOf(layer: BuiltLayer, i: Int): Float? = layer.sizes?.let { if (it.size == 1) it[0] else it.getOrNull(i) }
@@ -152,7 +155,7 @@ internal object Tween {
     private fun faded(layer: BuiltLayer, alpha: Double, index: Int): BuiltLayer {
         val p = layer.paint
         val colors = IntArray(p.colors.size) { fade(PlotColor(p.colors[it]), alpha).argb }
-        return BuiltLayer(layer.spec, index, layer.rows, layer.position, paint = Paint(colors, fade(p.seriesColor, alpha), p.sizes, p.pixels))
+        return BuiltLayer(layer.spec, index, layer.rows, layer.position, paint = Paint(colors, fade(p.seriesColor, alpha), p.sizes, p.pixels, p.shapes))
     }
 
     private fun fade(c: PlotColor, alpha: Double): PlotColor = c.withAlpha((c.alpha / 255.0 * alpha).toFloat())

@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.ScenePath
 import io.github.yuroyami.kiteplot.theme.Theme
@@ -17,7 +18,7 @@ internal object TrailMark : Mark("trail") {
     override val inRowOrder get() = true
 
     // The width is in proportion to the value, so zero is no width.
-    override fun sizes(values: DoubleArray, spec: LayerSpec, theme: Theme): FloatArray {
+    override fun sizes(values: DoubleArray, spec: LayerSpec, theme: Theme, scales: MarkerScales): FloatArray {
         val top = values.filter { it.isFinite() }.maxOfOrNull { abs(it) }?.takeIf { it > 0.0 } ?: 1.0
         val max = spec.lineWidth ?: 12f
         return FloatArray(values.size) { i -> if (values[i].isFinite()) (abs(values[i]) / top * max).toFloat() else Float.NaN }

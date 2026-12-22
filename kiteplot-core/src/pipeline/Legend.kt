@@ -35,6 +35,8 @@ internal class LegendEntry(
     val note: String? = null,
     /** What the entry shows, with math marks. */
     val label: String = series,
+    /** For an entry of the size legend: the size of its dot. Such an entry is no series, so it cannot be hidden. */
+    val size: Float? = null,
 ) {
     /** A hidden series keeps its legend entry, dimmed, so it can be shown again. */
     var hidden: Boolean = false
@@ -51,6 +53,8 @@ internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorSc
 internal class PlacedLegend(
     val model: LegendModel, val isVertical: Boolean, val width: Float, val height: Float, private val rows: List<Row>,
     private val text: LayoutEngine, private val style: TextStyle,
+    /** The room for the keys and the height of a row. Large dots need more of both. */
+    private val keyWidth: Float, private val lineHeight: Float,
 ) {
     /** One row: an entry with the text it shows, or a note in place of the entries that have no room. */
     class Row(val entry: LegendEntry?, val text: String, val x: Float, val y: Float)
@@ -58,7 +62,6 @@ internal class PlacedLegend(
     /** Draws the legend with its corner at ([left], [top]), and gives each entry an anchor, so a host can toggle it. */
     fun draw(plot: BuiltPlot, coords: Coordinates, panel: SceneRect, left: Float, top: Float, out: MutableList<SceneItem>, anchors: MutableList<SceneItem>) {
         model.colorbar?.let { return colorbar(it, left, top, out) }
-        val lineHeight = text.legendLine(style)
         for (row in rows) {
             val x = left + row.x
             val y = top + row.y
@@ -69,9 +72,9 @@ internal class PlacedLegend(
             }
             val share = if (e.hidden) 0.3f else 1f
             out += key(plot, coords, panel, e, x, y + lineHeight / 2, e.color.faded(share))
-            val end = x + KEY_WIDTH + KEY_GAP + text.w(row.text, style)
-            anchors += SemanticAnchor(SceneRect(x, y, end, y + lineHeight), "legend", Label(e.text).toString() + if (e.hidden) ", hidden" else "", series = e.series)
-            out += text.place(row.text, x + KEY_WIDTH + KEY_GAP, y + lineHeight / 2, style.faded(share), TextAnchor.MiddleStart)
+            val end = x + keyWidth + KEY_GAP + text.w(row.text, style)
+            if (e.size == null) anchors += SemanticAnchor(SceneRect(x, y, end, y + lineHeight), "legend", Label(e.text).toString() + if (e.hidden) ", hidden" else "", series = e.series)
+            out += text.place(row.text, x + keyWidth + KEY_GAP, y + lineHeight / 2, style.faded(share), TextAnchor.MiddleStart)
         }
     }
 
@@ -104,13 +107,13 @@ internal class PlacedLegend(
             val items = ArrayList<SceneItem>()
             val scope = PanelDrawScope(plot, coords, panel, plot.theme, text.shaper, items)
             scope.color = color
-            scope.draw(SceneRect(x, cy - 6f, x + KEY_WIDTH, cy + 6f))
+            scope.draw(SceneRect(x, cy - 6f, x + keyWidth, cy + 6f))
             return Group(items)
         }
         return when (e.key) {
-            LegendKey.Line -> PolylineBatch(floatArrayOf(x, cy, x + KEY_WIDTH, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
-            LegendKey.Dot -> PointBatch(e.shape, floatArrayOf(x + KEY_WIDTH / 2, cy), floatArrayOf(min(plot.theme.pointSize, 12f)), intArrayOf(color.argb))
-            LegendKey.Block -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + KEY_WIDTH - 2f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
+            LegendKey.Line -> PolylineBatch(floatArrayOf(x, cy, x + keyWidth, cy), intArrayOf(0), Stroke(color, e.lineWidth.coerceAtMost(4f), dash = e.dash))
+            LegendKey.Dot -> PointBatch(e.shape, floatArrayOf(x + keyWidth / 2, cy), floatArrayOf(e.size ?: min(plot.theme.pointSize, 12f)), intArrayOf(color.argb))
+            LegendKey.Block -> RectBatch(floatArrayOf(x + 2f, cy - 6f, x + keyWidth - 2f, cy + 6f), intArrayOf(color.argb), floatArrayOf(2f))
         }
     }
 
@@ -129,16 +132,18 @@ internal class PlacedLegend(
          * no room become one row that counts them.
          */
         fun of(model: LegendModel, text: LayoutEngine, style: TextStyle, vertical: Boolean, maxWidth: Float, maxHeight: Float): PlacedLegend {
-            fun placed(width: Float, height: Float, rows: List<Row> = emptyList()) = PlacedLegend(model, vertical, width, height, rows, text, style)
+            val largest = model.entries.maxOfOrNull { it.size ?: 0f } ?: 0f
+            val keyWidth = max(KEY_WIDTH, largest)
+            val line = max(text.legendLine(style), if (largest > 0f) largest + 2f else 0f)
+            fun placed(width: Float, height: Float, rows: List<Row> = emptyList()) = PlacedLegend(model, vertical, width, height, rows, text, style, keyWidth, line)
             if (model.colorbar != null) {
                 val widest = colorbarLabels(model.colorbar).maxOf { text.w(it.second, style) }
                 // At the top or bottom, the colorbar lies flat with its labels under it.
                 return if (vertical) placed(BAR + BAR_GAP + widest, min(BAR_LENGTH, max(40f, maxHeight))) else placed(min(maxWidth, 240f), BAR + 4f + text.h("0", style))
             }
             if (model.entries.isEmpty()) return placed(0f, 0f)
-            val line = text.legendLine(style)
             val lines = max(1, floor(maxHeight / line + 0.01f).toInt())
-            val lead = KEY_WIDTH + KEY_GAP
+            val lead = keyWidth + KEY_GAP
             val texts = model.entries.map { text.fit(it.text, style, max(line, maxWidth - lead)) }
             val sizes = texts.map { lead + text.w(it, style) }
             // Places the first [count] entries, and a note about the others when there are any. Null when they do not fit.

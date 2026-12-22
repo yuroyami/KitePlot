@@ -23,7 +23,7 @@ val spec = plot {
 val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f))
 ```
 
-The marks are point, line, area, bar, histogram, density, 2D density, ECDF, Q-Q, box plot, violin, summary with error bars, contour lines and filled contours, 2D histogram, hexagon histogram, polygon, trail, segment, link, image, vector field, candlestick, OHLC, fit line with a confidence band, polynomial fit, LOESS curve, rolling mean, time resample, running total, rebased index, text, function, reference lines, pie and radar. Recipes build common charts from these marks: lollipop, dumbbell, slope, bump, strip, waterfall, funnel, Gantt, slope field, parametric curve, implicit curve, error ellipse, calendar heatmap, ridgeline, raincloud, bullet, gauge and rose. Heatmaps come in
+The marks are point, line, area, bar, histogram, density, 2D density, ECDF, Q-Q, box plot, violin, summary with error bars, contour lines and filled contours, 2D histogram, hexagon histogram, polygon, trail, segment, link, image, vector field, candlestick, OHLC, fit line with a confidence band, polynomial fit, LOESS curve, rolling mean, time resample, running total, rebased index, text, function, reference lines and bands, pie and radar. Recipes build common charts from these marks: lollipop, dumbbell, slope, bump, strip, waterfall, funnel, Gantt, slope field, parametric curve, implicit curve, error ellipse, calendar heatmap, ridgeline, raincloud, bullet, gauge and rose. Heatmaps come in
 two forms: `tile` for category grids, and `raster` for large continuous grids such as a spectrogram, drawn as one
 image. `stream` draws live data from a `TimeSeriesRing`, a lock-free ring buffer, in scroll or sweep mode.
 
@@ -54,8 +54,26 @@ plot {
 }
 ```
 
+`tickCount(4)` asks an axis for fewer or more ticks. `ticks(listOf(0, 50, 100), listOf("low", "mid", "high"))` puts
+them where you want, with your own labels. `hline`, `vline`, `hband` and `vband` mark a value or a range:
+
+```kotlin
+plot {
+    hband(60.0, 100.0) { name = "Normal" }
+    line(pulse, x = { it.at }, y = { it.bpm })
+    vline(surgery)
+}
+```
+
+A histogram picks its bins, or takes them from you: `histogram(rows, x = { it.age }) { binWidth(5.0) }`. Its block also
+has `edges`, `rule` and `cumulative`.
+
 Every label, title and legend stays inside the plot. A long title wraps, and a legend with no room left counts the
 entries it leaves out. A small plot drops its texts one after another, so the marks keep their room.
+
+`colorBy`, `shapeBy` and `sizeBy` map a value of each point to its look, each with a legend. When `colorBy` and
+`shapeBy` read the same categories, one legend shows both, so a reader who cannot tell two colors apart still can
+tell two series apart.
 
 In Compose, a plot with more than 20,000 rows is computed on a background thread, except on the web, which has one
 thread. The last picture stays on screen until the next one is ready.

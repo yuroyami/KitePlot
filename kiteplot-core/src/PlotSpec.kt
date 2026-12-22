@@ -7,14 +7,32 @@ import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.stat.BinRule
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.sqrt
 import kotlin.reflect.KClass
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+
+/** The trained scales of point markers: the levels that get a shape each, and the range of the values that set sizes. */
+internal data class MarkerScales(val levels: List<String> = emptyList(), val sizes: Interval? = null) {
+    fun shapeOf(level: String, theme: Theme): MarkerShape =
+        levels.indexOf(level).let { if (it < 0 || theme.shapes.isEmpty()) MarkerShape.Circle else theme.shapes[it % theme.shapes.size] }
+
+    /** The size of a point whose value is [value]. The area grows evenly with the value. */
+    fun sizeOf(value: Double, theme: Theme): Float {
+        val d = sizes
+        val least = (theme.pointSize * 0.6).let { it * it }
+        val most = (theme.pointSize * 3.0).let { it * it }
+        val t = if (d != null && d.high > d.low && value.isFinite()) (value - d.low) / (d.high - d.low) else 0.5
+        return sqrt(least + (most - least) * t).toFloat()
+    }
+}
 
 /** The kind of scale a channel needs. It comes from the type that the accessor returns. */
 public enum class ScaleKind {
@@ -90,7 +108,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Custom }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Custom }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -130,6 +148,16 @@ internal sealed class PositionSpec {
     }
 }
 
+/** How a histogram cuts its range into bins. */
+internal sealed class BinCut {
+    /** One bin for each integer when all values are integers, and the Freedman-Diaconis rule for other numbers. */
+    data object Auto : BinCut()
+    data class Count(val bins: Int) : BinCut()
+    data class Width(val width: Double) : BinCut()
+    data class Edges(val edges: List<Double>) : BinCut()
+    data class Rule(val rule: BinRule) : BinCut()
+}
+
 /** How a layer changes its rows before it draws them. */
 @PublishedApi
 internal sealed class StatSpec {
@@ -138,12 +166,8 @@ internal sealed class StatSpec {
     /** The rows as they are, drawn in row order instead of x order, as for a parametric curve. */
     object InOrder : StatSpec()
 
-    /** Bins x into a histogram. [bins] null picks the count by the Freedman-Diaconis rule. */
-    class Bin(val bins: Int?, val binWidth: Double?, val output: BinOutput, val cumulative: Boolean) : StatSpec() {
-        override fun equals(other: Any?): Boolean = other is Bin && other.bins == bins && other.binWidth == binWidth &&
-            other.output == output && other.cumulative == cumulative
-        override fun hashCode(): Int = ((bins ?: 0) * 31 + output.hashCode()) * 31 + cumulative.hashCode()
-    }
+    /** Bins x into a histogram. */
+    data class Bin(val cut: BinCut, val output: BinOutput, val cumulative: Boolean) : StatSpec()
 
     /** Counts the rows of each x category. */
     object Count : StatSpec()
@@ -287,8 +311,8 @@ public class LayerSpec internal constructor(
     internal val dash: FloatArray?,
     internal val barRadius: Float,
     internal val showInLegend: Boolean,
-    /** For a rule: the value where it sits. */
-    internal val ruleValue: Double?,
+    /** For a reference line or band: the value where it sits or starts. A number, a time or a date. */
+    internal val ruleValue: Any?,
     /** For a raster: the grid and its norm. */
     internal val raster: RasterSpec? = null,
     /** For a stream: the ring, the channel, the window and the mode. */
@@ -313,6 +337,8 @@ public class LayerSpec internal constructor(
     internal val legendLabel: Label? = null,
     /** For an area: the share of its opacity that the fill keeps at the lower edge, or null for an even fill. */
     internal val fade: Float? = null,
+    /** For a reference band: the value where it ends. */
+    internal val ruleEnd: Any? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -321,14 +347,14 @@ public class LayerSpec internal constructor(
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
         other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom &&
-        other.legendLabel == legendLabel && other.fade == fade
+        other.legendLabel == legendLabel && other.fade == fade && other.ruleEnd == ruleEnd
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
 
     internal fun renamed(name: String): LayerSpec = LayerSpec(
         name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
-        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade,
+        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade, ruleEnd,
     )
 }
 
@@ -356,6 +382,9 @@ public enum class PieLabels {
     Outside,
 }
 
+/** The ticks that a user asks for: about [count] of them, or one at each of [values] with its label in [labels]. */
+internal data class TickRule(val count: Int?, val values: List<Any>?, val labels: List<String>?)
+
 /** Overrides for one position scale: the transform, the domain and the axis title. */
 public class AxisSpec internal constructor(
     public val title: Label?,
@@ -373,17 +402,19 @@ public class AxisSpec internal constructor(
     internal val zone: TimeZone = TimeZone.UTC,
     /** Writes the labels of a number axis. Null picks the format that fits the ticks. */
     internal val format: NumberFormat? = null,
+    /** The ticks that the user asks for. Null leaves them to the scale. */
+    internal val ticks: TickRule? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
-        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format
+        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
         reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format)
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)
@@ -442,11 +473,14 @@ public class PlotSpec internal constructor(
     internal val hooks: List<DrawHook> = emptyList(),
     /** In a figure: the series names of every panel, so a name gets one palette color in all of them. */
     internal val seriesNames: List<String>? = null,
+    /** In a figure: the shape levels and the size range of every panel, so a marker means the same in all of them. */
+    internal val markers: MarkerScales? = null,
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames)
+        markers: MarkerScales? = this.markers,
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers)
 
     /** The number of rows in all layers, before any stat. */
     public val rowCount: Int get() = layers.sumOf { it.data.size }
@@ -460,13 +494,13 @@ public class PlotSpec internal constructor(
      */
     public val isEmpty: Boolean
         get() = layers.all {
-            it.mark != MarkKind.Function && it.mark != MarkKind.HRule && it.mark != MarkKind.VRule && it.stream == null && it.data.size == 0
+            it.mark != MarkKind.Function && it.ruleValue == null && it.stream == null && it.data.size == 0
         }
 
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
-        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames
+        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames && other.markers == markers
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"

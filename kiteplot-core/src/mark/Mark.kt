@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.mark
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.LayerSpec
 import io.github.yuroyami.kiteplot.MarkKind
+import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.pipeline.BuiltLayer
@@ -57,7 +58,13 @@ internal abstract class Mark(
     /** True when the rows connect in their own order and not in x order. */
     open val inRowOrder: Boolean get() = false
 
-    /** For a reference line: the axis that holds its value. Such a layer has no rows. */
+    /** The opacity of a layer that sets none. */
+    open val alpha: Float get() = 1f
+
+    /** The dash of a layer that sets none, in the plot and in the legend. Null draws a solid line. */
+    open val dash: FloatArray? get() = null
+
+    /** For a reference line or band: the axis that holds its value. Such a layer has no rows. */
     open val ruleAxis: Aes? get() = null
 
     /** True when a tooltip for a whole x position lists the rows of this mark. */
@@ -84,18 +91,9 @@ internal abstract class Mark(
     /** The rows with the edges that the shape needs, once the stat has run. */
     open fun withEdges(rows: Rows): Rows = rows
 
-    /** The sizes of the rows for the size [values]. The area of a point grows with its value. */
-    open fun sizes(values: DoubleArray, spec: LayerSpec, theme: Theme): FloatArray {
-        val finite = values.filter { it.isFinite() }
-        val lo = finite.minOrNull() ?: 0.0
-        val hi = finite.maxOrNull() ?: 1.0
-        val minArea = (theme.pointSize * 0.6).let { it * it }
-        val maxArea = (theme.pointSize * 3.0).let { it * it }
-        return FloatArray(values.size) { i ->
-            val t = if (hi > lo && values[i].isFinite()) (values[i] - lo) / (hi - lo) else 0.5
-            kotlin.math.sqrt(minArea + (maxArea - minArea) * t).toFloat()
-        }
-    }
+    /** The sizes of the rows for the size [values]. */
+    open fun sizes(values: DoubleArray, spec: LayerSpec, theme: Theme, scales: MarkerScales): FloatArray =
+        FloatArray(values.size) { scales.sizeOf(values[it], theme) }
 
     /** Draws the layer of this frame. */
     abstract fun MarkFrame.draw(canvas: MarkCanvas)
@@ -153,6 +151,8 @@ internal val MarkKind.mark: Mark
         MarkKind.Bar -> BarMark
         MarkKind.HRule -> HRuleMark
         MarkKind.VRule -> VRuleMark
+        MarkKind.HBand -> HBandMark
+        MarkKind.VBand -> VBandMark
         MarkKind.Text -> TextMark
         MarkKind.Tile -> TileMark
         MarkKind.Raster -> RasterMark

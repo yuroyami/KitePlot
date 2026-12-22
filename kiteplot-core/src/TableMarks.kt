@@ -36,8 +36,9 @@ public fun CartesianScope.text(table: DataTable, x: String, y: String, style: Te
 }
 
 /** A histogram of the column [x]. */
-public fun CartesianScope.histogram(table: DataTable, x: String, bins: Int? = null, output: BinOutput = BinOutput.Count, style: BinScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Bar, null, table, columnChannel(table, x, ScaleKind.Continuous), null, BinScope<TableRow>(table).apply(style), histogramStat(bins, output))
+public fun CartesianScope.histogram(table: DataTable, x: String, bins: Int? = null, output: BinOutput = BinOutput.Count, style: HistogramScope<TableRow>.() -> Unit = {}) {
+    val scope = HistogramScope<TableRow>(table).apply(style)
+    addLayer(MarkKind.Bar, null, table, columnChannel(table, x, ScaleKind.Continuous), null, scope, scope.stat(bins, output))
 }
 
 /** A density curve of the column [x]. */

@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.BinCut
 import io.github.yuroyami.kiteplot.BinOutput
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.LayerSpec
@@ -70,8 +71,9 @@ internal object Stats {
             is StatSpec.Rebase -> perGroup(spec, rows, rebase(stat.base), gaps = true)
             is StatSpec.Custom -> perGroup(spec, rows, stat.stat)
         }
-        if (!out.exact && spec.channels[Aes.Size] is ChannelSpec.Scaled) {
-            throw PlotSpecException("the layer '${spec.name}' has a stat that makes its own rows, so sizeBy has no data row to read. Remove sizeBy or the stat.")
+        if (!out.exact) {
+            val call = if (spec.channels[Aes.Size] is ChannelSpec.Scaled) "sizeBy" else if (spec.channels[Aes.Shape] is ChannelSpec.Scaled) "shapeBy" else null
+            if (call != null) throw PlotSpecException("the layer '${spec.name}' has a stat that makes its own rows, so $call has no data row to read. Remove $call or the stat.")
         }
         return out
     }
@@ -137,6 +139,7 @@ internal object Stats {
             groupCount = rows.groupCount,
             colorKeys = rows.colorKeys?.takeIf { exact || it.kind == ScaleKind.Category }?.pick(from),
             sizeValues = rows.sizeValues?.takeIf { exact }?.let { v -> DoubleArray(n) { v[from[it]] } },
+            shapeKeys = rows.shapeKeys?.takeIf { exact }?.pick(from),
             labels = rows.labels?.takeIf { exact }?.let { v -> Array(n) { v[from[it]] } },
             ids = rows.ids?.takeIf { exact }?.let { v -> Array(n) { v[from[it]] } },
             source = from,
@@ -360,10 +363,12 @@ internal object Stats {
     /** The groups of a histogram share their bins, so they can stack. A share or a density is of all rows together. */
     private fun bin(rows: Rows, spec: StatSpec.Bin): Rows {
         val values = rows.x?.numbers ?: return rows
-        val all = when {
-            spec.bins != null -> Bins.compute(values, spec.bins)
-            Bins.allIntegers(values) -> Bins.integers(values)
-            else -> Bins.compute(values)
+        val all = when (val cut = spec.cut) {
+            is BinCut.Count -> Bins.compute(values, cut.bins)
+            is BinCut.Width -> Bins.ofWidth(values, cut.width)
+            is BinCut.Edges -> Bins.compute(values, cut.edges.toDoubleArray())
+            is BinCut.Rule -> Bins.compute(values, cut.rule)
+            BinCut.Auto -> if (Bins.allIntegers(values)) Bins.integers(values) else Bins.compute(values)
         }
         val edges = all.edges
         val bins = all.binCount
@@ -377,13 +382,15 @@ internal object Stats {
             var running = 0.0
             for (b in 0 until bins) {
                 val c = byGroup[g][b].toDouble()
-                val v = when (spec.output) {
-                    BinOutput.Count -> c
-                    BinOutput.Probability -> if (total > 0) c / total else 0.0
-                    BinOutput.Density -> if (total > 0) c / total / (edges[b + 1] - edges[b]) else 0.0
+                running += c
+                val seen = if (spec.cumulative) running else c
+                ys[g * bins + b] = when {
+                    spec.output == BinOutput.Count -> seen
+                    total == 0.0 -> 0.0
+                    // The area up to a bin is the share of the values up to it, so a running density is a share.
+                    spec.output == BinOutput.Probability || spec.cumulative -> seen / total
+                    else -> seen / total / (edges[b + 1] - edges[b])
                 }
-                running += v
-                ys[g * bins + b] = if (spec.cumulative) running else v
             }
         }
         val first = IntArray(n) { rows.members(it / bins).firstOrNull() ?: 0 }

@@ -84,10 +84,11 @@ public abstract class PlotScope internal constructor() {
         y: ChannelSpec?,
         scope: LayerScope<T>,
         stat: StatSpec = StatSpec.Identity,
-        ruleValue: Double? = null,
+        ruleValue: Any? = null,
         raster: RasterSpec? = null,
         stream: StreamSpec? = null,
         custom: CustomMark<*>? = null,
+        ruleEnd: Any? = null,
     ) {
         val channels = LinkedHashMap<Aes, ChannelSpec>()
         x?.let { channels[Aes.X] = it }
@@ -112,7 +113,7 @@ public abstract class PlotScope internal constructor() {
             scope.cornerRadius, scope.showInLegend && (scope.name != null || scope.legendLabel != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
-            secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade,
+            secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade, ruleEnd = ruleEnd,
         )
     }
 
@@ -225,6 +226,7 @@ public class AxisScope internal constructor() {
     private var visible = true
     private var zone: TimeZone = TimeZone.UTC
     private var format: NumberFormat? = null
+    private var ticks: TickRule? = null
 
     /**
      * Writes the numbers of this axis with [format], for example `NumberFormat.percent()` or
@@ -263,6 +265,21 @@ public class AxisScope internal constructor() {
         this.max = max
     }
 
+    /** Asks for about [count] ticks. The axis still picks round values, and it shows fewer when the labels have no room. */
+    public fun tickCount(count: Int) {
+        require(count >= 2) { "an axis needs 2 ticks or more, got $count" }
+        ticks = TickRule(count, null, null)
+    }
+
+    /**
+     * Puts a tick at each of [values]: numbers, times, dates, or categories, as the axis has. [labels] gives the text
+     * of each one. A value outside the axis has no tick, and a crowded axis leaves out some of them.
+     */
+    public fun ticks(values: List<Any>, labels: List<String>? = null) {
+        require(labels == null || labels.size == values.size) { "ticks need one label for each value, got ${values.size} values and ${labels?.size} labels" }
+        ticks = TickRule(null, values.toList(), labels?.toList())
+    }
+
     /** Runs the axis from high to low. */
     public fun reverse() {
         reversed = true
@@ -273,7 +290,7 @@ public class AxisScope internal constructor() {
         visible = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks)
 }
 
 @PublishedApi

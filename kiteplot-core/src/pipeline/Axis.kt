@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.TickRule
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.guide.AxisTicks
@@ -32,6 +33,7 @@ internal enum class Side { Bottom, Left, Right }
 internal class Axis(
     val side: Side,
     val scale: PositionScale,
+    private val rule: TickRule?,
     private val title: String?,
     private val showLabels: Boolean,
     private val text: LayoutEngine,
@@ -66,7 +68,7 @@ internal class Axis(
     fun fit(length: Float): Boolean {
         val before = depth + headRoom
         val mostBefore = most
-        ticks = scale.ticks(length, side == Side.Bottom, most)
+        ticks = scale.ticks(rule, length, side == Side.Bottom, most)
         if (showLabels && ticks.labels.isNotEmpty()) {
             val widest = ticks.labels.maxOf { text.w(it, style) }
             labelRoom = max(labelRoom, if (side == Side.Bottom) bottomRoom(length, widest) else min(widest, width * MAX_SHARE))
@@ -84,14 +86,23 @@ internal class Axis(
             if (line * 1.5f > step) most = max(1, floor(length / (line * 1.6f)).toInt())
             return min(widest * SLANT + line * SLANT, height * MAX_SHARE)
         }
+        // Ticks that the caller chose keep every label that has room next to its neighbors.
+        if (rule?.values != null && labelsFit(length)) return if (ticks.context == null) line else line * 2 + 2f
         // Long numbers get fewer ticks. They never turn, because a turned number is hard to read.
         val room = widest + 8f
         if (count > 2 && room * count > length) most = min(most, max(2, floor(length / room).toInt()))
         return if (ticks.context == null) line else line * 2 + 2f
     }
 
+    private fun labelsFit(length: Float): Boolean {
+        val order = ticks.positions.indices.sortedBy { ticks.positions[it] }
+        return order.zipWithNext().all { (a, b) ->
+            (ticks.positions[b] - ticks.positions[a]) * length >= (text.w(ticks.labels[a], style) + text.w(ticks.labels[b], style)) / 2 + 8f
+        }
+    }
+
     /** The same axis in a frame of an animation, with [ticks] in place of its own. */
-    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, title, showLabels, text, theme, width, height).also {
+    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, title, showLabels, text, theme, width, height).also {
         it.labelRoom = labelRoom
         it.isTurned = isTurned
         it.ticks = ticks ?: this.ticks
@@ -223,12 +234,14 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
     private val line = text.h("0", style)
     private val x = plot.x
     private val y = plot.y
+    private val xRule = plot.spec.x.ticks
+    private val yRule = plot.spec.y.ticks
 
     /** A pie has no scale to show. */
     private val isPlain = coords.thetaFromV
     private val showLabels = showLabels && !isPlain
 
-    private fun spokes(radius: Float): AxisTicks = x.ticks(radius * 6.28f, true)
+    private fun spokes(radius: Float): AxisTicks = x.ticks(xRule, radius * 6.28f, true)
 
     // The first and the last angle of a full turn meet, so the last label would cover the first.
     private fun isCovered(ticks: AxisTicks, i: Int): Boolean = ticks.positions[i] - ticks.positions[0] > 1 - 1e-6
@@ -264,7 +277,7 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
         if (isPlain || !g.visible) return
         val lines = Lines()
         val buf = FloatArray(4)
-        for (v in y.ticks(coords.radius(panel), false).positions) {
+        for (v in y.ticks(yRule, coords.radius(panel), false).positions) {
             lines.start()
             for (i in 0..RING_POINTS) {
                 coords.forward(i.toDouble() / RING_POINTS, v, panel, buf, 0)

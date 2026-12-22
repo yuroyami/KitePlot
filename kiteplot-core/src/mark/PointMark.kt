@@ -2,8 +2,7 @@
 
 package io.github.yuroyami.kiteplot.mark
 
-import io.github.yuroyami.kiteplot.Aes
-import io.github.yuroyami.kiteplot.ChannelSpec
+import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.scene.RasterImage
 import kotlin.math.ceil
@@ -20,16 +19,25 @@ internal object PointMark : Mark("scatter") {
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         if (spec.name in lay.density) return density(canvas)
-        val dots = Dots((spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle)
+        // One batch for each shape, because a batch has one outline.
+        val dots = LinkedHashMap<MarkerShape, Dots>()
         val sizes = layer.sizes
         for (i in 0 until layer.n) {
             if (!place(i) || isPlaceOutside) continue
             at(placeU, placeV)
             val size = if (sizes == null) plot.theme.pointSize else if (sizes.size == layer.n) sizes[i] else sizes[0]
-            dots.add(buf[0], buf[1], size, layer.colorOf(i))
+            val shape = layer.shapeOf(i)
+            dots.getOrPut(shape) { Dots(shape) }.add(buf[0], buf[1], size, layer.colorOf(i))
             canvas.pointAnchor(this, i, buf[0], buf[1], size / 2)
         }
-        if (!dots.isEmpty) canvas.add(dots.build())
+        for (batch in dots.values) canvas.add(batch.build())
+    }
+
+    // The value behind the size, and the shape when the color does not name it already.
+    override fun MarkFrame.text(i: Int): String {
+        val shape = layer.rows.shapeKeys?.categories?.get(i) ?: ""
+        val size = layer.rows.sizeValues?.get(i)?.takeIf { it.isFinite() }?.let { "size ${NumberFormat.significant(4).format(it)}" } ?: ""
+        return sentence(groupText(i), if (shape == groupText(i)) "" else shape, xText(i), yText(i), size)
     }
 
     // A count of points per bin of two device pixels, colored on a log scale. Empty bins stay clear.

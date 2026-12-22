@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.mark.PointMark
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
@@ -53,9 +56,10 @@ internal class BuiltPlot(
     val selection: Set<MarkKey> = emptySet(),
     /** The second y scale, for layers with [LayerSpec.secondaryY]. */
     val y2: PositionScale? = null,
+    val markers: MarkerScales = MarkerScales(),
 ) {
     /** This plot as [layer] sees it: a secondary layer reads y from [y2]. */
-    fun forLayer(layer: BuiltLayer): BuiltPlot = if (layer.spec.secondaryY && y2 != null) BuiltPlot(spec, theme, layers, x, y2, color, diagnostics, hidden, selection, y2) else this
+    fun forLayer(layer: BuiltLayer): BuiltPlot = if (layer.spec.secondaryY && y2 != null) BuiltPlot(spec, theme, layers, x, y2, color, diagnostics, hidden, selection, y2, markers) else this
 
     /** Whether row [i] of [layer] belongs to a hidden series. */
     fun isHidden(layer: BuiltLayer, i: Int): Boolean = layer.isHidden(i, hidden)
@@ -66,7 +70,7 @@ internal class BuiltPlot(
     fun with(
         x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<MarkKey> = this.selection,
         y2: PositionScale? = this.y2, layers: List<BuiltLayer> = this.layers,
-    ): BuiltPlot = BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection, y2)
+    ): BuiltPlot = BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection, y2, markers)
 }
 
 /** Runs the stages of a build: resolve the data, run the stats, place the groups, train the scales, paint the rows. */
@@ -88,8 +92,12 @@ internal object Builder {
         val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false))
         val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null)
         val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels)
+        val markers = spec.markers ?: trainMarkers(layers, color)
+        checkTicks(spec.x, x, "x")
+        checkTicks(spec.y, y, "y")
+        if (y2 != null) checkTicks(spec.y2 ?: AxisSpec.Default, y2, "second y")
         checkMath(spec, diag)
-        return BuiltPlot(spec, theme, paint(layers, theme, color, spec.seriesNames), x, y, color, diag.build(), y2 = y2)
+        return BuiltPlot(spec, theme, paint(layers, theme, color, markers, spec.seriesNames), x, y, color, diag.build(), y2 = y2, markers = markers)
     }
 
     // The layer with its groups stacked, or with the edges that its shape needs.
@@ -189,6 +197,7 @@ internal object Builder {
                     for (arr in bounds) arr?.forEach { add(timeOf(it, unit)) }
                     if (isX && role == null) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> add(timeOf(a, unit)); add(timeOf(b, unit)) }
                 }
+                for (v in ruleValues(layers, isX)) add(timeOf(plainTime(v, axis.zone) ?: throw wrongRule(v, isX, "times"), unit))
                 axis.min?.let { lo = timeOf(it, unit) }
                 axis.max?.let { hi = timeOf(it, unit) }
                 if (lo > hi) { lo = 0; hi = timeOf(86_400_000.0, unit) }
@@ -218,10 +227,7 @@ internal object Builder {
                     for ((layer, r) in parts) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> builder.add(a); builder.add(b) }
                 }
                 // Reference lines widen the domain so they stay in view.
-                for (layer in layers) {
-                    val v = layer.spec.ruleValue ?: continue
-                    if (layer.spec.shape.ruleAxis == (if (isX) Aes.X else Aes.Y)) builder.add(v)
-                }
+                for (v in ruleValues(layers, isX)) builder.add((v as? Number ?: throw wrongRule(v, isX, "numbers")).toDouble())
                 val fills = layers.any { it.fromZero }
                 // A log scale cannot hold zero. A symlog or a square root scale can, so its bars also start at zero.
                 val zeroFits = transform.accepts(0.0)
@@ -247,12 +253,41 @@ internal object Builder {
         }
     }
 
+    // The finite values of the reference lines and bands on one axis.
+    private fun ruleValues(layers: List<BuiltLayer>, isX: Boolean): List<Any> {
+        if (layers.none { it.spec.ruleValue != null }) return emptyList()
+        return layers.filter { it.spec.shape.ruleAxis == (if (isX) Aes.X else Aes.Y) }
+            .flatMap { listOfNotNull(it.spec.ruleValue, it.spec.ruleEnd) }.filter { (it as? Double)?.isInfinite() != true }
+    }
+
+    private fun wrongRule(value: Any, isX: Boolean, holds: String) =
+        PlotSpecException("a reference line or band sits at $value, but the ${if (isX) "x" else "y"} axis holds $holds.")
+
+    // A tick of the wrong type would never show, so the spec is wrong.
+    private fun checkTicks(axis: AxisSpec, scale: PositionScale, name: String) {
+        if (scale is PositionScale.Category) return
+        val wrong = axis.ticks?.values?.firstOrNull { scale.plainOf(it) == null } ?: return
+        throw PlotSpecException("the $name axis has a tick at '$wrong', but it holds ${if (scale is PositionScale.Time) "times" else "numbers"}.")
+    }
+
     // The finest unit of the layers, so no value is rounded. A coarser one when the times do not fit a Long in it.
     private fun unitFor(times: List<Values>): EpochUnit {
         val finest = maxOf(times.maxOf { it.unit }, EpochUnit.Milliseconds)
         return EpochUnit.entries.filter { it in EpochUnit.Milliseconds..finest }.asReversed().firstOrNull { unit ->
             times.all { v -> v.unit.nanos <= unit.nanos || v.times!!.all { it == MISSING_TIME || abs(it) <= Long.MAX_VALUE / 2 / (v.unit.nanos / unit.nanos) } }
         } ?: EpochUnit.Milliseconds
+    }
+
+    private val NO_MARKERS = MarkerScales()
+
+    private fun trainMarkers(layers: List<BuiltLayer>, color: ColorScales): MarkerScales {
+        if (layers.none { it.rows.shapeKeys != null || it.rows.sizeValues != null }) return NO_MARKERS
+        val levels = LinkedHashSet<String>()
+        for (keys in layers.mapNotNull { it.rows.shapeKeys }) levels += keys.order ?: keys.categories!!.filterNotNull().distinct()
+        // Colors and shapes of the same levels go in the same order, so one legend entry shows both.
+        val ordered = color.keyed?.levels?.takeIf { it.toSet() == levels } ?: levels.toList()
+        val sizes = layers.filter { it.spec.shape === PointMark }.mapNotNull { it.rows.sizeValues }.flatMap { v -> v.filter { it.isFinite() } }
+        return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()))
     }
 
     private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?): ColorScales {
@@ -285,18 +320,20 @@ internal object Builder {
     }
 
     // The layers with their colors and sizes.
-    private fun paint(layers: List<BuiltLayer>, theme: Theme, scales: ColorScales, names: List<String>?): List<BuiltLayer> {
+    private fun paint(layers: List<BuiltLayer>, theme: Theme, scales: ColorScales, markers: MarkerScales, names: List<String>?): List<BuiltLayer> {
         val keyed = scales.keyed
         val continuous = scales.continuous
         val offset = keyed?.levels?.size ?: 0
         var series = 0
         // A plot with one palette series and no color scale uses the accent of the theme.
         // A Q-Q line with no color of its own takes the colors of the points before it.
+        fun takesPalette(l: BuiltLayer) = l.spec.channels[Aes.Color] == null && l.spec.shape.ruleAxis == null
         fun follows(l: BuiltLayer) = (l.spec.stat as? StatSpec.Qq)?.line == true && l.spec.channels[Aes.Color] == null
-        val single = offset == 0 && layers.count { it.spec.channels[Aes.Color] == null && !follows(it) } == 1
+        val single = offset == 0 && layers.count { takesPalette(it) && !follows(it) } == 1
         val out = ArrayList<BuiltLayer>(layers.size)
         for (layer in layers) {
-            val sizes = sizes(layer, theme)
+            val sizes = sizes(layer, theme, markers)
+            val shapes = layer.rows.shapeKeys?.categories?.map { level -> level?.let { markers.shapeOf(it, theme) } ?: MarkerShape.Circle }
             val lead = out.lastOrNull()
             if (follows(layer) && lead != null) {
                 val byKey = HashMap<String?, Int>()
@@ -306,10 +343,10 @@ internal object Builder {
                 continue
             }
             val ch = layer.spec.channels[Aes.Color]
-            val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: 1f
-            val default = theme.accent?.takeIf { single } ?: theme.palette[offset + (names?.indexOf(layer.spec.name)?.takeIf { it >= 0 } ?: series)]
+            val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: layer.spec.shape.alpha
+            val default = if (layer.spec.shape.ruleAxis != null) theme.typography.axisTitle.color else theme.accent?.takeIf { single } ?: theme.palette[offset + (names?.indexOf(layer.spec.name)?.takeIf { it >= 0 } ?: series)]
             val seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
-            if (ch == null) series++
+            if (takesPalette(layer)) series++
             val keys = layer.colorKeys
             val colors = IntArray(layer.n) { i ->
                 val c = when (ch) {
@@ -326,7 +363,7 @@ internal object Builder {
             }
             val raster = layer.spec.raster
             val pixels = if (raster?.grid != null && continuous != null) colorGrid(raster.grid, continuous.scale, alpha) else raster?.image
-            out += layer.with(paint = Paint(colors, if (alpha < 1f) seriesColor.withAlpha(alpha) else seriesColor, sizes, pixels))
+            out += layer.with(paint = Paint(colors, if (alpha < 1f) seriesColor.withAlpha(alpha) else seriesColor, sizes, pixels, shapes))
         }
         return out
     }
@@ -363,9 +400,9 @@ internal object Builder {
         return if (row in 0 until layer.spec.data.size) Resolver.read(ch.read, layer.spec.data, row) else null
     }
 
-    private fun sizes(layer: BuiltLayer, theme: Theme): FloatArray? {
+    private fun sizes(layer: BuiltLayer, theme: Theme, markers: MarkerScales): FloatArray? {
         (layer.spec.channels[Aes.Size] as? ChannelSpec.Constant)?.let { return floatArrayOf((it.value as? Float) ?: theme.pointSize) }
-        return layer.rows.sizeValues?.let { layer.spec.shape.sizes(it, layer.spec, theme) }
+        return layer.rows.sizeValues?.let { layer.spec.shape.sizes(it, layer.spec, theme, markers) }
     }
 }
 

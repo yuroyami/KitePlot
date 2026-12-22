@@ -67,6 +67,7 @@ class TableMarksTest {
     @Test
     fun rowMarksMatch() {
         same("point", { point(rows, { it.x }, { it.y }) { colorBy { it.group }; sizeBy { it.high } } }, { point(table, "x", "y") { colorBy("group"); sizeBy("high") } })
+        same("shapes", { point(rows, { it.x }, { it.y }) { shapeBy { it.group } } }, { point(table, "x", "y") { shapeBy("group") } })
         same("line", { line(rows, { it.x }, { it.y }) { group { it.group } } }, { line(table, "x", "y") { group("group") } })
         same("area", { area(rows, { it.x }, { it.y }) { yMin { it.low } } }, { area(table, "x", "y") { yMin("low") } })
         same("bar", { bar(rows, { it.x }, { it.y }) { yMin { it.low } } }, { bar(table, "x", "y") { yMin("low") } })
