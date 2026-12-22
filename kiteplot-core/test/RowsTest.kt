@@ -201,4 +201,12 @@ class RowsTest {
         assertEquals(Instant.parse("2026-03-09T03:00:00Z").toEpochMilliseconds(), Resample.bucketStart(late, TimeStep.of(1.hours), zone))
         assertEquals(Instant.parse("1969-12-01T00:00:00Z").toEpochMilliseconds(), Resample.bucketStart(-1L, TimeStep.months()))
     }
+
+    @Test
+    fun aSeeThroughLayerHasTheSameColorInItsMarksAndItsLegend() {
+        val half = PlotColor.Black.withAlpha(0.5f)
+        val l = layer(plot { point(listOf(1.0, 2.0), x = { it }, y = { it }) { color(half); alpha(0.5f) } })
+        assertEquals(64, l.colorOf(1).alpha, "0.5 of 128")
+        assertEquals(l.colorOf(1), l.seriesColor)
+    }
 }

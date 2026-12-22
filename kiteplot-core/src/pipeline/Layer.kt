@@ -53,8 +53,8 @@ internal data class Rows(
     /** Extra values that the x and y domains must cover, such as the edges of a contour grid. */
     val extentX: DoubleArray? = null,
     val extentY: DoubleArray? = null,
-    /** The group of each row, from 0. Lines draw one per group, and a stack or a dodge places them in this order. */
-    val groups: IntArray = IntArray(n),
+    /** The group of each row, from 0, or null when all rows are in group 0. Lines draw one per group, and a stack or a dodge places them in this order. */
+    private val groups: IntArray? = null,
     val groupCount: Int = 1,
     /** The raw values of a scaled color channel. */
     val colorKeys: Values? = null,
@@ -78,11 +78,14 @@ internal data class Rows(
     /** The data row behind row [i]. */
     fun sourceOf(i: Int): Int = source?.get(i) ?: i
 
+    /** The group of row [i]. */
+    fun groupOf(i: Int): Int = groups?.get(i) ?: 0
+
     // The rows sorted by group and then by x. A missing x comes last, and equal rows keep their order.
     private val order: IntArray by lazy { sortedOrder() }
     private val starts: IntArray by lazy {
         val s = IntArray(groupCount + 1)
-        for (g in groups) s[g + 1]++
+        for (i in 0 until n) s[groupOf(i) + 1]++
         for (g in 0 until groupCount) s[g + 1] += s[g]
         s
     }
@@ -93,7 +96,7 @@ internal data class Rows(
     private fun sortedOrder(): IntArray {
         val out = IntArray(n)
         val next = starts.copyOf()
-        for (i in 0 until n) out[next[groups[i]]++] = i
+        for (i in 0 until n) out[next[groupOf(i)]++] = i
         val r = x
         if (path || r == null || r.categories != null) return out
         val scratch = IntArray(n)
@@ -167,7 +170,6 @@ internal class BuiltLayer(
     val opens: DoubleArray? get() = rows.opens
     val extentX: DoubleArray? get() = rows.extentX
     val extentY: DoubleArray? get() = rows.extentY
-    val groups: IntArray get() = rows.groups
     val groupCount: Int get() = rows.groupCount
     val colorKeys: Values? get() = rows.colorKeys
     val labels: Array<String?>? get() = rows.labels

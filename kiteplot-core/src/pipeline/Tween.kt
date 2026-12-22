@@ -61,7 +61,7 @@ internal object Tween {
         val seen = HashMap<String, Int>()
         return List(layer.n) { i ->
             val x = layer.x?.let { r -> r.categories?.get(i) ?: r.plain(i).toString() } ?: i.toString()
-            val base = if (byId) layer.ids!![i] else "$x|${layer.colorKeys?.categories?.get(i) ?: ""}|${layer.groups.getOrElse(i) { 0 }}"
+            val base = if (byId) layer.ids!![i] else "$x|${layer.colorKeys?.categories?.get(i) ?: ""}|${layer.rows.groupOf(i)}"
             val k = seen.getOrElse(base) { 0 }
             seen[base] = k + 1
             if (k == 0) base else "$base#$k"
@@ -104,7 +104,7 @@ internal object Tween {
             x = values(a.x, b.x, rows, t),
             y = values(a.y, b.y, rows, t),
             yMin = if (a.yMin == null && b.yMin == null) null else DoubleArray(n) { k -> mix(rows[k], { a.yMin?.get(it) ?: 0.0 }, { b.yMin?.get(it) ?: 0.0 }, t) },
-            groups = IntArray(n) { k -> newest(k, { b.groups[it] }, { a.groups[it] }) },
+            groups = IntArray(n) { k -> newest(k, { b.rows.groupOf(it) }, { a.rows.groupOf(it) }) },
             groupCount = maxOf(a.groupCount, b.groupCount),
             colorKeys = if (a.colorKeys?.categories == null && b.colorKeys?.categories == null) null
                 else Values(Array(n) { k -> newest(k, { b.colorKeys?.categories?.get(it) }, { a.colorKeys?.categories?.get(it) }) }),

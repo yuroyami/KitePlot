@@ -258,7 +258,7 @@ internal object Stats {
         for (i in 0 until rows.n) {
             val place = x.categories!![i] ?: continue
             val groups = byPlace.getOrPut(place) { arrayOfNulls(rows.groupCount) }
-            (groups[rows.groups[i]] ?: ArrayList<Int>().also { groups[rows.groups[i]] = it }) += i
+            (groups[rows.groupOf(i)] ?: ArrayList<Int>().also { groups[rows.groupOf(i)] = it }) += i
         }
         val places = x.order?.filter { it in byPlace } ?: byPlace.keys
         return places.flatMap { place ->

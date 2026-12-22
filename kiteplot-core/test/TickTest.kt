@@ -13,7 +13,10 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 
 class TickTest {
     private fun strings(ticks: List<Decimal>) = ticks.map { it.toString() }
@@ -72,6 +75,31 @@ class TickTest {
         val hours = ticks.values.map { (it - start) / 3_600_000L }
         assertEquals(hours.distinct(), hours)
         assertTrue(ticks.values.size in 5..7)
+    }
+
+    @Test
+    fun dayTicksStartAtTheLocalDayInThirtyZones() {
+        // Some of these zones change their clocks at midnight, so a day there can start at 01:00.
+        val zones = listOf(
+            "UTC", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Anchorage", "America/Halifax",
+            "America/St_Johns", "America/Havana", "America/Santiago", "America/Asuncion", "America/Sao_Paulo", "America/Nuuk", "Atlantic/Azores",
+            "Europe/London", "Europe/Paris", "Europe/Athens", "Europe/Chisinau", "Africa/Cairo", "Africa/Casablanca", "Asia/Beirut", "Asia/Jerusalem",
+            "Asia/Tehran", "Asia/Kolkata", "Asia/Kathmandu", "Asia/Tokyo", "Australia/Sydney", "Australia/Lord_Howe", "Pacific/Auckland", "Pacific/Chatham",
+        )
+        assertEquals(30, zones.distinct().size)
+        for (id in zones) {
+            val zone = TimeZoneContext.System.get(id)
+            for (week in 0 until 52) {
+                val start = 1_767_225_600_000L + week * 7 * 86_400_000L
+                val ticks = TimeTickGenerator.ticks(TimeScale(start, start + 7 * 86_400_000L, EpochUnit.Milliseconds, zone), maxCount = 8)
+                assertEquals(TimeUnit.Day, ticks.step.unit, "$id week $week")
+                assertTrue(ticks.values.size in 7..8, "$id week $week: ${ticks.values.size} ticks")
+                for (t in ticks.values) {
+                    val day = Instant.fromEpochMilliseconds(t).toLocalDateTime(zone).date
+                    assertEquals(day.atStartOfDayIn(zone).toEpochMilliseconds(), t, "$id $day")
+                }
+            }
+        }
     }
 
     @Test

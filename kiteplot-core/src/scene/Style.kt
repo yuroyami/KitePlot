@@ -104,6 +104,10 @@ public value class MarkerShape(public val name: String) {
                     xy[i * 2 + 1] = r * kotlin.math.sin(a)
                 }
             }
+            "hexagon" -> DoubleArray(12) { i ->
+                val a = -kotlin.math.PI / 2 + i / 2 * kotlin.math.PI / 3
+                h * if (i % 2 == 0) kotlin.math.cos(a) else kotlin.math.sin(a)
+            }
             else -> null
         }
     }
@@ -117,6 +121,7 @@ public value class MarkerShape(public val name: String) {
         public val Cross: MarkerShape = MarkerShape("cross")
         public val Plus: MarkerShape = MarkerShape("plus")
         public val Star: MarkerShape = MarkerShape("star")
+        public val Hexagon: MarkerShape = MarkerShape("hexagon")
 
         /** A thin upright bar, such as the target mark of a bullet chart. */
         public val Tick: MarkerShape = MarkerShape("tick")
@@ -125,7 +130,7 @@ public value class MarkerShape(public val name: String) {
         public val TickHorizontal: MarkerShape = MarkerShape("tick-horizontal")
 
         /** A different shape for each series, so series differ without color. */
-        public val Cycle: List<MarkerShape> = listOf(Circle, Square, TriangleUp, Diamond, Cross, TriangleDown, Plus, Star)
+        public val Cycle: List<MarkerShape> = listOf(Circle, Square, TriangleUp, Diamond, Cross, TriangleDown, Plus, Star, Hexagon)
     }
 }
 

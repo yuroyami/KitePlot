@@ -35,6 +35,9 @@ public class DoubleColumn(
         checkRange(values.size, offset, length)
     }
 
+    /** The wrapped array when the column covers all of it, for a build that reads it with no copy. Never write to it. */
+    internal val whole: DoubleArray? get() = values.takeIf { offset == 0 && length == values.size }
+
     override val size: Int get() = length
     override fun getDouble(index: Int): Double = values[offset + checkIndex(index, length)]
     override fun isMissing(index: Int): Boolean = getDouble(index).isNaN()

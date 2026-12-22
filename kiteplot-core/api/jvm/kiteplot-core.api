@@ -2098,6 +2098,7 @@ public final class io/github/yuroyami/kiteplot/scene/MarkerShape$Companion {
 	public final fun getCross-YdzUSzM ()Ljava/lang/String;
 	public final fun getCycle ()Ljava/util/List;
 	public final fun getDiamond-YdzUSzM ()Ljava/lang/String;
+	public final fun getHexagon-YdzUSzM ()Ljava/lang/String;
 	public final fun getPlus-YdzUSzM ()Ljava/lang/String;
 	public final fun getSquare-YdzUSzM ()Ljava/lang/String;
 	public final fun getStar-YdzUSzM ()Ljava/lang/String;

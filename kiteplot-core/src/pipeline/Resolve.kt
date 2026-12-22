@@ -15,6 +15,7 @@ import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.TableRow
 import io.github.yuroyami.kiteplot.data.Column
 import io.github.yuroyami.kiteplot.data.DateColumn
+import io.github.yuroyami.kiteplot.data.DoubleColumn
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.data.InstantColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
@@ -84,10 +85,10 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
      * One group for each pair of a `group { }` value and a color level. The groups follow the order of the color
      * levels in the legend, and then the order of their first rows.
      */
-    private fun groups(colorKeys: Values?): Pair<IntArray, Int> {
+    private fun groups(colorKeys: Values?): Pair<IntArray?, Int> {
         val byGroup = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolve(it, "group", TimeZone.UTC).categories }
         val byColor = colorKeys?.categories
-        if (byGroup == null && byColor == null) return IntArray(n) to 1
+        if (byGroup == null && byColor == null) return null to 1
         val found = LinkedHashMap<Pair<String?, String?>, Int>()
         val raw = IntArray(n) { i -> found.getOrPut(byGroup?.get(i) to byColor?.get(i)) { found.size } }
         val levels = LinkedHashSet<String>()
@@ -138,7 +139,8 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
     private fun fromColumn(column: Column, name: String, zone: TimeZone): Values = when (column) {
         is InstantColumn -> times { i -> if (column.isMissing(i)) missing(name) else TimeTickGenerator.toInstant(column.getEpoch(i), column.unit) }
         is DateColumn -> times { i -> if (column.isMissing(i)) missing(name) else LocalDate.fromEpochDays(column.getEpochDay(i)).atStartOfDayIn(zone) }
-        is NumericColumn -> Values(DoubleArray(n) { checked(column.getDouble(it), name) })
+        is NumericColumn -> Values((column as? DoubleColumn)?.whole?.also { for (v in it) checked(v, name) }
+            ?: DoubleArray(n) { checked(column.getDouble(it), name) })
         else -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
     }
 

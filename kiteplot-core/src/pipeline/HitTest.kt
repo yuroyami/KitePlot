@@ -95,7 +95,7 @@ internal class HitTester(private val frames: List<MarkFrame>) {
         var by = 0f
         fun consider(i: Int): Float {
             rowsRead++
-            if (group >= 0 && layer.groups[i] != group) return Float.NaN
+            if (group >= 0 && layer.rows.groupOf(i) != group) return Float.NaN
             if (!frame.place(i) || frame.placeU < -1e-9 || frame.placeU > 1 + 1e-9) return Float.NaN
             frame.at(frame.placeU, frame.placeV)
             val dx = frame.buf[0] - px

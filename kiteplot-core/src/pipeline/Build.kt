@@ -337,7 +337,7 @@ internal object Builder {
             val lead = out.lastOrNull()
             if (follows(layer) && lead != null) {
                 val byKey = HashMap<String?, Int>()
-                lead.colorKeys?.categories?.let { c -> for (i in 0 until lead.n) if (c[i] !in byKey) byKey[c[i]] = lead.colors[i] }
+                lead.colorKeys?.categories?.let { c -> for (i in 0 until lead.n) if (c[i] !in byKey) byKey[c[i]] = lead.colorOf(i).argb }
                 val colors = IntArray(layer.n) { i -> byKey[layer.colorKeys?.categories?.get(i)] ?: lead.seriesColor.argb }
                 out += layer.with(paint = Paint(colors, lead.seriesColor, sizes))
                 continue
@@ -348,9 +348,12 @@ internal object Builder {
             val seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
             if (takesPalette(layer)) series++
             val keys = layer.colorKeys
-            val colors = IntArray(layer.n) { i ->
+            fun faded(c: PlotColor) = if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f) else c
+            // A layer in one color keeps no color per row, which would cost 4 bytes for each of its rows.
+            val plain = ch is ChannelSpec.Constant || (ch == null && keys?.kind != ScaleKind.Continuous)
+            val colors = if (plain) IntArray(0) else IntArray(layer.n) { i ->
                 val c = when (ch) {
-                    is ChannelSpec.Constant -> ch.value as? PlotColor ?: default
+                    is ChannelSpec.Constant -> default
                     is ChannelSpec.Literal -> literal(ch, layer, i) as? PlotColor ?: default
                     // A stat can set number keys with no color channel, as a contour does for its levels.
                     is ChannelSpec.Scaled, null -> when (keys?.kind) {
@@ -359,11 +362,11 @@ internal object Builder {
                         else -> null
                     } ?: default
                 }
-                if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f).argb else c.argb
+                faded(c).argb
             }
             val raster = layer.spec.raster
             val pixels = if (raster?.grid != null && continuous != null) colorGrid(raster.grid, continuous.scale, alpha) else raster?.image
-            out += layer.with(paint = Paint(colors, if (alpha < 1f) seriesColor.withAlpha(alpha) else seriesColor, sizes, pixels, shapes))
+            out += layer.with(paint = Paint(colors, faded(seriesColor), sizes, pixels, shapes))
         }
         return out
     }

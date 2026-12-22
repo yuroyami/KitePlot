@@ -2521,6 +2521,8 @@ final value class io.github.yuroyami.kiteplot.scene/MarkerShape { // io.github.y
             final fun <get-Cycle>(): kotlin.collections/List<io.github.yuroyami.kiteplot.scene/MarkerShape> // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Cycle.<get-Cycle>|<get-Cycle>(){}[0]
         final val Diamond // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Diamond|{}Diamond[0]
             final fun <get-Diamond>(): io.github.yuroyami.kiteplot.scene/MarkerShape // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Diamond.<get-Diamond>|<get-Diamond>(){}[0]
+        final val Hexagon // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Hexagon|{}Hexagon[0]
+            final fun <get-Hexagon>(): io.github.yuroyami.kiteplot.scene/MarkerShape // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Hexagon.<get-Hexagon>|<get-Hexagon>(){}[0]
         final val Plus // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Plus|{}Plus[0]
             final fun <get-Plus>(): io.github.yuroyami.kiteplot.scene/MarkerShape // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Plus.<get-Plus>|<get-Plus>(){}[0]
         final val Square // io.github.yuroyami.kiteplot.scene/MarkerShape.Companion.Square|{}Square[0]

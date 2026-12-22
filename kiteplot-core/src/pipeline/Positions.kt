@@ -53,7 +53,7 @@ internal object Positions {
         val first = HashMap<Any, Int>()
         for (i in 0 until rows.n) {
             val at = x.place(i) ?: continue
-            if (first.getOrPut(at) { rows.groups[i] } != rows.groups[i]) return rows.groupCount
+            if (first.getOrPut(at) { rows.groupOf(i) } != rows.groupOf(i)) return rows.groupCount
         }
         return 1
     }
@@ -85,18 +85,18 @@ internal class Slots(private val plot: BuiltPlot, private val layer: BuiltLayer)
             val level = scale.indexOf(x.categories?.get(i))
             if (level < 0) return false
             // The slots are cut before the axis turns around, so a reversed axis mirrors them.
-            cut(scale.band.start(level), scale.band.start(level) + scale.band.bandwidth, layer.groups[i])
+            cut(scale.band.start(level), scale.band.start(level) + scale.band.bandwidth, layer.rows.groupOf(i))
             start = scale.toWindow(start); end = scale.toWindow(end)
             if (scale.reversed) { start = 1 - start; end = 1 - end }
             return true
         }
         if (xStart != null) {
             // On a reversed axis the bin runs from right to left, so its slots do too.
-            cut(scale.edgeOf(xStart[i]), scale.edgeOf(layer.xEnd!![i]), layer.groups[i])
+            cut(scale.edgeOf(xStart[i]), scale.edgeOf(layer.xEnd!![i]), layer.rows.groupOf(i))
         } else {
             val center = scale.position(x, i)
             if (!center.isFinite()) return false
-            cut(center - gap * 0.4, center + gap * 0.4, if (scale.reversed) count - 1 - layer.groups[i] else layer.groups[i])
+            cut(center - gap * 0.4, center + gap * 0.4, if (scale.reversed) count - 1 - layer.rows.groupOf(i) else layer.rows.groupOf(i))
         }
         return true
     }
