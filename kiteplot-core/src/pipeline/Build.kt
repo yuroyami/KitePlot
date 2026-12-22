@@ -345,8 +345,12 @@ internal object Builder {
         spec.raster?.let { r ->
             if (r.grid != null) layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) else layer.rasterPixels = r.image
         }
-        (spec.channels[Aes.Label] as? ChannelSpec.Literal)?.let { ch ->
-            layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.toString() }
+        when (val ch = spec.channels[Aes.Label]) {
+            is ChannelSpec.Literal -> layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.toString() }
+            is ChannelSpec.Scaled -> (spec.data as? LayerData.Table)?.let { d ->
+                layer.labels = Array(n) { i -> cellValue(d.table[ch.column!!], i)?.toString() }
+            }
+            else -> {}
         }
         val groupKeys = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolveChannel(it, spec, n, "group", diag).categories }
         val colorCats = layer.colorKeys?.categories
@@ -375,7 +379,11 @@ internal object Builder {
             is ChannelSpec.Constant -> convert(List(n) { ch.value }, kindOfValue(ch.value), layer.name, name, diag)
             is ChannelSpec.Literal -> convert(List(n) { read(ch.read, data, it) }, ScaleKind.Category, layer.name, name, diag)
             is ChannelSpec.Scaled -> when {
-                ch.column != null && data is LayerData.Table -> fromColumn(data.table[ch.column], layer.name, name, diag)
+                ch.column != null && data is LayerData.Table -> data.table[ch.column].let { column ->
+                    // A mark that needs categories takes a column of any type.
+                    if (ch.kind == ScaleKind.Category) convert(List(n) { cellValue(column, it) }, ScaleKind.Category, layer.name, name, diag)
+                    else fromColumn(column, layer.name, name, diag)
+                }
                 ch.read != null -> convert(List(n) { read(ch.read, data, it) }, ch.kind ?: ScaleKind.Category, layer.name, name, diag)
                 else -> throw PlotSpecException("channel $name of layer '${layer.name}' has no data")
             }

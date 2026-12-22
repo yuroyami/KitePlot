@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.stat.BoxStats
 import io.github.yuroyami.kiteplot.stat.Distribution
 import io.github.yuroyami.kiteplot.stat.Kde
 import kotlinx.datetime.DateTimeUnit
@@ -21,11 +22,11 @@ import kotlin.math.sqrt
 
 /** A lollipop chart: for each category of [x], a stem from zero up to [y] with a dot at the end. */
 public fun <T> CartesianScope.lollipop(
-    data: List<T>, x: (T) -> Any?, y: (T) -> Number, style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, x: (T) -> Any?, y: (T) -> Number, style: StrokeScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), {
-        yMin { 0.0 }
-        yMax { y(it).toDouble() }
+    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), StrokeScope<T>().apply {
+        setScaled(Aes.YMin, { 0.0 }, ScaleKind.Continuous)
+        setScaled(Aes.YMax, { y(it).toDouble() }, ScaleKind.Continuous)
         capWidth = 0f
         style()
     })
@@ -38,24 +39,24 @@ public fun <T> CartesianScope.lollipop(
 public fun <T> CartesianScope.dumbbell(
     data: List<T>, x: (T) -> Any?, from: (T) -> Number, to: (T) -> Number, fromLabel: String = "Before", toLabel: String = "After",
 ) {
-    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ Double.NaN }, ScaleKind.Continuous), {
-        yMin { from(it).toDouble() }
-        yMax { to(it).toDouble() }
+    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ Double.NaN }, ScaleKind.Continuous), StrokeScope<T>().apply {
+        setScaled(Aes.YMin, { from(it).toDouble() }, ScaleKind.Continuous)
+        setScaled(Aes.YMax, { to(it).toDouble() }, ScaleKind.Continuous)
         capWidth = 0f
         lineWidth = 3f
         color(PlotColor.rgb(0xBDBDBD))
         showInLegend = false
     })
-    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ from(it).toDouble() }, ScaleKind.Continuous), { name = fromLabel })
-    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ to(it).toDouble() }, ScaleKind.Continuous), { name = toLabel })
+    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ from(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply { name = fromLabel })
+    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ to(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply { name = toLabel })
 }
 
 /** A slope chart: for each [series], a line with dots from one category of [x] to the next, such as two years. */
 public fun <T> CartesianScope.slope(data: List<T>, x: (T) -> Any?, y: (T) -> Number, series: (T) -> Any?) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), LineScope<T>().apply {
         colorBy { series(it)?.toString() }
     })
-    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply {
         colorBy { series(it)?.toString() }
     })
 }
@@ -65,11 +66,11 @@ public fun <T> CartesianScope.slope(data: List<T>, x: (T) -> Any?, y: (T) -> Num
  * any yAxis settings.
  */
 public inline fun <T, reified X> CartesianScope.bump(data: List<T>, noinline x: (T) -> X, noinline rank: (T) -> Int, noinline series: (T) -> Any?) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel<T>({ rank(it).toDouble() }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel<T>({ rank(it).toDouble() }, ScaleKind.Continuous), LineScope<T>().apply {
         colorBy { series(it)?.toString() }
         lineWidth = 3f
     })
-    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel<T>({ rank(it).toDouble() }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel<T>({ rank(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply {
         colorBy { series(it)?.toString() }
         size(9f)
     })
@@ -77,8 +78,8 @@ public inline fun <T, reified X> CartesianScope.bump(data: List<T>, noinline x: 
 }
 
 /** A strip chart: every value of [y] as a dot in its category of [x], spread sideways so equal values stay apart. */
-public fun <T> CartesianScope.strip(data: List<T>, x: (T) -> Any?, y: (T) -> Number, style: LayerScope<T>.() -> Unit = {}) {
-    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), {
+public fun <T> CartesianScope.strip(data: List<T>, x: (T) -> Any?, y: (T) -> Number, style: PointScope<T>.() -> Unit = {}) {
+    addLayer(MarkKind.Point, data, null, rowChannel(x, ScaleKind.Category), rowChannel<T>({ y(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply {
         jitter(width = 0.5f)
         alpha(0.7f)
         style()
@@ -105,8 +106,8 @@ public fun <T> CartesianScope.waterfall(
         level += d
     }
     if (total != null) steps += WaterfallStep(total, 0.0, level, 2)
-    addLayer(MarkKind.Bar, steps, null, rowChannel<WaterfallStep>({ it.label }, ScaleKind.Category), rowChannel<WaterfallStep>({ it.end }, ScaleKind.Continuous), {
-        yMin { it.start }
+    addLayer(MarkKind.Bar, steps, null, rowChannel<WaterfallStep>({ it.label }, ScaleKind.Category), rowChannel<WaterfallStep>({ it.end }, ScaleKind.Continuous), BarScope<WaterfallStep>().apply {
+        setScaled(Aes.YMin, { it.start }, ScaleKind.Continuous)
         color { when (it.kind) { 0 -> up; 1 -> down; else -> totalColor } }
         showInLegend = false
     })
@@ -116,9 +117,9 @@ public fun <T> CartesianScope.waterfall(
  * A funnel chart: one centered bar per [stage], as wide as its [value], from the first stage at the top. It
  * flips the plot and hides the value axis, on top of any axis settings.
  */
-public fun <T> CartesianScope.funnel(data: List<T>, stage: (T) -> Any?, value: (T) -> Number, style: LayerScope<T>.() -> Unit = {}) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(stage, ScaleKind.Category), rowChannel<T>({ value(it).toDouble() / 2 }, ScaleKind.Continuous), {
-        yMin { -value(it).toDouble() / 2 }
+public fun <T> CartesianScope.funnel(data: List<T>, stage: (T) -> Any?, value: (T) -> Number, style: BinScope<T>.() -> Unit = {}) {
+    addLayer(MarkKind.Bar, data, null, rowChannel(stage, ScaleKind.Category), rowChannel<T>({ value(it).toDouble() / 2 }, ScaleKind.Continuous), BinScope<T>().apply {
+        setScaled(Aes.YMin, { -value(it).toDouble() / 2 }, ScaleKind.Continuous)
         style()
     })
     flip()
@@ -131,10 +132,10 @@ public fun <T> CartesianScope.funnel(data: List<T>, stage: (T) -> Any?, value: (
  * are times, dates or numbers. It flips the plot and reverses the task axis, on top of any axis settings.
  */
 public inline fun <T, reified S> CartesianScope.gantt(
-    data: List<T>, noinline task: (T) -> Any?, noinline start: (T) -> S, noinline end: (T) -> S, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline task: (T) -> Any?, noinline start: (T) -> S, noinline end: (T) -> S, noinline style: BinScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(task, ScaleKind.Category), rowChannel(end, scaleKindOf(S::class)), {
-        yMin(start)
+    addLayer(MarkKind.Bar, data, null, rowChannel(task, ScaleKind.Category), rowChannel(end, scaleKindOf(S::class)), BinScope<T>().apply {
+        setScaled(Aes.YMin, start, scaleKindOf(S::class))
         style()
     })
     flip()
@@ -147,7 +148,7 @@ public inline fun <T, reified S> CartesianScope.gantt(
  */
 public fun CartesianScope.slopeField(
     x: ClosedFloatingPointRange<Double>, y: ClosedFloatingPointRange<Double>, count: Int = 20,
-    style: LayerScope<DoubleArray>.() -> Unit = {}, slope: (Double, Double) -> Double,
+    style: SegmentScope<DoubleArray>.() -> Unit = {}, slope: (Double, Double) -> Double,
 ) {
     require(count >= 2) { "count must be 2 or more, got $count" }
     val sx = (x.endInclusive - x.start) / count
@@ -164,9 +165,9 @@ public fun CartesianScope.slopeField(
         val hx = 0.35 * ux / len * sx; val hy = 0.35 * uy / len * sy
         rows += doubleArrayOf(cx - hx, cy - hy, cx + hx, cy + hy)
     }
-    addLayer(MarkKind.Segment, rows, null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), {
-        xEnd { it[2] }
-        yEnd { it[3] }
+    addLayer(MarkKind.Segment, rows, null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), SegmentScope<DoubleArray>().apply {
+        setScaled(Aes.XEnd, { it[2] }, ScaleKind.Continuous)
+        setScaled(Aes.YEnd, { it[3] }, ScaleKind.Continuous)
         showInLegend = false
         style()
     })
@@ -174,11 +175,11 @@ public fun CartesianScope.slopeField(
 
 /** A parametric curve: the points ([x] (t), [y] (t)) for [points] values of t from [from] to [to], in order. */
 public fun CartesianScope.parametric(
-    from: Double, to: Double, points: Int = 400, style: LayerScope<DoubleArray>.() -> Unit = {}, x: (Double) -> Double, y: (Double) -> Double,
+    from: Double, to: Double, points: Int = 400, style: CurveScope<DoubleArray>.() -> Unit = {}, x: (Double) -> Double, y: (Double) -> Double,
 ) {
     require(points >= 2) { "points must be 2 or more, got $points" }
     val rows = List(points) { val t = from + (to - from) * it / (points - 1); doubleArrayOf(x(t), y(t)) }
-    addLayer(MarkKind.Line, rows, null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Line, rows, null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), CurveScope<DoubleArray>().apply {
         showInLegend = false
         style()
     }, StatSpec.InOrder)
@@ -190,7 +191,7 @@ public fun CartesianScope.parametric(
  */
 public fun CartesianScope.implicit(
     x: ClosedFloatingPointRange<Double>, y: ClosedFloatingPointRange<Double>, level: Double = 0.0, gridSize: Int = 200,
-    style: LayerScope<TableRow>.() -> Unit = {}, f: (Double, Double) -> Double,
+    style: SegmentScope<TableRow>.() -> Unit = {}, f: (Double, Double) -> Double,
 ) {
     require(gridSize >= 8) { "gridSize must be 8 or more, got $gridSize" }
     val sx = (x.endInclusive - x.start) / gridSize
@@ -231,7 +232,7 @@ public fun <T> CartesianScope.errorEllipse(
         }
     }
     addLayer(MarkKind.Polygon, rows, null, rowChannel<Triple<String, Double, Double>>({ it.second }, ScaleKind.Continuous),
-        rowChannel<Triple<String, Double, Double>>({ it.third }, ScaleKind.Continuous), {
+        rowChannel<Triple<String, Double, Double>>({ it.third }, ScaleKind.Continuous), StrokeScope<Triple<String, Double, Double>>().apply {
             if (group != null) colorBy { it.first } else this.group { it.first }
         })
 }
@@ -241,7 +242,7 @@ public fun <T> CartesianScope.errorEllipse(
  * top, colored by [value]. It reverses the weekday axis on top of any axis settings.
  */
 public fun <T> CartesianScope.calendarHeatmap(data: List<T>, date: (T) -> LocalDate, value: (T) -> Number, style: LayerScope<T>.() -> Unit = {}) {
-    tileLayer(data,
+    tileLayer(data, null,
         rowChannel<T>({ val d = date(it); d.minus(d.dayOfWeek.ordinal - DayOfWeek.MONDAY.ordinal, DateTimeUnit.DAY) }, ScaleKind.Time),
         rowChannel<T>({ Weekday.entries[date(it).dayOfWeek.ordinal] }, ScaleKind.Category),
         rowChannel<T>({ value(it).toDouble() }, ScaleKind.Continuous), style)
@@ -288,8 +289,8 @@ public fun <T> CartesianScope.ridgeline(
 ) {
     require(overlap > 0) { "overlap must be above 0, got $overlap" }
     val rows = ridges(data, group, value, overlap, 0.0, bandwidth)
-    addLayer(MarkKind.Area, rows, null, rowChannel<Ridge>({ it.x }, ScaleKind.Continuous), rowChannel<Ridge>({ it.top }, ScaleKind.Continuous), {
-        yMin { it.base }
+    addLayer(MarkKind.Area, rows, null, rowChannel<Ridge>({ it.x }, ScaleKind.Continuous), rowChannel<Ridge>({ it.top }, ScaleKind.Continuous), AreaScope<Ridge>().apply {
+        setScaled(Aes.YMin, { it.base }, ScaleKind.Continuous)
         colorBy { it.name }
         alpha(0.85f)
     })
@@ -305,8 +306,8 @@ public fun <T> CartesianScope.raincloud(data: List<T>, group: (T) -> Any?, value
     val clouds = ridges(data, group, value, 0.6, 0.12, bandwidth)
     val names = clouds.map { it.name }.distinct()
     val rowOf = names.withIndex().associate { it.value to (names.size - 1 - it.index).toDouble() }
-    addLayer(MarkKind.Area, clouds, null, rowChannel<Ridge>({ it.x }, ScaleKind.Continuous), rowChannel<Ridge>({ it.top }, ScaleKind.Continuous), {
-        yMin { it.base }
+    addLayer(MarkKind.Area, clouds, null, rowChannel<Ridge>({ it.x }, ScaleKind.Continuous), rowChannel<Ridge>({ it.top }, ScaleKind.Continuous), AreaScope<Ridge>().apply {
+        setScaled(Aes.YMin, { it.base }, ScaleKind.Continuous)
         colorBy { it.name }
         alpha(0.8f)
     })
@@ -314,22 +315,22 @@ public fun <T> CartesianScope.raincloud(data: List<T>, group: (T) -> Any?, value
     val boxes = names.map { n -> n to Distribution.box(values.filter { it.first == n }.map { it.second }.toDoubleArray()) }
     val ink = PlotColor.rgb(0x424242)
     // The whiskers, then the box as a thick line over them, then the median as a white tick.
-    addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ it.second.low }, ScaleKind.Continuous),
-        rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), {
-            xEnd { it.second.high }; yEnd { rowOf.getValue(it.first) }; color(ink); showInLegend = false
+    addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, BoxStats>>({ it.second.low }, ScaleKind.Continuous),
+        rowChannel<Pair<String, BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), SegmentScope<Pair<String, BoxStats>>().apply {
+            setScaled(Aes.XEnd, { it.second.high }, ScaleKind.Continuous); setScaled(Aes.YEnd, { rowOf.getValue(it.first) }, ScaleKind.Continuous); color(ink); showInLegend = false
         })
-    addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ it.second.q1 }, ScaleKind.Continuous),
-        rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), {
-            xEnd { it.second.q3 }; yEnd { rowOf.getValue(it.first) }; color(ink); lineWidth = 7f; showInLegend = false
+    addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, BoxStats>>({ it.second.q1 }, ScaleKind.Continuous),
+        rowChannel<Pair<String, BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), SegmentScope<Pair<String, BoxStats>>().apply {
+            setScaled(Aes.XEnd, { it.second.q3 }, ScaleKind.Continuous); setScaled(Aes.YEnd, { rowOf.getValue(it.first) }, ScaleKind.Continuous); color(ink); lineWidth = 7f; showInLegend = false
         })
-    addLayer(MarkKind.Point, boxes, null, rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ it.second.median }, ScaleKind.Continuous),
-        rowChannel<Pair<String, io.github.yuroyami.kiteplot.stat.BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Point, boxes, null, rowChannel<Pair<String, BoxStats>>({ it.second.median }, ScaleKind.Continuous),
+        rowChannel<Pair<String, BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), PointScope<Pair<String, BoxStats>>().apply {
             color(PlotColor.rgb(0xFFFFFF)); shape(MarkerShape.Tick); size(7f); showInLegend = false
         })
     val rnd = kotlin.random.Random(seed)
     val rain = values.map { Triple(it.first, it.second, rowOf.getValue(it.first) - 0.12 - rnd.nextDouble() * 0.14) }
     addLayer(MarkKind.Point, rain, null, rowChannel<Triple<String, Double, Double>>({ it.second }, ScaleKind.Continuous),
-        rowChannel<Triple<String, Double, Double>>({ it.third }, ScaleKind.Continuous), {
+        rowChannel<Triple<String, Double, Double>>({ it.third }, ScaleKind.Continuous), PointScope<Triple<String, Double, Double>>().apply {
             colorBy { it.first }; size(2.5f); alpha(0.7f); showInLegend = false
         })
     yAxisForRecipe = { it.hidden() }
@@ -352,15 +353,15 @@ public fun <T> CartesianScope.bullet(
         // The widest band first, so each narrower one draws over it in a darker gray.
         ends.mapIndexed { k, e -> BulletBand(measure(row).toString(), e, shades[(ends.size - 1 - k).coerceAtMost(shades.size - 1)]) }
     }
-    addLayer(MarkKind.Bar, bands, null, rowChannel<BulletBand>({ it.measure }, ScaleKind.Category), rowChannel<BulletBand>({ it.end }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Bar, bands, null, rowChannel<BulletBand>({ it.measure }, ScaleKind.Category), rowChannel<BulletBand>({ it.end }, ScaleKind.Continuous), BarScope<BulletBand>().apply {
         color { PlotColor.rgb(it.shade) }
         showInLegend = false
     })
-    addLayer(MarkKind.Range, data, null, rowChannel(measure, ScaleKind.Category), rowChannel<T>({ Double.NaN }, ScaleKind.Continuous), {
-        yMin { 0.0 }; yMax { value(it).toDouble() }; capWidth = 0f; lineWidth = 8f
+    addLayer(MarkKind.Range, data, null, rowChannel(measure, ScaleKind.Category), rowChannel<T>({ Double.NaN }, ScaleKind.Continuous), StrokeScope<T>().apply {
+        setScaled(Aes.YMin, { 0.0 }, ScaleKind.Continuous); setScaled(Aes.YMax, { value(it).toDouble() }, ScaleKind.Continuous); capWidth = 0f; lineWidth = 8f
         color(PlotColor.rgb(0x37474F)); showInLegend = false
     })
-    addLayer(MarkKind.Point, data, null, rowChannel(measure, ScaleKind.Category), rowChannel<T>({ target(it).toDouble() }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Point, data, null, rowChannel(measure, ScaleKind.Category), rowChannel<T>({ target(it).toDouble() }, ScaleKind.Continuous), PointScope<T>().apply {
         shape(MarkerShape.Tick); size(20f); color(PlotColor.rgb(0x000000)); showInLegend = false
     })
     flip()
@@ -381,13 +382,13 @@ public fun CartesianScope.gauge(value: Double, min: Double = 0.0, max: Double = 
         val inner = outer.reversed().map { doubleArrayOf(it[0] * 0.72, it[1] * 0.72) }
         return outer + inner
     }
-    addLayer(MarkKind.Polygon, arc(210.0, -30.0), null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Polygon, arc(210.0, -30.0), null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous), rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), StrokeScope<DoubleArray>().apply {
         color(track); alpha(1f); showInLegend = false
     })
     if (f > 0) addLayer(MarkKind.Polygon, arc(210.0, 210.0 - 240 * f), null, rowChannel<DoubleArray>({ it[0] }, ScaleKind.Continuous),
-        rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), { alpha(1f); showInLegend = false })
+        rowChannel<DoubleArray>({ it[1] }, ScaleKind.Continuous), StrokeScope<DoubleArray>().apply { alpha(1f); showInLegend = false })
     val text = label ?: io.github.yuroyami.kiteplot.format.NumberFormat.compact().format(value)
-    addLayer(MarkKind.Text, listOf(text), null, rowChannel<String>({ 0.0 }, ScaleKind.Continuous), rowChannel<String>({ 0.0 }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Text, listOf(text), null, rowChannel<String>({ 0.0 }, ScaleKind.Continuous), rowChannel<String>({ 0.0 }, ScaleKind.Continuous), TextScope<String>().apply {
         label { it }; size(28f); showInLegend = false
     })
     equalAspect()
@@ -404,7 +405,7 @@ private object Math2 {
  * [value]. With [group], the wedges stack by group. It puts a square root on the radius axis.
  */
 public fun <T> PolarScope.rose(data: List<T>, direction: (T) -> Any?, value: (T) -> Number, group: ((T) -> Any?)? = null) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(direction, ScaleKind.Category), rowChannel<T>({ value(it).toDouble() }, ScaleKind.Continuous), {
+    addLayer(MarkKind.Bar, data, null, rowChannel(direction, ScaleKind.Category), rowChannel<T>({ value(it).toDouble() }, ScaleKind.Continuous), BarScope<T>().apply {
         if (group != null) { colorBy { group(it)?.toString() }; stack() }
     })
     yAxisForRecipe = { it.withTransform(ScaleTransform.Sqrt) }

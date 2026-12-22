@@ -225,13 +225,13 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = base.hashCode()
     }
 
-    /** The mean of the last [window] values of y in x order, per group. */
     /** A stat written by a user, run once per group. */
     class Custom(val stat: io.github.yuroyami.kiteplot.Stat) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Custom && other.stat === stat
         override fun hashCode(): Int = stat.hashCode()
     }
 
+    /** The mean of the last [window] values of y in x order, per group. */
     class Rolling(val window: Int) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Rolling && other.window == window
         override fun hashCode(): Int = window

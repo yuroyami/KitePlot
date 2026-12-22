@@ -2,51 +2,56 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.data.DoubleColumn
+import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
+import io.github.yuroyami.kiteplot.stat.Aggregate
+import io.github.yuroyami.kiteplot.stat.TimeStep
 
 // Each inline function only captures the types of its accessors and passes them on, so the inline bodies hold
 // no logic.
 
 /** A point for each row. */
 public inline fun <T, reified X, reified Y> CartesianScope.point(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: PointScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), PointScope<T>().apply(style))
 }
 
 /** A line through the rows in x order. A missing y value breaks the line. */
 public inline fun <T, reified X, reified Y> CartesianScope.line(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LineScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), LineScope<T>().apply(style))
 }
 
 /** A filled area from zero, or from [LayerScope.yMin], up to y. */
 public inline fun <T, reified X, reified Y> CartesianScope.area(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: AreaScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Area, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Area, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), AreaScope<T>().apply(style))
 }
 
 /** A bar for each row, from zero to y. Use [LayerScope.stack] or [LayerScope.dodge] for groups. */
 public inline fun <T, reified X, reified Y> CartesianScope.bar(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: BarScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), BarScope<T>().apply(style))
 }
 
 /** One row of [data] for each item, drawn by a [CustomMark] made with [markOf]. */
 public inline fun <T, reified X, reified Y> CartesianScope.mark(
-    mark: CustomMark<T>, data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    mark: CustomMark<T>, data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: SeriesScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Custom, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style, custom = mark)
+    addLayer(MarkKind.Custom, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), SeriesScope<T>().apply(style), custom = mark)
 }
 
 /** A text label for each row. Set the text with [LayerScope.label]. */
 public inline fun <T, reified X, reified Y> CartesianScope.text(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: TextScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Text, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Text, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), TextScope<T>().apply(style))
 }
 
 /** A histogram of x. [bins] null picks the count by the Freedman-Diaconis rule. */
@@ -55,9 +60,9 @@ public inline fun <T, reified X : Number> CartesianScope.histogram(
     noinline x: (T) -> X,
     bins: Int? = null,
     output: BinOutput = BinOutput.Count,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    noinline style: BinScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, style, histogramStat(bins, output))
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, BinScope<T>().apply(style), histogramStat(bins, output))
 }
 
 /**
@@ -65,9 +70,9 @@ public inline fun <T, reified X : Number> CartesianScope.histogram(
  * colorBy or group, each group gets its own curve. A null [bandwidth] uses the rule of Scott, as SciPy does.
  */
 public inline fun <T, reified X : Number> CartesianScope.density(
-    data: List<T>, noinline x: (T) -> X, bandwidth: Double? = null, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, bandwidth: Double? = null, noinline style: CurveScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), null, style, densityStat(bandwidth))
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), null, CurveScope<T>().apply(style), densityStat(bandwidth))
 }
 
 /**
@@ -78,9 +83,9 @@ public inline fun <T, reified X : Number> CartesianScope.density(
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, whisker: Double = 1.5, notch: Boolean = false,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    noinline style: StrokeScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, boxStat(whisker, notch))
+    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style), boxStat(whisker, notch))
 }
 
 /**
@@ -92,9 +97,9 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.smooth(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, level: Double? = 0.95, method: SmoothMethod = SmoothMethod.Linear,
-    span: Double = 0.75, degree: Int = 2, noinline style: LayerScope<T>.() -> Unit = {},
+    span: Double = 0.75, degree: Int = 2, noinline style: CurveScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, smoothStat(level, method, span, degree))
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), CurveScope<T>().apply(style), smoothStat(level, method, span, degree))
 }
 
 /**
@@ -102,9 +107,9 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.smo
  * value. With colorBy or group, each group gets its own line.
  */
 public inline fun <T, reified X : Number> CartesianScope.ecdf(
-    data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline style: CurveScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), null, { curve(Curve.StepAfter); style() }, ecdfStat())
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), null, CurveScope<T>().apply { curve(Curve.StepAfter); style() }, ecdfStat())
 }
 
 /**
@@ -112,9 +117,9 @@ public inline fun <T, reified X : Number> CartesianScope.ecdf(
  * data. A bar marks the quartiles and a white dot marks the median. A null [bandwidth] uses the rule of Scott.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.violin(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bandwidth: Double? = null, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bandwidth: Double? = null, noinline style: StrokeScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, densityStat(bandwidth))
+    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style), densityStat(bandwidth))
 }
 
 /**
@@ -125,7 +130,7 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.bin
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bins: Int = 30, binsY: Int = bins,
     noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Tile, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, bin2dStat(bins, binsY))
+    addLayer(MarkKind.Tile, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), LayerScope<T>().apply(style), bin2dStat(bins, binsY))
 }
 
 /**
@@ -134,20 +139,21 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.bin
  * third quartiles, as R `qqline` draws it. The plotting positions follow R `ppoints`.
  */
 public inline fun <T, reified Y : Number> CartesianScope.qq(
-    data: List<T>, noinline y: (T) -> Y, line: Boolean = true, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline y: (T) -> Y, line: Boolean = true, noinline style: PointScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Point, data, null, null, rowChannel(y, ScaleKind.Continuous), style, qqStat(false))
-    if (line) addLayer(MarkKind.Line, data, null, null, rowChannel(y, ScaleKind.Continuous), { style(); name = name?.let { "$it line" }; showInLegend = false }, qqStat(true))
+    val points = PointScope<T>().apply(style)
+    addLayer(MarkKind.Point, data, null, null, rowChannel(y, ScaleKind.Continuous), points, qqStat(false))
+    if (line) qqLine(data, null, rowChannel(y, ScaleKind.Continuous), points)
 }
 
 /** A point at y with a vertical error bar from [low] to [high], for each row. */
 public inline fun <T, reified X, reified Y : Number, reified L : Number, reified H : Number> CartesianScope.errorbar(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline low: (T) -> L, noinline high: (T) -> H,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    noinline style: StrokeScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Range, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), {
-        yMin(low)
-        yMax(high)
+    addLayer(MarkKind.Range, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply {
+        setScaled(Aes.YMin, low, ScaleKind.Continuous)
+        setScaled(Aes.YMax, high, ScaleKind.Continuous)
         style()
     })
 }
@@ -158,9 +164,9 @@ public inline fun <T, reified X, reified Y : Number, reified L : Number, reified
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.summary(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, interval: SummaryInterval = SummaryInterval.ConfidenceInterval,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    noinline style: StrokeScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), style, summaryStat(interval))
+    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style), summaryStat(interval))
 }
 
 /**
@@ -170,7 +176,7 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.summary(
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.hexbin(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bins: Int = 30, noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Hex, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style, hexStat(bins))
+    addLayer(MarkKind.Hex, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), LayerScope<T>().apply(style), hexStat(bins))
 }
 
 /**
@@ -179,16 +185,16 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.hex
  * window holds fewer values. With colorBy or group, each group rolls on its own.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.rolling(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, window: Int, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, window: Int, noinline style: CurveScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, rollingStat(window))
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), CurveScope<T>().apply(style), rollingStat(window))
 }
 
 /** A filled shape through the rows of each group, in row order, closed back to its first row. */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.polygon(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: StrokeScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Polygon, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), style)
+    addLayer(MarkKind.Polygon, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style))
 }
 
 /**
@@ -197,28 +203,36 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.pol
  */
 public inline fun <T, reified X, reified V : Number> CartesianScope.candlestick(
     data: List<T>, noinline x: (T) -> X, noinline open: (T) -> V, noinline high: (T) -> V, noinline low: (T) -> V, noinline close: (T) -> V,
-    up: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0x26A69A),
-    down: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0xEF5350),
-    noinline style: LayerScope<T>.() -> Unit = {},
+    up: PlotColor = PlotColor.rgb(0x26A69A), down: PlotColor = PlotColor.rgb(0xEF5350),
+    noinline style: SeriesScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Candle, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(close, ScaleKind.Continuous), {
-        open(open)
-        yMin(low)
-        yMax(high)
-        color { if (close(it).toDouble() >= open(it).toDouble()) up else down }
-        showInLegend = false
-        style()
-    })
+    val rising = { row: T -> close(row).toDouble() >= open(row).toDouble() }
+    candleLayer(data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(open, ScaleKind.Continuous), rowChannel(high, ScaleKind.Continuous),
+        rowChannel(low, ScaleKind.Continuous), rowChannel(close, ScaleKind.Continuous), rising, up, down, SeriesScope<T>(), style)
+}
+
+@PublishedApi
+internal fun <T, S : SeriesScope<T>> CartesianScope.candleLayer(
+    data: List<T>?, table: DataTable?, x: ChannelSpec, open: ChannelSpec, high: ChannelSpec, low: ChannelSpec, close: ChannelSpec,
+    rising: (T) -> Boolean, up: PlotColor, down: PlotColor, scope: S, style: S.() -> Unit,
+) {
+    scope.channels[Aes.Open] = open
+    scope.channels[Aes.YMin] = low
+    scope.channels[Aes.YMax] = high
+    scope.color { if (rising(it)) up else down }
+    scope.showInLegend = false
+    scope.style()
+    addLayer(MarkKind.Candle, data, table, x, close, scope)
 }
 
 /** A straight line from (x, y) to ([xEnd], [yEnd]) for each row, with an arrowhead at the end when [arrow] is true. */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.segment(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline xEnd: (T) -> X, noinline yEnd: (T) -> Y,
-    arrow: Boolean = false, noinline style: LayerScope<T>.() -> Unit = {},
+    arrow: Boolean = false, noinline style: SegmentScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Segment, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), {
-        xEnd(xEnd)
-        yEnd(yEnd)
+    addLayer(MarkKind.Segment, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), SegmentScope<T>().apply {
+        setScaled(Aes.XEnd, xEnd, ScaleKind.Continuous)
+        setScaled(Aes.YEnd, yEnd, ScaleKind.Continuous)
         this.arrow = arrow
         style()
     })
@@ -230,7 +244,7 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.seg
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.link(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline xEnd: (T) -> X, noinline yEnd: (T) -> Y,
-    shape: LinkShape = LinkShape.Horizontal, noinline style: LayerScope<T>.() -> Unit = {},
+    shape: LinkShape = LinkShape.Horizontal, noinline style: SegmentScope<T>.() -> Unit = {},
 ) {
     segment(data, x, y, xEnd, yEnd) {
         link = shape
@@ -244,7 +258,7 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.lin
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.vector(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline dx: (T) -> Double, noinline dy: (T) -> Double,
-    scale: Double = 1.0, noinline style: LayerScope<T>.() -> Unit = {},
+    scale: Double = 1.0, noinline style: SegmentScope<T>.() -> Unit = {},
 ) {
     segment(data, x = { x(it).toDouble() }, y = { y(it).toDouble() }, xEnd = { x(it).toDouble() + dx(it) * scale },
         yEnd = { y(it).toDouble() + dy(it) * scale }, arrow = true, style = style)
@@ -256,14 +270,12 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.vec
  */
 public inline fun <T, reified X, reified V : Number> CartesianScope.ohlc(
     data: List<T>, noinline x: (T) -> X, noinline open: (T) -> V, noinline high: (T) -> V, noinline low: (T) -> V, noinline close: (T) -> V,
-    up: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0x26A69A),
-    down: io.github.yuroyami.kiteplot.color.PlotColor = io.github.yuroyami.kiteplot.color.PlotColor.rgb(0xEF5350),
-    noinline style: LayerScope<T>.() -> Unit = {},
+    up: PlotColor = PlotColor.rgb(0x26A69A), down: PlotColor = PlotColor.rgb(0xEF5350),
+    noinline style: StrokeScope<T>.() -> Unit = {},
 ) {
-    candlestick(data, x, open, high, low, close, up, down) {
-        ohlc = true
-        style()
-    }
+    val rising = { row: T -> close(row).toDouble() >= open(row).toDouble() }
+    candleLayer(data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(open, ScaleKind.Continuous), rowChannel(high, ScaleKind.Continuous),
+        rowChannel(low, ScaleKind.Continuous), rowChannel(close, ScaleKind.Continuous), rising, up, down, StrokeScope<T>().also { it.ohlc = true }, style)
 }
 
 /**
@@ -272,11 +284,11 @@ public inline fun <T, reified X, reified V : Number> CartesianScope.ohlc(
  */
 public inline fun <T, reified X, reified Y : Number, reified W : Number> CartesianScope.trail(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline width: (T) -> W, maxWidth: Float = 12f,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    noinline style: SeriesScope<T>.() -> Unit = {},
 ) {
     require(maxWidth > 0f) { "maxWidth must be positive, got $maxWidth" }
-    addLayer(MarkKind.Trail, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), {
-        sizeBy(width)
+    addLayer(MarkKind.Trail, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), SeriesScope<T>().apply {
+        setScaled(Aes.Size, width, ScaleKind.Continuous)
         lineWidth = maxWidth
         style()
     })
@@ -289,12 +301,12 @@ public inline fun <T, reified X, reified Y : Number, reified W : Number> Cartesi
  * With colorBy or group, each group resamples on its own.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.resample(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, every: io.github.yuroyami.kiteplot.stat.TimeStep,
-    using: io.github.yuroyami.kiteplot.stat.Aggregate = io.github.yuroyami.kiteplot.stat.Aggregate.Mean,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, every: TimeStep,
+    using: Aggregate = Aggregate.Mean,
+    noinline style: CurveScope<T>.() -> Unit = {},
 ) {
     require(scaleKindOf(X::class) == ScaleKind.Time) { "resample needs a time x, such as Instant or LocalDate, got ${X::class.simpleName}" }
-    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Time), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Resample(every, using))
+    addLayer(MarkKind.Line, data, null, rowChannel(x, ScaleKind.Time), rowChannel(y, ScaleKind.Continuous), CurveScope<T>().apply(style), StatSpec.Resample(every, using))
 }
 
 /**
@@ -305,19 +317,19 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.resample(
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.density2d(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, filled: Boolean = false, count: Int = 8, gridSize: Int = 80,
-    noinline style: LayerScope<T>.() -> Unit = {},
+    noinline style: SegmentScope<T>.() -> Unit = {},
 ) {
     require(count >= 1) { "count must be 1 or more, got $count" }
     require(gridSize >= 8) { "gridSize must be 8 or more, got $gridSize" }
     addLayer(if (filled) MarkKind.Mesh else MarkKind.Line, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous),
-        style, StatSpec.Density2d(count, filled, gridSize))
+        SegmentScope<T>().apply(style), StatSpec.Density2d(count, filled, gridSize))
 }
 
 /** A running total: at each row, the sum of y over this row and all rows before it in x order, per group. A missing y adds nothing. */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.cumulative(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: CurveScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Cumulative)
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), CurveScope<T>().apply(style), StatSpec.Cumulative)
 }
 
 /**
@@ -326,33 +338,33 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.cumulative(
  * draws nothing.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.normalized(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, base: Double = 100.0, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, base: Double = 100.0, noinline style: CurveScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), style, StatSpec.Rebase(base))
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), CurveScope<T>().apply(style), StatSpec.Rebase(base))
 }
 
 /** A bar for each category of x, as high as the number of rows in it. */
 public inline fun <T, reified X> CartesianScope.countBar(
-    data: List<T>, noinline x: (T) -> X, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline style: BinScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), null, style, countStat())
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), null, BinScope<T>().apply(style), countStat())
 }
 
 /** The curve y = [f] (x), sampled where it bends. With no [from] and [to], it spans the x range of the plot. */
 public fun CartesianScope.function(
-    from: Double? = null, to: Double? = null, points: Int = 400, style: LayerScope<Double>.() -> Unit = {}, f: (Double) -> Double,
+    from: Double? = null, to: Double? = null, points: Int = 400, style: CurveScope<Double>.() -> Unit = {}, f: (Double) -> Double,
 ) {
-    addLayer(MarkKind.Function, null, null, null, null, style, StatSpec.Sample(f, from, to, points))
+    addLayer(MarkKind.Function, null, null, null, null, CurveScope<Double>().apply(style), StatSpec.Sample(f, from, to, points))
 }
 
 /** A horizontal reference line at [y]. */
-public fun CartesianScope.hline(y: Double, style: LayerScope<Nothing>.() -> Unit = {}) {
-    addLayer(MarkKind.HRule, null, null, null, null, style, ruleValue = y)
+public fun CartesianScope.hline(y: Double, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    addLayer(MarkKind.HRule, null, null, null, null, SegmentScope<Nothing>().apply(style), ruleValue = y)
 }
 
 /** A vertical reference line at [x]. */
-public fun CartesianScope.vline(x: Double, style: LayerScope<Nothing>.() -> Unit = {}) {
-    addLayer(MarkKind.VRule, null, null, null, null, style, ruleValue = x)
+public fun CartesianScope.vline(x: Double, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    addLayer(MarkKind.VRule, null, null, null, null, SegmentScope<Nothing>().apply(style), ruleValue = x)
 }
 
 /**
@@ -362,12 +374,12 @@ public fun CartesianScope.vline(x: Double, style: LayerScope<Nothing>.() -> Unit
 public inline fun <T, reified X, reified Y, reified V : Number> CartesianScope.tile(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline value: (T) -> V, noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    tileLayer(data, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), rowChannel(value, ScaleKind.Continuous), style)
+    tileLayer(data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), rowChannel(value, ScaleKind.Continuous), style)
 }
 
 @PublishedApi
-internal fun <T> CartesianScope.tileLayer(data: List<T>, x: ChannelSpec, y: ChannelSpec, value: ChannelSpec, style: LayerScope<T>.() -> Unit) {
-    addLayer(MarkKind.Tile, data, null, x, y, {
+internal fun <T> CartesianScope.tileLayer(data: List<T>?, table: DataTable?, x: ChannelSpec, y: ChannelSpec, value: ChannelSpec, style: LayerScope<T>.() -> Unit) {
+    addLayer(MarkKind.Tile, data, table, x, y, LayerScope<T>().apply {
         style()
         channels[Aes.Color] = value
     })
@@ -388,15 +400,15 @@ public fun CartesianScope.contour(
     count: Int = 8,
     filled: Boolean = false,
     labels: Boolean = false,
-    style: LayerScope<TableRow>.() -> Unit = {},
+    style: SegmentScope<TableRow>.() -> Unit = {},
 ) {
     require(count >= 1) { "count must be 1 or more, got $count" }
     val table = DataTable.of(
-        "x" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
-        "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
+        "x" to DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
+        "y" to DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
     )
     val stat = StatSpec.Contour(grid, x.start, x.endInclusive, y.start, y.endInclusive, levels?.copyOf(), count, filled)
-    addLayer(if (filled) MarkKind.Mesh else MarkKind.Line, null, table, columnChannel(table, "x"), columnChannel(table, "y"), {
+    addLayer(if (filled) MarkKind.Mesh else MarkKind.Line, null, table, columnChannel(table, "x"), columnChannel(table, "y"), SegmentScope<TableRow>(table).apply {
         lineLabels = labels && !filled
         style()
     }, stat)
@@ -418,10 +430,10 @@ public fun CartesianScope.raster(
     style: LayerScope<TableRow>.() -> Unit = {},
 ) {
     val table = DataTable.of(
-        "x" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
-        "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
+        "x" to DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
+        "y" to DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
     )
-    addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), style, raster = RasterSpec(grid, norm, smooth))
+    addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), LayerScope<TableRow>(table).apply(style), raster = RasterSpec(grid, norm, smooth))
 }
 
 /**
@@ -441,10 +453,10 @@ public fun CartesianScope.image(
     // The raster path keeps row 0 at the lowest y, so the rows turn over here, once.
     val bottomUp = IntArray(pixels.size) { pixels[(height - 1 - it / width) * width + it % width] }
     val table = DataTable.of(
-        "x" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
-        "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
+        "x" to DoubleColumn(doubleArrayOf(x.start, x.endInclusive)),
+        "y" to DoubleColumn(doubleArrayOf(y.start, y.endInclusive)),
     )
-    addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), style,
+    addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), LayerScope<TableRow>(table).apply(style),
         raster = RasterSpec(null, ColorNorm.Linear, smooth, bottomUp, width, height))
 }
 
@@ -455,61 +467,39 @@ public fun CartesianScope.image(
  * A [trigger] holds the window still on a level crossing, and then [mode] has no effect.
  */
 public fun CartesianScope.stream(
-    ring: io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing,
+    ring: TimeSeriesRing,
     window: Long,
     channel: Int = 0,
     mode: StreamMode = StreamMode.Scroll,
     trigger: StreamTrigger? = null,
-    style: LayerScope<Nothing>.() -> Unit = {},
+    style: StrokeScope<Nothing>.() -> Unit = {},
 ) {
     require(window > 0) { "window must be positive, got $window" }
     require(channel in 0 until ring.channels) { "the ring has ${ring.channels} channels, got channel $channel" }
-    addLayer(MarkKind.Stream, null, null, null, null, style, stream = StreamSpec(ring, channel, window, mode, trigger))
-}
-
-// The table forms name columns. A spec built only from column names can be written as JSON later.
-
-/** A point for each row of [table]. */
-public fun CartesianScope.point(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Point, null, table, columnChannel(table, x), columnChannel(table, y), style)
-}
-
-/** A line through the rows of [table]. */
-public fun CartesianScope.line(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Line, null, table, columnChannel(table, x), columnChannel(table, y), style)
-}
-
-/** An area under the rows of [table]. */
-public fun CartesianScope.area(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Area, null, table, columnChannel(table, x), columnChannel(table, y), style)
-}
-
-/** A bar for each row of [table]. */
-public fun CartesianScope.bar(table: DataTable, x: String, y: String, style: LayerScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Bar, null, table, columnChannel(table, x), columnChannel(table, y), style)
+    addLayer(MarkKind.Stream, null, null, null, null, StrokeScope<Nothing>().apply(style), stream = StreamSpec(ring, channel, window, mode, trigger))
 }
 
 // Polar marks.
 
 /** A wedge for each row: x picks the angle band and y the radius. */
 public inline fun <T, reified X, reified Y> PolarScope.bar(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: BarScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), BarScope<T>().apply(style))
 }
 
 /** A closed line around the center, as in a radar chart. */
 public inline fun <T, reified X, reified Y> PolarScope.line(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LineScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), LineScope<T>().apply(style))
 }
 
 /** A point for each row. */
 public inline fun <T, reified X, reified Y> PolarScope.point(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: LayerScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline style: PointScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), style)
+    addLayer(MarkKind.Point, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), PointScope<T>().apply(style))
 }
 
 /**
@@ -520,22 +510,32 @@ public inline fun <T, reified V : Number, reified C> PolarScope.pie(
     data: List<T>, noinline value: (T) -> V, noinline category: (T) -> C, maxSlices: Int = 8, other: String = "Other",
     labels: PieLabels = PieLabels.None, noinline style: LayerScope<T>.() -> Unit = {},
 ) {
-    pieLayer(data, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), maxSlices, other, labels, style)
+    pieLayer(data, null, rowChannel(value, ScaleKind.Continuous), rowChannel(category, scaleKindOf(C::class)), maxSlices, other, labels, style)
 }
 
 @PublishedApi
 internal fun <T> PolarScope.pieLayer(
-    data: List<T>, value: ChannelSpec, category: ChannelSpec, maxSlices: Int, other: String, labels: PieLabels,
+    data: List<T>?, table: DataTable?, value: ChannelSpec, category: ChannelSpec, maxSlices: Int, other: String, labels: PieLabels,
     style: LayerScope<T>.() -> Unit,
 ) {
     require(maxSlices >= 2) { "maxSlices must be 2 or more, got $maxSlices" }
     thetaFromY = true
-    addLayer(MarkKind.Bar, data, null, ChannelSpec.Constant(""), value, {
+    addLayer(MarkKind.Bar, data, table, ChannelSpec.Constant(""), value, LayerScope<T>().apply {
         style()
         channels[Aes.Color] = category
         pieLabels = labels
-        stack(normalize = true)
+        position = PositionSpec.Stack(normalize = true)
     }, StatSpec.TopN(maxSlices, other))
+}
+
+// The line takes the colors and groups of its points.
+@PublishedApi
+internal fun <T> CartesianScope.qqLine(data: List<T>?, table: DataTable?, y: ChannelSpec, points: PointScope<T>) {
+    val line = CurveScope<T>()
+    for (aes in listOf(Aes.Color, Aes.Alpha, Aes.Group)) points.channels[aes]?.let { line.channels[aes] = it }
+    line.name = points.name?.let { "$it line" }
+    line.showInLegend = false
+    addLayer(MarkKind.Line, data, table, null, y, line, qqStat(true))
 }
 
 @PublishedApi

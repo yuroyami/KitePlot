@@ -1,0 +1,260 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot
+
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+
+// Each family of marks has its own scope, so a setting that a mark cannot use does not compile.
+
+/** The settings that every layer has. A mark whose colors come from its values, such as a heatmap, has only these. */
+@KitePlotDsl
+public open class LayerScope<T> @PublishedApi internal constructor(private val table: DataTable? = null) {
+    /** The name of the layer. The legend shows a named layer. */
+    public var name: String? = null
+
+    /** False keeps the layer out of the legend. */
+    public var showInLegend: Boolean = true
+
+    internal val channels = LinkedHashMap<Aes, ChannelSpec>()
+    internal var customStat: Stat? = null
+    internal var position: PositionSpec = PositionSpec.Identity
+    internal var curve: Curve = Curve.Linear
+    internal var dash: FloatArray? = null
+    internal var cornerRadius: Float = 0f
+    internal var lineLabels: Boolean = false
+
+    @PublishedApi
+    internal var lineWidth: Float? = null
+
+    @PublishedApi
+    internal var arrow: Boolean = false
+
+    @PublishedApi
+    internal var pieLabels: PieLabels = PieLabels.None
+
+    @PublishedApi
+    internal var ohlc: Boolean = false
+
+    @PublishedApi
+    internal var link: LinkShape? = null
+
+    @PublishedApi
+    internal var capWidth: Float = 5f
+
+    /** The opacity of every row, from 0 to 1. */
+    public fun alpha(alpha: Float) {
+        channels[Aes.Alpha] = ChannelSpec.Constant(alpha.coerceIn(0f, 1f))
+    }
+
+    @PublishedApi
+    internal fun setScaled(aes: Aes, read: (T) -> Any?, kind: ScaleKind) {
+        channels[aes] = rowChannel(read, kind)
+    }
+
+    @PublishedApi
+    internal fun setLiteral(aes: Aes, read: (T) -> Any?) {
+        @Suppress("UNCHECKED_CAST")
+        channels[aes] = ChannelSpec.Literal(read as (Any?) -> Any?)
+    }
+
+    internal fun setColumn(aes: Aes, column: String, kind: ScaleKind? = null) {
+        channels[aes] = columnChannel(table ?: throw PlotSpecException("column '$column' needs a layer with a table"), column, kind)
+    }
+}
+
+/** The settings of a layer with a color per series: one color, a color per row, or a color scale. */
+public open class SeriesScope<T> @PublishedApi internal constructor(table: DataTable? = null) : LayerScope<T>(table) {
+    /** One color for every row. */
+    public fun color(color: PlotColor) {
+        channels[Aes.Color] = ChannelSpec.Constant(color)
+    }
+
+    /** A color for each row, used as it is. There is no legend for it. */
+    public fun color(read: (T) -> PlotColor) {
+        setLiteral(Aes.Color, read)
+    }
+
+    /**
+     * A color for each row that goes through a scale, with a legend. Categories get palette colors that stay
+     * with their key. Numbers go through the colormap.
+     */
+    public inline fun <reified K> colorBy(noinline read: (T) -> K) {
+        setScaled(Aes.Color, read, scaleKindOf(K::class))
+    }
+
+    /** Splits the rows into groups, for example one line per group, with no legend. */
+    public fun group(read: (T) -> Any?) {
+        setScaled(Aes.Group, read, ScaleKind.Category)
+    }
+}
+
+/** The settings of points. */
+public class PointScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SeriesScope<T>(table) {
+    /** One size for every point. */
+    public fun size(size: Float) {
+        channels[Aes.Size] = ChannelSpec.Constant(size)
+    }
+
+    /** A size for each row that goes through a scale. */
+    public inline fun <reified K : Number> sizeBy(noinline read: (T) -> K) {
+        setScaled(Aes.Size, read, ScaleKind.Continuous)
+    }
+
+    /** One marker shape for every point. */
+    public fun shape(shape: MarkerShape) {
+        channels[Aes.Shape] = ChannelSpec.Constant(shape)
+    }
+
+    /**
+     * Spreads the points of each category sideways so that no two overlap, nearest to the center first. This
+     * makes a beeswarm plot. [gap] is the space between points, in pixels.
+     */
+    public fun swarm(gap: Float = 1f) {
+        require(gap >= 0f) { "gap must be zero or more, got $gap" }
+        position = PositionSpec.Swarm(gap)
+    }
+
+    /** Moves each point by a small random amount, the same for the same [seed], to show overlap. */
+    public fun jitter(width: Float = 0.4f, height: Float = 0f, seed: Int = 1) {
+        position = PositionSpec.Jitter(width, height, seed)
+    }
+
+    /** Runs [stat] on the rows of each group before the layer draws. */
+    public fun stat(stat: Stat) {
+        customStat = stat
+    }
+}
+
+/** The settings of text marks. */
+public class TextScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SeriesScope<T>(table) {
+    /** The text of each row. */
+    public fun label(read: (T) -> Any?) {
+        setLiteral(Aes.Label, read)
+    }
+
+    /** One text size for every row. */
+    public fun size(size: Float) {
+        channels[Aes.Size] = ChannelSpec.Constant(size)
+    }
+}
+
+/** The settings of marks that draw an outline or a plain line, such as boxes, error bars and polygons. */
+public open class StrokeScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SeriesScope<T>(table) {
+    public fun lineWidth(width: Float) {
+        require(width >= 0f && width.isFinite()) { "a line width must be zero or more, got $width" }
+        lineWidth = width
+    }
+}
+
+/** The settings of straight lines, such as reference lines, segments and contours. */
+public open class SegmentScope<T> @PublishedApi internal constructor(table: DataTable? = null) : StrokeScope<T>(table) {
+    /** A dashed line: on and off lengths. An odd number of lengths repeats, so `dash(6f)` is 6 on and 6 off. */
+    public fun dash(vararg lengths: Float) {
+        require(lengths.isNotEmpty() && lengths.all { it >= 0f && it.isFinite() } && lengths.any { it > 0f }) {
+            "a dash needs lengths of 0 or more, and at least one above 0, got ${lengths.toList()}"
+        }
+        dash = lengths
+    }
+}
+
+/** The settings of a line through computed points, such as a density or a fit. */
+public open class CurveScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SegmentScope<T>(table) {
+    /** How the line goes from one point to the next. */
+    public fun curve(curve: Curve) {
+        this.curve = curve
+    }
+}
+
+/** The settings of a line through rows. */
+public class LineScope<T> @PublishedApi internal constructor(table: DataTable? = null) : CurveScope<T>(table) {
+    /** Runs [stat] on the rows of each group before the layer draws. */
+    public fun stat(stat: Stat) {
+        customStat = stat
+    }
+}
+
+/** The settings of areas. */
+public class AreaScope<T> @PublishedApi internal constructor(table: DataTable? = null) : StrokeScope<T>(table) {
+    /** How the edges go from one point to the next. */
+    public fun curve(curve: Curve) {
+        this.curve = curve
+    }
+
+    /** The lower edge, per row. By default it is zero. */
+    public inline fun <reified K> yMin(noinline read: (T) -> K) {
+        setScaled(Aes.YMin, read, scaleKindOf(K::class))
+    }
+
+    /** Stacks groups on each other. [normalize] scales each stack to 1. */
+    public fun stack(normalize: Boolean = false) {
+        position = PositionSpec.Stack(normalize)
+    }
+
+    /** Runs [stat] on the rows of each group before the layer draws. */
+    public fun stat(stat: Stat) {
+        customStat = stat
+    }
+}
+
+/** The settings of bars whose height or ends the mark sets, such as a histogram. */
+public open class BinScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SeriesScope<T>(table) {
+    /** Rounds the corners of bars at their far end. */
+    public fun cornerRadius(radius: Float) {
+        cornerRadius = radius
+    }
+
+    /** Stacks groups on each other. [normalize] scales each stack to 1. */
+    public fun stack(normalize: Boolean = false) {
+        position = PositionSpec.Stack(normalize)
+    }
+
+    /** Puts groups side by side in each band. */
+    public fun dodge(padding: Float = 0.1f) {
+        position = PositionSpec.Dodge(padding)
+    }
+}
+
+/** The settings of bars. */
+public class BarScope<T> @PublishedApi internal constructor(table: DataTable? = null) : BinScope<T>(table) {
+    /** The lower edge, per row. By default it is zero. */
+    public inline fun <reified K> yMin(noinline read: (T) -> K) {
+        setScaled(Aes.YMin, read, scaleKindOf(K::class))
+    }
+
+    /** Runs [stat] on the rows of each group before the layer draws. */
+    public fun stat(stat: Stat) {
+        customStat = stat
+    }
+}
+
+/** Colors the rows of a table layer by [column], through a scale, with a legend. */
+public fun SeriesScope<TableRow>.colorBy(column: String) {
+    setColumn(Aes.Color, column)
+}
+
+/** Splits the rows of a table layer into groups by [column], with no legend. */
+public fun SeriesScope<TableRow>.group(column: String) {
+    setColumn(Aes.Group, column, ScaleKind.Category)
+}
+
+/** Sizes the points of a table layer by [column]. */
+public fun PointScope<TableRow>.sizeBy(column: String) {
+    setColumn(Aes.Size, column, ScaleKind.Continuous)
+}
+
+/** Reads the text of each row of a table layer from [column]. */
+public fun TextScope<TableRow>.label(column: String) {
+    setColumn(Aes.Label, column)
+}
+
+/** Reads the lower edge of a table layer from [column]. */
+public fun AreaScope<TableRow>.yMin(column: String) {
+    setColumn(Aes.YMin, column)
+}
+
+/** Reads the lower edge of a table layer from [column]. */
+public fun BarScope<TableRow>.yMin(column: String) {
+    setColumn(Aes.YMin, column)
+}

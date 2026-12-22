@@ -163,9 +163,7 @@ class ExtensionTest {
     }
 
     @Test
-    fun aStatIsRefusedWhereItCannotRun() {
-        assertFailsWith<PlotSpecException> { plot { histogram(listOf(1.0, 2.0), x = { it }) { stat(ends) } } }
-        assertFailsWith<PlotSpecException> { plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) { stat(ends) } } }
+    fun aStatOnCategoriesIsAClearError() {
         assertFailsWith<PlotSpecException> {
             PlotPipeline().scene(plot { line(listOf("a" to 1.0, "b" to 2.0), x = { it.first }, y = { it.second }) { stat(ends) } }, 200f, 100f)
         }
