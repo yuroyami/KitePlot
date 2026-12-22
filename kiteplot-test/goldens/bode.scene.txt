@@ -1,0 +1,60 @@
+scene 480x400
+layer figure-background version=0
+  rects count=1 bounds=[0,0,480,400] fills=#ffffff
+layer panel-0/background version=0
+  rects count=1 bounds=[0,0,480,196] fills=#ffffff
+layer panel-0/grid version=0
+  polylines lines=5 points=10 bounds=[58.5,13.5,464.5,180] stroke=#e6e8eb w=1
+  polylines lines=4 points=8 bounds=[58.4,36.5,464,149.5] stroke=#e6e8eb w=1
+layer panel-0/marks clip=[58.4,13.5,464,180] version=0
+  polylines lines=1 points=200 bounds=[58.4,21.07,464,172.43] stroke=#2c29e2 w=2 cap=Round
+layer panel-0/axes version=0
+  polylines lines=1 points=2 bounds=[58.4,180.5,464,180.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[58.5,180,464.5,184] stroke=#8c959f w=1
+  polylines lines=32 points=64 bounds=[88.5,180,459.5,182] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[58.5,13.5,58.5,180] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[54.4,36.5,58.4,149.5] stroke=#8c959f w=1
+layer panel-0/text version=0
+  text "−90" at=50.4,153.08 align=End width=19.8 size=11 color=#57606a
+  text "−60" at=50.4,115.24 align=End width=19.8 size=11 color=#57606a
+  text "−30" at=50.4,77.4 align=End width=19.8 size=11 color=#57606a
+  text "0" at=50.4,39.55 align=End width=6.6 size=11 color=#57606a
+  text "Gain (dB)" at=17.6,96.75 align=Center width=64.8 size=12 color=#57606a rotation=-90
+layer panel-0/semantics version=0
+  anchor role=point label="Gain: 0.01047, 12.04" bounds=[55.44,16.07,65.44,26.07]
+  anchor role=point label="Gain: 0.01097, 12.04" bounds=[57.48,16.07,67.48,26.07]
+  anchor role=point label="Gain: 0.01149, 12.04" bounds=[59.51,16.07,69.51,26.07]
+  anchor role=point label="Gain: 0.01203, 12.04" bounds=[61.55,16.07,71.55,26.07]
+  anchor role=point label="Gain: 0.0126, 12.04" bounds=[63.59,16.07,73.59,26.07]
+  anchors +194
+layer panel-1/background transform=(1,0,0,1,0,204) version=0
+  rects count=1 bounds=[0,0,480,196] fills=#ffffff
+layer panel-1/grid transform=(1,0,0,1,0,204) version=0
+  polylines lines=5 points=10 bounds=[58.5,13.5,464.5,153] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[58.4,19.5,464,114.5] stroke=#e6e8eb w=1
+layer panel-1/marks clip=[58.4,13.5,464,153] transform=(1,0,0,1,0,204) version=0
+  polylines lines=1 points=200 bounds=[58.4,19.84,464,146.66] stroke=#2c29e2 w=2 cap=Round
+layer panel-1/axes transform=(1,0,0,1,0,204) version=0
+  polylines lines=1 points=2 bounds=[58.4,153.5,464,153.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[58.5,153,464.5,157] stroke=#8c959f w=1
+  polylines lines=32 points=64 bounds=[88.5,153,459.5,155] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[58.5,13.5,58.5,153] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[54.4,19.5,58.4,114.5] stroke=#8c959f w=1
+layer panel-1/text transform=(1,0,0,1,0,204) version=0
+  text "0.01" at=58.4,168.8 align=Center width=26.4 size=11 color=#57606a
+  text "0.1" at=159.8,168.8 align=Center width=19.8 size=11 color=#57606a
+  text "1" at=261.2,168.8 align=Center width=6.6 size=11 color=#57606a
+  text "10" at=362.6,168.8 align=Center width=13.2 size=11 color=#57606a
+  text "100" at=464,168.8 align=Center width=19.8 size=11 color=#57606a
+  text "Frequency" at=261.2,185.6 align=Center width=64.8 size=12 color=#57606a
+  text "−200" at=50.4,117.47 align=End width=26.4 size=11 color=#57606a
+  text "−100" at=50.4,69.9 align=End width=26.4 size=11 color=#57606a
+  text "0" at=50.4,22.32 align=End width=6.6 size=11 color=#57606a
+  text "Phase (°)" at=17.6,83.25 align=Center width=64.8 size=12 color=#57606a rotation=-90
+layer panel-1/semantics transform=(1,0,0,1,0,204) version=0
+  anchor role=point label="Phase: 0.01047, −1.8" bounds=[55.44,14.88,65.44,24.88]
+  anchor role=point label="Phase: 0.01097, −1.886" bounds=[57.48,14.92,67.48,24.92]
+  anchor role=point label="Phase: 0.01149, −1.975" bounds=[59.51,14.96,69.51,24.96]
+  anchor role=point label="Phase: 0.01203, −2.068" bounds=[61.55,15.01,71.55,25.01]
+  anchor role=point label="Phase: 0.0126, −2.166" bounds=[63.59,15.05,73.59,25.05]
+  anchors +194

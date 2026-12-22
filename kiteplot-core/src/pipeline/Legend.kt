@@ -22,6 +22,7 @@ import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextStyle
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -188,6 +189,8 @@ internal fun colorbarLabels(bar: ColorScales.Continuous): List<Pair<Double, Stri
         val m = (lo + hi) / 2
         if (bar.scale.norm.normalize(m) < 0.5) lo = m else hi = m
     }
-    val values = listOf(d.low, (lo + hi) / 2, d.high)
+    // The search ends next to zero, not on it, when the range has two even sides.
+    val middle = ((lo + hi) / 2).let { if (d.low < 0 && d.high > 0 && abs(it) < (d.high - d.low) * 1e-9) 0.0 else it }
+    val values = listOf(d.low, middle, d.high)
     return values.zip(NumberFormat.significant(3).formatAll(values.map { Decimal.of(it) }))
 }

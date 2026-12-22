@@ -1,0 +1,45 @@
+scene 400x360
+layer background version=0
+  rects count=1 bounds=[0,0,400,360] fills=#ffffff
+layer grid version=0
+layer behind clip=[8,51.73,307.6,308.27] version=0
+  polylines lines=1 points=2 bounds=[64.18,234.96,251.43,234.96] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[134.39,113.34,228.02,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[87.58,113.34,181.21,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[87.58,194.42,228.02,194.42] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[110.99,153.88,181.21,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[134.39,153.88,204.61,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[110.99,153.88,204.61,153.88] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[87.58,194.42,134.39,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[181.21,194.42,228.02,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[134.39,113.34,181.21,113.34] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[64.18,234.96,87.58,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[228.02,234.96,251.43,275.5] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[40.77,72.8,157.8,275.5] stroke=#8c959f w=1 cap=Round
+  polylines lines=1 points=2 bounds=[40.77,275.5,274.83,275.5] stroke=#8c959f w=1 cap=Round
+  polylines lines=1 points=2 bounds=[157.8,72.8,274.83,275.5] stroke=#8c959f w=1 cap=Round
+  text "20%" at=256.42,238.26 align=Start width=19.8 size=11 color=#57606a
+  text "20%" at=129.39,116.64 align=End width=19.8 size=11 color=#57606a
+  text "20%" at=87.58,288.3 align=Center width=19.8 size=11 color=#57606a
+  text "40%" at=233.02,197.72 align=Start width=19.8 size=11 color=#57606a
+  text "40%" at=105.99,157.18 align=End width=19.8 size=11 color=#57606a
+  text "40%" at=134.39,288.3 align=Center width=19.8 size=11 color=#57606a
+  text "60%" at=209.61,157.18 align=Start width=19.8 size=11 color=#57606a
+  text "60%" at=82.58,197.72 align=End width=19.8 size=11 color=#57606a
+  text "60%" at=181.21,288.3 align=Center width=19.8 size=11 color=#57606a
+  text "80%" at=186.21,116.64 align=Start width=19.8 size=11 color=#57606a
+  text "80%" at=59.18,238.26 align=End width=19.8 size=11 color=#57606a
+  text "80%" at=228.02,288.3 align=Center width=19.8 size=11 color=#57606a
+  text "A" at=157.8,64.4 align=Center width=7.2 size=12 color=#57606a
+  text "B" at=40.77,303.1 align=Center width=7.2 size=12 color=#57606a
+  text "C" at=274.83,303.1 align=Center width=7.2 size=12 color=#57606a
+layer marks clip=[8,51.73,307.6,308.27] version=0
+  mesh triangles=85936 bounds=[42.52,74.32,273.08,274.99] colors=#440154,#404588,#297b8e,#26ad81+2
+layer axes version=0
+layer text version=0
+layer legend version=0
+  image 1x64 into=[323.6,8,335.6,168] smooth
+  text "0.00506" at=341.6,171.6 align=Start width=50.4 size=12 color=#1f2328
+  text "0.0292" at=341.6,91.6 align=Start width=43.2 size=12 color=#1f2328
+  text "0.0533" at=341.6,11.6 align=Start width=43.2 size=12 color=#1f2328
+layer semantics version=0

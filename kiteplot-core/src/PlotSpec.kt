@@ -9,6 +9,7 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import io.github.yuroyami.kiteplot.scale.TradingCalendar
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.stat.BinRule
 import io.github.yuroyami.kiteplot.theme.Theme
@@ -418,17 +419,19 @@ public class AxisSpec internal constructor(
     internal val format: NumberFormat? = null,
     /** The ticks that the user asks for. Null leaves them to the scale. */
     internal val ticks: TickRule? = null,
+    /** The hours that a time axis shows. Null shows all. */
+    internal val calendar: TradingCalendar? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
-        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks
+        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks && other.calendar == calendar
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
         reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks)
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)
@@ -489,12 +492,13 @@ public class PlotSpec internal constructor(
     internal val seriesNames: List<String>? = null,
     /** In a figure: the shape levels and the size range of every panel, so a marker means the same in all of them. */
     internal val markers: MarkerScales? = null,
+    internal val colorRange: ColorRange? = null,
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
         markers: MarkerScales? = this.markers,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers)
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange)
 
     /** The number of rows in all layers, before any stat. */
     public val rowCount: Int get() = layers.sumOf { it.data.size }
@@ -514,11 +518,15 @@ public class PlotSpec internal constructor(
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
-        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames && other.markers == markers
+        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames && other.markers == markers &&
+        other.colorRange == colorRange
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"
 }
+
+/** The values at the ends and in the middle of the color scale. A null one follows the data. */
+internal data class ColorRange(val min: Double?, val max: Double?, val center: Double?)
 
 /** Thrown when a spec can not be built, for example when two layers need different kinds of x scale. */
 public class PlotSpecException(message: String) : IllegalArgumentException(message)

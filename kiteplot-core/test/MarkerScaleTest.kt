@@ -76,6 +76,14 @@ class MarkerScaleTest {
     }
 
     @Test
+    fun barsWithoutANameKeepTheirCategoriesInTheLegend() {
+        val kinds = listOf("low", "high")
+        fun spec(inLegend: Boolean) = plot { bar(kinds, x = { it }, y = { it.length }) { colorBy { it }; showInLegend = inLegend } }
+        assertEquals(kinds, scene(spec(true)).legendTexts())
+        assertEquals(emptyList(), PlotPipeline().frame(spec(false), 500f, 400f).legend)
+    }
+
+    @Test
     fun theAreaOfAPointGrowsEvenlyAcrossLayers() {
         fun area(d: Float) = PI * d * d / 4
         val s = scene(plot {

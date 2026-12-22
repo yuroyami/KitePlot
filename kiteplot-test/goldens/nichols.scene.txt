@@ -1,0 +1,36 @@
+scene 400x360
+layer background version=0
+  rects count=1 bounds=[0,0,400,360] fills=#ffffff
+layer grid version=0
+  polylines lines=6 points=12 bounds=[93.5,13.5,371.5,317] stroke=#e6e8eb w=1
+  polylines lines=6 points=12 bounds=[58.4,54.5,384,284.5] stroke=#e6e8eb w=1
+layer marks clip=[58.4,13.5,384,317] version=0
+  polylines lines=1 points=200 bounds=[73.2,27.3,369.2,303.2] stroke=#2c29e2 w=2 cap=Round
+  points shape=cross count=1 bounds=[171.23,54.98,171.23,54.98] sizes=10 fills=#d1242f
+layer axes version=0
+  polylines lines=1 points=2 bounds=[58.4,317.5,384,317.5] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[93.5,317,371.5,321] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[58.5,13.5,58.5,317] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[54.4,54.5,58.4,284.5] stroke=#8c959f w=1
+layer text version=0
+  text "−250" at=93.5,332.8 align=Center width=26.4 size=11 color=#57606a
+  text "−200" at=149.02,332.8 align=Center width=26.4 size=11 color=#57606a
+  text "−150" at=204.54,332.8 align=Center width=26.4 size=11 color=#57606a
+  text "−100" at=260.07,332.8 align=Center width=26.4 size=11 color=#57606a
+  text "−50" at=315.59,332.8 align=Center width=19.8 size=11 color=#57606a
+  text "0" at=371.11,332.8 align=Center width=6.6 size=11 color=#57606a
+  text "Phase (°)" at=221.2,349.6 align=Center width=64.8 size=12 color=#57606a
+  text "−100" at=50.4,288.2 align=End width=26.4 size=11 color=#57606a
+  text "−80" at=50.4,242.22 align=End width=19.8 size=11 color=#57606a
+  text "−60" at=50.4,196.23 align=End width=19.8 size=11 color=#57606a
+  text "−40" at=50.4,150.25 align=End width=19.8 size=11 color=#57606a
+  text "−20" at=50.4,104.26 align=End width=19.8 size=11 color=#57606a
+  text "0" at=50.4,58.28 align=End width=6.6 size=11 color=#57606a
+  text "Gain (dB)" at=17.6,165.25 align=Center width=64.8 size=12 color=#57606a rotation=-90
+layer semantics version=0
+  anchor role=point label="Response: −1.719, 12.04" bounds=[364.2,22.3,374.2,32.3]
+  anchor role=point label="Response: −1.8, 12.04" bounds=[364.11,22.3,374.11,32.3]
+  anchor role=point label="Response: −1.886, 12.04" bounds=[364.01,22.3,374.01,32.3]
+  anchor role=point label="Response: −1.975, 12.04" bounds=[363.92,22.3,373.92,32.3]
+  anchor role=point label="Response: −2.068, 12.04" bounds=[363.81,22.3,373.81,32.3]
+  anchors +196

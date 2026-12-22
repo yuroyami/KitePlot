@@ -1,0 +1,124 @@
+scene 480x360
+layer background version=0
+  rects count=1 bounds=[0,0,480,360] fills=#ffffff
+layer grid version=0
+layer marks clip=[8,8,388.8,352] version=0
+  path verbs=4 bounds=[44.02,43.59,352.78,340.14] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,119.45,352.78,220.18] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,72.48,352.78,274.89] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,87.66,352.78,326.03] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,143.06,352.78,261.79] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,118.81,352.78,309.09] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,75.91,352.78,293.65] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,178,352.78,326.37] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,76.99,352.78,320.51] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,125.77,352.78,274.49] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,166.9,352.78,189.89] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,47.37,352.78,293.87] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,129.19,352.78,286.3] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,133.12,352.78,216.06] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,43.59,352.78,298.11] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,75.05,352.78,325.34] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,188.67,352.78,256.66] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,52.72,352.78,314.46] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,138.11,352.78,258.61] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,183.44,352.78,195.6] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,104.79,352.78,277.36] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,77.12,352.78,259] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,190.65,352.78,293.66] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,67.75,352.78,301.19] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,43.63,352.78,293.43] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,161.47,352.78,217.1] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,71.84,352.78,274.32] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,90.14,352.78,299.46] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,182.13,352.78,340.14] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,46.14,352.78,329.76] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,88.27,352.78,306.52] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,163.26,352.78,238.54] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,81.24,352.78,313.33] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,101.3,352.78,280.9] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,148.37,352.78,238.35] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,74.88,352.78,274.34] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,95.37,352.78,322] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,91.14,352.78,211.2] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,48.32,352.78,340.14] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,45.64,352.78,296.3] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,160.39,352.78,220.21] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,96.48,352.78,335.96] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,164.64,352.78,258.55] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,104.85,352.78,213.61] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,65.12,352.78,324.98] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,126.13,352.78,324.02] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,181.22,352.78,272.62] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,43.59,352.78,301.71] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,79.02,352.78,296.66] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,143.45,352.78,232.09] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,77.15,352.78,301.46] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,95.67,352.78,323.43] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,182.69,352.78,244.26] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,44.94,352.78,305.81] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,108.35,352.78,281.35] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,149.75,352.78,216.49] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,67.86,352.78,310.93] stroke=#8a0700 w=1.2
+  path verbs=4 bounds=[44.02,70.13,352.78,316.41] stroke=#2c29e2 w=1.2
+  path verbs=4 bounds=[44.02,91.24,352.78,225.58] stroke=#eb6c0e w=1.2
+  path verbs=4 bounds=[44.02,87.43,352.78,260.17] stroke=#8a0700 w=1.2
+layer above clip=[8,8,388.8,352] version=0
+  polylines lines=1 points=2 bounds=[44.02,43.59,44.02,340.14] stroke=#8c959f w=1 cap=Round
+  text "length" at=44.02,35.19 align=Center width=43.2 size=12 color=#57606a
+  polylines lines=1 points=2 bounds=[40.02,291.13,44.02,291.13] stroke=#8c959f w=1 cap=Round
+  text "1" at=38.02,294.43 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[40.02,238.76,44.02,238.76] stroke=#8c959f w=1 cap=Round
+  text "2" at=38.02,242.06 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[40.02,186.38,44.02,186.38] stroke=#8c959f w=1 cap=Round
+  text "3" at=38.02,189.68 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[40.02,134.01,44.02,134.01] stroke=#8c959f w=1 cap=Round
+  text "4" at=38.02,137.31 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[40.02,81.63,44.02,81.63] stroke=#8c959f w=1 cap=Round
+  text "5" at=38.02,84.93 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[146.94,43.59,146.94,340.14] stroke=#8c959f w=1 cap=Round
+  text "width" at=146.94,35.19 align=Center width=36 size=12 color=#57606a
+  polylines lines=1 points=2 bounds=[142.94,339.27,146.94,339.27] stroke=#8c959f w=1 cap=Round
+  text "2" at=140.94,342.57 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[142.94,278.13,146.94,278.13] stroke=#8c959f w=1 cap=Round
+  text "4" at=140.94,281.43 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[142.94,216.99,146.94,216.99] stroke=#8c959f w=1 cap=Round
+  text "6" at=140.94,220.29 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[142.94,155.85,146.94,155.85] stroke=#8c959f w=1 cap=Round
+  text "8" at=140.94,159.15 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[142.94,94.7,146.94,94.7] stroke=#8c959f w=1 cap=Round
+  text "10" at=140.94,98 align=End width=13.2 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[249.86,43.59,249.86,340.14] stroke=#8c959f w=1 cap=Round
+  text "age" at=249.86,35.19 align=Center width=21.6 size=12 color=#57606a
+  polylines lines=1 points=2 bounds=[245.86,289.51,249.86,289.51] stroke=#8c959f w=1 cap=Round
+  text "1" at=243.86,292.81 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[245.86,227.67,249.86,227.67] stroke=#8c959f w=1 cap=Round
+  text "2" at=243.86,230.97 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[245.86,165.84,249.86,165.84] stroke=#8c959f w=1 cap=Round
+  text "3" at=243.86,169.14 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[245.86,104.01,249.86,104.01] stroke=#8c959f w=1 cap=Round
+  text "4" at=243.86,107.31 align=End width=6.6 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[352.78,43.59,352.78,340.14] stroke=#8c959f w=1 cap=Round
+  text "mass" at=352.78,35.19 align=Center width=28.8 size=12 color=#57606a
+  polylines lines=1 points=2 bounds=[348.78,254.56,352.78,254.56] stroke=#8c959f w=1 cap=Round
+  text "200" at=346.78,257.86 align=End width=19.8 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[348.78,152.63,352.78,152.63] stroke=#8c959f w=1 cap=Round
+  text "400" at=346.78,155.93 align=End width=19.8 size=11 color=#57606a
+  polylines lines=1 points=2 bounds=[348.78,50.7,352.78,50.7] stroke=#8c959f w=1 cap=Round
+  text "600" at=346.78,54 align=End width=19.8 size=11 color=#57606a
+layer axes version=0
+layer text version=0
+layer legend version=0
+  rects count=1 bounds=[406.8,11,420.8,23] fills=#2c29e2 radii=2
+  text "kind A" at=428.8,20.6 align=Start width=43.2 size=12 color=#1f2328
+  rects count=1 bounds=[406.8,29,420.8,41] fills=#eb6c0e radii=2
+  text "kind B" at=428.8,38.6 align=Start width=43.2 size=12 color=#1f2328
+  rects count=1 bounds=[406.8,47,420.8,59] fills=#8a0700 radii=2
+  text "kind C" at=428.8,56.6 align=Start width=43.2 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=shape label="length 0.06427, width 11.67, age 3.77, mass 32.08" bounds=[44.02,43.59,352.78,340.14]
+  anchor role=shape label="length 2.672, width 6.627, age 3.75, mass 267.5" bounds=[44.02,119.45,352.78,220.18]
+  anchor role=shape label="length 5.124, width 4.106, age 3.657, mass 557.3" bounds=[44.02,72.48,352.78,274.89]
+  anchor role=shape label="length 0.3336, width 10.23, age 1.328, mass 103.4" bounds=[44.02,87.66,352.78,326.03]
+  anchor role=shape label="length 3.454, width 4.879, age 1.448, mass 418.8" bounds=[44.02,143.06,352.78,261.79]
+  anchors +58

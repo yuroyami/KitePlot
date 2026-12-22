@@ -9,6 +9,7 @@ import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.ColorNorm
+import io.github.yuroyami.kiteplot.ColorRange
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.LayerSpec
 import io.github.yuroyami.kiteplot.PlotSpec
@@ -31,10 +32,13 @@ import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.scale.DomainPolicy
 import io.github.yuroyami.kiteplot.scale.Interval
+import io.github.yuroyami.kiteplot.scale.OpenTime
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** The trained color scales: one for category colors and one for number colors. A plot can use both. */
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
@@ -91,7 +95,7 @@ internal object Builder {
         val primary = layers.filter { it !in secondary }
         val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false))
         val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null)
-        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels)
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange)
         val markers = spec.markers ?: trainMarkers(layers, color)
         checkTicks(spec.x, x, "x")
         checkTicks(spec.y, y, "y")
@@ -195,13 +199,22 @@ internal object Builder {
                     // Bounds such as the start of a Gantt bar also widen the time domain.
                     val bounds = if (isX) listOf(layer.xStart, layer.xEnd, layer.extentX) else listOf(layer.yMin, layer.yMax, layer.extentY)
                     for (arr in bounds) arr?.forEach { add(timeOf(it, unit)) }
-                    if (isX && role == null) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> add(timeOf(a, unit)); add(timeOf(b, unit)) }
+                    if (isX && role == null && axis.calendar == null) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> add(timeOf(a, unit)); add(timeOf(b, unit)) }
+                }
+                // With a calendar, the room for the first and the last bar or candle is open time.
+                val open = axis.calendar?.let { OpenTime(it, unit, axis.zone) }
+                if (open != null && isX && role == null) for ((layer, r) in parts) {
+                    if (layer.spec.shape.roomX(layer, r) == null && layer.spec.shape.extentX(r) == null) continue
+                    val at = r.times!!.filter { it != MISSING_TIME }.map { open.of(timeIn(it, r.unit, unit)) }
+                    val half = (smallestStep(DoubleArray(at.size) { at[it].toDouble() }) ?: continue) / 2
+                    add(open.timeAt(floor(at.min() - half).toLong()))
+                    add(open.timeAt(ceil(at.max() + half).toLong()))
                 }
                 for (v in ruleValues(layers, isX)) add(timeOf(plainTime(v, axis.zone) ?: throw wrongRule(v, isX, "times"), unit))
                 axis.min?.let { lo = timeOf(it, unit) }
                 axis.max?.let { hi = timeOf(it, unit) }
                 if (lo > hi) { lo = 0; hi = timeOf(86_400_000.0, unit) }
-                PositionScale.Time(TimeScale.around(lo, hi, unit, axis.zone), axis.reversed)
+                PositionScale.Time(TimeScale.around(lo, hi, unit, axis.zone, axis.calendar), axis.reversed)
             }
             ScaleKind.Continuous -> {
                 val transform = axis.transform ?: ScaleTransform.Linear
@@ -290,7 +303,7 @@ internal object Builder {
         return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()))
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?): ColorScales {
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?): ColorScales {
         val byKey = layers.filter { it.colorKeys?.kind == ScaleKind.Category }
         val byNumber = layers.filter { it.colorKeys?.kind == ScaleKind.Continuous }
         val keyed = if (byKey.isEmpty()) null else {
@@ -307,11 +320,21 @@ internal object Builder {
             var hi = Double.NEGATIVE_INFINITY
             for (l in byNumber) l.colorKeys!!.numbers!!.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
             if (lo > hi) { lo = 0.0; hi = 1.0 }
-            if (lo == hi) { lo -= 0.5; hi += 0.5 }
+            val center = range?.center
+            if (center != null) {
+                val reach = maxOf(abs(lo - center), abs(hi - center)).let { if (it > 0) it else 0.5 }
+                lo = center - reach
+                hi = center + reach
+            }
+            range?.min?.let { lo = it }
+            range?.max?.let { hi = it }
+            // The data can lie outside of the one end that is set.
+            if (lo >= hi) { if (range?.min != null) hi = lo + 1 else if (range?.max != null) lo = hi - 1 else { lo -= 0.5; hi += 0.5 } }
             val kind = byNumber.firstNotNullOfOrNull { it.spec.raster?.norm } ?: ColorNorm.Linear
             val norm = when {
                 kind == ColorNorm.Log && lo > 0.0 -> Norm.log(lo, hi)
                 kind == ColorNorm.EqualHistogram -> Norm.equalHistogram(normSample(byNumber))
+                center != null -> Norm.twoSlope(lo, center, hi)
                 else -> Norm.linear(lo, hi)
             }
             ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi))

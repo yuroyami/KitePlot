@@ -1,0 +1,46 @@
+scene 400x360
+layer background version=0
+  rects count=1 bounds=[0,0,400,360] fills=#ffffff
+layer grid version=0
+layer behind clip=[8,19.02,384,340.98] version=0
+  polylines lines=1 points=2 bounds=[78.5,248.97,313.5,248.97] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[166.63,96.34,284.13,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[107.88,96.34,225.38,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[107.88,198.1,284.13,198.1] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[137.25,147.22,225.38,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[166.63,147.22,254.75,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[137.25,147.22,254.75,147.22] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[107.88,198.1,166.63,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[225.38,198.1,284.13,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[166.63,96.34,225.38,96.34] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[78.5,248.97,107.88,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[284.13,248.97,313.5,299.85] stroke=#e6e8eb w=1 cap=Round
+  polylines lines=1 points=2 bounds=[49.13,45.46,196,299.85] stroke=#8c959f w=1 cap=Round
+  polylines lines=1 points=2 bounds=[49.13,299.85,342.88,299.85] stroke=#8c959f w=1 cap=Round
+  polylines lines=1 points=2 bounds=[196,45.46,342.88,299.85] stroke=#8c959f w=1 cap=Round
+  text "20%" at=318.5,252.27 align=Start width=19.8 size=11 color=#57606a
+  text "20%" at=161.63,99.64 align=End width=19.8 size=11 color=#57606a
+  text "20%" at=107.88,312.65 align=Center width=19.8 size=11 color=#57606a
+  text "40%" at=289.13,201.4 align=Start width=19.8 size=11 color=#57606a
+  text "40%" at=132.25,150.52 align=End width=19.8 size=11 color=#57606a
+  text "40%" at=166.63,312.65 align=Center width=19.8 size=11 color=#57606a
+  text "60%" at=259.75,150.52 align=Start width=19.8 size=11 color=#57606a
+  text "60%" at=102.88,201.4 align=End width=19.8 size=11 color=#57606a
+  text "60%" at=225.38,312.65 align=Center width=19.8 size=11 color=#57606a
+  text "80%" at=230.38,99.64 align=Start width=19.8 size=11 color=#57606a
+  text "80%" at=73.5,252.27 align=End width=19.8 size=11 color=#57606a
+  text "80%" at=284.13,312.65 align=Center width=19.8 size=11 color=#57606a
+  text "Sand" at=196,37.06 align=Center width=28.8 size=12 color=#57606a
+  text "Silt" at=49.13,327.45 align=Center width=28.8 size=12 color=#57606a
+  text "Clay" at=342.88,327.45 align=Center width=28.8 size=12 color=#57606a
+layer marks clip=[8,19.02,384,340.98] version=0
+  points shape=circle count=50 bounds=[71.95,93.63,336.38,297.08] sizes=7 fills=#2c29e2
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=point label="Sand 48.5%, Silt 47.7%, Clay 3.82%" bounds=[128.12,172.92,135.12,179.92]
+  anchor role=point label="Sand 1.09%, Silt 51.8%, Clay 47.1%" bounds=[185.56,293.58,192.56,300.58]
+  anchor role=point label="Sand 12%, Silt 44.4%, Clay 43.7%" bounds=[191.51,265.95,198.51,272.95]
+  anchor role=point label="Sand 36.4%, Silt 28.8%, Clay 34.8%" bounds=[201.24,203.74,208.24,210.74]
+  anchor role=point label="Sand 32.6%, Silt 39.3%, Clay 28.2%" bounds=[176.19,213.52,183.19,220.52]
+  anchors +45

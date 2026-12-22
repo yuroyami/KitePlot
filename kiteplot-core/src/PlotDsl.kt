@@ -10,6 +10,7 @@ import io.github.yuroyami.kiteplot.data.DateColumn
 import io.github.yuroyami.kiteplot.data.InstantColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import io.github.yuroyami.kiteplot.scale.TradingCalendar
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -58,6 +59,20 @@ public abstract class PlotScope internal constructor() {
 
     /** The colormap of continuous color scales, or null for the one of the theme. */
     public var colormap: Colormap? = null
+
+    private var colorRange: ColorRange? = null
+
+    /**
+     * Sets the values at the ends of the continuous color scale. A null end follows the data. A value outside takes the
+     * color of the nearest end, or the under and over color of the colormap. [center] puts the middle of the colormap at a
+     * value, such as 0 for a colormap with two sides. The ends then have the same distance from it, unless you set them.
+     */
+    public fun colorRange(min: Double? = null, max: Double? = null, center: Double? = null) {
+        require(listOfNotNull(min, max, center).all { it.isFinite() }) { "a color range needs finite numbers, got $min, $max and $center" }
+        require(min == null || max == null || min < max) { "the color range runs from $min to $max" }
+        require(center == null || ((min == null || min < center) && (max == null || center < max))) { "the center $center is not between $min and $max" }
+        colorRange = ColorRange(min, max, center)
+    }
 
     /** A text for screen readers. Null makes one from the data. */
     public var description: String? = null
@@ -145,7 +160,7 @@ public abstract class PlotScope internal constructor() {
     internal fun build(): PlotSpec = PlotSpec(
         title?.let { labelOf(it) }, subtitle?.let { labelOf(it) }, caption?.let { labelOf(it) }, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
         legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
-        hooks.toList(),
+        hooks.toList(), colorRange = colorRange,
     )
 }
 
@@ -228,6 +243,7 @@ public class AxisScope internal constructor() {
     private var zone: TimeZone = TimeZone.UTC
     private var format: NumberFormat? = null
     private var ticks: TickRule? = null
+    private var calendar: TradingCalendar? = null
 
     /**
      * Writes the numbers of this axis with [format], for example `NumberFormat.percent()` or
@@ -244,6 +260,15 @@ public class AxisScope internal constructor() {
      */
     public fun timeZone(zone: TimeZone) {
         this.zone = zone
+    }
+
+    /**
+     * Shows only the hours when a market is open, so a price chart has no gaps at nights, weekends and holidays. A time
+     * outside a session goes to the start of the next one, or to the end of a session that has just closed. The hours of
+     * [calendar] are in the zone of [timeZone]. It has an effect only on a time axis.
+     */
+    public fun calendar(calendar: TradingCalendar) {
+        this.calendar = calendar
     }
 
     /** A log scale. Zero and negative values are dropped and reported. */
@@ -291,7 +316,7 @@ public class AxisScope internal constructor() {
         visible = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks, calendar = calendar)
 }
 
 @PublishedApi

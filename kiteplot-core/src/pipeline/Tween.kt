@@ -79,7 +79,7 @@ internal object Tween {
             val unit = b.scale.unit
             val start = timeOf(lerp(millisOf(a.scale.start, a.scale.unit), millisOf(b.scale.start, unit), t), unit)
             val end = timeOf(lerp(millisOf(a.scale.end, a.scale.unit), millisOf(b.scale.end, unit), t), unit)
-            if (end > start) PositionScale.Time(TimeScale(start, end, b.scale.unit, b.scale.zone), b.reversed) else b
+            if (end > start) PositionScale.Time(b.scale.withDomain(start, end), b.reversed) else b
         }
         a is PositionScale.Category && b is PositionScale.Category && a.band.levels != b.band.levels -> {
             // Levels that leave stay on the band until the end, after the new levels.

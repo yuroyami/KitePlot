@@ -1,0 +1,32 @@
+scene 400x260
+layer background version=0
+  rects count=1 bounds=[0,0,400,260] fills=#ffffff
+layer grid version=0
+  polylines lines=3 points=6 bounds=[124.5,13.5,302.5,220] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[35.8,28.5,384,189.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,220] version=0
+  polylines lines=13 points=26 bounds=[42.63,22.89,336.21,210.61] stroke=#ef5350 w=1
+  polylines lines=11 points=22 bounds=[69.94,22.89,377.17,210.61] stroke=#26a69a w=1
+  rects count=24 bounds=[38.53,33.61,381.27,199.89] fills=#ef5350,#26a69a
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,220.5,384,220.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[124.5,220,302.5,224] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,220] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[31.8,28.5,35.8,189.5] stroke=#8c959f w=1
+layer text version=0
+  text "10" at=124.56,235.8 align=Center width=13.2 size=11 color=#57606a
+  text "13" at=213.31,235.8 align=Center width=13.2 size=11 color=#57606a
+  text "14" at=302.07,235.8 align=Center width=13.2 size=11 color=#57606a
+  text "Jul 2026" at=384,249.8 align=End width=52.8 size=11 color=#57606a
+  text "93" at=27.8,192.81 align=End width=13.2 size=11 color=#57606a
+  text "96" at=27.8,152.59 align=End width=13.2 size=11 color=#57606a
+  text "99" at=27.8,112.37 align=End width=13.2 size=11 color=#57606a
+  text "102" at=27.8,72.15 align=End width=19.8 size=11 color=#57606a
+  text "105" at=27.8,31.93 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=bar label="candle 1: 2026-07-09T10:00, open 99.463, high 100.26, low 97.427, close 98.227" bounds=[38.53,102.86,46.72,119.43]
+  anchor role=bar label="candle 1: 2026-07-09T11:00, open 98.227, high 99.027, low 96.44, close 97.24" bounds=[52.19,119.43,60.38,132.67]
+  anchor role=bar label="candle 1: 2026-07-09T12:00, open 97.24, high 99.289, low 96.44, close 98.489" bounds=[65.84,115.92,74.03,132.67]
+  anchor role=bar label="candle 1: 2026-07-09T13:00, open 98.489, high 101.34, low 97.689, close 100.54" bounds=[79.5,88.37,87.69,115.92]
+  anchor role=bar label="candle 1: 2026-07-09T14:00, open 100.54, high 103.35, low 99.745, close 102.55" bounds=[93.15,61.47,101.34,88.37]
+  anchors +19

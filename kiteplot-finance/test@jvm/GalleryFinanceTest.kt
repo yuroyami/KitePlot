@@ -4,12 +4,16 @@ package io.github.yuroyami.kiteplot.finance
 
 import io.github.yuroyami.kiteplot.CartesianScope
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.candlestick
 import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.scale.TradingCalendar
 import io.github.yuroyami.kiteplot.test.GoldenImages
 import io.github.yuroyami.kiteplot.test.fromEnvironment
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 @OptIn(ExperimentalKitePlotApi::class)
 class GalleryFinanceTest {
@@ -24,6 +28,12 @@ class GalleryFinanceTest {
         save("renko") { renkoChart(prices, 3.0) }
         save("kagi") { kagiChart(prices, 5.0) }
         save("point-and-figure") { pointAndFigureChart(prices, 1.5) }
+        // Hourly prices from Thursday to Tuesday.
+        val hours = listOf(9, 10, 13, 14).flatMap { day -> (10..15).map { LocalDateTime(2026, 7, day, it, 0) } }
+        save("candles-sessions") {
+            candlestick(hours.indices.toList(), x = { hours[it] }, open = { prices[it] }, high = { maxOf(prices[it], prices[it + 1]) + 0.8 }, low = { minOf(prices[it], prices[it + 1]) - 0.8 }, close = { prices[it + 1] })
+            xAxis { calendar(TradingCalendar(open = LocalTime(9, 30), close = LocalTime(16, 0))) }
+        }
         save("volume-profile") { volumeProfileChart(prices, volume) }
         val rnd = Random(4)
         save("depth") { depthChart(List(40) { Order(100 - 0.1 * (it + 1), rnd.nextDouble(1.0, 9.0)) }, List(40) { Order(100 + 0.1 * (it + 1), rnd.nextDouble(1.0, 9.0)) }) }

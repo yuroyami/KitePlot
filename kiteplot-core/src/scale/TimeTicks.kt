@@ -68,13 +68,24 @@ public object TimeTickGenerator {
         for (n in intArrayOf(1, 2, 5, 10, 25, 50, 100)) add(TimeStep(TimeUnit.Year, n))
     }
 
+    // About how many ticks [step] gives. With a calendar, only the sessions have ticks.
+    private fun count(scale: TimeScale, step: TimeStep, spanNanos: Double): Double {
+        val open = scale.openTime ?: return spanNanos / step.approxNanos
+        val openSpan = kotlin.math.abs(open.of(scale.end) - open.of(scale.start)).toDouble()
+        return when {
+            step.unit < TimeUnit.Day -> openSpan * scale.unit.nanos / step.approxNanos + if (step.unit == TimeUnit.Hour) openSpan / open.session else 0.0
+            step.unit == TimeUnit.Day -> openSpan / open.session / step.count
+            else -> spanNanos / step.approxNanos
+        }
+    }
+
     /** The smallest step that gives at most [maxCount] ticks over [scale]. */
     public fun step(scale: TimeScale, maxCount: Int): TimeStep {
         require(maxCount >= 1) { "maxCount must be 1 or more, got $maxCount" }
         val spanNanos = kotlin.math.abs((scale.end - scale.start).toDouble()) * scale.unit.nanos
         for (s in LADDER) {
             if (s.approxNanos < scale.unit.nanos) continue
-            if (spanNanos / s.approxNanos <= maxCount) return s
+            if (count(scale, s, spanNanos) <= maxCount) return s
         }
         // Longer than the ladder: a round number of years.
         val years = spanNanos / TimeUnit.Year.approxNanos / maxCount
@@ -95,7 +106,11 @@ public object TimeTickGenerator {
                 fixed(lo, hi, step.approxNanos / scale.unit.nanos)
             else -> calendar(lo, hi, step, scale.unit, scale.zone)
         }
-        return TimeTicks(step, values)
+        val open = scale.openTime
+        if (open == null) return TimeTicks(step, values)
+        // A tick on a closed day goes away. A week, a month or a year that starts on one keeps its tick, at the next session.
+        val shown = if (step.unit > TimeUnit.Day) values.toList() else values.filter { open.hasTick(it, step.unit < TimeUnit.Day, step.approxNanos / scale.unit.nanos) }
+        return TimeTicks(step, shown.distinctBy { open.of(it) }.toLongArray())
     }
 
     private fun fixed(lo: Long, hi: Long, step: Long): LongArray {
