@@ -1,0 +1,31 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-render-svg>
+final class io.github.yuroyami.kiteplot.render.svg/SvgOptions { // io.github.yuroyami.kiteplot.render.svg/SvgOptions|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/String? = ...) // io.github.yuroyami.kiteplot.render.svg/SvgOptions.<init>|<init>(kotlin.String?;kotlin.String?;io.github.yuroyami.kiteplot.color.PlotColor?;kotlin.Int;kotlin.Boolean;kotlin.String?){}[0]
+
+    final val background // io.github.yuroyami.kiteplot.render.svg/SvgOptions.background|{}background[0]
+        final fun <get-background>(): io.github.yuroyami.kiteplot.color/PlotColor? // io.github.yuroyami.kiteplot.render.svg/SvgOptions.background.<get-background>|<get-background>(){}[0]
+    final val decimals // io.github.yuroyami.kiteplot.render.svg/SvgOptions.decimals|{}decimals[0]
+        final fun <get-decimals>(): kotlin/Int // io.github.yuroyami.kiteplot.render.svg/SvgOptions.decimals.<get-decimals>|<get-decimals>(){}[0]
+    final val description // io.github.yuroyami.kiteplot.render.svg/SvgOptions.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // io.github.yuroyami.kiteplot.render.svg/SvgOptions.description.<get-description>|<get-description>(){}[0]
+    final val idPrefix // io.github.yuroyami.kiteplot.render.svg/SvgOptions.idPrefix|{}idPrefix[0]
+        final fun <get-idPrefix>(): kotlin/String? // io.github.yuroyami.kiteplot.render.svg/SvgOptions.idPrefix.<get-idPrefix>|<get-idPrefix>(){}[0]
+    final val markLabels // io.github.yuroyami.kiteplot.render.svg/SvgOptions.markLabels|{}markLabels[0]
+        final fun <get-markLabels>(): kotlin/Boolean // io.github.yuroyami.kiteplot.render.svg/SvgOptions.markLabels.<get-markLabels>|<get-markLabels>(){}[0]
+    final val title // io.github.yuroyami.kiteplot.render.svg/SvgOptions.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // io.github.yuroyami.kiteplot.render.svg/SvgOptions.title.<get-title>|<get-title>(){}[0]
+}
+
+final object io.github.yuroyami.kiteplot.render.svg/SvgRenderer { // io.github.yuroyami.kiteplot.render.svg/SvgRenderer|null[0]
+    final fun render(io.github.yuroyami.kiteplot.scene/Scene, io.github.yuroyami.kiteplot.render.svg/SvgOptions = ...): kotlin/String // io.github.yuroyami.kiteplot.render.svg/SvgRenderer.render|render(io.github.yuroyami.kiteplot.scene.Scene;io.github.yuroyami.kiteplot.render.svg.SvgOptions){}[0]
+}
+
+final fun (io.github.yuroyami.kiteplot/FigureSpec).io.github.yuroyami.kiteplot.render.svg/toSvg(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ...): kotlin/String // io.github.yuroyami.kiteplot.render.svg/toSvg|toSvg@io.github.yuroyami.kiteplot.FigureSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper){}[0]
+final fun (io.github.yuroyami.kiteplot/PlotSpec).io.github.yuroyami.kiteplot.render.svg/toSvg(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ...): kotlin/String // io.github.yuroyami.kiteplot.render.svg/toSvg|toSvg@io.github.yuroyami.kiteplot.PlotSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper){}[0]

@@ -1,0 +1,62 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-test>
+final class io.github.yuroyami.kiteplot.test/GoldenImages { // io.github.yuroyami.kiteplot.test/GoldenImages|null[0]
+    constructor <init>(kotlin/String, kotlin/Boolean = ..., kotlin/Int = ..., kotlinx.io.files/FileSystem = ...) // io.github.yuroyami.kiteplot.test/GoldenImages.<init>|<init>(kotlin.String;kotlin.Boolean;kotlin.Int;kotlinx.io.files.FileSystem){}[0]
+
+    final val directory // io.github.yuroyami.kiteplot.test/GoldenImages.directory|{}directory[0]
+        final fun <get-directory>(): kotlin/String // io.github.yuroyami.kiteplot.test/GoldenImages.directory.<get-directory>|<get-directory>(){}[0]
+    final val record // io.github.yuroyami.kiteplot.test/GoldenImages.record|{}record[0]
+        final fun <get-record>(): kotlin/Boolean // io.github.yuroyami.kiteplot.test/GoldenImages.record.<get-record>|<get-record>(){}[0]
+    final val tolerance // io.github.yuroyami.kiteplot.test/GoldenImages.tolerance|{}tolerance[0]
+        final fun <get-tolerance>(): kotlin/Int // io.github.yuroyami.kiteplot.test/GoldenImages.tolerance.<get-tolerance>|<get-tolerance>(){}[0]
+
+    final fun assertMatches(kotlin/String, io.github.yuroyami.kiteplot.scene/Scene, kotlin/Float = ...) // io.github.yuroyami.kiteplot.test/GoldenImages.assertMatches|assertMatches(kotlin.String;io.github.yuroyami.kiteplot.scene.Scene;kotlin.Float){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.test/GoldenImages.Companion|null[0]
+        final const val RECORD_VARIABLE // io.github.yuroyami.kiteplot.test/GoldenImages.Companion.RECORD_VARIABLE|{}RECORD_VARIABLE[0]
+            final fun <get-RECORD_VARIABLE>(): kotlin/String // io.github.yuroyami.kiteplot.test/GoldenImages.Companion.RECORD_VARIABLE.<get-RECORD_VARIABLE>|<get-RECORD_VARIABLE>(){}[0]
+    }
+}
+
+final class io.github.yuroyami.kiteplot.test/SceneInspector { // io.github.yuroyami.kiteplot.test/SceneInspector|null[0]
+    constructor <init>(io.github.yuroyami.kiteplot.scene/Scene) // io.github.yuroyami.kiteplot.test/SceneInspector.<init>|<init>(io.github.yuroyami.kiteplot.scene.Scene){}[0]
+
+    final val anchors // io.github.yuroyami.kiteplot.test/SceneInspector.anchors|{}anchors[0]
+        final fun <get-anchors>(): kotlin.collections/List<io.github.yuroyami.kiteplot.scene/SemanticAnchor> // io.github.yuroyami.kiteplot.test/SceneInspector.anchors.<get-anchors>|<get-anchors>(){}[0]
+    final val layerIds // io.github.yuroyami.kiteplot.test/SceneInspector.layerIds|{}layerIds[0]
+        final fun <get-layerIds>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.test/SceneInspector.layerIds.<get-layerIds>|<get-layerIds>(){}[0]
+    final val scene // io.github.yuroyami.kiteplot.test/SceneInspector.scene|{}scene[0]
+        final fun <get-scene>(): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.test/SceneInspector.scene.<get-scene>|<get-scene>(){}[0]
+    final val texts // io.github.yuroyami.kiteplot.test/SceneInspector.texts|{}texts[0]
+        final fun <get-texts>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.test/SceneInspector.texts.<get-texts>|<get-texts>(){}[0]
+
+    final fun all(): kotlin.collections/List<io.github.yuroyami.kiteplot.scene/SceneItem> // io.github.yuroyami.kiteplot.test/SceneInspector.all|all(){}[0]
+    final fun anchorAt(kotlin/Float, kotlin/Float): io.github.yuroyami.kiteplot.scene/SemanticAnchor? // io.github.yuroyami.kiteplot.test/SceneInspector.anchorAt|anchorAt(kotlin.Float;kotlin.Float){}[0]
+    final fun anchorsWithRole(kotlin/String): kotlin.collections/List<io.github.yuroyami.kiteplot.scene/SemanticAnchor> // io.github.yuroyami.kiteplot.test/SceneInspector.anchorsWithRole|anchorsWithRole(kotlin.String){}[0]
+    final fun layer(kotlin/String): kotlin.collections/List<io.github.yuroyami.kiteplot.scene/SceneItem> // io.github.yuroyami.kiteplot.test/SceneInspector.layer|layer(kotlin.String){}[0]
+    final inline fun <#A1: reified io.github.yuroyami.kiteplot.scene/SceneItem> count(): kotlin/Int // io.github.yuroyami.kiteplot.test/SceneInspector.count|count(){0§<io.github.yuroyami.kiteplot.scene.SceneItem>}[0]
+}
+
+final object io.github.yuroyami.kiteplot.test/ConformanceScene { // io.github.yuroyami.kiteplot.test/ConformanceScene|null[0]
+    final val cells // io.github.yuroyami.kiteplot.test/ConformanceScene.cells|{}cells[0]
+        final fun <get-cells>(): kotlin.collections/List<io.github.yuroyami.kiteplot.test/ConformanceScene.Cell> // io.github.yuroyami.kiteplot.test/ConformanceScene.cells.<get-cells>|<get-cells>(){}[0]
+    final val scene // io.github.yuroyami.kiteplot.test/ConformanceScene.scene|{}scene[0]
+        final fun <get-scene>(): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.test/ConformanceScene.scene.<get-scene>|<get-scene>(){}[0]
+
+    final class Cell { // io.github.yuroyami.kiteplot.test/ConformanceScene.Cell|null[0]
+        constructor <init>(kotlin/String, io.github.yuroyami.kiteplot.scene/SceneRect) // io.github.yuroyami.kiteplot.test/ConformanceScene.Cell.<init>|<init>(kotlin.String;io.github.yuroyami.kiteplot.scene.SceneRect){}[0]
+
+        final val area // io.github.yuroyami.kiteplot.test/ConformanceScene.Cell.area|{}area[0]
+            final fun <get-area>(): io.github.yuroyami.kiteplot.scene/SceneRect // io.github.yuroyami.kiteplot.test/ConformanceScene.Cell.area.<get-area>|<get-area>(){}[0]
+        final val name // io.github.yuroyami.kiteplot.test/ConformanceScene.Cell.name|{}name[0]
+            final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.test/ConformanceScene.Cell.name.<get-name>|<get-name>(){}[0]
+    }
+}
+
+final fun io.github.yuroyami.kiteplot.test/assertSceneDump(kotlin/String, io.github.yuroyami.kiteplot.scene/Scene) // io.github.yuroyami.kiteplot.test/assertSceneDump|assertSceneDump(kotlin.String;io.github.yuroyami.kiteplot.scene.Scene){}[0]

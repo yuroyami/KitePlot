@@ -1,0 +1,23 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-render-raster>
+final class io.github.yuroyami.kiteplot.render.raster/RasterResult { // io.github.yuroyami.kiteplot.render.raster/RasterResult|null[0]
+    constructor <init>(io.github.yuroyami.kitecanvas.pixels/PixelBuffer, kotlin.collections/Map<kotlin/String, kotlin/Int>) // io.github.yuroyami.kiteplot.render.raster/RasterResult.<init>|<init>(io.github.yuroyami.kitecanvas.pixels.PixelBuffer;kotlin.collections.Map<kotlin.String,kotlin.Int>){}[0]
+
+    final val pixels // io.github.yuroyami.kiteplot.render.raster/RasterResult.pixels|{}pixels[0]
+        final fun <get-pixels>(): io.github.yuroyami.kitecanvas.pixels/PixelBuffer // io.github.yuroyami.kiteplot.render.raster/RasterResult.pixels.<get-pixels>|<get-pixels>(){}[0]
+    final val skipped // io.github.yuroyami.kiteplot.render.raster/RasterResult.skipped|{}skipped[0]
+        final fun <get-skipped>(): kotlin.collections/Map<kotlin/String, kotlin/Int> // io.github.yuroyami.kiteplot.render.raster/RasterResult.skipped.<get-skipped>|<get-skipped>(){}[0]
+}
+
+final object io.github.yuroyami.kiteplot.render.raster/RasterRenderer { // io.github.yuroyami.kiteplot.render.raster/RasterRenderer|null[0]
+    final fun pixelScaleForPrint(kotlin/Float, kotlin/Float, kotlin/Float): kotlin/Float // io.github.yuroyami.kiteplot.render.raster/RasterRenderer.pixelScaleForPrint|pixelScaleForPrint(kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    final fun render(io.github.yuroyami.kiteplot.scene/Scene, kotlin/Float = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ...): io.github.yuroyami.kiteplot.render.raster/RasterResult // io.github.yuroyami.kiteplot.render.raster/RasterRenderer.render|render(io.github.yuroyami.kiteplot.scene.Scene;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final fun renderToPixelBuffer(io.github.yuroyami.kiteplot.scene/Scene, kotlin/Float = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ...): io.github.yuroyami.kitecanvas.pixels/PixelBuffer // io.github.yuroyami.kiteplot.render.raster/RasterRenderer.renderToPixelBuffer|renderToPixelBuffer(io.github.yuroyami.kiteplot.scene.Scene;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final fun renderToPng(io.github.yuroyami.kiteplot.scene/Scene, kotlin/Float = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ...): kotlin/ByteArray // io.github.yuroyami.kiteplot.render.raster/RasterRenderer.renderToPng|renderToPng(io.github.yuroyami.kiteplot.scene.Scene;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+}

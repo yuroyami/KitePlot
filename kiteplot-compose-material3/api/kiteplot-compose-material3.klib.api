@@ -1,0 +1,10 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-compose-material3>
+final fun (androidx.compose.material3/ColorScheme).io.github.yuroyami.kiteplot.compose.material3/toPlotTheme(io.github.yuroyami.kiteplot.theme/Theme = ..., kotlin/Boolean = ...): io.github.yuroyami.kiteplot.theme/Theme // io.github.yuroyami.kiteplot.compose.material3/toPlotTheme|toPlotTheme@androidx.compose.material3.ColorScheme(io.github.yuroyami.kiteplot.theme.Theme;kotlin.Boolean){}[0]
+final fun io.github.yuroyami.kiteplot.compose.material3/MaterialPlotTheme(kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // io.github.yuroyami.kiteplot.compose.material3/MaterialPlotTheme|MaterialPlotTheme(kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
