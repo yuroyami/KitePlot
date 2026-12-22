@@ -65,6 +65,17 @@ class MarkerScaleTest {
     }
 
     @Test
+    fun aLayerOutsideOfTheLegendHidesItsShapesSizesAndCategories() {
+        fun texts(style: PointScope<P>.() -> Unit) = scene(plot { dots(style) }).layers.filter { it.id == "legend" }.flatMap { it.items }.filterIsInstance<TextRun>().map { it.text }
+        assertEquals(emptyList(), texts { sizeBy { it.size }; showInLegend = false })
+        assertEquals(emptyList(), texts { shapeBy { it.kind }; showInLegend = false })
+        assertEquals(emptyList(), texts { colorBy { it.kind }; showInLegend = false })
+        // Another layer with the same scale keeps the entries.
+        val both = scene(plot { dots { colorBy { it.kind }; showInLegend = false }; dots { colorBy { it.kind } } })
+        assertEquals(listOf("a", "b", "c"), both.legendTexts())
+    }
+
+    @Test
     fun theAreaOfAPointGrowsEvenlyAcrossLayers() {
         fun area(d: Float) = PI * d * d / 4
         val s = scene(plot {

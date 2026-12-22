@@ -330,7 +330,7 @@ public class LayerSpec internal constructor(
     internal val arrow: Boolean = false,
     /** For a pie: where the slices get their labels. */
     internal val pieLabels: PieLabels = PieLabels.None,
-    /** For contour lines: true writes the level on each line. */
+    /** For contour lines: true writes the level on each line. For shapes: true writes the label inside. */
     internal val lineLabels: Boolean = false,
     /** For a candlestick: true draws OHLC ticks instead of bodies. */
     internal val ohlc: Boolean = false,
@@ -350,6 +350,8 @@ public class LayerSpec internal constructor(
     internal val ruleEnd: Any? = null,
     /** For shapes: the shape of each row. */
     internal val shapes: List<PlotShape>? = null,
+    /** False keeps the categories, shapes and sizes of the layer out of the legend. [showInLegend] is about the entry of the layer itself. */
+    internal val keysInLegend: Boolean = true,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -359,14 +361,14 @@ public class LayerSpec internal constructor(
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
         other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom &&
         other.legendLabel == legendLabel && other.fade == fade && other.ruleEnd == ruleEnd &&
-        other.shapes == shapes
+        other.shapes == shapes && other.keysInLegend == keysInLegend
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
 
     internal fun renamed(name: String): LayerSpec = LayerSpec(
         name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
-        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade, ruleEnd, shapes,
+        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade, ruleEnd, shapes, keysInLegend,
     )
 }
 

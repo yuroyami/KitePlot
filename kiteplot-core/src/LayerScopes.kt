@@ -18,7 +18,7 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
     /** What the legend shows in place of [name]: a string, or a [Label] with math. */
     public var legendLabel: CharSequence? = null
 
-    /** False keeps the layer out of the legend. */
+    /** False keeps the layer out of the legend, with its categories, shapes and sizes. A color bar still shows. */
     public var showInLegend: Boolean = true
 
     internal val channels = LinkedHashMap<Aes, ChannelSpec>()
@@ -188,9 +188,14 @@ public open class StrokeScope<T> @PublishedApi internal constructor(table: DataT
 
 /** The settings of filled shapes. The line width is the width of the border, and 0 draws none. */
 public class ShapeScope<T> @PublishedApi internal constructor(table: DataTable? = null) : StrokeScope<T>(table) {
-    /** The name of each row, for tooltips and screen readers. */
+    /** The name of each row, for tooltips and screen readers. See also [showLabels]. */
     public fun label(read: (T) -> Any?) {
         setLiteral(Aes.Label, read)
+    }
+
+    /** Writes the [label] of each row inside its shape, in black or white. A label that does not fit is left out. */
+    public fun showLabels() {
+        lineLabels = true
     }
 }
 

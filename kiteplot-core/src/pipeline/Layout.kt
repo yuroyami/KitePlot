@@ -271,11 +271,13 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         val entries = ArrayList<LegendEntry>()
         val theme = plot.theme
         val markers = plot.markers
-        val keyed = plot.color.keyed?.takeIf { plot.layers.none { it.spec.pieLabels == PieLabels.Outside } }
+        val keyed = plot.color.keyed?.takeIf {
+            plot.layers.none { it.spec.pieLabels == PieLabels.Outside } && plot.layers.any { it.spec.keysInLegend && it.colorKeys?.kind == ScaleKind.Category }
+        }
         // Colors and shapes of the same levels share their entries.
         val merged = keyed != null && markers.levels.isNotEmpty() && keyed.levels.toSet() == markers.levels.toSet()
         if (keyed != null) {
-            val layer = plot.layers.first { it.colorKeys?.kind == ScaleKind.Category }
+            val layer = plot.layers.first { it.spec.keysInLegend && it.colorKeys?.kind == ScaleKind.Category }
             for (level in keyed.levels) {
                 entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.shape.legendKey, if (merged) markers.shapeOf(level, theme) else MarkerShape.Circle, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
             }
@@ -289,8 +291,8 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             )
         }
         val ink = theme.typography.legend.color
-        if (!merged) for (level in markers.levels) entries += LegendEntry(level, ink, LegendKey.Dot, markers.shapeOf(level, theme), null, theme.lineWidth)
-        val sized = markers.sizes
+        if (!merged && plot.layers.any { it.spec.keysInLegend && it.rows.shapeKeys != null }) for (level in markers.levels) entries += LegendEntry(level, ink, LegendKey.Dot, markers.shapeOf(level, theme), null, theme.lineWidth)
+        val sized = markers.sizes?.takeIf { plot.layers.any { it.spec.keysInLegend && it.rows.sizeValues != null } }
         if (sized != null) {
             // Round values show how size grows. Ask for more of them until at least two lie in the range.
             val values = if (sized.high > sized.low) {

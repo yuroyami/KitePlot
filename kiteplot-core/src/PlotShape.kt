@@ -6,9 +6,15 @@ package io.github.yuroyami.kiteplot
  * A filled shape in data values, for the `shape` mark. It has one part or more, such as the islands of a country. A part
  * is a list of rings: its outline first, then its holes. A ring holds x, y pairs in either direction, and closes by itself.
  *
+ * @property labelX with [labelY], the place for the label of the shape. Without them it is the middle of the box around the shape.
  * @property lines open lines of x, y pairs, such as roads. They are drawn in the color of the row and not filled.
  */
-public class PlotShape(public val parts: List<List<DoubleArray>>, public val lines: List<DoubleArray> = emptyList()) {
+public class PlotShape(
+    public val parts: List<List<DoubleArray>>,
+    public val lines: List<DoubleArray> = emptyList(),
+    public val labelX: Double? = null,
+    public val labelY: Double? = null,
+) {
     internal val left: Double
     internal val bottom: Double
     internal val right: Double
@@ -52,6 +58,7 @@ public class PlotShape(public val parts: List<List<DoubleArray>>, public val lin
 
     // By content, so a plot that builds equal shapes again does not start over.
     override fun equals(other: Any?): Boolean = this === other || other is PlotShape && other.parts.size == parts.size && same(lines, other.lines) &&
+        other.labelX == labelX && other.labelY == labelY &&
         parts.indices.all { same(parts[it], other.parts[it]) }
 
     private fun same(a: List<DoubleArray>, b: List<DoubleArray>): Boolean = a.size == b.size && a.indices.all { a[it].contentEquals(b[it]) }

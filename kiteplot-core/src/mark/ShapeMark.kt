@@ -3,10 +3,13 @@
 package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.PlotShape
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.pipeline.HitTester
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.ScenePath
+import io.github.yuroyami.kiteplot.scene.TextAnchor
+import io.github.yuroyami.kiteplot.scene.TextStyle
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -35,6 +38,28 @@ internal object ShapeMark : Mark("shape") {
             if (!drawn && lines == null) continue
             canvas.anchor(this, i, "shape", b)
         }
+        // After all shapes, so no neighbor covers a label.
+        if (spec.lineLabels) for (i in 0 until layer.n) if (bounds(i, b)) label(canvas, i, b)
+    }
+
+    private fun MarkFrame.label(canvas: MarkCanvas, i: Int, b: FloatArray) {
+        val text = layer.labels?.get(i)?.takeIf { it.isNotEmpty() } ?: return
+        val fill = layer.colorOf(i)
+        val base = plot.theme.typography.dataLabel
+        val light = if (fill.alpha < 128) plot.theme.isDark else fill.toOklab().l < 0.62
+        val style = TextStyle(base.size, if (light) PlotColor.White else PlotColor.Black, base.weight, base.family)
+        val shape = spec.shapes!![i]
+        var x = (b[0] + b[2]) / 2
+        var y = (b[1] + b[3]) / 2
+        if (shape.labelX != null && shape.labelY != null) {
+            at(plot.x.edgeOf(shape.labelX), edge(shape.labelY))
+            x = buf[0]
+            y = buf[1]
+        }
+        val w = canvas.text.w(text, style) / 2 + 2f
+        val h = base.size * 0.6f
+        val fits = holds(i, x, y) && holds(i, x - w, y - h) && holds(i, x + w, y - h) && holds(i, x - w, y + h) && holds(i, x + w, y + h)
+        if (fits && x - w >= panel.left && x + w <= panel.right) canvas.add(canvas.text.place(text, x, y, style, TextAnchor.Center))
     }
 
     private fun MarkFrame.lines(shape: PlotShape): ScenePath? {

@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.PathItem
 import io.github.yuroyami.kiteplot.scene.ScenePath
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
+import io.github.yuroyami.kiteplot.scene.TextRun
 import kotlin.math.sign
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -124,6 +125,18 @@ class ShapeTest {
         assertEquals(listOf("Oslo!", "Rome!"), pipeline.last!!.marks.map { it.text })
         pipeline.scene(plot { histogram(rows, x = { it.second }) { describe { "never" } } }, 300f, 300f)
         assertTrue(pipeline.last!!.marks.none { it.text == "never" }, "a bin is not one row")
+    }
+
+    @Test
+    fun aLabelShowsOnlyInsideAShapeThatHasRoomForIt() {
+        fun texts(name: String, size: Double) = PlotPipeline().scene(plot {
+            xAxis { limits(0.0, 10.0); hide() }
+            yAxis { limits(0.0, 10.0); hide() }
+            shape(listOf(PlotShape(listOf(listOf(square(1.0, 1.0, size))))), { it }) { label { name }; showLabels() }
+        }, 300f, 300f).layers.first { it.id == "marks" }.items.filterIsInstance<TextRun>().map { it.text }
+        assertEquals(listOf("Oslo"), texts("Oslo", 5.0))
+        assertEquals(emptyList(), texts("Oslo", 0.5))
+        assertEquals(emptyList(), texts("A name that is far too long for its shape", 5.0))
     }
 
     @Test

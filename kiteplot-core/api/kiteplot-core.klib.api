@@ -586,6 +586,7 @@ final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/ShapeScope : io.github
     constructor <init>(io.github.yuroyami.kiteplot.data/DataTable? = ...) // io.github.yuroyami.kiteplot/ShapeScope.<init>|<init>(io.github.yuroyami.kiteplot.data.DataTable?){}[0]
 
     final fun label(kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/ShapeScope.label|label(kotlin.Function1<1:0,kotlin.Any?>){}[0]
+    final fun showLabels() // io.github.yuroyami.kiteplot/ShapeScope.showLabels|showLabels(){}[0]
 }
 
 final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/TextScope : io.github.yuroyami.kiteplot/SeriesScope<#A> { // io.github.yuroyami.kiteplot/TextScope|null[0]
@@ -2316,8 +2317,12 @@ final class io.github.yuroyami.kiteplot/PanelDrawScope { // io.github.yuroyami.k
 }
 
 final class io.github.yuroyami.kiteplot/PlotShape { // io.github.yuroyami.kiteplot/PlotShape|null[0]
-    constructor <init>(kotlin.collections/List<kotlin.collections/List<kotlin/DoubleArray>>, kotlin.collections/List<kotlin/DoubleArray> = ...) // io.github.yuroyami.kiteplot/PlotShape.<init>|<init>(kotlin.collections.List<kotlin.collections.List<kotlin.DoubleArray>>;kotlin.collections.List<kotlin.DoubleArray>){}[0]
+    constructor <init>(kotlin.collections/List<kotlin.collections/List<kotlin/DoubleArray>>, kotlin.collections/List<kotlin/DoubleArray> = ..., kotlin/Double? = ..., kotlin/Double? = ...) // io.github.yuroyami.kiteplot/PlotShape.<init>|<init>(kotlin.collections.List<kotlin.collections.List<kotlin.DoubleArray>>;kotlin.collections.List<kotlin.DoubleArray>;kotlin.Double?;kotlin.Double?){}[0]
 
+    final val labelX // io.github.yuroyami.kiteplot/PlotShape.labelX|{}labelX[0]
+        final fun <get-labelX>(): kotlin/Double? // io.github.yuroyami.kiteplot/PlotShape.labelX.<get-labelX>|<get-labelX>(){}[0]
+    final val labelY // io.github.yuroyami.kiteplot/PlotShape.labelY|{}labelY[0]
+        final fun <get-labelY>(): kotlin/Double? // io.github.yuroyami.kiteplot/PlotShape.labelY.<get-labelY>|<get-labelY>(){}[0]
     final val lines // io.github.yuroyami.kiteplot/PlotShape.lines|{}lines[0]
         final fun <get-lines>(): kotlin.collections/List<kotlin/DoubleArray> // io.github.yuroyami.kiteplot/PlotShape.lines.<get-lines>|<get-lines>(){}[0]
     final val parts // io.github.yuroyami.kiteplot/PlotShape.parts|{}parts[0]
