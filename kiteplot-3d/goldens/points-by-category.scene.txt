@@ -1,0 +1,35 @@
+scene 400x300
+layer background version=0
+  path verbs=5 bounds=[0,0,400,300] fill=#ffffff
+layer box version=0
+  path verbs=5 bounds=[61.99,31.42,143.11,200.02] fill=#00000000 stroke=#8c959f w=1
+  polylines lines=9 points=18 bounds=[61.99,35.2,143.11,200.02] stroke=#e6e8eb w=1
+  path verbs=5 bounds=[143.11,31.42,283.61,170.33] fill=#00000000 stroke=#8c959f w=1
+  polylines lines=9 points=18 bounds=[143.11,35.2,283.61,170.33] stroke=#e6e8eb w=1
+  path verbs=5 bounds=[61.99,129.77,283.61,240.58] fill=#00000000 stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[82.27,139.49,267,231.79] stroke=#e6e8eb w=1
+layer marks version=0
+  points shape=circle count=150 bounds=[95.31,51.87,257.51,216.26] sizes=7..7 fills=#2c29e2,#eb6c0e,#8a0700
+layer labels version=0
+  text "−0.5" at=93.72,225.05 align=Center width=26.4 size=11 color=#57606a
+  text "0.0" at=131.91,236.07 align=Center width=19.8 size=11 color=#57606a
+  text "0.5" at=170.09,247.1 align=Center width=19.8 size=11 color=#57606a
+  polylines lines=3 points=6 bounds=[94.55,209.74,172.04,235.63] stroke=#8c959f w=1
+  text "−0.5" at=227.35,235.76 align=Start width=26.4 size=11 color=#57606a
+  text "0.0" at=249.47,216.61 align=Start width=19.8 size=11 color=#57606a
+  text "0.5" at=271.59,197.46 align=Start width=19.8 size=11 color=#57606a
+  polylines lines=3 points=6 bounds=[222.77,184.71,269.62,226.04] stroke=#8c959f w=1
+  text "0.0" at=54.99,203.32 align=End width=19.8 size=11 color=#57606a
+  text "0.5" at=54.99,184.41 align=End width=19.8 size=11 color=#57606a
+  text "1.0" at=54.99,165.49 align=End width=19.8 size=11 color=#57606a
+  text "1.5" at=54.99,146.58 align=End width=19.8 size=11 color=#57606a
+  text "2.0" at=54.99,127.67 align=End width=19.8 size=11 color=#57606a
+  text "2.5" at=54.99,108.75 align=End width=19.8 size=11 color=#57606a
+  polylines lines=6 points=12 bounds=[57.99,105.45,61.99,200.02] stroke=#8c959f w=1
+  points shape=circle count=1 bounds=[326.6,14,326.6,14] sizes=7 fills=#2c29e2
+  text "Level 0" at=341.6,17.6 align=Start width=50.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[326.6,30,326.6,30] sizes=7 fills=#eb6c0e
+  text "Level 1" at=341.6,33.6 align=Start width=50.4 size=12 color=#1f2328
+  points shape=circle count=1 bounds=[326.6,46,326.6,46] sizes=7 fills=#8a0700
+  text "Level 2" at=341.6,49.6 align=Start width=50.4 size=12 color=#1f2328
+  anchor role=plot label="3D plot with 1 point layer. x from −0.941 to 0.899. y from −0.959 to 0.875. z from 0 to 2.6" bounds=[0,0,400,300]

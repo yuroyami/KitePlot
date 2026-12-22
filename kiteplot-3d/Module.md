@@ -14,6 +14,9 @@ val spec = plot3D {
 val svg = SvgRenderer.render(spec.toScene(640f, 480f, View3D(azimuth = -60.0, elevation = 30.0)))
 ```
 
+A `name` gives a mark a legend entry. `colorBy { }` colors points by a category or by a number, and a number gets a
+colorbar. `hitAt` finds the mark at a place of the picture.
+
 The marks are sorted from far to near. Two surfaces that cross each other can not be sorted, so the crossing line is
 not exact yet.
 

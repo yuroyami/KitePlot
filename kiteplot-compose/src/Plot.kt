@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import io.github.yuroyami.kiteplot.CartesianScope
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
@@ -173,7 +174,7 @@ public fun Plot(
         val hits = readout.hits
         if (tooltip != null && hits.isNotEmpty()) {
             val first = hits.first()
-            TooltipPopup(Offset(first.x * density.density, first.y * density.density), readout.hitsFromTouch) { tooltip(hits) }
+            PlotPopup(Offset(first.x * density.density, first.y * density.density), readout.hitsFromTouch) { tooltip(hits) }
         }
     }
 }
@@ -333,11 +334,13 @@ private fun BoxScope.FocusOverlay(host: PlotHost, readout: PlotReadout, ink: Col
 }
 
 /**
- * Shows [content] in a popup next to [anchor], a point in the plot. Over a finger it sits [TOUCH_GAP] above the
- * point, so the finger does not cover it. It flips below the point and moves sideways at the window edges.
+ * Shows [content] in a popup next to [anchor], a point in pixels in the parent. With [touch] it sits 48 dp above the
+ * point, so the finger does not cover it. It flips below the point and moves sideways at the window edges. A tooltip
+ * of your own can use it.
  */
+@ExperimentalKitePlotApi
 @Composable
-private fun TooltipPopup(anchor: Offset, touch: Boolean, content: @Composable () -> Unit) {
+public fun PlotPopup(anchor: Offset, touch: Boolean, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val gap = with(density) { (if (touch) TOUCH_GAP else 12.dp).roundToPx() }
     val provider = remember(anchor, gap, touch) {

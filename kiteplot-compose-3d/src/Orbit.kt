@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
@@ -34,11 +35,13 @@ import kotlin.math.pow
 /** The pointer and keyboard input of a 3D plot. [panel] gives the panel in dp for a plot size in pixels. */
 @Composable
 internal fun Modifier.orbitInput(
-    state: Plot3DState, wheelZoom: WheelZoom, onFocus: (Boolean) -> Unit, panel: (width: Float, height: Float) -> SceneRect,
+    state: Plot3DState, wheelZoom: WheelZoom, onFocus: (Boolean) -> Unit, onPoint: (at: Offset?, isTouch: Boolean) -> Unit,
+    panel: (width: Float, height: Float) -> SceneRect,
 ): Modifier {
     val latest by rememberUpdatedState(panel)
+    val point by rememberUpdatedState(onPoint)
     return pointerInput(state, wheelZoom) {
-        val gestures = OrbitGestures(state, wheelZoom, density, viewConfiguration.touchSlop, viewConfiguration.doubleTapTimeoutMillis) {
+        val gestures = OrbitGestures(state, wheelZoom, density, viewConfiguration.touchSlop, viewConfiguration.doubleTapTimeoutMillis, { at, touch -> point(at, touch) }) {
             latest(size.width.toFloat(), size.height.toFloat())
         }
         awaitPointerEventScope { with(gestures) { handleAll() } }
@@ -51,6 +54,7 @@ private class OrbitGestures(
     private val density: Float,
     private val slop: Float,
     private val doubleTapMillis: Long,
+    private val onPoint: (at: Offset?, isTouch: Boolean) -> Unit,
     private val panel: () -> SceneRect,
 ) {
     private var lastTap: PointerInputChange? = null
@@ -62,6 +66,8 @@ private class OrbitGestures(
             when (event.type) {
                 PointerEventType.Press -> if (!change.isConsumed) press(change)
                 PointerEventType.Scroll -> wheel(event, change)
+                PointerEventType.Move, PointerEventType.Enter -> if (change.type == PointerType.Mouse && !change.pressed) onPoint(change.position, false)
+                PointerEventType.Exit -> if (change.type == PointerType.Mouse) onPoint(null, false)
             }
         }
     }
@@ -138,7 +144,12 @@ private class OrbitGestures(
         val before = lastTap
         val isDouble = before != null && up.uptimeMillis - before.uptimeMillis <= doubleTapMillis && (up.position - before.position).getDistance() < slop * 4
         lastTap = if (isDouble) null else up
-        if (isDouble) state.reset()
+        if (isDouble) {
+            onPoint(null, false)
+            state.reset()
+        } else {
+            onPoint(up.position, up.type != PointerType.Mouse)
+        }
     }
 }
 

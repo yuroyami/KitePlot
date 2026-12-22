@@ -53,12 +53,19 @@ public fun plot3D(block: Plot3DScope.() -> Unit): Plot3DSpec = Plot3DScope().app
 
 internal class Axis3D(val title: String?, val format: NumberFormat?)
 
-/** The data of one mark. [points] holds x, y, z for each vertex. */
-internal sealed class Layer3D(val points: DoubleArray) {
+/** The data of one mark. [points] holds x, y, z for each vertex, and a [name] gives the mark a legend entry. */
+internal sealed class Layer3D(val points: DoubleArray, val name: String?) {
     /** [indices] names three vertices for each triangle. A null [color] takes the color of the z value from [colormap]. */
-    class Triangles(points: DoubleArray, val indices: IntArray, val color: PlotColor?, val colormap: Colormap?, val lit: Boolean) : Layer3D(points)
-    class Points(points: DoubleArray, val color: PlotColor?, val size: Float?) : Layer3D(points)
-    class Line(points: DoubleArray, val color: PlotColor?, val width: Float?) : Layer3D(points)
+    class Triangles(
+        points: DoubleArray, name: String?, val indices: IntArray, val color: PlotColor?, val colormap: Colormap?, val lit: Boolean, val colorbar: Boolean,
+    ) : Layer3D(points, name)
+
+    /** [values] or [levels] gives each point the value that its color stands for. */
+    class Points(
+        points: DoubleArray, name: String?, val color: PlotColor?, val size: Float?, val values: DoubleArray?, val levels: List<String?>?, val colormap: Colormap?,
+    ) : Layer3D(points, name)
+
+    class Line(points: DoubleArray, name: String?, val color: PlotColor?, val width: Float?) : Layer3D(points, name)
 }
 
 /** The content of a 3D plot. */
@@ -121,20 +128,25 @@ public class Plot3DScope internal constructor() {
     }
 
     /** One point for each row. A row with a missing value draws nothing. */
-    public fun <T> point(rows: List<T>, x: (T) -> Number?, y: (T) -> Number?, z: (T) -> Number?, block: Point3DScope.() -> Unit = {}) {
-        val s = Point3DScope().apply(block)
-        layers += Layer3D.Points(read(rows, x, y, z), s.color, s.size)
+    public fun <T> point(rows: List<T>, x: (T) -> Number?, y: (T) -> Number?, z: (T) -> Number?, block: Point3DScope<T>.() -> Unit = {}) {
+        val s = Point3DScope<T>().apply(block)
+        val keys = s.key?.let { rows.map(it) }
+        val numbers = keys?.takeIf { k -> k.any { it is Number } && k.all { it == null || it is Number } }
+        layers += Layer3D.Points(
+            read(rows, x, y, z), s.name, s.color, s.size, numbers?.let { k -> DoubleArray(k.size) { (k[it] as Number?)?.toDouble() ?: Double.NaN } },
+            keys?.takeIf { numbers == null }?.map { it?.toString() }, s.colormap,
+        )
     }
 
     /** One line through the rows in their order. A row with a missing value breaks it. */
     public fun <T> line(rows: List<T>, x: (T) -> Number?, y: (T) -> Number?, z: (T) -> Number?, block: Line3DScope.() -> Unit = {}) {
         val s = Line3DScope().apply(block)
-        layers += Layer3D.Line(read(rows, x, y, z), s.color, s.width)
+        layers += Layer3D.Line(read(rows, x, y, z), s.name, s.color, s.width)
     }
 
     private fun add(points: DoubleArray, indices: IntArray, block: MeshScope.() -> Unit) {
         val s = MeshScope().apply(block)
-        layers += Layer3D.Triangles(points, indices, s.color, s.colormap, s.lighting)
+        layers += Layer3D.Triangles(points, s.name, indices, s.color, s.colormap, s.lighting, s.colorbar)
     }
 
     private fun <T> read(rows: List<T>, x: (T) -> Number?, y: (T) -> Number?, z: (T) -> Number?): DoubleArray {
@@ -162,6 +174,9 @@ public class Axis3DScope internal constructor() {
 /** The look of a surface or a mesh. */
 @KitePlotDsl
 public class MeshScope internal constructor() {
+    /** The name of the mark in the legend and the tooltip, or null for no legend entry. */
+    public var name: String? = null
+
     /** One color for the whole mesh, or null to color it by its z value. */
     public var color: PlotColor? = null
 
@@ -170,21 +185,43 @@ public class MeshScope internal constructor() {
 
     /** True to shade the mesh with a light at the viewer. */
     public var lighting: Boolean = true
+
+    /** True to show the colors of the z values in a colorbar next to the plot. */
+    public var colorbar: Boolean = false
 }
 
 /** The look of 3D points. */
 @KitePlotDsl
-public class Point3DScope internal constructor() {
+public class Point3DScope<T> internal constructor() {
+    /** The name of the mark in the legend and the tooltip, or null for no legend entry. */
+    public var name: String? = null
+
     /** The color, or null for the next one of the palette. */
     public var color: PlotColor? = null
 
     /** The diameter, or null for the point size of the theme. */
     public var size: Float? = null
+
+    /** The colors of the numbers of [colorBy], or null for the colormap of the theme. */
+    public var colormap: Colormap? = null
+
+    internal var key: ((T) -> Any?)? = null
+
+    /**
+     * Colors each point by the value that [read] gives. Numbers take their color from [colormap] and get a colorbar. Any
+     * other value is a category with its own color and legend entry. A missing value takes [color], or gray.
+     */
+    public fun colorBy(read: (T) -> Any?) {
+        key = read
+    }
 }
 
 /** The look of a 3D line. */
 @KitePlotDsl
 public class Line3DScope internal constructor() {
+    /** The name of the mark in the legend and the tooltip, or null for no legend entry. */
+    public var name: String? = null
+
     /** The color, or null for the next one of the palette. */
     public var color: PlotColor? = null
 

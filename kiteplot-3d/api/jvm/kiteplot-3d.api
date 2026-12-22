@@ -7,18 +7,24 @@ public final class io/github/yuroyami/kiteplot/three/Axis3DScope {
 
 public final class io/github/yuroyami/kiteplot/three/Line3DScope {
 	public final fun getColor-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getName ()Ljava/lang/String;
 	public final fun getWidth ()Ljava/lang/Float;
 	public final fun setColor-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public final fun setName (Ljava/lang/String;)V
 	public final fun setWidth (Ljava/lang/Float;)V
 }
 
 public final class io/github/yuroyami/kiteplot/three/MeshScope {
 	public final fun getColor-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getColorbar ()Z
 	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getLighting ()Z
+	public final fun getName ()Ljava/lang/String;
 	public final fun setColor-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public final fun setColorbar (Z)V
 	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
 	public final fun setLighting (Z)V
+	public final fun setName (Ljava/lang/String;)V
 }
 
 public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
@@ -50,9 +56,14 @@ public final class io/github/yuroyami/kiteplot/three/Plot3DSpecKt {
 }
 
 public final class io/github/yuroyami/kiteplot/three/Point3DScope {
+	public final fun colorBy (Lkotlin/jvm/functions/Function1;)V
 	public final fun getColor-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getName ()Ljava/lang/String;
 	public final fun getSize ()Ljava/lang/Float;
 	public final fun setColor-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
+	public final fun setName (Ljava/lang/String;)V
 	public final fun setSize (Ljava/lang/Float;)V
 }
 
@@ -80,6 +91,8 @@ public final class io/github/yuroyami/kiteplot/three/Projection3D$Perspective : 
 }
 
 public final class io/github/yuroyami/kiteplot/three/SceneWriter3DKt {
+	public static final fun hitAt (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFFFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public static synthetic fun hitAt$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFFFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static final fun panelIn (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public static synthetic fun panelIn$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public static final fun toScene (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/Scene;

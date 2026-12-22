@@ -5,6 +5,8 @@ package io.github.yuroyami.kiteplot.three
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
@@ -50,8 +52,21 @@ public fun Plot3DSpec.toScene(
     shaper: TextShaper = TextShaper.Monospace,
 ): Scene = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper).write()
 
-/** The room for tick labels around the panel. */
-private const val MARGIN = 36f
+/**
+ * The mark at the scene point ([x], [y]) of the scene that [toScene] makes with the same values, or null. A point or a line
+ * within [radius] wins over a surface, unless the surface covers it. On a surface, the text has the values at that place.
+ */
+@ExperimentalKitePlotApi
+public fun Plot3DSpec.hitAt(
+    x: Float,
+    y: Float,
+    width: Float,
+    height: Float,
+    view: View3D = View3D(),
+    theme: Theme = Theme.KiteLight,
+    shaper: TextShaper = TextShaper.Monospace,
+    radius: Float = 16f,
+): PlotHit? = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper).hit(x, y, radius)
 
 /**
  * The part of a plot of [width] by [height] that the axis box is fitted into, below the title. [View3D.panX] and [View3D.panY]
@@ -60,8 +75,7 @@ private const val MARGIN = 36f
 @ExperimentalKitePlotApi
 public fun Plot3DSpec.panelIn(width: Float, height: Float, theme: Theme = Theme.KiteLight, shaper: TextShaper = TextShaper.Monospace): SceneRect {
     val used = this.theme ?: theme
-    val top = used.spacing + if (title == null) 0f else shaper.measure(title, used.typography.title).height + used.spacing
-    return SceneRect(MARGIN, top, maxOf(MARGIN + 1f, width - MARGIN), maxOf(top + 1f, height - MARGIN))
+    return Layout3D(this, width, height, used, shaper).panel
 }
 
 private class SceneWriter3D(
@@ -73,7 +87,8 @@ private class SceneWriter3D(
     private val shaper: TextShaper,
 ) {
     private val tickStyle = theme.typography.tickLabel
-    private val panel = spec.panelIn(width, height, theme, shaper)
+    private val layout = Layout3D(spec, width, height, theme, shaper)
+    private val panel = layout.panel
     private val size = spec.size
     private val projector = Projector(view, panel, size[0], size[1], size[2])
     private val toward = doubleArrayOf(projector.towardX, projector.towardY, projector.towardZ)
@@ -100,6 +115,7 @@ private class SceneWriter3D(
         for (axis in 0 until 3) wall(axis, places, box)
         for (axis in 0 until 3) labels(axis, places[axis], (spec.axes[axis].format ?: NumberFormat.fixed()).formatAll(ticks[axis]), text)
         val whole = SceneRect(0f, 0f, width, height)
+        layout.legend(text)
         text += SemanticAnchor(whole, "plot", spec.summary)
         val ground = PathItem(rect(whole), theme.background)
         return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", marks()), Layer("labels", text)))
@@ -198,26 +214,30 @@ private class SceneWriter3D(
     /** A triangle, a line piece or a point. [corners] holds its screen points. */
     private class Shape(val depth: Double, val corners: FloatArray, val color: Int, val width: Float)
 
+    private fun boxed(layer: Layer3D) = DoubleArray(layer.points.size) { (scales[it % 3].map(layer.points[it]) - 0.5) * size[it % 3] }
+
+    // The screen x, the screen y and the depth of each vertex.
+    private fun projected(box: DoubleArray) = DoubleArray(box.size).also { at ->
+        for (i in 0 until box.size / 3) projector.project(box[i * 3], box[i * 3 + 1], box[i * 3 + 2], at, i * 3)
+    }
+
+    private fun Layer3D.isPlaced(i: Int) = points[i * 3].isFinite() && points[i * 3 + 1].isFinite() && points[i * 3 + 2].isFinite()
+
     private fun marks(): List<SceneItem> {
         val shapes = ArrayList<Shape>()
-        var series = 0
-        for (layer in spec.layers) {
+        for ((index, layer) in spec.layers.withIndex()) {
             val n = layer.points.size / 3
-            val box = DoubleArray(layer.points.size) { (scales[it % 3].map(layer.points[it]) - 0.5) * size[it % 3] }
-            val at = DoubleArray(box.size)
-            for (i in 0 until n) projector.project(box[i * 3], box[i * 3 + 1], box[i * 3 + 2], at, i * 3)
-            fun ok(i: Int) = layer.points[i * 3].isFinite() && layer.points[i * 3 + 1].isFinite() && layer.points[i * 3 + 2].isFinite()
+            val box = boxed(layer)
+            val at = projected(box)
             when (layer) {
-                is Layer3D.Triangles -> triangles(layer, box, at, ::ok, shapes)
-                is Layer3D.Points -> {
-                    val color = (layer.color ?: theme.palette[series++]).argb
-                    for (i in 0 until n) if (ok(i)) {
-                        shapes += Shape(at[i * 3 + 2] - NEARER, floatArrayOf(at[i * 3].toFloat(), at[i * 3 + 1].toFloat()), color, layer.size ?: theme.pointSize)
-                    }
+                is Layer3D.Triangles -> triangles(layer, box, at, { layer.isPlaced(it) }, shapes)
+                is Layer3D.Points -> for (i in 0 until n) if (layer.isPlaced(i)) {
+                    val corner = floatArrayOf(at[i * 3].toFloat(), at[i * 3 + 1].toFloat())
+                    shapes += Shape(at[i * 3 + 2] - NEARER, corner, layout.colorOf(index, i).argb, layer.size ?: theme.pointSize)
                 }
                 is Layer3D.Line -> {
-                    val color = (layer.color ?: theme.palette[series++]).argb
-                    for (i in 1 until n) if (ok(i - 1) && ok(i)) {
+                    val color = layout.colorOf(index, 0).argb
+                    for (i in 1 until n) if (layer.isPlaced(i - 1) && layer.isPlaced(i)) {
                         val a = i * 3 - 3; val b = i * 3
                         val ends = floatArrayOf(at[a].toFloat(), at[a + 1].toFloat(), at[b].toFloat(), at[b + 1].toFloat())
                         shapes += Shape((at[a + 2] + at[b + 2]) / 2 - NEARER, ends, color, layer.width ?: theme.lineWidth)
@@ -227,6 +247,60 @@ private class SceneWriter3D(
         }
         shapes.sortByDescending { it.depth }
         return batches(shapes)
+    }
+
+    fun hit(px: Float, py: Float, radius: Float): PlotHit? {
+        val placed = spec.layers.map { projected(boxed(it)) }
+        var cover = Double.POSITIVE_INFINITY
+        var hit: PlotHit? = null
+        for ((index, layer) in spec.layers.withIndex()) {
+            if (layer !is Layer3D.Triangles) continue
+            val at = placed[index]
+            for (t in layer.indices.indices step 3) {
+                val a = layer.indices[t]; val b = layer.indices[t + 1]; val c = layer.indices[t + 2]
+                if (!layer.isPlaced(a) || !layer.isPlaced(b) || !layer.isPlaced(c)) continue
+                // The shares of the three corners at the pointer. All are positive inside the triangle.
+                val ax = at[a * 3]; val ay = at[a * 3 + 1]
+                val ux = at[b * 3] - ax; val uy = at[b * 3 + 1] - ay
+                val vx = at[c * 3] - ax; val vy = at[c * 3 + 1] - ay
+                val area = ux * vy - uy * vx
+                if (abs(area) < 1e-9) continue
+                val wb = ((px - ax) * vy - (py - ay) * vx) / area
+                val wc = (ux * (py - ay) - uy * (px - ax)) / area
+                val wa = 1 - wb - wc
+                // The small slack keeps a pointer exactly on a shared edge from falling between two triangles.
+                if (wa < -1e-6 || wb < -1e-6 || wc < -1e-6) continue
+                val depth = wa * at[a * 3 + 2] + wb * at[b * 3 + 2] + wc * at[c * 3 + 2]
+                if (depth >= cover) continue
+                cover = depth
+                val value = DoubleArray(3) { wa * layer.points[a * 3 + it] + wb * layer.points[b * 3 + it] + wc * layer.points[c * 3 + it] }
+                val row = if (wa >= wb && wa >= wc) a else if (wb >= wc) b else c
+                hit = PlotHit(MarkKey(nameOf(index), row.toString()), row, px, py, 0f, describe(index, row, value))
+            }
+        }
+        var nearest = radius
+        for ((index, layer) in spec.layers.withIndex()) {
+            if (layer is Layer3D.Triangles) continue
+            val at = placed[index]
+            for (i in 0 until layer.points.size / 3) {
+                if (!layer.isPlaced(i)) continue
+                val d = hypot(at[i * 3].toFloat() - px, at[i * 3 + 1].toFloat() - py)
+                if (d > nearest || at[i * 3 + 2] - NEARER > cover) continue
+                nearest = d
+                val text = describe(index, i, DoubleArray(3) { layer.points[i * 3 + it] })
+                hit = PlotHit(MarkKey(nameOf(index), i.toString()), i, at[i * 3].toFloat(), at[i * 3 + 1].toFloat(), d, text)
+            }
+        }
+        return hit
+    }
+
+    private fun nameOf(index: Int) = spec.layers[index].name ?: "layer ${index + 1}"
+
+    private fun describe(index: Int, row: Int, value: DoubleArray): String {
+        val layer = spec.layers[index]
+        val parts = List(3) { axis -> "${spec.axes[axis].title ?: "xyz"[axis]} ${(spec.axes[axis].format ?: NumberFormat.significant(4)).format(value[axis])}" }
+        val extra = (layer as? Layer3D.Points)?.let { p -> p.levels?.get(row) ?: p.values?.get(row)?.let { NumberFormat.significant(4).format(it) } }
+        return listOfNotNull(layer.name, extra?.ifEmpty { null }).joinToString(" ").let { if (it.isEmpty()) "" else "$it: " } + parts.joinToString()
     }
 
     private fun triangles(layer: Layer3D.Triangles, box: DoubleArray, at: DoubleArray, ok: (Int) -> Boolean, shapes: MutableList<Shape>) {

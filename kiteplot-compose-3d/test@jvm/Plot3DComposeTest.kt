@@ -9,11 +9,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
@@ -29,6 +33,7 @@ import io.github.yuroyami.kiteplot.three.plot3D
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -76,13 +81,30 @@ class Plot3DComposeTest {
     fun keysTurnMoveAndZoom() = runComposeUiTest {
         val state = Plot3DState()
         setContent { Plot3D(spec, Modifier.size(300.dp).testTag("plot"), state) }
-        onNodeWithTag("plot").requestFocus()
+        onNode(isFocusable()).requestFocus()
         onNodeWithTag("plot").performKeyInput { pressKey(Key.DirectionLeft); pressKey(Key.DirectionDown) }
         runOnIdle { assertEquals(View3D(azimuth = -55.0, elevation = 35.0), state.view) }
         onNodeWithTag("plot").performKeyInput { keyDown(Key.ShiftLeft); pressKey(Key.DirectionRight); keyUp(Key.ShiftLeft); pressKey(Key.Equals) }
         runOnIdle { assertTrue(state.view.panX > 0 && state.view.zoom == 1.25, "${state.view}") }
         onNodeWithTag("plot").performKeyInput { pressKey(Key.Escape) }
         runOnIdle { assertEquals(state.home, state.view) }
+    }
+
+    @Test
+    fun theTooltipFollowsTheMouseAndATapAndNeverShowsAnOldView() = runComposeUiTest {
+        val state = Plot3DState()
+        setContent { Plot3D(spec, Modifier.size(300.dp).testTag("plot"), state) }
+        onNodeWithTag("plot").performMouseInput { moveTo(center) }
+        fun text() = onNodeWithText("z ", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+        val first = text()
+        runOnIdle { state.view = View3D.Top }
+        assertNotEquals(first, text(), "a turn under a resting mouse shows the value of the new place")
+        onNodeWithTag("plot").performMouseInput { exit() }
+        onNodeWithText("z ", substring = true).assertDoesNotExist()
+        onNodeWithTag("plot").performTouchInput { click(center) }
+        onNodeWithText("z ", substring = true).assertExists()
+        onNodeWithTag("plot").performTouchInput { down(center); moveBy(Offset(60f, 40f)); up() }
+        onNodeWithText("z ", substring = true).assertDoesNotExist()
     }
 
     @Test

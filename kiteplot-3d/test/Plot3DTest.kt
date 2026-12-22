@@ -3,9 +3,11 @@
 package io.github.yuroyami.kiteplot.three
 
 import io.github.yuroyami.kiteplot.ValueGrid
+import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.PointBatch
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.RasterImage
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
@@ -13,6 +15,7 @@ import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class Plot3DTest {
@@ -125,5 +128,67 @@ class Plot3DTest {
         }
         assertEquals("Path. 3D plot with 1 line, 2 point layers. x from 0 to 4. y from 0 to 8. Height from 0 to 0.5", spec.summary)
         assertEquals("Empty 3D plot", plot3D { }.summary)
+    }
+
+    private class City(val x: Double, val y: Double, val z: Double, val kind: String?, val people: Double?)
+
+    private val cities = listOf(City(0.0, 0.0, 0.0, "a", 1.0), City(1.0, 0.0, 1.0, "b", 5.0), City(0.0, 1.0, 0.5, "a", 9.0), City(1.0, 1.0, 0.2, null, null))
+
+    @Test
+    fun pointsTakeOneColorPerCategoryWithALegend() {
+        val scene = plot3D { point(cities, x = { it.x }, y = { it.y }, z = { it.z }) { colorBy { it.kind } } }.toScene(400f, 300f)
+        val fills = scene.marks().filterIsInstance<PointBatch>().flatMap { it.fills.toList() }
+        assertEquals(4, fills.size)
+        assertEquals(3, fills.distinct().size, "a, b and the missing one")
+        assertTrue(listOf("a", "b").all { name -> scene.texts().any { it.text == name } })
+    }
+
+    @Test
+    fun pointsTakeAColormapForNumbersWithAColorbar() {
+        val spec = plot3D { point(cities, x = { it.x }, y = { it.y }, z = { it.z }) { name = "People"; colorBy { it.people }; colormap = Colormap.Viridis } }
+        val scene = spec.toScene(400f, 300f)
+        val fills = scene.marks().filterIsInstance<PointBatch>().flatMap { it.fills.toList() }
+        assertTrue(Colormap.Viridis.map(0.0).argb in fills && Colormap.Viridis.map(1.0).argb in fills)
+        val bar = scene.layers.first { it.id == "labels" }.items.filterIsInstance<RasterImage>().single().destination
+        assertTrue(bar.left >= spec.panelIn(400f, 300f).right, "the colorbar is next to the panel")
+        assertTrue(scene.texts().any { it.text == "People" })
+        for (t in scene.texts()) assertTrue(t.bounds().let { it.right <= 400f && it.bottom <= 300f }, t.text)
+    }
+
+    @Test
+    fun aSurfaceShowsAColorbarOnlyWhenAsked() {
+        fun bars(on: Boolean) = plot3D { surface(ValueGrid.of(4, 4) { c, r -> c + r }) { colorbar = on } }.toScene(400f, 300f)
+            .layers.first { it.id == "labels" }.items.count { it is RasterImage }
+        assertEquals(0, bars(false))
+        assertEquals(1, bars(true))
+        val narrow = plot3D { surface(ValueGrid.of(4, 4) { c, r -> c + r }) { colorbar = true } }.toScene(80f, 300f)
+        assertTrue(narrow.layers.first { it.id == "labels" }.items.none { it is RasterImage }, "a narrow plot drops the legend")
+    }
+
+    @Test
+    fun aHitFindsThePointAndItsRow() {
+        val spec = plot3D { point(cities, x = { it.x }, y = { it.y }, z = { it.z }) { name = "City"; colorBy { it.kind } } }
+        for (view in listOf(View3D(), View3D(azimuth = 100.0, elevation = -10.0, projection = Projection3D.Perspective()))) {
+            val drawn = spec.toScene(400f, 300f, view).marks().filterIsInstance<PointBatch>().flatMap { b -> List(b.count) { b.points[it * 2] to b.points[it * 2 + 1] } }
+            val rows = drawn.map { (x, y) -> spec.hitAt(x + 1f, y, 400f, 300f, view)!!.also { assertEquals(1f, it.distance, 1e-3f) }.row }
+            assertEquals(listOf(0, 1, 2, 3), rows.sorted())
+        }
+        val (x, y) = spec.toScene(400f, 300f).marks().filterIsInstance<PointBatch>().flatMap { b -> List(b.count) { b.points[it * 2] to b.points[it * 2 + 1] } }.maxBy { it.first }
+        assertTrue(spec.hitAt(x, y, 400f, 300f)!!.text.startsWith("City"))
+        assertNull(spec.hitAt(2f, 2f, 400f, 300f))
+    }
+
+    @Test
+    fun aSurfaceGivesTheValueUnderThePointerAndHidesThePointsBehindIt() {
+        val flat = ValueGrid.of(3, 3) { c, _ -> c * 10 }
+        val spec = plot3D {
+            surface(flat) { name = "Slope" }
+            point(listOf(-40.0), x = { 1 }, y = { 1 }, z = { it }) { name = "Under" }
+        }
+        val panel = spec.panelIn(400f, 300f)
+        val x = (panel.left + panel.right) / 2
+        val y = (panel.top + panel.bottom) / 2
+        assertEquals("Slope: x 1, y 1, z 10", spec.hitAt(x, y, 400f, 300f, View3D.Top)!!.text)
+        assertEquals("Under", spec.hitAt(x, y, 400f, 300f, View3D(azimuth = -90.0, elevation = -90.0))!!.series)
     }
 }

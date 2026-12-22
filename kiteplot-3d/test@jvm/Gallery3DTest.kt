@@ -24,6 +24,14 @@ class Gallery3DTest {
         }
         save("surface", ripple)
         save("surface-from-below", ripple, View3D(azimuth = 120.0, elevation = -25.0, projection = Projection3D.Perspective(50.0)))
+        save("surface-colorbar", plot3D {
+            zAxis { title = "Height" }
+            surface(ValueGrid.of(20, 20) { c, r -> sin(c / 5.0) * cos(r / 5.0) }) { colorbar = true }
+        })
+        val blobs = List(150) { i -> Triple(cos(i * 2.4) * (i % 50) / 50.0, sin(i * 2.4) * (i % 50) / 50.0, (i / 50) + (i % 7) / 10.0) }
+        save("points-by-category", plot3D {
+            point(blobs, x = { it.first }, y = { it.second }, z = { it.third }) { colorBy { "Level ${it.third.toInt()}" } }
+        })
         val t = List(200) { it / 10.0 }
         save("helix", plot3D {
             theme = Theme.KiteDark
