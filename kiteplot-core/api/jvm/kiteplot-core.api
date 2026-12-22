@@ -124,6 +124,7 @@ public abstract interface annotation class io/github/yuroyami/kiteplot/Experimen
 }
 
 public final class io/github/yuroyami/kiteplot/ExtensionsKt {
+	public static final fun Stat (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/Stat;
 	public static final fun markOf (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/CustomMark;
 }
 
@@ -229,6 +230,7 @@ public final class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun size (F)V
 	public final fun stack (Z)V
 	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/LayerScope;ZILjava/lang/Object;)V
+	public final fun stat (Lio/github/yuroyami/kiteplot/Stat;)V
 	public final fun swarm (F)V
 	public static synthetic fun swarm$default (Lio/github/yuroyami/kiteplot/LayerScope;FILjava/lang/Object;)V
 }
@@ -507,6 +509,21 @@ public final class io/github/yuroyami/kiteplot/SmoothMethod : java/lang/Enum {
 	public static fun values ()[Lio/github/yuroyami/kiteplot/SmoothMethod;
 }
 
+public abstract interface class io/github/yuroyami/kiteplot/Stat {
+	public abstract fun compute ([D[D)Lio/github/yuroyami/kiteplot/StatResult;
+	public fun getName ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/Stat$DefaultImpls {
+	public static fun getName (Lio/github/yuroyami/kiteplot/Stat;)Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/StatResult {
+	public fun <init> ([D[D)V
+	public final fun getX ()[D
+	public final fun getY ()[D
+}
+
 public abstract class io/github/yuroyami/kiteplot/StatSpec {
 }
 
@@ -558,6 +575,13 @@ public final class io/github/yuroyami/kiteplot/StatSpec$Count : io/github/yuroya
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Cumulative : io/github/yuroyami/kiteplot/StatSpec {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/StatSpec$Cumulative;
+}
+
+public final class io/github/yuroyami/kiteplot/StatSpec$Custom : io/github/yuroyami/kiteplot/StatSpec {
+	public fun <init> (Lio/github/yuroyami/kiteplot/Stat;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStat ()Lio/github/yuroyami/kiteplot/Stat;
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/StatSpec$Density : io/github/yuroyami/kiteplot/StatSpec {

@@ -89,9 +89,14 @@ public abstract class PlotScope internal constructor() {
             else -> LayerData.None
         }
         val name = scope.name ?: "${mark.name.lowercase()} ${layers.size + 1}"
+        val used = scope.customStat?.let { open ->
+            if (stat != StatSpec.Identity) throw PlotSpecException("the layer '$name' already has a stat, so it cannot take '${open.name}' too.")
+            if (custom != null) throw PlotSpecException("the custom mark '$name' draws its own rows, so it cannot take the stat '${open.name}'.")
+            StatSpec.Custom(open)
+        } ?: stat
         if (layers.any { it.name == name }) throw PlotSpecException("two layers are named '$name'. Give each layer its own name.")
         layers += LayerSpec(
-            name, mark, layerData, channels, stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
+            name, mark, layerData, channels, used, scope.position, scope.curve, scope.lineWidth, scope.dash,
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
@@ -235,6 +240,13 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
 
     /** False keeps the layer out of the legend. */
     public var showInLegend: Boolean = true
+
+    internal var customStat: Stat? = null
+
+    /** Runs [stat] on the rows of each group before the layer draws. A mark that has a stat of its own refuses it. */
+    public fun stat(stat: Stat) {
+        customStat = stat
+    }
 
     internal val channels = LinkedHashMap<Aes, ChannelSpec>()
     internal var position: PositionSpec = PositionSpec.Identity

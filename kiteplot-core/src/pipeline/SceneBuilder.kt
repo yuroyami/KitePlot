@@ -127,7 +127,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
      * [minInsets] holds the smallest left, top, right and bottom margins around the panel. A figure passes the
      * widest margins of a row or a column, so the plot areas of its panels line up.
      */
-    fun layout(plot: BuiltPlot, width: Float, height: Float, minInsets: FloatArray? = null, tickSpans: FloatArray? = null): LayoutResult {
+    fun layout(plot: BuiltPlot, width: Float, height: Float, minInsets: FloatArray? = null, tickSpans: FloatArray? = null, legendOf: LegendModel? = null): LayoutResult {
         val theme = plot.theme
         val t = theme.typography
         val s = theme.spacing
@@ -146,7 +146,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         plot.spec.caption?.let { bottom -= h(it, t.caption) + s / 2 }
 
         val density = densityLayers(plot)
-        val legend = legendModel(plot, density)
+        val legend = legendOf ?: legendModel(plot, density)
         val position = when {
             legend.isEmpty || plot.spec.legend == LegendPosition.None -> LegendPosition.None
             plot.spec.legend == LegendPosition.Auto -> if (compact || width < 360f) LegendPosition.Bottom else LegendPosition.Right
@@ -321,6 +321,9 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         }
         return out
     }
+
+    /** The legend [plot] draws on its own. */
+    fun legendOf(plot: BuiltPlot): LegendModel = legendModel(plot, densityLayers(plot))
 
     private fun legendModel(plot: BuiltPlot, density: Set<String>): LegendModel {
         val entries = ArrayList<LegendEntry>()

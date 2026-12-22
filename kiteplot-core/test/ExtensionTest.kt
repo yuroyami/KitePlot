@@ -126,4 +126,73 @@ class ExtensionTest {
     fun aMarkWithoutADrawBlockIsRefused() {
         assertFailsWith<PlotSpecException> { markOf<Wind>("empty") { describe { "" } } }
     }
+
+    private class Reading(val t: Double, val v: Double, val site: String)
+
+    // Doubles each y, and keeps only the first and the last row of each group.
+    private val ends = Stat("ends") { x, y -> StatResult(doubleArrayOf(x.first(), x.last()), doubleArrayOf(2 * y.first(), 2 * y.last())) }
+
+    @Test
+    fun aStatRunsOncePerGroupAndKeepsItsColor() {
+        val rows = listOf(Reading(3.0, 1.0, "a"), Reading(1.0, 5.0, "a"), Reading(2.0, 9.0, "a"), Reading(1.0, 2.0, "b"), Reading(4.0, 3.0, "b"))
+        val seen = ArrayList<List<Double>>()
+        val spy = Stat("spy") { x, y -> seen += x.toList(); StatResult(x, y) }
+        PlotPipeline().scene(plot { line(rows, x = { it.t }, y = { it.v }) { colorBy { it.site }; stat(spy) } }, 300f, 200f)
+        assertEquals(listOf(listOf(1.0, 2.0, 3.0), listOf(1.0, 4.0)), seen, "one call per group, sorted by x")
+
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(plot { line(rows, x = { it.t }, y = { it.v }) { colorBy { it.site }; stat(ends) } }, 300f, 200f)
+        val lines = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>()
+        assertEquals(2, lines.size, "a line per group")
+        assertEquals(2, lines.map { it.stroke.color }.distinct().size, "each group keeps its color")
+        assertTrue(pipeline.summary().contains("highest 10"), pipeline.summary())
+    }
+
+    @Test
+    fun aStatKeepsTimeOnX() {
+        val day = 86_400_000L
+        val rows = listOf(0L, 1L, 2L).map { kotlin.time.Instant.fromEpochMilliseconds(it * day) to it.toDouble() }
+        var got: DoubleArray? = null
+        val spec = plot {
+            line(rows, x = { it.first }, y = { it.second }) { stat(Stat { x, y -> got = x; StatResult(x, y) }) }
+        }
+        val pipeline = PlotPipeline()
+        pipeline.scene(spec, 300f, 200f)
+        assertEquals(listOf(0.0, day.toDouble(), 2.0 * day), got!!.toList(), "times arrive as epoch milliseconds")
+        assertTrue(pipeline.summary().contains("1970"), "x stays a time axis: ${pipeline.summary()}")
+    }
+
+    @Test
+    fun aStatIsRefusedWhereItCannotRun() {
+        assertFailsWith<PlotSpecException> { plot { histogram(listOf(1.0, 2.0), x = { it }) { stat(ends) } } }
+        assertFailsWith<PlotSpecException> { plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) { stat(ends) } } }
+        assertFailsWith<PlotSpecException> {
+            PlotPipeline().scene(plot { line(listOf("a" to 1.0, "b" to 2.0), x = { it.first }, y = { it.second }) { stat(ends) } }, 200f, 100f)
+        }
+    }
+
+    // A transform written outside the library: y squared.
+    private object Square : io.github.yuroyami.kiteplot.scale.ScaleTransform() {
+        override val name: String get() = "square"
+        override fun forward(value: Double): Double = if (value >= 0) value * value else Double.NaN
+        override fun inverse(value: Double): Double = kotlin.math.sqrt(value)
+    }
+
+    @Test
+    fun aUserScaleTransformPlacesMarksAndTicks() {
+        val spec = plot {
+            yAxis { transform(Square); limits(0.0, 10.0) }
+            point(listOf(1.0 to 5.0, 2.0 to 10.0, 3.0 to -1.0), x = { it.first }, y = { it.second })
+        }
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(spec, 400f, 300f)
+        val panel = pipeline.panel!!
+        val pts = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single()
+        assertEquals(2, pts.points.size / 2, "the negative value is dropped")
+        assertEquals(panel.bottom - panel.height * 0.25f, pts.points[1], 0.5f, "5 squared is a quarter of 10 squared")
+        assertTrue(pipeline.diagnostics.summary()?.isNotEmpty() == true, "the dropped value is reported")
+        val labels = scene.layers.flatMap { it.items }.filterIsInstance<TextRun>().filter { it.anchor == io.github.yuroyami.kiteplot.scene.TextAnchor.MiddleEnd }
+        assertTrue(labels.size >= 3, "the y axis has ticks: ${labels.map { it.text }}")
+        assertTrue(labels.all { it.text.toDouble() in 0.0..10.0 })
+    }
 }

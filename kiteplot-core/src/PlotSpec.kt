@@ -225,6 +225,12 @@ internal sealed class StatSpec {
     }
 
     /** The mean of the last [window] values of y in x order, per group. */
+    /** A stat written by a user, run once per group. */
+    class Custom(val stat: io.github.yuroyami.kiteplot.Stat) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Custom && other.stat === stat
+        override fun hashCode(): Int = stat.hashCode()
+    }
+
     class Rolling(val window: Int) : StatSpec() {
         override fun equals(other: Any?): Boolean = other is Rolling && other.window == window
         override fun hashCode(): Int = window
@@ -406,11 +412,13 @@ public class PlotSpec internal constructor(
     public val y2: AxisSpec? = null,
     /** Code that draws behind or above the marks, from drawBehindPanel and drawAbovePanel. */
     internal val hooks: List<DrawHook> = emptyList(),
+    /** In a figure: the series names of every panel, so a name gets one palette color in all of them. */
+    internal val seriesNames: List<String>? = null,
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
-        title: String? = this.title, theme: Theme? = this.theme,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks)
+        title: String? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames)
 
     /**
      * True when the plot has no rows to draw: it has no layers, or every data layer is empty. Function and rule
@@ -427,7 +435,7 @@ public class PlotSpec internal constructor(
     override fun equals(other: Any?): Boolean = other is PlotSpec && other.title == title && other.subtitle == subtitle &&
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
-        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks
+        other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"

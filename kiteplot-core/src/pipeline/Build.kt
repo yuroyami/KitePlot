@@ -284,7 +284,7 @@ internal object Builder {
         val primary = layers.filter { it !in secondary }
         val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false))
         val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null)
-        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels)
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.seriesNames)
         trainSize(layers, theme)
         checkMath(spec, diag)
         return BuiltPlot(spec, theme, layers, x, y, color, diag.build(), y2 = y2)
@@ -490,6 +490,7 @@ internal object Builder {
             is StatSpec.Summary -> summary(layer, stat)
             is StatSpec.Hex -> hex(layer, stat)
             is StatSpec.Rolling -> rolling(layer, stat)
+            is StatSpec.Custom -> custom(layer, stat.stat)
             is StatSpec.Resample -> resample(layer, stat)
             StatSpec.Cumulative -> running(layer) { values -> var sum = 0.0; DoubleArray(values.size) { k -> if (values[k].isFinite()) sum += values[k]; sum } }
             is StatSpec.Rebase -> running(layer) { values ->
@@ -708,6 +709,31 @@ internal object Builder {
     }
 
     // Keeps the rows and their x. Each y becomes the mean of the window that ends at its row, in x order.
+    // A user stat sees each group's finite rows in x order, as numbers. Time stays time: x is in epoch milliseconds.
+    private fun custom(layer: BuiltLayer, stat: io.github.yuroyami.kiteplot.Stat) {
+        val x = layer.x ?: return
+        val yv = layer.y?.numbers ?: return
+        val time = x.kind == ScaleKind.Time
+        val xv = x.numbers ?: x.epochMillis?.let { ms -> DoubleArray(ms.size) { if (ms[it] == Long.MIN_VALUE) Double.NaN else ms[it].toDouble() } }
+            ?: throw io.github.yuroyami.kiteplot.PlotSpecException("the stat '${stat.name}' needs numbers or times on x, and the layer '${layer.spec.name}' has categories.")
+        val cats = layer.colorKeys?.categories
+        val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
+        val ids = ArrayList<Int>(); val keys = ArrayList<String?>()
+        for (g in 0 until layer.groupCount) {
+            val rows = (0 until layer.n).filter { layer.groups[it] == g && xv[it].isFinite() && yv[it].isFinite() }.sortedBy { xv[it] }
+            if (rows.isEmpty()) continue
+            val out = stat.compute(DoubleArray(rows.size) { xv[rows[it]] }, DoubleArray(rows.size) { yv[rows[it]] })
+            if (out.x.size != out.y.size) throw io.github.yuroyami.kiteplot.PlotSpecException("the stat '${stat.name}' returned ${out.x.size} x values and ${out.y.size} y values.")
+            for (k in out.x.indices) { xs += out.x[k]; ys += out.y[k]; ids += g; keys += cats?.get(rows[0]) }
+        }
+        layer.n = xs.size
+        layer.x = if (time) Resolved(ScaleKind.Time, epochMillis = LongArray(xs.size) { if (xs[it].isFinite()) kotlin.math.round(xs[it]).toLong() else Long.MIN_VALUE })
+        else Resolved(ScaleKind.Continuous, numbers = xs.toDoubleArray())
+        layer.y = Resolved(ScaleKind.Continuous, numbers = ys.toDoubleArray())
+        layer.groups = ids.toIntArray()
+        if (cats != null) layer.colorKeys = Resolved(ScaleKind.Category, categories = keys.toTypedArray(), order = layer.colorKeys?.order)
+    }
+
     private fun rolling(layer: BuiltLayer, stat: StatSpec.Rolling) {
         val y = layer.y?.numbers ?: return
         val x = layer.x ?: return
@@ -1110,7 +1136,7 @@ internal object Builder {
         }
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?): ColorChannel? {
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, names: List<String>?): ColorChannel? {
         val scaled = layers.filter { it.colorKeys != null }
         val channel: ColorChannel? = when {
             scaled.isEmpty() -> null
@@ -1155,7 +1181,7 @@ internal object Builder {
             }
             val ch = layer.spec.channels[Aes.Color]
             val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: 1f
-            val default = theme.accent?.takeIf { single } ?: theme.palette[offset + series]
+            val default = theme.accent?.takeIf { single } ?: theme.palette[offset + (names?.indexOf(layer.spec.name)?.takeIf { it >= 0 } ?: series)]
             layer.seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
             if (ch == null) series++
             layer.colors = IntArray(layer.n) { i ->

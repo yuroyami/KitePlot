@@ -113,4 +113,36 @@ class FigureTest {
         assertTrue(scene.layers.any { it.id == "panel-1/marks" && it.items.isNotEmpty() }, "the bars draw")
         assertTrue(pipeline.summary().startsWith("Figure, 2 panels."))
     }
+
+    private fun legendTexts(scene: Scene): List<String> = scene.layers.filter { it.id == "legend" || it.id.endsWith("/legend") }
+        .flatMap { it.items }.filterIsInstance<TextRun>().map { it.text }
+
+    @Test
+    fun everySeriesOfEveryPanelIsInTheLegend() {
+        val pts = listOf(1.0 to 1.0, 2.0 to 2.0)
+        val fig = figure(1, 2) {
+            panel(0, 0) { line(pts, x = { it.first }, y = { it.second }) { name = "Revenue" }; line(pts, x = { it.first }, y = { it.second * 2 }) { name = "Cost" } }
+            panel(0, 1) { line(pts, x = { it.first }, y = { it.second }) { name = "Profit" }; line(pts, x = { it.first }, y = { it.second * 3 }) { name = "Loss" } }
+        }
+        val texts = legendTexts(FigurePipeline().scene(fig, 800f, 400f))
+        assertEquals(setOf("Revenue", "Cost", "Profit", "Loss"), texts.toSet(), "$texts")
+        assertEquals(texts.size, texts.toSet().size, "each series once")
+    }
+
+    private fun lineColors(scene: Scene, i: Int) = scene.layers.filter { it.id == "panel-$i/marks" }.flatMap { it.items }
+        .filterIsInstance<io.github.yuroyami.kiteplot.scene.PolylineBatch>().map { it.stroke.color }
+
+    @Test
+    fun aSeriesNameHasOneColorInTheWholeFigure() {
+        val pts = listOf(1.0 to 1.0, 2.0 to 2.0)
+        val fig = figure(1, 2) {
+            panel(0, 0) { line(pts, x = { it.first }, y = { it.second }) { name = "Revenue" }; line(pts, x = { it.first }, y = { it.second * 2 }) { name = "Cost" } }
+            panel(0, 1) { line(pts, x = { it.first }, y = { it.second }) { name = "Profit" }; line(pts, x = { it.first }, y = { it.second * 3 }) { name = "Revenue" } }
+        }
+        val scene = FigurePipeline().scene(fig, 800f, 400f)
+        val left = lineColors(scene, 0)
+        val right = lineColors(scene, 1)
+        assertEquals(3, (left + right).distinct().size, "three names, three colors")
+        assertEquals(left[0], right[1], "Revenue keeps its color in both panels")
+    }
 }

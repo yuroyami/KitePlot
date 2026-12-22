@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigurePanel
 import io.github.yuroyami.kiteplot.FigureSpec
@@ -50,18 +51,23 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val grid = figure.panels.filter { !it.isInset }
         val specs = shared(figure, grid, theme)
 
-        // The legend of the first panel that has one stands for the whole figure: shared color levels make every
-        // panel color a level the same.
+        // One legend stands for the whole figure: the entries of every panel, each label once. Shared color levels
+        // and series names make a label the same color in every panel.
         var top = 0f
         val titleRun = figure.title?.let { TextRun(it, s, s, theme.typography.title, TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)) }
         if (titleRun != null) top = s + layoutEngine.h(titleRun.text, theme.typography.title) + s / 2
-        val legendSource = specs.withIndex().firstOrNull { (_, spec) -> spec.legend != LegendPosition.None && hasLegend(spec, theme, width, height) }
+        val withLegend = specs.filter { it.legend != LegendPosition.None }.map { spec ->
+            spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
+        }
+        val models = withLegend.map { layoutEngine.legendOf(it) }
+        val entries = models.flatMap { it.entries }.distinctBy { it.label }
+        val colorbar = models.firstNotNullOfOrNull { it.colorbar }
+        val sourceIndex = models.indexOfFirst { !it.isEmpty }
         var legendLayer: Layer? = null
         var right = width
-        if (legendSource != null) {
-            val spec = legendSource.value.copy(legend = LegendPosition.Right)
-            val built = Builder.build(spec, spec.theme ?: theme)
-            val lay = layoutEngine.layout(built, width, height - top)
+        if (sourceIndex >= 0) {
+            val built = withLegend[sourceIndex]
+            val lay = layoutEngine.layout(built, width, height - top, legendOf = LegendModel(entries, colorbar))
             val box = lay.legendBox
             if (box != null) {
                 right = width - box.width - 2 * s
@@ -133,11 +139,6 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         return Scene(width, height, io.github.yuroyami.kiteplot.text.math.MathText.expand(layers, text))
     }
 
-    private fun hasLegend(spec: PlotSpec, theme: Theme, width: Float, height: Float): Boolean {
-        val built = Builder.build(spec.copy(legend = LegendPosition.Right), spec.theme ?: theme)
-        return layoutEngine.layout(built, width, height).legendBox != null
-    }
-
     // The layers of one panel, moved to its cell. Each id gets the panel index, so ids stay unique.
     private fun placed(scene: Scene, index: Int, cell: SceneRect): List<Layer> {
         val move = Transform.translate(cell.left, cell.top)
@@ -167,6 +168,10 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
         val colorLevels = LinkedHashSet<String>()
         for (b in built) b.color?.let { c -> (c as? ColorChannel.Keyed)?.levels?.let { colorLevels += it } }
+        // Named series take palette colors by name over the whole figure, so two panels never give two names one
+        // color, and one name keeps its color in every panel. An unnamed series keeps the color it has alone.
+        val seriesNames = grid.flatMap { p -> p.spec.layers.filter { it.channels[Aes.Color] == null && it.showInLegend }.map { it.name } }.distinct()
+            .takeIf { it.size > 1 }
         val xGroups = groups(grid, figure.shareX)
         val yGroups = groups(grid, figure.shareY)
         val xs = grid.indices.map { i -> union(xGroups[i]?.map { built[it].x }) }
@@ -184,7 +189,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 if (xs[i] != null && figure.shareX in setOf(Share.Column, Share.All) && p.row + p.rowSpan - 1 < bottomRow[p.column]) x = x.withLabelsHidden()
                 if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && p.column > 0) y = y.withLabelsHidden()
             }
-            spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null })
+            spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null }, seriesNames = seriesNames)
         }
     }
 

@@ -185,3 +185,32 @@ public class CustomMarkScope<T> internal constructor() {
  * ```
  */
 public fun <T> markOf(name: String, block: CustomMarkScope<T>.() -> Unit): CustomMark<T> = CustomMarkScope<T>().apply(block).build(name)
+
+/** The rows a [Stat] returns: x and y, of the same length. */
+public class StatResult(public val x: DoubleArray, public val y: DoubleArray)
+
+/**
+ * A stat of your own, set with [LayerScope.stat]. KitePlot calls [compute] once for each group, with the
+ * finite rows of that group sorted by x. Times arrive as epoch milliseconds and go back as times.
+ *
+ * ```kotlin
+ * val ewma = Stat("ewma") { x, y ->
+ *     var s = y[0]
+ *     StatResult(x, DoubleArray(y.size) { i -> s = 0.3 * y[i] + 0.7 * s; s })
+ * }
+ * plot { line(rows, x = { it.t }, y = { it.v }) { stat(ewma) } }
+ * ```
+ */
+public fun interface Stat {
+    public fun compute(x: DoubleArray, y: DoubleArray): StatResult
+
+    /** A name for messages. */
+    public val name: String get() = "custom stat"
+}
+
+/** A [Stat] with a [name] for messages. */
+public fun Stat(name: String, compute: (x: DoubleArray, y: DoubleArray) -> StatResult): Stat = object : Stat {
+    override fun compute(x: DoubleArray, y: DoubleArray): StatResult = compute(x, y)
+    override val name: String get() = name
+    override fun toString(): String = "Stat($name)"
+}
