@@ -35,6 +35,8 @@ class GalleryTreeTest {
         val rnd = Random(8)
         val rows = List(16) { i -> doubleArrayOf(i % 3 * 4 + rnd.nextDouble(), i % 2 + rnd.nextDouble()) }
         save("dendrogram", 480f) { dendrogram(cluster(distances(rows), Linkage.Ward), { "R$it" }) }
+        val genes = List(14) { i -> DoubleArray(9) { j -> (if (i % 3 == j % 3) 2.0 else -0.7) + rnd.nextDouble(-0.8, 0.8) } }
+        goldens.assertMatches("clustered-heatmap", clusteredHeatmap(genes, List(14) { "Gene $it" }, List(9) { "S$it" }, center = 0.0).toScene(480f, 420f))
         save("circle-packing", 300f) { circlePackingChart(tree, { it.name }) }
     }
 }

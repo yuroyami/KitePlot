@@ -6,6 +6,11 @@ public final class io/github/yuroyami/kiteplot/hierarchy/Cluster {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/yuroyami/kiteplot/hierarchy/ClusteredHeatmapKt {
+	public static final fun clusteredHeatmap (Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/yuroyami/kiteplot/hierarchy/Linkage;Ljava/lang/CharSequence;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/lang/Double;Z)Lio/github/yuroyami/kiteplot/FigureSpec;
+	public static synthetic fun clusteredHeatmap$default (Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/yuroyami/kiteplot/hierarchy/Linkage;Ljava/lang/CharSequence;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/lang/Double;ZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/FigureSpec;
+}
+
 public final class io/github/yuroyami/kiteplot/hierarchy/ClustersKt {
 	public static final fun cluster ([[DLio/github/yuroyami/kiteplot/hierarchy/Linkage;)Lio/github/yuroyami/kiteplot/hierarchy/Cluster;
 	public static synthetic fun cluster$default ([[DLio/github/yuroyami/kiteplot/hierarchy/Linkage;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/hierarchy/Cluster;

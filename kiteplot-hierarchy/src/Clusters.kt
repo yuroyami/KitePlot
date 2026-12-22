@@ -135,13 +135,19 @@ internal fun brackets(root: Cluster): Map<Cluster, DoubleArray> {
 
 /** A dendrogram: a tree that shows at which distance the groups of a [cluster] join. [name] gives the name of a row. */
 public fun CartesianScope.dendrogram(root: Cluster, name: (row: Int) -> String, style: ShapeScope<Cluster>.() -> Unit = {}) {
-    val lines = brackets(root)
     xAxis {
         limits(-0.5, root.rows.size - 0.5)
         ticks(root.rows.indices.map { it.toDouble() }, root.rows.map(name))
     }
     yAxis { limits(0.0, if (root.height > 0) root.height * 1.04 else 1.0) }
-    shape(lines.keys.toList(), { PlotShape(emptyList(), listOf(lines.getValue(it))) }) {
+    joins(root, sideways = false, style)
+}
+
+// The brackets of a dendrogram. With [sideways], x is the height and y is the place of a row.
+internal fun CartesianScope.joins(root: Cluster, sideways: Boolean, style: ShapeScope<Cluster>.() -> Unit) {
+    val lines = brackets(root)
+    fun turned(p: DoubleArray) = if (sideways) DoubleArray(p.size) { p[it xor 1] } else p
+    shape(lines.keys.toList(), { PlotShape(emptyList(), listOf(turned(lines.getValue(it)))) }) {
         describe { "${it.rows.size} rows join at ${NumberFormat.significant(4).format(it.height)}" }
         showInLegend = false
         style()
