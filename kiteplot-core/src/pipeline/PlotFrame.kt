@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -111,6 +112,33 @@ public class PlotFrame internal constructor(
         val distance = hypot(kept.x - x, kept.y - y)
         return if (distance <= radius && hit.distance > distance - hysteresis) PlotHit(kept.key, kept.row, kept.x, kept.y, distance, kept.text) else hit
     }
+
+    // A line at one x crosses the panel only on straight axes, and a category has no value between two others.
+    private val hasCrosshair: Boolean get() = layout.coords is Cartesian && viewed.x !is PositionScale.Category
+
+    /** The x value at the scene point ([x], [y]): a number, or epoch milliseconds. Null outside of the panel, and on a polar plot or a category axis. */
+    public fun xAt(x: Float, y: Float): Double? {
+        if (!hasCrosshair || !panel.contains(x, y)) return null
+        return layout.coords.inverse(x, y, panel)?.let { viewed.x.valueAt(it[0]) }
+    }
+
+    /**
+     * The line across the panel at the x value [x], as a rectangle without a width, or without a height on a flipped plot. Null when
+     * the value is not in view.
+     */
+    public fun lineAt(x: Double): SceneRect? {
+        if (!hasCrosshair) return null
+        val u = viewed.x.positionOf(x)
+        if (!(u in 0.0..1.0)) return null
+        val a = FloatArray(2)
+        val b = FloatArray(2)
+        layout.coords.forward(u, 0.0, panel, a, 0)
+        layout.coords.forward(u, 1.0, panel, b, 0)
+        return SceneRect(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[0], b[0]), maxOf(a[1], b[1]))
+    }
+
+    /** The x value [x] as the axis writes it. */
+    public fun xText(x: Double): String = viewed.x.text(x)
 
     /** For each shown series, the row nearest to scene x [x]: the rows of a shared tooltip. */
     public fun atX(x: Float): List<PlotHit> = tester.atX(x)

@@ -96,6 +96,14 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
 
     /** Where the mouse is, or where the last tap was, in scene units. The tooltip belongs to this point. */
     var pointer: Pair<Float, Float>? = null
+        set(value) {
+            field = value
+            val linked = state.linked ?: return
+            if (linked.hover) linked.link.hoveredX = value?.let { frame?.xAt(it.first, it.second) }
+        }
+
+    /** The x value of the line that linked plots show, or null. */
+    val crosshair: Double? get() = state.linked?.takeIf { it.hover }?.link?.hoveredX
     var hover: HoverMode = HoverMode.Nearest
 
     /** Shows [new]. It animates from the spec before it when [moves] is true. */

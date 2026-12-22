@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
@@ -218,6 +219,31 @@ internal class BuiltLayer(
         if (hidden.isEmpty() || levels.none { it in hidden }) return this
         closed?.let { (key, layer) -> if (key == hidden) return layer }
         return with(rows = Positions.stack(base, stack) { isHidden(it, hidden) }).also { closed = hidden to it }
+    }
+
+    private var dimmed: Triple<Set<MarkKey>, Float, BuiltLayer>? = null
+
+    /**
+     * This layer with the rows outside of [selection] at [alpha] of their opacity. A line or an area has one color for each group, so
+     * it stays when one of its rows is selected. Reference lines, functions and grids have no rows to select, and stay.
+     */
+    fun dimmedOutside(selection: Set<MarkKey>, alpha: Float): BuiltLayer {
+        if (selection.isEmpty() || n == 0 || spec.shape.ruleAxis != null || spec.mark == MarkKind.Function || spec.raster?.grid != null) return this
+        dimmed?.let { (keys, share, layer) -> if (keys == selection && share == alpha) return layer }
+        // The row numbers of a stat are its own, so they do not name rows of other layers.
+        val sharesRows = ids != null || rows.exact
+        val wanted = selection.filter { it.series == spec.name || (sharesRows && it.series == MarkKey.ANY_SERIES) }.mapTo(HashSet()) { it.id }
+        // Row numbers compare as numbers, because a text for each row of a large layer is slow.
+        val names = ids
+        val numbers = if (names == null) wanted.mapNotNullTo(HashSet()) { it.toIntOrNull() } else null
+        val lit = BooleanArray(n) { i -> if (names != null) names.getOrNull(i) in wanted else (if (rows.exact) rows.sourceOf(i) else i) in numbers!! }
+        if (spec.shape.colorsByGroup) for (g in 0 until groupCount) {
+            val rows = rows.members(g)
+            if (rows.any { lit[it] }) for (i in rows) lit[i] = true
+        }
+        val colors = IntArray(n) { i -> colorOf(i).let { if (lit[i]) it else it.withAlpha(alpha * it.alpha / 255f) }.argb }
+        val p = paint
+        return with(paint = Paint(colors, p.seriesColor, p.sizes, p.pixels, p.shapes)).also { dimmed = Triple(selection, alpha, it) }
     }
 
     /**

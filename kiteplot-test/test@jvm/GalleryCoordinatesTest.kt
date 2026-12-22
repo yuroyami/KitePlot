@@ -17,6 +17,7 @@ import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.smithChart
 import io.github.yuroyami.kiteplot.ternary
+import io.github.yuroyami.kiteplot.waffle
 import kotlin.math.pow
 import kotlin.random.Random
 import kotlin.test.Test
@@ -57,6 +58,7 @@ class GalleryCoordinatesTest {
         save("nyquist") { nyquist(response) }
         save("nichols") { nichols(response) }
         save("correlation") { correlationMatrix(rows, names.indices.map { k -> Variable(names[k]) { it.v[k] } }) }
+        goldens.assertMatches("waffle", plot { waffle(listOf("Rent" to 38.0, "Food" to 27.0, "Travel" to 21.0, "Fun" to 14.0), { it.second }, { it.first }) }.toScene(400f, 300f))
         goldens.assertMatches("bode", bodePlot(response).toScene(480f, 400f))
         goldens.assertMatches("pairs", pairPlot(rows, names.indices.map { k -> Variable<Row>(names[k]) { it.v[k] } }, group = { it.kind }).toScene(600f, 560f))
     }

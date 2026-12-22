@@ -1051,6 +1051,11 @@ public final class io/github/yuroyami/kiteplot/Variable {
 	public final fun getValue ()Lkotlin/jvm/functions/Function1;
 }
 
+public final class io/github/yuroyami/kiteplot/WaffleKt {
+	public static final fun waffle (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IILkotlin/jvm/functions/Function1;)V
+	public static synthetic fun waffle$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
 public final class io/github/yuroyami/kiteplot/WaterfallStep {
 	public fun <init> (Ljava/lang/String;DDI)V
 	public final fun getEnd ()D
@@ -1580,6 +1585,8 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 }
 
 public final class io/github/yuroyami/kiteplot/interact/MarkKey {
+	public static final field ANY_SERIES Ljava/lang/String;
+	public static final field Companion Lio/github/yuroyami/kiteplot/interact/MarkKey$Companion;
 	public fun <init> (Ljava/lang/String;I)V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -1587,6 +1594,9 @@ public final class io/github/yuroyami/kiteplot/interact/MarkKey {
 	public final fun getSeries ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/MarkKey$Companion {
 }
 
 public final class io/github/yuroyami/kiteplot/interact/Motion {
@@ -1816,9 +1826,12 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotFrame {
 	public final fun getSummary ()Ljava/lang/String;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/PlotView;
 	public final fun legendAt (FF)Ljava/lang/String;
+	public final fun lineAt (D)Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public final fun marksIn (Lio/github/yuroyami/kiteplot/scene/SceneRect;)Ljava/util/Set;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public final fun xAt (FF)Ljava/lang/Double;
+	public final fun xText (D)Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotHit {
@@ -2692,10 +2705,10 @@ public final class io/github/yuroyami/kiteplot/theme/LineElement$Companion {
 
 public final class io/github/yuroyami/kiteplot/theme/Theme {
 	public static final field Companion Lio/github/yuroyami/kiteplot/theme/Theme$Companion;
-	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-0FqO-yM (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;Z)Lio/github/yuroyami/kiteplot/theme/Theme;
-	public static synthetic fun copy-0FqO-yM$default (Lio/github/yuroyami/kiteplot/theme/Theme;Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-5X2HTUI (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZF)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public static synthetic fun copy-5X2HTUI$default (Lio/github/yuroyami/kiteplot/theme/Theme;Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ZFILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccent-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
 	public final fun getAxisLabels ()Z
@@ -2714,6 +2727,7 @@ public final class io/github/yuroyami/kiteplot/theme/Theme {
 	public final fun getTick ()Lio/github/yuroyami/kiteplot/theme/LineElement;
 	public final fun getTickLength ()F
 	public final fun getTypography ()Lio/github/yuroyami/kiteplot/theme/Typography;
+	public final fun getUnselectedAlpha ()F
 	public fun hashCode ()I
 	public final fun isDark ()Z
 	public fun toString ()Ljava/lang/String;

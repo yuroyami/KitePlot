@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
@@ -10,6 +11,7 @@ import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.point
 import java.io.File
 import kotlin.math.sin
 import kotlin.test.Test
@@ -42,6 +44,16 @@ class ComposeGalleryTest {
         save("line") { Plot(waves, Modifier.fillMaxSize(), dark = false, animate = false) }
         save("line-dark") { Plot(waves, Modifier.fillMaxSize(), dark = true, animate = false) }
         val months = listOf("Jan" to 4.0, "Feb" to 11.5, "Mar" to 3.4, "Apr" to 8.0)
+        val trips = List(24) { Triple("t$it", it.toDouble(), 5 + 4 * sin(it / 3.0)) }
+        val dots = plot { point(trips, x = { it.second }, y = { it.third }) { name = "Trips"; key { it.first } } }
+        val columns = plot { bar(trips, x = { it.second }, y = { it.third * 2 }) { name = "Cost"; key { it.first } } }
+        val link = PlotLink().apply { hoveredX = 14.6; selection = setOf("t4", "t5", "t6") }
+        save("linked") {
+            Column {
+                Plot(dots, Modifier.weight(1f), rememberLinkedPlotState(link), dark = false, animate = false)
+                Plot(columns, Modifier.weight(1f), rememberLinkedPlotState(link), dark = false, animate = false)
+            }
+        }
         save("bars") { Plot(plot { bar(months, x = { it.first }, y = { it.second }) }, Modifier.fillMaxSize(), dark = false, animate = false) }
     }
 }

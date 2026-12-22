@@ -10,6 +10,7 @@ import io.github.yuroyami.kiteplot.scene.ScenePath
 
 /** One filled and outlined shape for each group, through its rows in row order. */
 internal object PolygonMark : Mark("polygon") {
+    override val colorsByGroup get() = true
     override val inRowOrder get() = true
     override val inSharedTooltip get() = false
     override val hasRows get() = false

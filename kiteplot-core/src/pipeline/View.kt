@@ -31,7 +31,8 @@ internal object ViewStage {
             y = fit(y, plot, plot.layers.filter { !it.spec.secondaryY || y2 == null }, x, view) ?: y
             y2 = y2?.let { fit(it, plot, plot.layers.filter { l -> l.spec.secondaryY }, x, view) ?: it }
         }
-        return plot.with(x = x, y = y, hidden = view.hidden, selection = view.selection, y2 = y2)
+        val layers = if (view.selection.isEmpty()) plot.layers else plot.layers.map { it.dimmedOutside(view.selection, plot.theme.unselectedAlpha) }
+        return plot.with(x = x, y = y, hidden = view.hidden, selection = view.selection, y2 = y2, layers = layers)
     }
 
     /** [scale] cut to the screen fractions [start] to [end]. */

@@ -14,6 +14,7 @@ import kotlin.math.min
 
 /** A line whose width follows a value: one filled outline, half the width to each side of the line. */
 internal object TrailMark : Mark("trail") {
+    override val colorsByGroup get() = true
     override val legendKey get() = LegendKey.Line
     override val inRowOrder get() = true
 

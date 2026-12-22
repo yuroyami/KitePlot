@@ -12,6 +12,7 @@ import io.github.yuroyami.kiteplot.scene.Stroke
 
 /** The space under a line, down to zero, to its own lower values, or to the area below it in a stack. */
 internal object AreaMark : Mark("area") {
+    override val colorsByGroup get() = true
     override val morph get() = Morph.Line
     override val fromZero get() = true
     override val hasLastValue get() = true

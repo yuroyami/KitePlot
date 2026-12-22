@@ -29,10 +29,19 @@ import io.github.yuroyami.kiteplot.pipeline.PlotHit
  * share one state between plots so they zoom together. [PlotReadout] holds what a plot shows.
  */
 @Stable
-public class PlotState(initial: PlotView = PlotView.Initial, public val rules: ViewRules = ViewRules.Default) {
+public class PlotState internal constructor(initial: PlotView, public val rules: ViewRules, internal val linked: LinkedParts?) {
+    public constructor(initial: PlotView = PlotView.Initial, rules: ViewRules = ViewRules.Default) : this(initial, rules, null)
+
+    private var own: PlotView by mutableStateOf(initial)
+    private val shown: PlotView by derivedStateOf { linked?.over(own) ?: own }
+
     /** The current view. */
-    public var view: PlotView by mutableStateOf(initial)
-        private set
+    public var view: PlotView
+        get() = shown
+        private set(value) {
+            linked?.share(shown, value)
+            own = value
+        }
 
     /**
      * The time that stream layers show as their newest, to pause them or scrub through their history. Null
@@ -80,23 +89,22 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
 
     public companion object {
         /** Saves the zoom, the selection and the hidden series. */
-        public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = Saver(
+        public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = saver(rules, null)
+
+        internal fun saver(rules: ViewRules, linked: LinkedParts?): Saver<PlotState, List<Any>> = Saver(
             save = {
-                fun ends(r: ViewRange?) = ArrayList(if (r == null) emptyList() else listOf(r.start, r.end))
                 val v = it.view
                 listOf(ends(v.x), ends(v.y), ArrayList(v.selection.flatMap { k -> listOf(k.series, k.id) }), ArrayList(v.hidden))
             },
             restore = { saved ->
                 @Suppress("UNCHECKED_CAST")
-                fun range(at: Int) = (saved[at] as List<Double>).let { if (it.size == 2) ViewRange(it[0], it[1]) else null }
-                @Suppress("UNCHECKED_CAST")
                 PlotState(
                     PlotView(
-                        range(0), range(1),
+                        range(saved[0] as List<Double>), range(saved[1] as List<Double>),
                         (saved[2] as List<String>).chunked(2) { (series, id) -> MarkKey(series, id) }.toSet(),
                         (saved[3] as List<String>).toSet(),
                     ),
-                    rules,
+                    rules, linked,
                 )
             },
         )

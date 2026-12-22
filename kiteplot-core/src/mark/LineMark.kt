@@ -58,6 +58,7 @@ internal fun MarkFrame.rowAnchors(canvas: MarkCanvas, rows: IntArray, width: Flo
 
 /** What lines and functions share. */
 internal abstract class ConnectedMark(title: String) : Mark(title) {
+    override val colorsByGroup get() = true
     override val legendKey get() = LegendKey.Line
     override val morph get() = Morph.Line
 

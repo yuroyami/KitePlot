@@ -41,6 +41,22 @@ final enum class io.github.yuroyami.kiteplot.compose/WheelZoom : kotlin/Enum<io.
     final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.compose/WheelZoom> // io.github.yuroyami.kiteplot.compose/WheelZoom.values|values#static(){}[0]
 }
 
+final class io.github.yuroyami.kiteplot.compose/PlotLink { // io.github.yuroyami.kiteplot.compose/PlotLink|null[0]
+    constructor <init>() // io.github.yuroyami.kiteplot.compose/PlotLink.<init>|<init>(){}[0]
+
+    final var hoveredX // io.github.yuroyami.kiteplot.compose/PlotLink.hoveredX|{}hoveredX[0]
+        final fun <get-hoveredX>(): kotlin/Double? // io.github.yuroyami.kiteplot.compose/PlotLink.hoveredX.<get-hoveredX>|<get-hoveredX>(){}[0]
+    final var selection // io.github.yuroyami.kiteplot.compose/PlotLink.selection|{}selection[0]
+        final fun <get-selection>(): kotlin.collections/Set<kotlin/String> // io.github.yuroyami.kiteplot.compose/PlotLink.selection.<get-selection>|<get-selection>(){}[0]
+        final fun <set-selection>(kotlin.collections/Set<kotlin/String>) // io.github.yuroyami.kiteplot.compose/PlotLink.selection.<set-selection>|<set-selection>(kotlin.collections.Set<kotlin.String>){}[0]
+    final var x // io.github.yuroyami.kiteplot.compose/PlotLink.x|{}x[0]
+        final fun <get-x>(): io.github.yuroyami.kiteplot.interact/ViewRange? // io.github.yuroyami.kiteplot.compose/PlotLink.x.<get-x>|<get-x>(){}[0]
+        final fun <set-x>(io.github.yuroyami.kiteplot.interact/ViewRange?) // io.github.yuroyami.kiteplot.compose/PlotLink.x.<set-x>|<set-x>(io.github.yuroyami.kiteplot.interact.ViewRange?){}[0]
+    final var y // io.github.yuroyami.kiteplot.compose/PlotLink.y|{}y[0]
+        final fun <get-y>(): io.github.yuroyami.kiteplot.interact/ViewRange? // io.github.yuroyami.kiteplot.compose/PlotLink.y.<get-y>|<get-y>(){}[0]
+        final fun <set-y>(io.github.yuroyami.kiteplot.interact/ViewRange?) // io.github.yuroyami.kiteplot.compose/PlotLink.y.<set-y>|<set-y>(io.github.yuroyami.kiteplot.interact.ViewRange?){}[0]
+}
+
 final class io.github.yuroyami.kiteplot.compose/PlotReadout { // io.github.yuroyami.kiteplot.compose/PlotReadout|null[0]
     constructor <init>() // io.github.yuroyami.kiteplot.compose/PlotReadout.<init>|<init>(){}[0]
 
@@ -80,6 +96,7 @@ final class io.github.yuroyami.kiteplot.compose/PlotState { // io.github.yuroyam
 
 final val io.github.yuroyami.kiteplot.compose/LocalPlotTheme // io.github.yuroyami.kiteplot.compose/LocalPlotTheme|{}LocalPlotTheme[0]
     final fun <get-LocalPlotTheme>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.yuroyami.kiteplot.theme/Theme?> // io.github.yuroyami.kiteplot.compose/LocalPlotTheme.<get-LocalPlotTheme>|<get-LocalPlotTheme>(){}[0]
+final val io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotLink$stableprop // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotLink$stableprop|#static{}io_github_yuroyami_kiteplot_compose_PlotLink$stableprop[0]
 final val io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotReadout$stableprop // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotReadout$stableprop|#static{}io_github_yuroyami_kiteplot_compose_PlotReadout$stableprop[0]
 final val io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotState$stableprop // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotState$stableprop|#static{}io_github_yuroyami_kiteplot_compose_PlotState$stableprop[0]
 
@@ -96,7 +113,10 @@ final fun io.github.yuroyami.kiteplot.compose/PlotLegend(io.github.yuroyami.kite
 final fun io.github.yuroyami.kiteplot.compose/PlotLoading(kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.yuroyami.kiteplot.compose/PlotLoading|PlotLoading(kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun io.github.yuroyami.kiteplot.compose/PlotPopup(androidx.compose.ui.geometry/Offset, kotlin/Boolean, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // io.github.yuroyami.kiteplot.compose/PlotPopup|PlotPopup(androidx.compose.ui.geometry.Offset;kotlin.Boolean;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun io.github.yuroyami.kiteplot.compose/PlotTooltip(kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/PlotHit>, kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.yuroyami.kiteplot.compose/PlotTooltip|PlotTooltip(kotlin.collections.List<io.github.yuroyami.kiteplot.pipeline.PlotHit>;kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotLink$stableprop_getter(): kotlin/Int // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotLink$stableprop_getter|io_github_yuroyami_kiteplot_compose_PlotLink$stableprop_getter(){}[0]
 final fun io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotReadout$stableprop_getter(): kotlin/Int // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotReadout$stableprop_getter|io_github_yuroyami_kiteplot_compose_PlotReadout$stableprop_getter(){}[0]
 final fun io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotState$stableprop_getter(): kotlin/Int // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotState$stableprop_getter|io_github_yuroyami_kiteplot_compose_PlotState$stableprop_getter(){}[0]
+final fun io.github.yuroyami.kiteplot.compose/rememberLinkedPlotState(io.github.yuroyami.kiteplot.compose/PlotLink, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, io.github.yuroyami.kiteplot.interact/ViewRules?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.yuroyami.kiteplot.compose/PlotState // io.github.yuroyami.kiteplot.compose/rememberLinkedPlotState|rememberLinkedPlotState(io.github.yuroyami.kiteplot.compose.PlotLink;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;io.github.yuroyami.kiteplot.interact.ViewRules?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.yuroyami.kiteplot.compose/rememberPlotLink(androidx.compose.runtime/Composer?, kotlin/Int): io.github.yuroyami.kiteplot.compose/PlotLink // io.github.yuroyami.kiteplot.compose/rememberPlotLink|rememberPlotLink(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun io.github.yuroyami.kiteplot.compose/rememberPlotReadout(androidx.compose.runtime/Composer?, kotlin/Int): io.github.yuroyami.kiteplot.compose/PlotReadout // io.github.yuroyami.kiteplot.compose/rememberPlotReadout|rememberPlotReadout(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun io.github.yuroyami.kiteplot.compose/rememberPlotState(io.github.yuroyami.kiteplot.interact/ViewRules?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.yuroyami.kiteplot.compose/PlotState // io.github.yuroyami.kiteplot.compose/rememberPlotState|rememberPlotState(io.github.yuroyami.kiteplot.interact.ViewRules?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

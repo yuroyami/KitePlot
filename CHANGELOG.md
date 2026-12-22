@@ -15,8 +15,11 @@ First version. Nothing is published yet.
 - `kiteplot-hierarchy` draws trees as treemap, icicle, sunburst and circle packing charts. `cluster` and `dendrogram` show which rows are alike, and `clusteredHeatmap` puts them around a matrix.
 - Shapes can show their label inside, with `showLabels`.
 - Fix: `showInLegend = false` now also hides the categories, shapes and sizes of the layer.
-- `kiteplot-network` draws links as Sankey, chord, arc and force-directed graph charts.
+- `kiteplot-network` draws links as Sankey, alluvial, chord, arc and force-directed graph charts.
+- `waffle` shows shares of a whole as squares that people can count.
 - `ternary`, `parallel` and `smithChart` add coordinate systems. `bodePlot`, `nyquist` and `nichols` show a frequency response.
+- A selection now shows: the marks outside of it fade to `Theme.unselectedAlpha`.
+- `PlotLink` joins plots, so they share a zoom, a selection and a line at the pointer.
 - `calendar` on a time axis leaves out the hours when a market is closed.
 - `colorRange` sets the ends and the center of a color scale.
 - `pairPlot` and `correlationMatrix` give a first look at a table of numbers.

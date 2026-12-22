@@ -1,3 +1,8 @@
+public final class io/github/yuroyami/kiteplot/network/AlluvialKt {
+	public static final fun alluvialChart (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun alluvialChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+}
+
 public final class io/github/yuroyami/kiteplot/network/ChordLayout {
 	public fun <init> (Ljava/util/List;Ljava/util/List;)V
 	public final fun getLinks ()Ljava/util/List;
@@ -87,5 +92,11 @@ public final class io/github/yuroyami/kiteplot/network/SankeyNode {
 	public final fun getTop ()D
 	public final fun getValue ()D
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/network/Stage {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun getGroup ()Lkotlin/jvm/functions/Function1;
+	public final fun getName ()Ljava/lang/String;
 }
 

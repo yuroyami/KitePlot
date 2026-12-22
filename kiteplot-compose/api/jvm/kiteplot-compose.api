@@ -38,6 +38,23 @@ public final class io/github/yuroyami/kiteplot/compose/PlotLegendKt {
 	public static final fun PlotLegend (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class io/github/yuroyami/kiteplot/compose/PlotLink {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getHoveredX ()Ljava/lang/Double;
+	public final fun getSelection ()Ljava/util/Set;
+	public final fun getX ()Lio/github/yuroyami/kiteplot/interact/ViewRange;
+	public final fun getY ()Lio/github/yuroyami/kiteplot/interact/ViewRange;
+	public final fun setSelection (Ljava/util/Set;)V
+	public final fun setX (Lio/github/yuroyami/kiteplot/interact/ViewRange;)V
+	public final fun setY (Lio/github/yuroyami/kiteplot/interact/ViewRange;)V
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlotLinkKt {
+	public static final fun rememberLinkedPlotState (Lio/github/yuroyami/kiteplot/compose/PlotLink;ZZZZLio/github/yuroyami/kiteplot/interact/ViewRules;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/kiteplot/compose/PlotState;
+	public static final fun rememberPlotLink (Landroidx/compose/runtime/Composer;I)Lio/github/yuroyami/kiteplot/compose/PlotLink;
+}
+
 public final class io/github/yuroyami/kiteplot/compose/PlotReadout {
 	public static final field $stable I
 	public fun <init> ()V
@@ -50,7 +67,6 @@ public final class io/github/yuroyami/kiteplot/compose/PlotReadout {
 public final class io/github/yuroyami/kiteplot/compose/PlotState {
 	public static final field $stable I
 	public static final field Companion Lio/github/yuroyami/kiteplot/compose/PlotState$Companion;
-	public fun <init> ()V
 	public fun <init> (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun animateTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;

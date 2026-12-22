@@ -29,6 +29,9 @@ class GalleryNetworkTest {
         save("sankey", 480f) { sankeyChart(energy) }
         save("chord", 300f) { chordChart(energy) }
         save("arc-diagram", 480f) { arcDiagram(people) }
+        val rnd = Random(9)
+        val trips = List(200) { val c = rnd.nextInt(3); listOf(listOf("North", "South", "East")[c], listOf("Train", "Car", "Bike")[(c + rnd.nextInt(2)) % 3], if (rnd.nextInt(4) > c) "On time" else "Late") }
+        save("alluvial", 480f) { alluvialChart(trips, listOf(Stage("Region") { it[0] }, Stage("Way") { it[1] }, Stage("Arrival") { it[2] })) }
         save("network", 300f) { networkGraph(people) }
     }
 }

@@ -73,6 +73,9 @@ internal abstract class Mark(
     /** True when each row is a mark of its own, which a brush can select. */
     open val hasRows: Boolean get() = true
 
+    /** True when each group is one shape in one color. */
+    open val colorsByGroup: Boolean get() = false
+
     /** True when a summary tells how y moves with x. */
     open val hasTrend: Boolean get() = true
 

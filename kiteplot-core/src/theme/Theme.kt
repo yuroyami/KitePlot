@@ -99,6 +99,8 @@ public class Theme(
     public val accent: PlotColor? = null,
     /** False leaves out the tick labels and the axis titles that KitePlot would pick. A title that a plot sets still shows. */
     public val axisLabels: Boolean = true,
+    /** How much of its opacity a mark outside of the selection keeps, from 0 to 1. */
+    public val unselectedAlpha: Float = 0.25f,
 ) {
     public fun copy(
         name: String = this.name,
@@ -119,14 +121,15 @@ public class Theme(
         isDark: Boolean = this.isDark,
         accent: PlotColor? = this.accent,
         axisLabels: Boolean = this.axisLabels,
+        unselectedAlpha: Float = this.unselectedAlpha,
     ): Theme = Theme(
         name, background, panelBackground, typography, axisLine, tick, tickLength, gridMajor, gridMinor, palette,
-        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent, axisLabels,
+        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent, axisLabels, unselectedAlpha,
     )
 
     private fun parts(): List<Any?> = listOf(
         name, background, panelBackground, typography, axisLine, tick, tickLength, gridMajor, gridMinor, palette,
-        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent, axisLabels,
+        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent, axisLabels, unselectedAlpha,
     )
 
     override fun equals(other: Any?): Boolean = this === other || (other is Theme && other.parts() == parts())

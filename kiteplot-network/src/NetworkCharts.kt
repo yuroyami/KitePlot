@@ -20,11 +20,11 @@ private val DefaultColors: (String, Int) -> PlotColor = { _, i -> Palette.Kite10
 
 private val Above = TextAnchor(TextAnchor.Horizontal.Center, TextAnchor.Vertical.Bottom)
 
-private fun number(value: Double) = NumberFormat.significant(6).format(value)
+internal fun number(value: Double) = NumberFormat.significant(6).format(value)
 
 private fun Link.text() = "$from to $to: ${number(value)}"
 
-private fun CartesianScope.frame(left: Double, right: Double, bottom: Double, top: Double) {
+internal fun CartesianScope.frame(left: Double, right: Double, bottom: Double, top: Double) {
     xAxis { hide(); limits(left, right) }
     yAxis { hide(); limits(bottom, top) }
 }
@@ -61,7 +61,7 @@ public fun CartesianScope.sankeyChart(links: List<Link>, color: (name: String, i
 private const val STEPS = 32
 
 // A band that leaves and arrives level, with the same height all the way.
-private fun band(l: SankeyLink): PlotShape {
+internal fun band(l: SankeyLink): PlotShape {
     val ring = DoubleArray(4 * (STEPS + 1))
     for (k in 0..STEPS) {
         val t = k.toDouble() / STEPS

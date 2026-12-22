@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
@@ -42,7 +43,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -137,6 +140,7 @@ public fun Plot(
     }
     LaunchedEffect(host) { launch { host.animate() }; launch { host.makeLargeFrames() } }
     LaunchedEffect(host, readout) { host.follow(readout) }
+    DisposableEffect(host) { onDispose { if (host.pointer != null) host.pointer = null } }
     // A live plot draws again on each display frame.
     if (spec.isLive) LaunchedEffect(host) { while (true) withFrameNanos { host.clock.longValue = it } }
 
@@ -168,6 +172,7 @@ public fun Plot(
                     drawLayer(layer)
                 },
         )
+        if (state.linked != null) Crosshair(host, measurer, Modifier.matchParentSize(), dark, theme)
         MarkNodes(host, Modifier.matchParentSize())
         if (interactive) FocusOverlay(host, readout, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
         if (loading != null) loading() else if (empty != null && spec.isEmpty) empty()
@@ -286,6 +291,30 @@ private fun MarkNodes(host: PlotHost, modifier: Modifier) {
             placeables.forEachIndexed { i, p -> bounds.getOrNull(i)?.let { p.place((it.left * density).roundToInt(), (it.top * density).roundToInt()) } }
         }
     }
+}
+
+/** The line at the x value under the pointer of any linked plot, with the value on the axis. */
+@Composable
+private fun Crosshair(host: PlotHost, measurer: TextMeasurer, modifier: Modifier, dark: Boolean, theme: Theme?) {
+    val ink = theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328)
+    val paper = theme?.background?.toColor() ?: if (dark) Color(0xFF1E1E1E) else Color.White
+    Spacer(
+        modifier.drawBehind {
+            val x = host.crosshair ?: return@drawBehind
+            val frame = host.frame ?: return@drawBehind
+            val line = frame.lineAt(x) ?: return@drawBehind
+            drawLine(ink.copy(alpha = 0.6f), Offset(line.left, line.top) * density, Offset(line.right, line.bottom) * density, 1.dp.toPx())
+            val label = measurer.measure(frame.xText(x), TextStyle(color = paper, fontSize = 11.sp), maxLines = 1)
+            val pad = 4.dp.toPx()
+            val box = Size(label.size.width + 2 * pad, label.size.height + pad)
+            // Below an upright line, and left of a flat one on a flipped plot. It stays inside of the plot.
+            val isUpright = line.left == line.right
+            val at = if (isUpright) Offset(line.left * density - box.width / 2, line.bottom * density) else Offset(line.left * density - box.width, line.top * density - box.height / 2)
+            val corner = Offset(at.x.coerceIn(0f, maxOf(0f, size.width - box.width)), at.y.coerceIn(0f, maxOf(0f, size.height - box.height)))
+            drawRoundRect(ink, corner, box, CornerRadius(3.dp.toPx()))
+            drawText(label, topLeft = corner + Offset(pad, pad / 2))
+        },
+    )
 }
 
 /** A default loading state: a short line in the middle of the plot, read by screen readers. */
