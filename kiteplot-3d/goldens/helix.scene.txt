@@ -1,0 +1,66 @@
+scene 400x300
+layer background version=0
+  path verbs=5 bounds=[0,0,400,300] fill=#121212
+layer box version=0
+  path verbs=5 bounds=[89.19,31.42,170.31,200.02] fill=#00000000 stroke=#6e7681 w=1
+  polylines lines=7 points=14 bounds=[89.19,48.97,170.31,200.02] stroke=#2a2e33 w=1
+  path verbs=5 bounds=[170.31,31.42,310.81,170.33] fill=#00000000 stroke=#6e7681 w=1
+  polylines lines=8 points=16 bounds=[170.31,41.56,310.81,170.33] stroke=#2a2e33 w=1
+  path verbs=5 bounds=[89.19,129.77,310.81,240.58] fill=#00000000 stroke=#6e7681 w=1
+  polylines lines=7 points=14 bounds=[109.48,139.91,310.81,240.58] stroke=#2a2e33 w=1
+layer marks version=0
+  polylines lines=35 points=70 bounds=[131.5,102.9,272.1,161.62] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[203.83,155.09,203.83,155.09] sizes=7 fills=#eefc38
+  polylines lines=25 points=50 bounds=[124.24,71.85,279.87,174.59] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=2 bounds=[168.1,157.82,236.05,170.92] sizes=7..7 fills=#eefc38
+  polylines lines=3 points=6 bounds=[121.72,77,151.62,157.73] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[214.96,126.78,214.96,126.78] sizes=7 fills=#eefc38
+  polylines lines=8 points=16 bounds=[119.99,79.08,280.89,179.1] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[176.36,124.21,176.36,124.21] sizes=7 fills=#eefc38
+  polylines lines=11 points=22 bounds=[118.93,81.47,281.11,188.19] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[186.51,91.91,186.51,91.91] sizes=7 fills=#eefc38
+  polylines lines=1 points=2 bounds=[279.62,142.78,280.78,147.29] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[224.9,99.96,224.9,99.96] sizes=7 fills=#eefc38
+  polylines lines=2 points=4 bounds=[126.33,87.02,280.51,192.68] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[239.81,146.68,239.81,146.68] sizes=7 fills=#eefc38
+  polylines lines=4 points=8 bounds=[118.93,102.27,281.13,171.84] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[235.13,195.31,235.13,195.31] sizes=7 fills=#eefc38
+  polylines lines=4 points=8 bounds=[118.98,90.12,279.35,197.07] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[161.7,172.06,161.7,172.06] sizes=7 fills=#eefc38
+  polylines lines=8 points=16 bounds=[118.98,66.42,281.13,201.34] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[159.5,136.79,159.5,136.79] sizes=7 fills=#eefc38
+  polylines lines=8 points=16 bounds=[118.99,70.51,281.13,205.45] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[160.53,101.44,160.53,101.44] sizes=7 fills=#eefc38
+  polylines lines=2 points=4 bounds=[123.39,120.01,281.13,181.99] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[240.4,122.74,240.4,122.74] sizes=7 fills=#eefc38
+  polylines lines=1 points=2 bounds=[118.93,100.28,119.59,103.83] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[228.07,170.16,228.07,170.16] sizes=7 fills=#eefc38
+  polylines lines=6 points=12 bounds=[118.93,79.17,280.8,185.09] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[190.52,180.18,190.52,180.18] sizes=7 fills=#eefc38
+  polylines lines=12 points=24 bounds=[119.07,83.66,281.1,190.62] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[179.88,148.41,179.88,148.41] sizes=7 fills=#eefc38
+  polylines lines=4 points=8 bounds=[120.03,92.74,280.91,193] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[218.76,143.84,218.76,143.84] sizes=7 fills=#eefc38
+  polylines lines=2 points=4 bounds=[256.12,137.82,275.04,184.8] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[237.78,98.66,237.78,98.66] sizes=7 fills=#eefc38
+  polylines lines=7 points=14 bounds=[121.79,97.26,279.92,196.82] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[170.84,115.25,170.84,115.25] sizes=7 fills=#eefc38
+  polylines lines=20 points=40 bounds=[124.33,101.71,278.12,200.15] stroke=#3a49fc w=2 cap=Round
+  points shape=circle count=1 bounds=[207.97,116.1,207.97,116.1] sizes=7 fills=#eefc38
+  polylines lines=36 points=72 bounds=[131.64,110.24,272.21,169.1] stroke=#3a49fc w=2 cap=Round
+layer labels version=0
+  text "−0.5" at=122.37,225.47 align=Center width=26.4 size=11 color=#a0a9b4
+  text "0.0" at=157.5,235.61 align=Center width=19.8 size=11 color=#a0a9b4
+  text "0.5" at=192.62,245.75 align=Center width=19.8 size=11 color=#a0a9b4
+  text "1.0" at=227.75,255.89 align=Center width=19.8 size=11 color=#a0a9b4
+  polylines lines=4 points=8 bounds=[123.21,210.16,229.69,244.42] stroke=#6e7681 w=1
+  text "−0.5" at=254.56,235.76 align=Start width=26.4 size=11 color=#a0a9b4
+  text "0.0" at=274.84,218.2 align=Start width=19.8 size=11 color=#a0a9b4
+  text "0.5" at=295.12,200.63 align=Start width=19.8 size=11 color=#a0a9b4
+  polylines lines=3 points=6 bounds=[249.97,187.88,293.16,226.04] stroke=#6e7681 w=1
+  text "0" at=82.19,203.32 align=End width=6.6 size=11 color=#a0a9b4
+  text "5" at=82.19,178.61 align=End width=6.6 size=11 color=#a0a9b4
+  text "10" at=82.19,153.9 align=End width=13.2 size=11 color=#a0a9b4
+  text "15" at=82.19,129.19 align=End width=13.2 size=11 color=#a0a9b4
+  polylines lines=4 points=8 bounds=[85.19,125.89,89.19,200.02] stroke=#6e7681 w=1
+  anchor role=plot label="3D plot with 2 layers" bounds=[0,0,400,300]

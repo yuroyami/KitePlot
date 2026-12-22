@@ -1,0 +1,336 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.three
+
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.scale.ContinuousScale
+import io.github.yuroyami.kiteplot.scale.DomainBuilder
+import io.github.yuroyami.kiteplot.scale.ScaleTransform
+import io.github.yuroyami.kiteplot.scale.Ticks
+import io.github.yuroyami.kiteplot.scene.Layer
+import io.github.yuroyami.kiteplot.scene.LineCap
+import io.github.yuroyami.kiteplot.scene.MarkerShape
+import io.github.yuroyami.kiteplot.scene.PathItem
+import io.github.yuroyami.kiteplot.scene.PointBatch
+import io.github.yuroyami.kiteplot.scene.PolylineBatch
+import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.SceneItem
+import io.github.yuroyami.kiteplot.scene.ScenePath
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.SemanticAnchor
+import io.github.yuroyami.kiteplot.scene.Stroke
+import io.github.yuroyami.kiteplot.scene.TextAnchor
+import io.github.yuroyami.kiteplot.scene.TextRun
+import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.scene.TriangleMesh
+import io.github.yuroyami.kiteplot.text.TextShaper
+import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+/**
+ * Draws this plot into a scene of [width] by [height], seen from [view].
+ *
+ * The marks are sorted from far to near, so every renderer can draw them. Two triangles that cross each other can not be sorted:
+ * the one with the nearer center covers the other.
+ *
+ * A plot with its own theme does not use [theme]. [shaper] measures the text.
+ */
+@ExperimentalKitePlotApi
+public fun Plot3DSpec.toScene(
+    width: Float,
+    height: Float,
+    view: View3D = View3D(),
+    theme: Theme = Theme.KiteLight,
+    shaper: TextShaper = TextShaper.Monospace,
+): Scene = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper).write()
+
+private class SceneWriter3D(
+    private val spec: Plot3DSpec,
+    private val width: Float,
+    private val height: Float,
+    view: View3D,
+    private val theme: Theme,
+    private val shaper: TextShaper,
+) {
+    private val tickStyle = theme.typography.tickLabel
+    private val top = theme.spacing + if (spec.title == null) 0f else shaper.measure(spec.title, theme.typography.title).height + theme.spacing
+    private val panel = SceneRect(MARGIN, top, maxOf(MARGIN + 1f, width - MARGIN), maxOf(top + 1f, height - MARGIN))
+    private val size = spec.size
+    private val projector = Projector(view, panel, size[0], size[1], size[2])
+    private val toward = doubleArrayOf(projector.towardX, projector.towardY, projector.towardZ)
+    private val scales = List(3) { axis ->
+        val domain = DomainBuilder()
+        for (layer in spec.layers) for (i in axis until layer.points.size step 3) domain.add(layer.points[i])
+        ContinuousScale(ScaleTransform.Linear, domain.build().domain)
+    }
+    private val out = DoubleArray(3)
+
+    /** The side of each axis with the wall behind the data, as -1 or 1. */
+    private val back = IntArray(3) { if (toward[it] < -1e-9) 1 else -1 }
+
+    fun write(): Scene {
+        val box = ArrayList<SceneItem>()
+        val text = ArrayList<SceneItem>()
+        spec.title?.let { title ->
+            val style = theme.typography.title
+            val m = shaper.measure(title, style)
+            text += TextRun(title, theme.spacing, theme.spacing + m.ascent, style, m)
+        }
+        val ticks = List(3) { val d = scales[it].domain; Ticks.linear(d.low, d.high, 5).filter { t -> t.toDouble() in d.low..d.high } }
+        val places = List(3) { axis -> ticks[axis].map { (scales[axis].map(it.toDouble()) - 0.5) * size[axis] } }
+        for (axis in 0 until 3) wall(axis, places, box)
+        for (axis in 0 until 3) labels(axis, places[axis], (spec.axes[axis].format ?: NumberFormat.fixed()).formatAll(ticks[axis]), text)
+        val whole = SceneRect(0f, 0f, width, height)
+        text += SemanticAnchor(whole, "plot", listOfNotNull(spec.title, "3D plot with ${spec.layers.size} layers").joinToString(". "))
+        val ground = PathItem(rect(whole), theme.background)
+        return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", marks()), Layer("labels", text)))
+    }
+
+    /** The wall across [axis], with a grid line at each tick of the two other axes. */
+    private fun wall(axis: Int, places: List<List<Double>>, items: MutableList<SceneItem>) {
+        // The view runs along this wall, so it has no area.
+        if (abs(toward[axis]) < 1e-6) return
+        val u = (axis + 1) % 3
+        val v = (axis + 2) % 3
+        val p = DoubleArray(3)
+        p[axis] = back[axis] * size[axis] / 2
+        fun corner(a: Double, b: Double): Pair<Float, Float> {
+            p[u] = a * size[u] / 2; p[v] = b * size[v] / 2
+            return screen(p)
+        }
+        val corners = listOf(corner(-1.0, -1.0), corner(1.0, -1.0), corner(1.0, 1.0), corner(-1.0, 1.0))
+        items += PathItem(
+            ScenePath.build { corners.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) }; close() },
+            theme.panelBackground, theme.axisLine.takeIf { it.visible }?.let { Stroke(it.color, it.width) },
+        )
+        if (!theme.gridMajor.visible) return
+        val lines = ArrayList<Float>()
+        for ((along, across) in listOf(u to v, v to u)) for (place in places[along]) for (end in intArrayOf(-1, 1)) {
+            p[along] = place; p[across] = end * size[across] / 2
+            val (x, y) = screen(p)
+            lines += x; lines += y
+        }
+        if (lines.isEmpty()) return
+        items += PolylineBatch(lines.toFloatArray(), IntArray(lines.size / 4) { it * 2 }, Stroke(theme.gridMajor.color, theme.gridMajor.width, dash = theme.gridMajor.dash))
+    }
+
+    /** The tick labels and the title of [axis], on the edge of the box that is nearest to the viewer and free of walls. */
+    private fun labels(axis: Int, places: List<Double>, texts: List<String>, items: MutableList<SceneItem>) {
+        val p = DoubleArray(3) { back[it] * size[it] / 2 }
+        fun end(side: Int): Pair<Float, Float> { p[axis] = side * size[axis] / 2; return screen(p) }
+        if (axis < 2) p[1 - axis] = -p[1 - axis]
+        else {
+            // Both upright edges between a wall and the open side fit. Take the left one.
+            p[0] = -p[0]; val first = end(0).first
+            p[0] = -p[0]; p[1] = -p[1]
+            if (first < end(0).first) { p[0] = -p[0]; p[1] = -p[1] }
+        }
+        val (ax, ay) = end(-1)
+        val (bx, by) = end(1)
+        val length = hypot(bx - ax, by - ay)
+        // The view runs along this axis.
+        if (length < 24f) return
+        val center = screen(DoubleArray(3))
+        val mid = end(0)
+        var nx = -(by - ay) / length
+        var ny = (bx - ax) / length
+        if (nx * (mid.first - center.first) + ny * (mid.second - center.second) < 0) { nx = -nx; ny = -ny }
+        val metrics = texts.map { shaper.measure(it, tickStyle) }
+        val gap = theme.tickLength + 3f
+        val tick = theme.tick.takeIf { it.visible }?.let { Stroke(it.color, it.width) }
+        val marks = ArrayList<Float>()
+        // Neighbors must not touch, so a short axis shows every second label, every third one, and so on.
+        val room = if (places.size < 2) length else (abs(places[1] - places[0]) / size[axis]).toFloat() * length
+        val need = metrics.maxOfOrNull { minOf((it.width + 4f) / maxOf(abs(bx - ax) / length, 1e-3f), it.height / maxOf(abs(by - ay) / length, 1e-3f)) } ?: 0f
+        val every = maxOf(1, kotlin.math.ceil(need / maxOf(room, 1f)).toInt())
+        for ((i, place) in places.withIndex()) {
+            p[axis] = place
+            val (x, y) = screen(p)
+            marks += x; marks += y; marks += x + nx * theme.tickLength; marks += y + ny * theme.tickLength
+            if (i % every == 0) beside(texts[i], x + nx * gap, y + ny * gap, nx, ny, tickStyle).let { if (claim(it.bounds())) items += it }
+        }
+        if (tick != null && marks.isNotEmpty()) items += PolylineBatch(marks.toFloatArray(), IntArray(marks.size / 4) { it * 2 }, tick)
+        val title = spec.axes[axis].title ?: return
+        val deep = gap + (metrics.maxOfOrNull { abs(nx) * it.width + abs(ny) * it.height } ?: 0f) + 4f
+        items += beside(title, mid.first + nx * deep, mid.second + ny * deep, nx, ny, theme.typography.axisTitle)
+    }
+
+    private val taken = ArrayList<SceneRect>()
+
+    /** Takes the place [r] for a label. False when another label is there, as where two axes meet. */
+    private fun claim(r: SceneRect): Boolean {
+        if (taken.any { it.left < r.right + 2f && r.left < it.right + 2f && it.top < r.bottom && r.top < it.bottom }) return false
+        taken += r
+        return true
+    }
+
+    /** [text] next to the point ([x], [y]), on the side that ([nx], [ny]) points to. */
+    private fun beside(text: String, x: Float, y: Float, nx: Float, ny: Float, style: TextStyle): TextRun {
+        val m = shaper.measure(text, style)
+        val align = when { nx > 0.35f -> TextAnchor.Horizontal.Start; nx < -0.35f -> TextAnchor.Horizontal.End; else -> TextAnchor.Horizontal.Center }
+        return TextRun(text, x, y + ny * m.height / 2 + (m.ascent - m.descent) / 2, style, m, align)
+    }
+
+    private fun screen(p: DoubleArray): Pair<Float, Float> {
+        projector.project(p[0], p[1], p[2], out)
+        return out[0].toFloat() to out[1].toFloat()
+    }
+
+    /** A triangle, a line piece or a point. [corners] holds its screen points. */
+    private class Shape(val depth: Double, val corners: FloatArray, val color: Int, val width: Float)
+
+    private fun marks(): List<SceneItem> {
+        val shapes = ArrayList<Shape>()
+        var series = 0
+        for (layer in spec.layers) {
+            val n = layer.points.size / 3
+            val box = DoubleArray(layer.points.size) { (scales[it % 3].map(layer.points[it]) - 0.5) * size[it % 3] }
+            val at = DoubleArray(box.size)
+            for (i in 0 until n) projector.project(box[i * 3], box[i * 3 + 1], box[i * 3 + 2], at, i * 3)
+            fun ok(i: Int) = layer.points[i * 3].isFinite() && layer.points[i * 3 + 1].isFinite() && layer.points[i * 3 + 2].isFinite()
+            when (layer) {
+                is Layer3D.Triangles -> triangles(layer, box, at, ::ok, shapes)
+                is Layer3D.Points -> {
+                    val color = (layer.color ?: theme.palette[series++]).argb
+                    for (i in 0 until n) if (ok(i)) {
+                        shapes += Shape(at[i * 3 + 2] - NEARER, floatArrayOf(at[i * 3].toFloat(), at[i * 3 + 1].toFloat()), color, layer.size ?: theme.pointSize)
+                    }
+                }
+                is Layer3D.Line -> {
+                    val color = (layer.color ?: theme.palette[series++]).argb
+                    for (i in 1 until n) if (ok(i - 1) && ok(i)) {
+                        val a = i * 3 - 3; val b = i * 3
+                        val ends = floatArrayOf(at[a].toFloat(), at[a + 1].toFloat(), at[b].toFloat(), at[b + 1].toFloat())
+                        shapes += Shape((at[a + 2] + at[b + 2]) / 2 - NEARER, ends, color, layer.width ?: theme.lineWidth)
+                    }
+                }
+            }
+        }
+        shapes.sortByDescending { it.depth }
+        return batches(shapes)
+    }
+
+    private fun triangles(layer: Layer3D.Triangles, box: DoubleArray, at: DoubleArray, ok: (Int) -> Boolean, shapes: MutableList<Shape>) {
+        val normals = if (layer.lit) normals(box, layer.indices, ok) else null
+        val map = layer.colormap ?: theme.colormap
+        val colors = IntArray(box.size / 3) { i ->
+            val base = layer.color ?: map.map(scales[2].map(layer.points[i * 3 + 2]))
+            if (normals == null) base.argb else shade(base, normals, i * 3).argb
+        }
+        for (t in layer.indices.indices step 3) {
+            val a = layer.indices[t]; val b = layer.indices[t + 1]; val c = layer.indices[t + 2]
+            if (!ok(a) || !ok(b) || !ok(c)) continue
+            val color = mean(colors[a], colors[b], colors[c])
+            val corners = floatArrayOf(
+                at[a * 3].toFloat(), at[a * 3 + 1].toFloat(), at[b * 3].toFloat(), at[b * 3 + 1].toFloat(), at[c * 3].toFloat(), at[c * 3 + 1].toFloat(),
+            )
+            // Neighbors overlap a little, so the background does not show through their shared edge.
+            if (color ushr 24 == 255) grow(corners, OVERLAP)
+            shapes += Shape((at[a * 3 + 2] + at[b * 3 + 2] + at[c * 3 + 2]) / 3, corners, color, 0f)
+        }
+    }
+
+    /** One unit normal for each vertex: the mean of its triangles, weighted by their areas. */
+    private fun normals(box: DoubleArray, indices: IntArray, ok: (Int) -> Boolean): DoubleArray {
+        val n = DoubleArray(box.size)
+        for (t in indices.indices step 3) {
+            val a = indices[t]; val b = indices[t + 1]; val c = indices[t + 2]
+            if (!ok(a) || !ok(b) || !ok(c)) continue
+            val ux = box[b * 3] - box[a * 3]; val uy = box[b * 3 + 1] - box[a * 3 + 1]; val uz = box[b * 3 + 2] - box[a * 3 + 2]
+            val vx = box[c * 3] - box[a * 3]; val vy = box[c * 3 + 1] - box[a * 3 + 1]; val vz = box[c * 3 + 2] - box[a * 3 + 2]
+            for (v in intArrayOf(a, b, c)) {
+                n[v * 3] += uy * vz - uz * vy; n[v * 3 + 1] += uz * vx - ux * vz; n[v * 3 + 2] += ux * vy - uy * vx
+            }
+        }
+        for (i in n.indices step 3) {
+            val length = sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2])
+            if (length > 0) { n[i] /= length; n[i + 1] /= length; n[i + 2] /= length }
+        }
+        return n
+    }
+
+    /** Both sides of a mesh catch the light, which shines from the viewer. */
+    private fun shade(base: PlotColor, normals: DoubleArray, at: Int): PlotColor {
+        val facing = abs(normals[at] * toward[0] + normals[at + 1] * toward[1] + normals[at + 2] * toward[2]).coerceAtMost(1.0)
+        val light = 0.5 + 0.5 * facing
+        val shine = 0.12 * facing.pow(30)
+        fun channel(v: Int) = (v * light * (1 - shine) + 255 * shine).roundToInt().coerceIn(0, 255)
+        return PlotColor.of(channel(base.red), channel(base.green), channel(base.blue), base.alpha)
+    }
+
+    /** Turns neighbors of one kind and one look into one batch, in the order of [shapes]. */
+    private fun batches(shapes: List<Shape>): List<SceneItem> {
+        val items = ArrayList<SceneItem>()
+        var from = 0
+        while (from < shapes.size) {
+            val first = shapes[from]
+            val kind = first.corners.size
+            var to = from + 1
+            while (to < shapes.size && shapes[to].corners.size == kind && (kind != 4 || (shapes[to].color == first.color && shapes[to].width == first.width))) to++
+            val run = shapes.subList(from, to)
+            val points = FloatArray(run.size * kind) { run[it / kind].corners[it % kind] }
+            items += when (kind) {
+                6 -> TriangleMesh(points, IntArray(run.size * 3) { run[it / 3].color })
+                4 -> PolylineBatch(points, IntArray(run.size) { it * 2 }, Stroke(PlotColor(first.color), first.width, LineCap.Round))
+                else -> PointBatch(MarkerShape.Circle, points, FloatArray(run.size) { run[it].width }, IntArray(run.size) { run[it].color })
+            }
+            from = to
+        }
+        return items
+    }
+
+    private fun mean(a: Int, b: Int, c: Int): Int {
+        fun part(shift: Int) = (((a ushr shift) and 255) + ((b ushr shift) and 255) + ((c ushr shift) and 255) + 1) / 3 shl shift
+        return part(24) or part(16) or part(8) or part(0)
+    }
+
+    private fun rect(r: SceneRect) = ScenePath.build { moveTo(r.left, r.top); lineTo(r.right, r.top); lineTo(r.right, r.bottom); lineTo(r.left, r.bottom); close() }
+
+    private companion object {
+        /** The room for tick labels around the panel. */
+        const val MARGIN = 36f
+
+        /** How far each edge of a triangle moves out, in pixels. */
+        const val OVERLAP = 0.35f
+
+        /** Moves points and lines toward the viewer, so a surface that they lie on does not cover them. */
+        const val NEARER = 0.01
+    }
+}
+
+/**
+ * Moves each edge of the triangle [c] (three x, y pairs) out by [by]. A corner moves at most three times as far. So a needle
+ * gets wider at its blunt corner, and its sharp corners do not run away. A triangle with no area stays as it is.
+ */
+internal fun grow(c: FloatArray, by: Float) {
+    val area = (c[2] - c[0]) * (c[5] - c[1]) - (c[3] - c[1]) * (c[4] - c[0])
+    if (abs(area) < 1e-6f) return
+    val side = if (area > 0) 1f else -1f
+    // The unit normal of the edge from corner i to the next one, pointing out.
+    val nx = FloatArray(3)
+    val ny = FloatArray(3)
+    for (i in 0 until 3) {
+        val j = (i + 1) % 3
+        val dx = c[j * 2] - c[i * 2]
+        val dy = c[j * 2 + 1] - c[i * 2 + 1]
+        val length = hypot(dx, dy)
+        nx[i] = dy / length * side
+        ny[i] = -dx / length * side
+    }
+    for (i in 0 until 3) {
+        val before = (i + 2) % 3
+        val sx = nx[i] + nx[before]
+        val sy = ny[i] + ny[before]
+        val reach = 1f + nx[i] * nx[before] + ny[i] * ny[before]
+        val length = hypot(sx, sy)
+        val far = if (length < 1e-6f) 0f else minOf(length / maxOf(reach, 1e-6f), 3f) * by / length
+        c[i * 2] += sx * far
+        c[i * 2 + 1] += sy * far
+    }
+}

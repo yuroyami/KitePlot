@@ -1,0 +1,119 @@
+public final class io/github/yuroyami/kiteplot/three/Axis3DScope {
+	public final fun getFormat ()Lio/github/yuroyami/kiteplot/format/NumberFormat;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun setFormat (Lio/github/yuroyami/kiteplot/format/NumberFormat;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class io/github/yuroyami/kiteplot/three/Line3DScope {
+	public final fun getColor-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getWidth ()Ljava/lang/Float;
+	public final fun setColor-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public final fun setWidth (Ljava/lang/Float;)V
+}
+
+public final class io/github/yuroyami/kiteplot/three/MeshScope {
+	public final fun getColor-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getLighting ()Z
+	public final fun setColor-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
+	public final fun setLighting (Z)V
+}
+
+public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
+	public final fun boxSize (DDD)V
+	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun line (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun line$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun mesh ([D[ILkotlin/jvm/functions/Function1;)V
+	public static synthetic fun mesh$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;[D[ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun point (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun surface (Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun surface$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun xAxis (Lkotlin/jvm/functions/Function1;)V
+	public final fun yAxis (Lkotlin/jvm/functions/Function1;)V
+	public final fun zAxis (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class io/github/yuroyami/kiteplot/three/Plot3DSpec {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/three/Plot3DSpecKt {
+	public static final fun plot3D (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/three/Plot3DSpec;
+}
+
+public final class io/github/yuroyami/kiteplot/three/Point3DScope {
+	public final fun getColor-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getSize ()Ljava/lang/Float;
+	public final fun setColor-4NiWFqA (Lio/github/yuroyami/kiteplot/color/PlotColor;)V
+	public final fun setSize (Ljava/lang/Float;)V
+}
+
+public abstract class io/github/yuroyami/kiteplot/three/Projection3D {
+}
+
+public final class io/github/yuroyami/kiteplot/three/Projection3D$Orthographic : io/github/yuroyami/kiteplot/three/Projection3D {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/three/Projection3D$Orthographic;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/three/Projection3D$Perspective : io/github/yuroyami/kiteplot/three/Projection3D {
+	public fun <init> ()V
+	public fun <init> (D)V
+	public synthetic fun <init> (DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun copy (D)Lio/github/yuroyami/kiteplot/three/Projection3D$Perspective;
+	public static synthetic fun copy$default (Lio/github/yuroyami/kiteplot/three/Projection3D$Perspective;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/three/Projection3D$Perspective;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFieldOfView ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/three/SceneWriter3DKt {
+	public static final fun toScene (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+}
+
+public final class io/github/yuroyami/kiteplot/three/View3D {
+	public static final field Companion Lio/github/yuroyami/kiteplot/three/View3D$Companion;
+	public fun <init> ()V
+	public fun <init> (DDDDDLio/github/yuroyami/kiteplot/three/Projection3D;)V
+	public synthetic fun <init> (DDDDDLio/github/yuroyami/kiteplot/three/Projection3D;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()Lio/github/yuroyami/kiteplot/three/Projection3D;
+	public final fun copy (DDDDDLio/github/yuroyami/kiteplot/three/Projection3D;)Lio/github/yuroyami/kiteplot/three/View3D;
+	public static synthetic fun copy$default (Lio/github/yuroyami/kiteplot/three/View3D;DDDDDLio/github/yuroyami/kiteplot/three/Projection3D;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/three/View3D;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAzimuth ()D
+	public final fun getElevation ()D
+	public final fun getPanX ()D
+	public final fun getPanY ()D
+	public final fun getProjection ()Lio/github/yuroyami/kiteplot/three/Projection3D;
+	public final fun getZoom ()D
+	public fun hashCode ()I
+	public final fun orbited (DD)Lio/github/yuroyami/kiteplot/three/View3D;
+	public final fun snapped (D)Lio/github/yuroyami/kiteplot/three/View3D;
+	public static synthetic fun snapped$default (Lio/github/yuroyami/kiteplot/three/View3D;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/three/View3D;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/three/View3D$Companion {
+	public final fun getFront ()Lio/github/yuroyami/kiteplot/three/View3D;
+	public final fun getIsometric ()Lio/github/yuroyami/kiteplot/three/View3D;
+	public final fun getSide ()Lio/github/yuroyami/kiteplot/three/View3D;
+	public final fun getTop ()Lio/github/yuroyami/kiteplot/three/View3D;
+}
+

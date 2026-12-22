@@ -2,6 +2,7 @@ modules:
   - build-plugins/abi-check
   - build-plugins/dokka
   - kiteplot-core
+  - kiteplot-3d
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test

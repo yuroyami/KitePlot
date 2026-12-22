@@ -1,0 +1,185 @@
+# 3D plots: the camera, the axis box and the 3D marks. It writes the same scene as the 2D plots.
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - android
+    - iosArm64
+    - iosSimulatorArm64
+    - iosX64
+    - macosArm64
+    - tvosArm64
+    - tvosSimulatorArm64
+    - watchosArm64
+    - watchosDeviceArm64
+    - watchosSimulatorArm64
+    - linuxX64
+    - linuxArm64
+    - mingwX64
+    - js
+    - wasmJs
+    - wasmWasi
+
+apply:
+  - //library.module-template.yaml
+
+dependencies:
+  - //kiteplot-core: exported
+  # The matrices and the camera. Its types can change after creation, so they stay out of the public API.
+  - $libs.kite3d
+
+test-dependencies@jvm:
+  # Golden images.
+  - //kiteplot-test
+
+settings:
+  kotlin:
+    # The module writes the scene, which is experimental.
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+  android:
+    namespace: io.github.yuroyami.kiteplot.three
+  publishing:
+    pom:
+      name: KitePlot 3D
+      description: >-
+        3D plots for KitePlot.
+
+# Pin the klib name to "io.github.yuroyami:kiteplot-3d", the group and artifact name.
+# Set it per platform: on @native, it also renames the klibs of shared native code,
+# which must keep their own names.
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@watchosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@watchosDeviceArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@watchosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@mingwX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-3d, -Xshort-module-name=kiteplot-3d ]
+
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-3d ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-3d ]
+
+settings@wasmWasi:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-3d ]
+
+# Tests compile into their own klib, which needs a different name. The test blocks name the
+# same platforms as the blocks above, so the toolchain applies them last.
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@watchosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@watchosDeviceArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@watchosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@mingwX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-3d_test, -Xshort-module-name=kiteplot-3d_test ]
+
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-3d_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-3d_test ]
+
+test-settings@wasmWasi:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-3d_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
+    # one platform for each call: `./kotlin task :kiteplot-3d:compile<Platform>Release`.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, linuxX64, linuxArm64, mingwX64, js, wasmJs, wasmWasi ]
+  dokka:
+    enabled: true
+    moduleName: kiteplot-3d
+    includes: [ Module.md ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KitePlot is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KitePlot/blob/main/kiteplot-3d/src

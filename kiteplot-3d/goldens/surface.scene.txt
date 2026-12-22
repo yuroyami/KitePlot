@@ -1,0 +1,27 @@
+scene 400x300
+layer background version=0
+  path verbs=5 bounds=[0,0,400,300] fill=#ffffff
+layer box version=0
+  path verbs=5 bounds=[89.19,31.42,170.31,200.02] fill=#00000000 stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[89.19,47.56,170.31,183.88] stroke=#e6e8eb w=1
+  path verbs=5 bounds=[170.31,31.42,310.81,170.33] fill=#00000000 stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[170.31,40.74,310.81,161.01] stroke=#e6e8eb w=1
+  path verbs=5 bounds=[89.19,129.77,310.81,240.58] fill=#00000000 stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[107.83,139.09,292.17,231.26] stroke=#e6e8eb w=1
+layer marks version=0
+  mesh triangles=1682 bounds=[88.22,84.16,311.84,229.16] colors=#251942,#271d47,#27204a,#28244e+1393
+layer labels version=0
+  text "−4" at=119.53,224.65 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=157.5,235.61 align=Center width=6.6 size=11 color=#57606a
+  text "4" at=195.47,246.57 align=Center width=6.6 size=11 color=#57606a
+  polylines lines=3 points=6 bounds=[120.36,209.34,197.41,235.1] stroke=#8c959f w=1
+  text "−4" at=252.91,237.19 align=Start width=13.2 size=11 color=#57606a
+  text "0" at=274.83,218.2 align=Start width=6.6 size=11 color=#57606a
+  text "4" at=296.76,199.22 align=Start width=6.6 size=11 color=#57606a
+  polylines lines=3 points=6 bounds=[248.33,186.47,294.79,227.46] stroke=#8c959f w=1
+  text "0.00" at=82.19,185.49 align=End width=26.4 size=11 color=#57606a
+  text "0.25" at=82.19,164.94 align=End width=26.4 size=11 color=#57606a
+  text "0.50" at=82.19,144.38 align=End width=26.4 size=11 color=#57606a
+  text "0.75" at=82.19,123.82 align=End width=26.4 size=11 color=#57606a
+  polylines lines=4 points=8 bounds=[85.19,120.52,89.19,182.19] stroke=#8c959f w=1
+  anchor role=plot label="3D plot with 1 layers" bounds=[0,0,400,300]

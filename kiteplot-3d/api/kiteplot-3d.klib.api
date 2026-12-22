@@ -1,0 +1,133 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-3d>
+final class io.github.yuroyami.kiteplot.three/Axis3DScope { // io.github.yuroyami.kiteplot.three/Axis3DScope|null[0]
+    final var format // io.github.yuroyami.kiteplot.three/Axis3DScope.format|{}format[0]
+        final fun <get-format>(): io.github.yuroyami.kiteplot.format/NumberFormat? // io.github.yuroyami.kiteplot.three/Axis3DScope.format.<get-format>|<get-format>(){}[0]
+        final fun <set-format>(io.github.yuroyami.kiteplot.format/NumberFormat?) // io.github.yuroyami.kiteplot.three/Axis3DScope.format.<set-format>|<set-format>(io.github.yuroyami.kiteplot.format.NumberFormat?){}[0]
+    final var title // io.github.yuroyami.kiteplot.three/Axis3DScope.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // io.github.yuroyami.kiteplot.three/Axis3DScope.title.<get-title>|<get-title>(){}[0]
+        final fun <set-title>(kotlin/String?) // io.github.yuroyami.kiteplot.three/Axis3DScope.title.<set-title>|<set-title>(kotlin.String?){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/Line3DScope { // io.github.yuroyami.kiteplot.three/Line3DScope|null[0]
+    final var color // io.github.yuroyami.kiteplot.three/Line3DScope.color|{}color[0]
+        final fun <get-color>(): io.github.yuroyami.kiteplot.color/PlotColor? // io.github.yuroyami.kiteplot.three/Line3DScope.color.<get-color>|<get-color>(){}[0]
+        final fun <set-color>(io.github.yuroyami.kiteplot.color/PlotColor?) // io.github.yuroyami.kiteplot.three/Line3DScope.color.<set-color>|<set-color>(io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final var width // io.github.yuroyami.kiteplot.three/Line3DScope.width|{}width[0]
+        final fun <get-width>(): kotlin/Float? // io.github.yuroyami.kiteplot.three/Line3DScope.width.<get-width>|<get-width>(){}[0]
+        final fun <set-width>(kotlin/Float?) // io.github.yuroyami.kiteplot.three/Line3DScope.width.<set-width>|<set-width>(kotlin.Float?){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/MeshScope { // io.github.yuroyami.kiteplot.three/MeshScope|null[0]
+    final var color // io.github.yuroyami.kiteplot.three/MeshScope.color|{}color[0]
+        final fun <get-color>(): io.github.yuroyami.kiteplot.color/PlotColor? // io.github.yuroyami.kiteplot.three/MeshScope.color.<get-color>|<get-color>(){}[0]
+        final fun <set-color>(io.github.yuroyami.kiteplot.color/PlotColor?) // io.github.yuroyami.kiteplot.three/MeshScope.color.<set-color>|<set-color>(io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final var colormap // io.github.yuroyami.kiteplot.three/MeshScope.colormap|{}colormap[0]
+        final fun <get-colormap>(): io.github.yuroyami.kiteplot.color/Colormap? // io.github.yuroyami.kiteplot.three/MeshScope.colormap.<get-colormap>|<get-colormap>(){}[0]
+        final fun <set-colormap>(io.github.yuroyami.kiteplot.color/Colormap?) // io.github.yuroyami.kiteplot.three/MeshScope.colormap.<set-colormap>|<set-colormap>(io.github.yuroyami.kiteplot.color.Colormap?){}[0]
+    final var lighting // io.github.yuroyami.kiteplot.three/MeshScope.lighting|{}lighting[0]
+        final fun <get-lighting>(): kotlin/Boolean // io.github.yuroyami.kiteplot.three/MeshScope.lighting.<get-lighting>|<get-lighting>(){}[0]
+        final fun <set-lighting>(kotlin/Boolean) // io.github.yuroyami.kiteplot.three/MeshScope.lighting.<set-lighting>|<set-lighting>(kotlin.Boolean){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/Plot3DScope { // io.github.yuroyami.kiteplot.three/Plot3DScope|null[0]
+    final var theme // io.github.yuroyami.kiteplot.three/Plot3DScope.theme|{}theme[0]
+        final fun <get-theme>(): io.github.yuroyami.kiteplot.theme/Theme? // io.github.yuroyami.kiteplot.three/Plot3DScope.theme.<get-theme>|<get-theme>(){}[0]
+        final fun <set-theme>(io.github.yuroyami.kiteplot.theme/Theme?) // io.github.yuroyami.kiteplot.three/Plot3DScope.theme.<set-theme>|<set-theme>(io.github.yuroyami.kiteplot.theme.Theme?){}[0]
+    final var title // io.github.yuroyami.kiteplot.three/Plot3DScope.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // io.github.yuroyami.kiteplot.three/Plot3DScope.title.<get-title>|<get-title>(){}[0]
+        final fun <set-title>(kotlin/String?) // io.github.yuroyami.kiteplot.three/Plot3DScope.title.<set-title>|<set-title>(kotlin.String?){}[0]
+
+    final fun <#A1: kotlin/Any?> line(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/Number?>, kotlin/Function1<#A1, kotlin/Number?>, kotlin/Function1<#A1, kotlin/Number?>, kotlin/Function1<io.github.yuroyami.kiteplot.three/Line3DScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.line|line(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Number?>;kotlin.Function1<0:0,kotlin.Number?>;kotlin.Function1<0:0,kotlin.Number?>;kotlin.Function1<io.github.yuroyami.kiteplot.three.Line3DScope,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> point(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/Number?>, kotlin/Function1<#A1, kotlin/Number?>, kotlin/Function1<#A1, kotlin/Number?>, kotlin/Function1<io.github.yuroyami.kiteplot.three/Point3DScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.point|point(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Number?>;kotlin.Function1<0:0,kotlin.Number?>;kotlin.Function1<0:0,kotlin.Number?>;kotlin.Function1<io.github.yuroyami.kiteplot.three.Point3DScope,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun boxSize(kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.three/Plot3DScope.boxSize|boxSize(kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+    final fun mesh(kotlin/DoubleArray, kotlin/IntArray, kotlin/Function1<io.github.yuroyami.kiteplot.three/MeshScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.mesh|mesh(kotlin.DoubleArray;kotlin.IntArray;kotlin.Function1<io.github.yuroyami.kiteplot.three.MeshScope,kotlin.Unit>){}[0]
+    final fun surface(io.github.yuroyami.kiteplot/ValueGrid, kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin/Function1<io.github.yuroyami.kiteplot.three/MeshScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.surface|surface(io.github.yuroyami.kiteplot.ValueGrid;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.Function1<io.github.yuroyami.kiteplot.three.MeshScope,kotlin.Unit>){}[0]
+    final fun xAxis(kotlin/Function1<io.github.yuroyami.kiteplot.three/Axis3DScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.three/Plot3DScope.xAxis|xAxis(kotlin.Function1<io.github.yuroyami.kiteplot.three.Axis3DScope,kotlin.Unit>){}[0]
+    final fun yAxis(kotlin/Function1<io.github.yuroyami.kiteplot.three/Axis3DScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.three/Plot3DScope.yAxis|yAxis(kotlin.Function1<io.github.yuroyami.kiteplot.three.Axis3DScope,kotlin.Unit>){}[0]
+    final fun zAxis(kotlin/Function1<io.github.yuroyami.kiteplot.three/Axis3DScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.three/Plot3DScope.zAxis|zAxis(kotlin.Function1<io.github.yuroyami.kiteplot.three.Axis3DScope,kotlin.Unit>){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/Plot3DSpec { // io.github.yuroyami.kiteplot.three/Plot3DSpec|null[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/Plot3DSpec.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/Point3DScope { // io.github.yuroyami.kiteplot.three/Point3DScope|null[0]
+    final var color // io.github.yuroyami.kiteplot.three/Point3DScope.color|{}color[0]
+        final fun <get-color>(): io.github.yuroyami.kiteplot.color/PlotColor? // io.github.yuroyami.kiteplot.three/Point3DScope.color.<get-color>|<get-color>(){}[0]
+        final fun <set-color>(io.github.yuroyami.kiteplot.color/PlotColor?) // io.github.yuroyami.kiteplot.three/Point3DScope.color.<set-color>|<set-color>(io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final var size // io.github.yuroyami.kiteplot.three/Point3DScope.size|{}size[0]
+        final fun <get-size>(): kotlin/Float? // io.github.yuroyami.kiteplot.three/Point3DScope.size.<get-size>|<get-size>(){}[0]
+        final fun <set-size>(kotlin/Float?) // io.github.yuroyami.kiteplot.three/Point3DScope.size.<set-size>|<set-size>(kotlin.Float?){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/View3D { // io.github.yuroyami.kiteplot.three/View3D|null[0]
+    constructor <init>(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., io.github.yuroyami.kiteplot.three/Projection3D = ...) // io.github.yuroyami.kiteplot.three/View3D.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;io.github.yuroyami.kiteplot.three.Projection3D){}[0]
+
+    final val azimuth // io.github.yuroyami.kiteplot.three/View3D.azimuth|{}azimuth[0]
+        final fun <get-azimuth>(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.azimuth.<get-azimuth>|<get-azimuth>(){}[0]
+    final val elevation // io.github.yuroyami.kiteplot.three/View3D.elevation|{}elevation[0]
+        final fun <get-elevation>(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.elevation.<get-elevation>|<get-elevation>(){}[0]
+    final val panX // io.github.yuroyami.kiteplot.three/View3D.panX|{}panX[0]
+        final fun <get-panX>(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.panX.<get-panX>|<get-panX>(){}[0]
+    final val panY // io.github.yuroyami.kiteplot.three/View3D.panY|{}panY[0]
+        final fun <get-panY>(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.panY.<get-panY>|<get-panY>(){}[0]
+    final val projection // io.github.yuroyami.kiteplot.three/View3D.projection|{}projection[0]
+        final fun <get-projection>(): io.github.yuroyami.kiteplot.three/Projection3D // io.github.yuroyami.kiteplot.three/View3D.projection.<get-projection>|<get-projection>(){}[0]
+    final val zoom // io.github.yuroyami.kiteplot.three/View3D.zoom|{}zoom[0]
+        final fun <get-zoom>(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.zoom.<get-zoom>|<get-zoom>(){}[0]
+
+    final fun component1(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.component2|component2(){}[0]
+    final fun component3(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.component3|component3(){}[0]
+    final fun component4(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.component4|component4(){}[0]
+    final fun component5(): kotlin/Double // io.github.yuroyami.kiteplot.three/View3D.component5|component5(){}[0]
+    final fun component6(): io.github.yuroyami.kiteplot.three/Projection3D // io.github.yuroyami.kiteplot.three/View3D.component6|component6(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., io.github.yuroyami.kiteplot.three/Projection3D = ...): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.copy|copy(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;io.github.yuroyami.kiteplot.three.Projection3D){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.three/View3D.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.three/View3D.hashCode|hashCode(){}[0]
+    final fun orbited(kotlin/Double, kotlin/Double): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.orbited|orbited(kotlin.Double;kotlin.Double){}[0]
+    final fun snapped(kotlin/Double = ...): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.snapped|snapped(kotlin.Double){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/View3D.toString|toString(){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.three/View3D.Companion|null[0]
+        final val Front // io.github.yuroyami.kiteplot.three/View3D.Companion.Front|{}Front[0]
+            final fun <get-Front>(): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.Companion.Front.<get-Front>|<get-Front>(){}[0]
+        final val Isometric // io.github.yuroyami.kiteplot.three/View3D.Companion.Isometric|{}Isometric[0]
+            final fun <get-Isometric>(): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.Companion.Isometric.<get-Isometric>|<get-Isometric>(){}[0]
+        final val Side // io.github.yuroyami.kiteplot.three/View3D.Companion.Side|{}Side[0]
+            final fun <get-Side>(): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.Companion.Side.<get-Side>|<get-Side>(){}[0]
+        final val Top // io.github.yuroyami.kiteplot.three/View3D.Companion.Top|{}Top[0]
+            final fun <get-Top>(): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.Companion.Top.<get-Top>|<get-Top>(){}[0]
+    }
+}
+
+sealed class io.github.yuroyami.kiteplot.three/Projection3D { // io.github.yuroyami.kiteplot.three/Projection3D|null[0]
+    final class Perspective : io.github.yuroyami.kiteplot.three/Projection3D { // io.github.yuroyami.kiteplot.three/Projection3D.Perspective|null[0]
+        constructor <init>(kotlin/Double = ...) // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.<init>|<init>(kotlin.Double){}[0]
+
+        final val fieldOfView // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.fieldOfView|{}fieldOfView[0]
+            final fun <get-fieldOfView>(): kotlin/Double // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.fieldOfView.<get-fieldOfView>|<get-fieldOfView>(){}[0]
+
+        final fun component1(): kotlin/Double // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.component1|component1(){}[0]
+        final fun copy(kotlin/Double = ...): io.github.yuroyami.kiteplot.three/Projection3D.Perspective // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.copy|copy(kotlin.Double){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/Projection3D.Perspective.toString|toString(){}[0]
+    }
+
+    final object Orthographic : io.github.yuroyami.kiteplot.three/Projection3D { // io.github.yuroyami.kiteplot.three/Projection3D.Orthographic|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.three/Projection3D.Orthographic.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.three/Projection3D.Orthographic.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/Projection3D.Orthographic.toString|toString(){}[0]
+    }
+}
+
+final fun (io.github.yuroyami.kiteplot.three/Plot3DSpec).io.github.yuroyami.kiteplot.three/toScene(kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.three/View3D = ..., io.github.yuroyami.kiteplot.theme/Theme = ..., io.github.yuroyami.kiteplot.text/TextShaper = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.three/toScene|toScene@io.github.yuroyami.kiteplot.three.Plot3DSpec(kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.three.View3D;io.github.yuroyami.kiteplot.theme.Theme;io.github.yuroyami.kiteplot.text.TextShaper){}[0]
+final fun io.github.yuroyami.kiteplot.three/plot3D(kotlin/Function1<io.github.yuroyami.kiteplot.three/Plot3DScope, kotlin/Unit>): io.github.yuroyami.kiteplot.three/Plot3DSpec // io.github.yuroyami.kiteplot.three/plot3D|plot3D(kotlin.Function1<io.github.yuroyami.kiteplot.three.Plot3DScope,kotlin.Unit>){}[0]
