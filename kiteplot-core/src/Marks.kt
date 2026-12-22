@@ -54,7 +54,10 @@ public inline fun <T, reified X, reified Y> CartesianScope.text(
     addLayer(MarkKind.Text, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, scaleKindOf(Y::class)), TextScope<T>().apply(style))
 }
 
-/** A histogram of x. [bins] null picks the count by the Freedman-Diaconis rule. */
+/**
+ * A histogram of x. [bins] null picks the count by the Freedman-Diaconis rule. With colorBy or group, the groups
+ * share their bins and stack. Use `dodge()` to put them side by side.
+ */
 public inline fun <T, reified X : Number> CartesianScope.histogram(
     data: List<T>,
     noinline x: (T) -> X,
@@ -80,12 +83,13 @@ public inline fun <T, reified X : Number> CartesianScope.density(
  * whiskers reach the last values within [whisker] times the box height. Values past the whiskers show as
  * points. With [notch], the box narrows around the median over median ± 1.58 IQR / sqrt(n), as in R, cut at
  * the box ends.
+ * With colorBy or group, the boxes of the groups go side by side in each category.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.boxplot(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, whisker: Double = 1.5, notch: Boolean = false,
-    noinline style: StrokeScope<T>.() -> Unit = {},
+    noinline style: BandScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style), boxStat(whisker, notch))
+    addLayer(MarkKind.Box, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), BandScope<T>().apply(style), boxStat(whisker, notch))
 }
 
 /**
@@ -115,11 +119,12 @@ public inline fun <T, reified X : Number> CartesianScope.ecdf(
 /**
  * A violin for each category of x: the density of y, mirrored on both sides and cut to the range of the
  * data. A bar marks the quartiles and a white dot marks the median. A null [bandwidth] uses the rule of Scott.
+ * With colorBy or group, the violins of the groups go side by side in each category.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.violin(
-    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bandwidth: Double? = null, noinline style: StrokeScope<T>.() -> Unit = {},
+    data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bandwidth: Double? = null, noinline style: BandScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style), densityStat(bandwidth))
+    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), BandScope<T>().apply(style), densityStat(bandwidth))
 }
 
 /**
@@ -149,9 +154,9 @@ public inline fun <T, reified Y : Number> CartesianScope.qq(
 /** A point at y with a vertical error bar from [low] to [high], for each row. */
 public inline fun <T, reified X, reified Y : Number, reified L : Number, reified H : Number> CartesianScope.errorbar(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline low: (T) -> L, noinline high: (T) -> H,
-    noinline style: StrokeScope<T>.() -> Unit = {},
+    noinline style: BandScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Range, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply {
+    addLayer(MarkKind.Range, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), BandScope<T>().apply {
         setScaled(Aes.YMin, low, ScaleKind.Continuous)
         setScaled(Aes.YMax, high, ScaleKind.Continuous)
         style()
@@ -161,12 +166,13 @@ public inline fun <T, reified X, reified Y : Number, reified L : Number, reified
 /**
  * A point with an error bar for each category of x: by default the mean of y with its 95% confidence interval.
  * [interval] picks another center and interval, such as the median with the quartiles.
+ * With colorBy or group, each group gets its own mark, side by side in each category.
  */
 public inline fun <T, reified X, reified Y : Number> CartesianScope.summary(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, interval: SummaryInterval = SummaryInterval.ConfidenceInterval,
-    noinline style: StrokeScope<T>.() -> Unit = {},
+    noinline style: BandScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), StrokeScope<T>().apply(style), summaryStat(interval))
+    addLayer(MarkKind.Range, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), BandScope<T>().apply(style), summaryStat(interval))
 }
 
 /**
@@ -343,7 +349,7 @@ public inline fun <T, reified X, reified Y : Number> CartesianScope.normalized(
     addLayer(MarkKind.Line, data, null, rowChannel(x, scaleKindOf(X::class)), rowChannel(y, ScaleKind.Continuous), CurveScope<T>().apply(style), StatSpec.Rebase(base))
 }
 
-/** A bar for each category of x, as high as the number of rows in it. */
+/** A bar for each category of x, as high as the number of rows in it. With colorBy or group, the groups stack. */
 public inline fun <T, reified X> CartesianScope.countBar(
     data: List<T>, noinline x: (T) -> X, noinline style: BinScope<T>.() -> Unit = {},
 ) {

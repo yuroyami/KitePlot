@@ -16,7 +16,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlin.time.TimeSource
 
 @OptIn(ExperimentalKitePlotApi::class)
 class DensityTest {
@@ -58,7 +57,7 @@ class DensityTest {
     }
 
     @Test
-    fun hoverOnAMillionPointsIsFast() {
+    fun hoverOnAMillionPointsReadsOnlyTheRowsNearThePointer() {
         val rnd = Random(11)
         val n = 1_000_000
         val xs = DoubleArray(n) { rnd.nextDouble() * 100 }
@@ -77,13 +76,8 @@ class DensityTest {
         var found = 0
         for ((x, y) in probes) if (pipeline.nearest(x, y) != null) found++
         assertEquals(probes.size, found)
-        // The best of five batches: other work on the machine slows single batches, not the best one.
-        val each = (0 until 5).minOf {
-            val start = TimeSource.Monotonic.markNow()
-            for ((x, y) in probes) pipeline.nearest(x, y)
-            start.elapsedNow() / probes.size
-        }
-        println("hover on 1,000,000 points: $each per call, best of 5 batches")
-        assertTrue(each.inWholeMicroseconds < 1_000, "each hover took $each")
+        // A count of rows, not a time, so a busy machine cannot fail this test. The pointer box holds about 0.6% of them.
+        val each = pipeline.hoverRowsRead / probes.size
+        assertTrue(each < n / 100, "each hover read $each rows")
     }
 }

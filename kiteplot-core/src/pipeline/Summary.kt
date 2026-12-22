@@ -65,7 +65,7 @@ internal object Summary {
                 val values = series.flatMap { l -> (if (isX) l.x else l.y)?.numbers?.take(l.n).orEmpty() }.filter { it.isFinite() }
                 if (values.isEmpty()) null else "$title from ${number.format(values.min())} to ${number.format(values.max())}."
             }
-            is PositionScale.Time -> "$title from ${timeText(scale.scale.start, scale)} to ${timeText(scale.scale.end, scale)}."
+            is PositionScale.Time -> "$title from ${timeText(scale.scale.start, scale.scale.unit, scale)} to ${timeText(scale.scale.end, scale.scale.unit, scale)}."
             is PositionScale.Category -> {
                 val levels = scale.band.levels
                 if (levels.size <= 6) "$title: ${levels.joinToString(", ")}." else "$title: ${levels.size} categories, ${levels.first()} to ${levels.last()}."
@@ -78,7 +78,7 @@ internal object Summary {
         val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: return null
         val own = DoubleArray(layer.n) { i ->
             val lower = layer.yMin?.get(i)
-            if (layer.spec.position is io.github.yuroyami.kiteplot.PositionSpec.Stack && lower != null) ys[i] - lower else ys[i]
+            if (layer.position is io.github.yuroyami.kiteplot.PositionSpec.Stack && lower != null) ys[i] - lower else ys[i]
         }
         val rows = (0 until layer.n).filter { own[it].isFinite() && layer.x?.let { x -> plot.x.position(x, it).isFinite() } == true }
         if (rows.isEmpty()) return null

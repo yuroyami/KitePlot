@@ -36,7 +36,7 @@ class ResampleTest {
             .map { Instant.fromEpochMilliseconds(it.first) to it.second }
         fun build(how: Aggregate) = Builder.build(plot { resample(rows, x = { it.first }, y = { it.second }, every = TimeStep.of(1.days), using = how) }, Theme.KiteLight).layers.single()
         val mean = build(Aggregate.Mean)
-        assertEquals(listOf(0L, day, 3 * day), mean.x!!.epochMillis!!.toList(), "the empty day 2 has no point")
+        assertEquals(listOf(0L, day, 3 * day), mean.x!!.times!!.toList(), "the empty day 2 has no point")
         assertEquals(listOf(2.0, 10.0, 4.0), mean.y!!.numbers!!.toList())
         assertEquals(listOf(2.0, 1.0, 1.0), build(Aggregate.Count).y!!.numbers!!.toList())
         assertEquals(listOf(4.0, 10.0, 4.0), build(Aggregate.Sum).y!!.numbers!!.toList())

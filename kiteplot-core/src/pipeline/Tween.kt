@@ -9,7 +9,6 @@ import io.github.yuroyami.kiteplot.scale.BandScale
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.TimeScale
-import kotlin.math.roundToLong
 
 /**
  * A plot between two built plots, at progress t from 0 to 1. Scales and values both move in data space, so a
@@ -65,13 +64,7 @@ internal object Tween {
     private fun keys(layer: BuiltLayer, byId: Boolean): List<String> {
         val seen = HashMap<String, Int>()
         return List(layer.n) { i ->
-            val x = layer.x?.let { r ->
-                when (r.kind) {
-                    ScaleKind.Continuous -> r.numbers!![i].toString()
-                    ScaleKind.Time -> r.epochMillis!![i].toString()
-                    ScaleKind.Category -> r.categories!![i].toString()
-                }
-            } ?: i.toString()
+            val x = layer.x?.let { r -> r.categories?.get(i) ?: r.plain(i).toString() } ?: i.toString()
             val base = if (byId) layer.ids!![i] else "$x|${layer.colorKeys?.categories?.get(i) ?: ""}|${layer.groups.getOrElse(i) { 0 }}"
             val k = seen.getOrElse(base) { 0 }
             seen[base] = k + 1
@@ -87,8 +80,9 @@ internal object Tween {
             runCatching { PositionScale.Continuous(ContinuousScale(tr, d), b.reversed) }.getOrDefault(b)
         }
         a is PositionScale.Time && b is PositionScale.Time -> {
-            val start = lerp(a.scale.start.toDouble(), b.scale.start.toDouble(), t).roundToLong()
-            val end = lerp(a.scale.end.toDouble(), b.scale.end.toDouble(), t).roundToLong()
+            val unit = b.scale.unit
+            val start = timeOf(lerp(millisOf(a.scale.start, a.scale.unit), millisOf(b.scale.start, unit), t), unit)
+            val end = timeOf(lerp(millisOf(a.scale.end, a.scale.unit), millisOf(b.scale.end, unit), t), unit)
             if (end > start) PositionScale.Time(TimeScale(start, end, b.scale.unit, b.scale.zone), b.reversed) else b
         }
         a is PositionScale.Category && b is PositionScale.Category && a.band.levels != b.band.levels -> {
@@ -106,97 +100,63 @@ internal object Tween {
         val inB = kb.toSet()
         // The new rows in their order, then the rows that leave.
         val rows = kb.indices.map { j -> inA[kb[j]] to j } + ka.indices.filter { ka[it] !in inB }.map { it to null }
-        val out = BuiltLayer(b.spec, index)
-        out.n = rows.size
-        out.x = resolved(a.x, b.x, rows, t)
-        out.y = resolved(a.y, b.y, rows, t)
-        if (a.yMin != null || b.yMin != null) {
-            out.yMin = DoubleArray(rows.size) { k ->
-                val (i, j) = rows[k]
-                val from = i?.let { a.yMin?.get(it) ?: 0.0 }
-                val to = j?.let { b.yMin?.get(it) ?: 0.0 }
-                if (from != null && to != null) lerp(from, to, t) else from ?: to!!
-            }
-        }
-        out.colors = IntArray(rows.size) { k ->
+        val n = rows.size
+        // The value of a row from the new layer, or from the old one for a row that leaves.
+        fun <V> newest(k: Int, new: (Int) -> V, old: (Int) -> V): V = rows[k].let { (i, j) -> if (j != null) new(j) else old(i!!) }
+        val mixed = Rows(
+            n = n,
+            x = values(a.x, b.x, rows, t),
+            y = values(a.y, b.y, rows, t),
+            yMin = if (a.yMin == null && b.yMin == null) null else DoubleArray(n) { k -> mix(rows[k], { a.yMin?.get(it) ?: 0.0 }, { b.yMin?.get(it) ?: 0.0 }, t) },
+            groups = IntArray(n) { k -> newest(k, { b.groups[it] }, { a.groups[it] }) },
+            groupCount = maxOf(a.groupCount, b.groupCount),
+            colorKeys = if (a.colorKeys?.categories == null && b.colorKeys?.categories == null) null
+                else Values(Array(n) { k -> newest(k, { b.colorKeys?.categories?.get(it) }, { a.colorKeys?.categories?.get(it) }) }),
+            labels = if (a.labels == null && b.labels == null) null else Array(n) { k -> newest(k, { b.labels?.get(it) }, { a.labels?.get(it) }) },
+            ids = if (byId(a, b)) Array(n) { k -> newest(k, { b.ids!![it] }, { a.ids!![it] }) } else null,
+            path = b.path,
+        )
+        val colors = IntArray(n) { k ->
             val (i, j) = rows[k]
             when {
-                i != null && j != null -> mixColor(PlotColor(a.colors[i]), PlotColor(b.colors[j]), t).argb
-                j != null -> fade(PlotColor(b.colors[j]), t).argb
-                else -> fade(PlotColor(a.colors[i!!]), 1 - t).argb
+                i != null && j != null -> mixColor(a.colorOf(i), b.colorOf(j), t).argb
+                j != null -> fade(b.colorOf(j), t).argb
+                else -> fade(a.colorOf(i!!), 1 - t).argb
             }
         }
-        val sa = a.sizes
-        val sb = b.sizes
-        if (sa != null || sb != null) {
-            fun sizeOf(s: FloatArray?, i: Int?): Float? = if (s == null || i == null) null else if (s.size == 1) s[0] else s[i]
-            out.sizes = FloatArray(rows.size) { k ->
-                val (i, j) = rows[k]
-                val from = sizeOf(sa, i)
-                val to = sizeOf(sb, j)
-                if (from != null && to != null) (from + (to - from) * t.toFloat()) else from ?: to ?: 0f
-            }
+        val sizes = if (a.sizes == null && b.sizes == null) null else FloatArray(n) { k ->
+            mix(rows[k], { (sizeOf(a, it) ?: sizeOf(b, 0) ?: 0f).toDouble() }, { (sizeOf(b, it) ?: sizeOf(a, 0) ?: 0f).toDouble() }, t).toFloat()
         }
-        if (byId(a, b)) out.ids = Array(rows.size) { k -> rows[k].second?.let { b.ids!![it] } ?: a.ids!![rows[k].first!!] }
-        out.labels = if (a.labels != null || b.labels != null) Array(rows.size) { k -> rows[k].second?.let { b.labels?.get(it) } ?: rows[k].first?.let { a.labels?.get(it) } } else null
-        out.groups = IntArray(rows.size) { k -> rows[k].second?.let { b.groups.getOrElse(it) { 0 } } ?: rows[k].first?.let { a.groups.getOrElse(it) { 0 } } ?: 0 }
-        out.groupCount = maxOf(a.groupCount, b.groupCount)
-        out.colorKeys = if (a.colorKeys != null || b.colorKeys != null) {
-            Resolved(ScaleKind.Category, categories = Array(rows.size) { k -> rows[k].second?.let { b.colorKeys?.categories?.get(it) } ?: rows[k].first?.let { a.colorKeys?.categories?.get(it) } })
-        } else null
-        out.seriesColor = mixColor(a.seriesColor, b.seriesColor, t)
-        return out
+        return BuiltLayer(b.spec, index, mixed, b.position, paint = Paint(colors, mixColor(a.seriesColor, b.seriesColor, t), sizes))
     }
 
-    private fun resolved(a: Resolved?, b: Resolved?, rows: List<Pair<Int?, Int?>>, t: Double): Resolved? {
+    private fun sizeOf(layer: BuiltLayer, i: Int): Float? = layer.sizes?.let { if (it.size == 1) it[0] else it.getOrNull(i) }
+
+    private inline fun mix(row: Pair<Int?, Int?>, old: (Int) -> Double, new: (Int) -> Double, t: Double): Double {
+        val (i, j) = row
+        return if (i != null && j != null) lerp(old(i), new(j), t) else if (j != null) new(j) else old(i!!)
+    }
+
+    private fun values(a: Values?, b: Values?, rows: List<Pair<Int?, Int?>>, t: Double): Values? {
         if (a == null || b == null) return b ?: a
         return when (b.kind) {
-            ScaleKind.Continuous -> Resolved(ScaleKind.Continuous, numbers = DoubleArray(rows.size) { k ->
+            ScaleKind.Continuous -> Values(DoubleArray(rows.size) { k -> mix(rows[k], { a.numbers!![it] }, { b.numbers!![it] }, t) })
+            ScaleKind.Time -> Values(LongArray(rows.size) { k ->
                 val (i, j) = rows[k]
-                val from = i?.let { a.numbers!![it] }
-                val to = j?.let { b.numbers!![it] }
-                if (from != null && to != null) lerp(from, to, t) else from ?: to!!
-            })
-            ScaleKind.Time -> Resolved(ScaleKind.Time, epochMillis = LongArray(rows.size) { k ->
-                val (i, j) = rows[k]
-                val from = i?.let { a.epochMillis!![it] }
-                val to = j?.let { b.epochMillis!![it] }
-                if (from != null && to != null && from != Long.MIN_VALUE && to != Long.MIN_VALUE) lerp(from.toDouble(), to.toDouble(), t).roundToLong() else to ?: from!!
-            })
-            ScaleKind.Category -> Resolved(ScaleKind.Category, categories = Array(rows.size) { k ->
-                rows[k].second?.let { b.categories!![it] } ?: rows[k].first?.let { a.categories!![it] }
-            }, order = b.order)
+                val old = i?.takeIf { a.isValid(it) }
+                val new = j?.takeIf { b.isValid(it) }
+                if (old != null && new != null) timeOf(lerp(a.plain(old), b.plain(new), t), b.unit)
+                else if (j != null) b.times!![j] else timeIn(a.times!![i!!], a.unit, b.unit)
+            }, b.unit)
+            ScaleKind.Category -> Values(Array(rows.size) { k -> rows[k].let { (i, j) -> if (j != null) b.categories!![j] else a.categories!![i!!] } }, b.order)
         }
     }
 
     // A copy of [layer] with every color at [alpha] times its own alpha.
     private fun faded(layer: BuiltLayer, alpha: Double, index: Int): BuiltLayer {
-        val out = BuiltLayer(layer.spec, index)
-        out.n = layer.n
-        out.x = layer.x
-        out.y = layer.y
-        out.yMin = layer.yMin
-        out.xStart = layer.xStart
-        out.xEnd = layer.xEnd
-        out.yMax = layer.yMax
-        out.path = layer.path
-        out.hexSize = layer.hexSize
-        out.meshes = layer.meshes
-        out.opens = layer.opens
-        out.toX = layer.toX
-        out.toY = layer.toY
-        out.extentX = layer.extentX
-        out.extentY = layer.extentY
-        out.rasterPixels = layer.rasterPixels
-        out.colorKeys = layer.colorKeys
-        out.colors = IntArray(layer.colors.size) { fade(PlotColor(layer.colors[it]), alpha).argb }
-        out.sizes = layer.sizes
-        out.labels = layer.labels
-        out.ids = layer.ids
-        out.groups = layer.groups
-        out.groupCount = layer.groupCount
-        out.seriesColor = fade(layer.seriesColor, alpha)
-        return out
+        val p = layer.paint
+        val colors = IntArray(p.colors.size) { fade(PlotColor(p.colors[it]), alpha).argb }
+        return BuiltLayer(layer.spec, index, layer.rows, layer.position, paint = Paint(colors, fade(p.seriesColor, alpha), p.sizes, p.pixels))
     }
 
     private fun fade(c: PlotColor, alpha: Double): PlotColor = c.withAlpha((c.alpha / 255.0 * alpha).toFloat())

@@ -2,7 +2,6 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.StreamMode
 import kotlin.time.TimeSource
 
@@ -19,13 +18,12 @@ internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
     private val scratchLo = FloatArray(1)
     private val scratchHi = FloatArray(1)
 
-    // The x window and y range of each stream layer, for the newest sample or the pause time.
-    fun apply(layers: List<BuiltLayer>) {
-        for (layer in layers) {
-            val s = layer.spec.stream ?: continue
+    // Gives each stream layer its x window and y range, for the newest sample or the pause time.
+    fun apply(layers: List<BuiltLayer>): List<BuiltLayer> = layers.map { layer ->
+        val s = layer.spec.stream
+        if (s == null || s.ring.count == 0L) layer else {
             val ring = s.ring
             val end = ring.count
-            if (end == 0L) continue
             val now = pausedAt ?: ring.timeAt(end - 1)
             val trigger = s.trigger
             val x0 = when {
@@ -43,11 +41,9 @@ internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
             ring.minMax(s.channel, now - s.window, now + 1, 1, scratchLo, scratchHi)
             val range = ranges.getOrPut(layer.spec.name) { AutoRange() }
             range.update(scratchLo[0], scratchHi[0], clockMillis(), animate)
-            layer.n = 2
-            layer.groups = IntArray(2)
-            layer.streamNow = now
-            layer.x = Resolved(ScaleKind.Continuous, numbers = doubleArrayOf(x0.toDouble(), x1.toDouble()))
-            layer.y = Resolved(ScaleKind.Continuous, numbers = doubleArrayOf(range.lo, range.hi))
+            layer.with(rows = Rows(
+                n = 2, x = Values(doubleArrayOf(x0.toDouble(), x1.toDouble())), y = Values(doubleArrayOf(range.lo, range.hi)), streamNow = now, exact = false,
+            ))
         }
     }
 

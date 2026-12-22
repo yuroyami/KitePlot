@@ -187,12 +187,34 @@ public class CustomMarkScope<T> internal constructor() {
  */
 public fun <T> markOf(name: String, block: CustomMarkScope<T>.() -> Unit): CustomMark<T> = CustomMarkScope<T>().apply(block).build(name)
 
-/** The rows a [Stat] returns: x and y, of the same length. */
-public class StatResult(public val x: DoubleArray, public val y: DoubleArray)
+/**
+ * The rows that a [Stat] returns. Every array has the same length.
+ *
+ * @property yMin the lower end of a band or an interval around [y], for example a confidence band.
+ * @property yMax the upper end of that band.
+ * @property source for each returned row, the index of the input row it came from. With it, the row keeps the key,
+ *   the color, the size and the label of its data row. Leave it out when the stat makes new points, as a fit does.
+ */
+public class StatResult(
+    public val x: DoubleArray,
+    public val y: DoubleArray,
+    public val yMin: DoubleArray? = null,
+    public val yMax: DoubleArray? = null,
+    public val source: IntArray? = null,
+) {
+    init {
+        val n = x.size
+        require(y.size == n && (yMin?.size ?: n) == n && (yMax?.size ?: n) == n && (source?.size ?: n) == n) {
+            "a stat must return arrays of one length, got ${x.size} x values and ${y.size} y values" +
+                listOf("yMin" to yMin?.size, "yMax" to yMax?.size, "source" to source?.size).filter { it.second != null }.joinToString("") { ", ${it.second} ${it.first} values" }
+        }
+    }
+}
 
 /**
  * A stat of your own, set with [LayerScope.stat]. KitePlot calls [compute] once for each group, with the
- * finite rows of that group sorted by x. Times arrive as epoch milliseconds and go back as times.
+ * finite rows of that group sorted by x. Times arrive as epoch milliseconds and go back as times. The built-in
+ * stats that work on one group, such as a fit or a rolling mean, use the same contract.
  *
  * ```kotlin
  * val ewma = Stat("ewma") { x, y ->

@@ -116,7 +116,7 @@ class RecipesTest {
         val built = Builder.build(spec, Theme.KiteLight)
         val layer = built.layers.single()
         // 4 March 2026 is a Wednesday, so its column is the week of Monday 2 March.
-        assertEquals(kotlinx.datetime.LocalDate(2026, 3, 2).toEpochDays() * 86_400_000L, layer.x!!.epochMillis!![0])
+        assertEquals(kotlinx.datetime.LocalDate(2026, 3, 2).toEpochDays() * 86_400_000L, layer.x!!.times!![0])
         assertEquals("Wed", layer.y!!.categories!![0])
         assertEquals(listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), (built.y as io.github.yuroyami.kiteplot.pipeline.PositionScale.Category).band.levels)
         assertTrue(spec.y.reversed)

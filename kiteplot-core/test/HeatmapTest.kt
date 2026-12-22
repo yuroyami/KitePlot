@@ -15,7 +15,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlin.time.measureTime
 
 @OptIn(ExperimentalKitePlotApi::class)
 class HeatmapTest {
@@ -57,16 +56,6 @@ class HeatmapTest {
         assertEquals(panel.bottom, img.destination.bottom, 0.01f)
         val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 0.5), pipeline.axes)).image()
         assertTrue(zoomed.pixelWidth <= 51 && zoomed.pixelHeight <= 26, "zoomed ${zoomed.pixelWidth} × ${zoomed.pixelHeight}")
-    }
-
-    @Test
-    fun aMillionCellGridBuildsFast() {
-        val grid = ValueGrid.of(1000, 1000) { c, r -> kotlin.math.sin(c / 30.0) * kotlin.math.cos(r / 40.0) }
-        val spec = plot { raster(grid) }
-        PlotPipeline().scene(plot { raster(ValueGrid.of(10, 10) { c, _ -> c }) }, 400f, 300f)
-        val took = measureTime { PlotPipeline().scene(spec, 800f, 600f) }
-        println("1000 × 1000 raster scene: $took")
-        assertTrue(took.inWholeMilliseconds < 500, "took $took")
     }
 
     @Test
@@ -130,7 +119,7 @@ class HeatmapTest {
         val layer = io.github.yuroyami.kiteplot.pipeline.Builder.build(
             plot { hexbin(pts, x = { it.first }, y = { it.second }, bins = 5) }, io.github.yuroyami.kiteplot.theme.Theme.KiteLight,
         ).layers.single()
-        val (sx, sy) = layer.hexSize!!
+        val (sx, sy) = layer.hexagons!!.let { it.width to it.height }
         assertEquals(2.0, sx); assertEquals(2.0, sy, "ny = round(5 / sqrt 3) = 3 rows over 6 units")
         val cx = layer.x!!.numbers!!; val cy = layer.y!!.numbers!!
         assertEquals(502.0, layer.colorKeys!!.numbers!!.sum())

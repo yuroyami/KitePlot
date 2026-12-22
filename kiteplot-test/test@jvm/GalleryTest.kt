@@ -173,6 +173,13 @@ class GalleryTest {
         })
         save("beeswarm", plot { point(trial, x = { it.first }, y = { it.second }) { swarm() } })
         save("violin", plot { violin(trial, x = { it.first }, y = { it.second }) })
+        // Two groups in each category: boxes and violins go side by side, and a histogram stacks.
+        val arms = trial.mapIndexed { i, (dose, value) -> Triple(dose, value + if (i % 2 == 0) 0.0 else 1.5, if (i % 2 == 0) "placebo" else "drug") }
+        save("boxplot-groups", plot { boxplot(arms, x = { it.first }, y = { it.second }) { colorBy { it.third } } })
+        save("violin-groups", plot { violin(arms, x = { it.first }, y = { it.second }) { colorBy { it.third } } })
+        save("summary-groups", plot { summary(arms, x = { it.first }, y = { it.second }) { colorBy { it.third } } })
+        save("histogram-groups", plot { histogram(arms, x = { it.second }, bins = 14) { colorBy { it.third } } })
+        save("histogram-dodge", plot { histogram(arms, x = { it.second }, bins = 8) { colorBy { it.third }; dodge() } })
         save("ecdf", plot { ecdf(trial, x = { it.second }) { colorBy { it.first } } })
         val waveRnd = Random(11)
         val wave = List(120) { val x = it / 10.0; x to (sin(x) * 2 + x * 0.3 + waveRnd.nextDouble(-0.8, 0.8)) }

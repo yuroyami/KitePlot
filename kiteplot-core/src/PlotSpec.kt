@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot
 
+import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
@@ -359,20 +360,27 @@ public class AxisSpec internal constructor(
     internal val levels: List<String>? = null,
     /** True hides the tick labels and the title but keeps the ticks, as for an inner panel of a figure. */
     internal val labelsHidden: Boolean = false,
+    /** The time zone of a time axis. */
+    internal val zone: TimeZone = TimeZone.UTC,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
-        other.levels == levels && other.labelsHidden == labelsHidden
+        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
+    private fun copy(
+        title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
+        reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone)
+
     @PublishedApi
-    internal fun reversed(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed = true, visible, levels, labelsHidden)
-    internal fun withTransform(t: ScaleTransform): AxisSpec = AxisSpec(title, t, min, max, includeZero, reversed, visible, levels, labelsHidden)
-    internal fun hidden(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible = false, levels, labelsHidden)
+    internal fun reversed(): AxisSpec = copy(reversed = true)
+    internal fun withTransform(t: ScaleTransform): AxisSpec = copy(transform = t)
+    internal fun hidden(): AxisSpec = copy(visible = false)
     internal fun shared(min: Double?, max: Double?, levels: List<String>?): AxisSpec =
-        AxisSpec(title, transform, min ?: this.min, max ?: this.max, includeZero, reversed, visible, levels ?: this.levels, labelsHidden)
-    internal fun withLabelsHidden(): AxisSpec = AxisSpec(null, transform, min, max, includeZero, reversed, visible, levels, labelsHidden = true)
+        copy(min = min ?: this.min, max = max ?: this.max, levels = levels ?: this.levels)
+    internal fun withLabelsHidden(): AxisSpec = copy(title = null, labelsHidden = true)
 
     internal companion object {
         val Default = AxisSpec(null, null, null, null, null, reversed = false, visible = true)

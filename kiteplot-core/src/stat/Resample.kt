@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.stat
 
+import kotlinx.datetime.offsetIn
 import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -14,13 +15,13 @@ import kotlinx.datetime.toLocalDateTime
 
 /** The width of one time bucket for `resample`. */
 public sealed class TimeStep {
-    /** Buckets of one fixed [duration], on multiples of it from 1970-01-01 UTC. */
+    /** Buckets of one fixed [duration], on multiples of it from 1970-01-01 in the time zone of the x axis. */
     public class Fixed internal constructor(public val duration: Duration) : TimeStep() {
         override fun equals(other: Any?): Boolean = other is Fixed && other.duration == duration
         override fun hashCode(): Int = duration.hashCode()
     }
 
-    /** Buckets of [count] calendar months in UTC. 3 gives quarters and 12 gives years. */
+    /** Buckets of [count] calendar months in the time zone of the x axis. 3 gives quarters and 12 gives years. */
     public class Months internal constructor(public val count: Int) : TimeStep() {
         override fun equals(other: Any?): Boolean = other is Months && other.count == count
         override fun hashCode(): Int = count
@@ -49,22 +50,34 @@ public enum class Aggregate { Mean, Sum, Count, Min, Max, First, Last }
 
 /** Time buckets and the aggregate of each. */
 public object Resample {
-    /** The start, in epoch milliseconds, of the bucket of [step] that holds [millis]. */
+    /**
+     * The start, in epoch milliseconds, of the bucket of [step] that holds [millis]. Months, and steps of whole
+     * days, start at local midnight in [zone]. Shorter steps start on multiples of the step in local time.
+     */
     @OptIn(ExperimentalTime::class)
-    public fun bucketStart(millis: Long, step: TimeStep): Long = when (step) {
-        is TimeStep.Fixed -> {
-            val w = step.duration.inWholeMilliseconds.coerceAtLeast(1)
-            Math.floorDivCompat(millis, w) * w
-        }
-        is TimeStep.Months -> {
-            val d = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
-            val index = d.year * 12 + (d.month.number - 1)
-            val start = Math.floorDivCompat(index.toLong(), step.count.toLong()) * step.count
-            val year = Math.floorDivCompat(start, 12L).toInt()
-            val month = (start - year * 12L).toInt() + 1
-            LocalDate(year, Month(month), 1).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+    public fun bucketStart(millis: Long, step: TimeStep, zone: TimeZone = TimeZone.UTC): Long {
+        val instant = Instant.fromEpochMilliseconds(millis)
+        return when (step) {
+            is TimeStep.Fixed -> {
+                val width = step.duration.inWholeMilliseconds.coerceAtLeast(1)
+                if (width % DAY == 0L) {
+                    val days = width / DAY
+                    val date = instant.toLocalDateTime(zone).date.toEpochDays()
+                    LocalDate.fromEpochDays(date.floorDiv(days) * days).atStartOfDayIn(zone).toEpochMilliseconds()
+                } else {
+                    val offset = instant.offsetIn(zone).totalSeconds * 1000L
+                    (millis + offset).floorDiv(width) * width - offset
+                }
+            }
+            is TimeStep.Months -> {
+                val d = instant.toLocalDateTime(zone).date
+                val start = (d.year * 12 + (d.month.number - 1)).floorDiv(step.count) * step.count
+                LocalDate(start.floorDiv(12), Month(start.mod(12) + 1), 1).atStartOfDayIn(zone).toEpochMilliseconds()
+            }
         }
     }
+
+    private const val DAY = 86_400_000L
 
     /** The aggregate of [values] in row order. NaN values are left out, and an empty bucket is NaN, or 0 for a count. */
     public fun aggregate(values: DoubleArray, how: Aggregate): Double {
@@ -79,13 +92,6 @@ public object Resample {
             Aggregate.First -> v.first()
             Aggregate.Last -> v.last()
             Aggregate.Count -> v.size.toDouble()
-        }
-    }
-
-    private object Math {
-        fun floorDivCompat(a: Long, b: Long): Long {
-            val q = a / b
-            return if ((a % b != 0L) && ((a xor b) < 0)) q - 1 else q
         }
     }
 }

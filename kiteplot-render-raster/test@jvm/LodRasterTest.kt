@@ -69,10 +69,12 @@ class LodRasterTest {
         val pipeline = PlotPipeline()
         pipeline.scene(bigSpec, 800f, 400f)
         // A size change runs layout and scene again but not the build, like a frame of a resize.
+        val threads = java.lang.management.ManagementFactory.getThreadMXBean()
         val times = (1..20).map { i ->
-            val t0 = System.nanoTime()
+            // The CPU time of this thread, so other work on the machine does not count.
+            val t0 = threads.currentThreadCpuTime
             pipeline.scene(bigSpec, 800f + i, 400f)
-            (System.nanoTime() - t0) / 1e6
+            (threads.currentThreadCpuTime - t0) / 1e6
         }.sorted()
         println("scene of one million points: median ${times[10]} ms, best ${times[0]} ms")
         assertTrue(times[10] < 50.0, "median ${times[10]} ms")

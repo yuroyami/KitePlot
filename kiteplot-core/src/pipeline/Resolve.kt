@@ -1,0 +1,228 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.AxisSpec
+import io.github.yuroyami.kiteplot.ChannelSpec
+import io.github.yuroyami.kiteplot.ColorNorm
+import io.github.yuroyami.kiteplot.LayerData
+import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.MarkKind
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.PlotSpecException
+import io.github.yuroyami.kiteplot.RasterSpec
+import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.TableRow
+import io.github.yuroyami.kiteplot.data.Column
+import io.github.yuroyami.kiteplot.data.DateColumn
+import io.github.yuroyami.kiteplot.data.EpochUnit
+import io.github.yuroyami.kiteplot.data.InstantColumn
+import io.github.yuroyami.kiteplot.data.NumericColumn
+import io.github.yuroyami.kiteplot.data.cellValue
+import io.github.yuroyami.kiteplot.levelKey
+import io.github.yuroyami.kiteplot.markupOf
+import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
+import kotlin.math.abs
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.ExperimentalTransitionHandlerApi
+import kotlinx.datetime.TransitionHandler
+import kotlinx.datetime.toInstant
+
+/** Reads the data of one layer into [Rows]. */
+@OptIn(ExperimentalTime::class, ExperimentalTransitionHandlerApi::class)
+internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec, private val diag: DiagnosticsCollector) {
+    private val n = spec.data.size
+    private val xZone = plot.x.zone
+    private val yZone = (if (spec.secondaryY) plot.y2 ?: AxisSpec.Default else plot.y).zone
+
+    fun rows(): Rows {
+        val x = channel(Aes.X, "x", xZone)
+        val toX = channel(Aes.XEnd, "xEnd", xZone)?.plainNumbers()
+        val toY = channel(Aes.YEnd, "yEnd", yZone)?.plainNumbers()
+        val colorKeys = spec.raster?.grid?.let { Values(rasterRange(spec.raster)) }
+            ?: (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { resolve(it, "color", TimeZone.UTC) }
+        val (groups, groupCount) = groups(colorKeys)
+        return Rows(
+            n = n,
+            x = x,
+            y = channel(Aes.Y, "y", yZone),
+            yMin = channel(Aes.YMin, "yMin", yZone)?.plainNumbers(),
+            yMax = channel(Aes.YMax, "yMax", yZone)?.plainNumbers(),
+            toX = toX,
+            toY = toY,
+            opens = channel(Aes.Open, "open", yZone)?.plainNumbers(),
+            extentX = if (spec.mark == MarkKind.Candle) candleRoom(x) else toX,
+            extentY = toY,
+            groups = groups,
+            groupCount = groupCount,
+            colorKeys = colorKeys,
+            sizeValues = (spec.channels[Aes.Size] as? ChannelSpec.Scaled)?.let { sizes(it) },
+            labels = labels(),
+            ids = (spec.channels[Aes.Key] as? ChannelSpec.Literal)?.let { ch ->
+                Array(n) { i -> read(ch.read, spec.data, i)?.let { levelKey(it) } ?: i.toString() }
+            },
+            path = spec.mark == MarkKind.Polygon || spec.mark == MarkKind.Trail,
+        )
+    }
+
+    private fun channel(aes: Aes, name: String, zone: TimeZone): Values? = spec.channels[aes]?.let { resolve(it, name, zone) }
+
+    // Candles at the ends need half a step of room so their bodies stay whole.
+    private fun candleRoom(x: Values?): DoubleArray? {
+        val v = x?.plainNumbers()?.filter { it.isFinite() } ?: return null
+        val step = smallestStep(v.toDoubleArray()) ?: return null
+        return doubleArrayOf(v.min() - step / 2, v.max() + step / 2)
+    }
+
+    private fun labels(): Array<String?>? = when (val ch = spec.channels[Aes.Label]) {
+        is ChannelSpec.Literal -> Array(n) { i -> read(ch.read, spec.data, i)?.let { markupOf(it) } }
+        is ChannelSpec.Scaled -> (spec.data as? LayerData.Table)?.let { d -> Array(n) { i -> cellValue(d.table[ch.column!!], i)?.let { markupOf(it) } } }
+        else -> null
+    }
+
+    /**
+     * One group for each pair of a `group { }` value and a color level. The groups follow the order of the color
+     * levels in the legend, and then the order of their first rows.
+     */
+    private fun groups(colorKeys: Values?): Pair<IntArray, Int> {
+        val byGroup = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolve(it, "group", TimeZone.UTC).categories }
+        val byColor = colorKeys?.categories
+        if (byGroup == null && byColor == null) return IntArray(n) to 1
+        val found = LinkedHashMap<Pair<String?, String?>, Int>()
+        val raw = IntArray(n) { i -> found.getOrPut(byGroup?.get(i) to byColor?.get(i)) { found.size } }
+        val levels = LinkedHashSet<String>()
+        if (byColor != null) {
+            plot.colorLevels?.let { levels += it }
+            colorKeys.order?.let { levels += it }
+        }
+        val rank = levels.withIndex().associate { it.value to it.index }
+        val sorted = found.entries.sortedBy { (key, _) -> rank[key.second] ?: Int.MAX_VALUE }
+        val place = IntArray(found.size)
+        for ((k, entry) in sorted.withIndex()) place[entry.value] = k
+        return IntArray(n) { place[raw[it]] } to maxOf(1, found.size)
+    }
+
+    private fun sizes(ch: ChannelSpec.Scaled): DoubleArray {
+        val data = spec.data
+        if (ch.column != null && data is LayerData.Table) {
+            val column = data.table[ch.column] as? NumericColumn
+            return DoubleArray(n) { column?.getDouble(it) ?: Double.NaN }
+        }
+        val fn = ch.read ?: return DoubleArray(n) { Double.NaN }
+        return DoubleArray(n) { (read(fn, data, it) as? Number)?.toDouble() ?: Double.NaN }
+    }
+
+    private fun resolve(ch: ChannelSpec, name: String, zone: TimeZone): Values {
+        val data = spec.data
+        return when (ch) {
+            is ChannelSpec.Constant -> convert(List(n) { ch.value }, kindOfValue(ch.value), name, zone)
+            is ChannelSpec.Literal -> convert(List(n) { read(ch.read, data, it) }, ScaleKind.Category, name, zone)
+            is ChannelSpec.Scaled -> when {
+                ch.column != null && data is LayerData.Table -> data.table[ch.column].let { column ->
+                    // A mark that needs categories takes a column of any type.
+                    if (ch.kind == ScaleKind.Category) convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
+                    else fromColumn(column, name, zone)
+                }
+                ch.read != null -> convert(List(n) { read(ch.read, data, it) }, ch.kind ?: ScaleKind.Category, name, zone)
+                else -> throw PlotSpecException("channel $name of layer '${spec.name}' has no data")
+            }
+        }
+    }
+
+    private fun kindOfValue(v: Any): ScaleKind = when (v) {
+        is Number -> ScaleKind.Continuous
+        is Instant, is LocalDate, is LocalDateTime -> ScaleKind.Time
+        else -> ScaleKind.Category
+    }
+
+    private fun fromColumn(column: Column, name: String, zone: TimeZone): Values = when (column) {
+        is InstantColumn -> times { i -> if (column.isMissing(i)) missing(name) else TimeTickGenerator.toInstant(column.getEpoch(i), column.unit) }
+        is DateColumn -> times { i -> if (column.isMissing(i)) missing(name) else LocalDate.fromEpochDays(column.getEpochDay(i)).atStartOfDayIn(zone) }
+        is NumericColumn -> Values(DoubleArray(n) { checked(column.getDouble(it), name) })
+        else -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
+    }
+
+    private fun convert(values: List<Any?>, kind: ScaleKind, name: String, zone: TimeZone): Values = when (kind) {
+        ScaleKind.Continuous -> Values(DoubleArray(n) { i ->
+            when (val v = values[i]) {
+                null -> checked(Double.NaN, name)
+                is Number -> checked(v.toDouble(), name)
+                else -> Double.NaN.also { diag.add(spec.name, name, DropReason.WrongType) }
+            }
+        })
+        ScaleKind.Time -> times { i ->
+            when (val v = values[i]) {
+                null -> missing(name)
+                is Instant -> v
+                // A date or a local date-time shows at its own wall-clock time, in the zone of the axis.
+                is LocalDate -> v.atStartOfDayIn(zone)
+                is LocalDateTime -> v.toInstant(zone, TransitionHandler.FIND_EARLIEST_VALID_TIME)
+                is Number -> Instant.fromEpochMilliseconds(v.toLong())
+                else -> null.also { diag.add(spec.name, name, DropReason.WrongType) }
+            }
+        }
+        ScaleKind.Category -> {
+            // Enums keep their declaration order; other values keep the order they first appear in.
+            val isEnum = values.firstOrNull { it != null } is Enum<*>
+            val cats = Array(values.size) { i ->
+                when (val v = values[i]) {
+                    null -> null.also { diag.add(spec.name, name, DropReason.Missing) }
+                    is Enum<*> -> v.name
+                    else -> v.toString()
+                }
+            }
+            Values(cats, if (isEnum) values.filterIsInstance<Enum<*>>().distinct().sortedBy { it.ordinal }.map { it.name } else null)
+        }
+    }
+
+    // Reports a number that the plot can not draw.
+    private fun checked(v: Double, name: String): Double {
+        if (v.isNaN()) diag.add(spec.name, name, DropReason.Missing) else if (v.isInfinite()) diag.add(spec.name, name, DropReason.Infinite)
+        return v
+    }
+
+    private fun missing(name: String): Instant? {
+        diag.add(spec.name, name, DropReason.Missing)
+        return null
+    }
+
+    // The unit is the coarsest one, from milliseconds down, that holds every value without rounding.
+    private inline fun times(at: (Int) -> Instant?): Values {
+        val instants = Array(n) { i -> at(i) }
+        var unit = EpochUnit.Milliseconds
+        for (t in instants) {
+            val nanos = t?.nanosecondsOfSecond ?: continue
+            if (nanos % 1_000 != 0) { unit = EpochUnit.Nanoseconds; break }
+            if (nanos % 1_000_000 != 0) unit = EpochUnit.Microseconds
+        }
+        // A Long of nanoseconds reaches 292 years from 1970.
+        if (unit == EpochUnit.Nanoseconds && instants.any { it != null && abs(it.epochSeconds) > MAX_NANO_SECONDS }) unit = EpochUnit.Microseconds
+        return Values(LongArray(n) { i -> instants[i]?.let { TimeTickGenerator.fromInstant(it, unit) } ?: MISSING_TIME }, unit)
+    }
+
+    // The finite range of a grid. A log norm skips zero and negative values.
+    private fun rasterRange(r: RasterSpec): DoubleArray {
+        var lo = Float.POSITIVE_INFINITY
+        var hi = Float.NEGATIVE_INFINITY
+        val positive = r.norm == ColorNorm.Log
+        for (v in r.grid!!.values) if (v.isFinite() && (!positive || v > 0f)) { if (v < lo) lo = v; if (v > hi) hi = v }
+        return if (lo > hi) doubleArrayOf(Double.NaN, Double.NaN) else doubleArrayOf(lo.toDouble(), hi.toDouble())
+    }
+
+    companion object {
+        private const val MAX_NANO_SECONDS = 9_200_000_000L
+
+        /** The value that [read] returns for data row [i]. */
+        fun read(read: (Any?) -> Any?, data: LayerData, i: Int): Any? = when (data) {
+            is LayerData.Rows -> read(data.rows[i])
+            is LayerData.Table -> read(TableRow(data.table, i))
+            LayerData.None -> null
+        }
+    }
+}

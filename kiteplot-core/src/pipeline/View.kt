@@ -7,7 +7,6 @@ import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
-import io.github.yuroyami.kiteplot.lod.MinMaxIndex
 import io.github.yuroyami.kiteplot.scale.Interval
 import kotlin.math.abs
 import kotlin.math.max
@@ -15,7 +14,8 @@ import kotlin.math.min
 
 /** Applies a [PlotView] to a built plot: zoomed scales, y fitted to the data in view, hidden series. */
 internal object ViewStage {
-    fun apply(plot: BuiltPlot, view: PlotView, rules: ViewRules): BuiltPlot {
+    fun apply(built: BuiltPlot, view: PlotView, rules: ViewRules): BuiltPlot {
+        val plot = built.closedOver(view.hidden)
         val axes = PlotAxes(plot)
         val xs = axes.shareX(view)
         val ys = axes.shareY(view)
@@ -61,12 +61,11 @@ internal object ViewStage {
             if (layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule) continue
             fills = fills || layer.spec.mark == MarkKind.Bar || layer.spec.mark == MarkKind.Area || layer.spec.stat is io.github.yuroyami.kiteplot.StatSpec.Density
             val inView = { i: Int -> x.position(xr, i).let { it >= 0.0 && it <= 1.0 } }
-            if (layer.sortedX() && !x.reversed && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
+            if (layer.sortedX && !x.reversed && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
                 val first = firstIn(layer.n) { x.position(xr, it) >= 0.0 }
                 val end = firstIn(layer.n) { x.position(xr, it) > 1.0 }
                 if (end > first) {
-                    val index = layer.lodIndex ?: MinMaxIndex(ys).also { layer.lodIndex = it }
-                    index.query(first, end, q)
+                    layer.lodIndex!!.query(first, end, q)
                     if (q[0] >= 0) lo = min(lo, ys[q[0]])
                     if (q[1] >= 0) hi = max(hi, ys[q[1]])
                 }

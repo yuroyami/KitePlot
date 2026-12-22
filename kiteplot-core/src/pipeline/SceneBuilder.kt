@@ -956,7 +956,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     @OptIn(io.github.yuroyami.kiteplot.ExperimentalKitePlotApi::class)
     private fun hexes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         if (lay.coords is Polar) return emptyList()
-        val (sx, sy) = layer.hexSize ?: return emptyList()
+        val sx = layer.hexagons?.width ?: return emptyList()
+        val sy = layer.hexagons?.height ?: return emptyList()
         val xs = layer.x?.numbers ?: return emptyList()
         val ys = layer.y?.numbers ?: return emptyList()
         val corners = doubleArrayOf(0.5, 1.0 / 6, 0.0, 1.0 / 3, -0.5, 1.0 / 6, -0.5, -1.0 / 6, 0.0, -1.0 / 3, 0.5, -1.0 / 6)
@@ -987,13 +988,15 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         if (lay.coords is Polar) return emptyList()
         val width = layer.spec.lineWidth ?: plot.theme.lineWidth
         val cap = layer.spec.capWidth
-        val lines = ArrayList<Float>(); val starts = ArrayList<Int>()
+        val bars = LinkedHashMap<Int, Pair<ArrayList<Float>, ArrayList<Int>>>()
         val dots = ArrayList<Float>(); val colors = ArrayList<Int>()
+        val slots = Slots(plot, layer)
         val buf = FloatArray(4)
         for (i in 0 until layer.n) {
-            val uu = u(plot, layer, i)
+            val uu = if (plot.isHidden(layer, i)) Double.NaN else slots.center(i)
             val vv = v(plot, layer, i)
             if (!uu.isFinite() || uu !in 0.0..1.0) continue
+            val (lines, starts) = bars.getOrPut(layer.colorOf(i).argb) { ArrayList<Float>() to ArrayList() }
             val lo = layer.yMin?.get(i); val hi = layer.yMax?.get(i)
             if (lo != null && hi != null && lo.isFinite() && hi.isFinite()) {
                 lay.coords.forward(uu, plot.y.edgeOf(lo), lay.panel, buf, 0)
@@ -1008,14 +1011,14 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (!vv.isFinite()) continue
             lay.coords.forward(uu, vv, lay.panel, buf, 0)
             dots += buf[0]; dots += buf[1]
-            colors += layer.colors.getOrElse(i) { layer.seriesColor.argb }
+            colors += layer.colorOf(i).argb
             if (anchors.size < MAX_ANCHORS) {
                 val r = plot.theme.pointSize + 3f
                 anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), layer.markKey(i), i)
             }
         }
         val out = ArrayList<SceneItem>()
-        if (lines.isNotEmpty()) out += PolylineBatch(lines.toFloatArray(), starts.toIntArray(), stroke(layer.seriesColor, width))
+        for ((color, bar) in bars) if (bar.first.isNotEmpty()) out += PolylineBatch(bar.first.toFloatArray(), bar.second.toIntArray(), stroke(PlotColor(color), width))
         if (dots.isNotEmpty()) out += PointBatch(MarkerShape.Circle, dots.toFloatArray(), floatArrayOf(plot.theme.pointSize), colors.toIntArray())
         return out
     }
@@ -1027,10 +1030,9 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val xs = layer.x ?: return emptyList()
         val xScale = plot.x as? PositionScale.Category ?: return emptyList()
         if (lay.coords is Polar) return emptyList()
-        val color = layer.seriesColor
+        val slots = Slots(plot, layer)
         val out = ArrayList<SceneItem>()
-        val bars = ArrayList<Float>()
-        val barStarts = ArrayList<Int>()
+        val bars = LinkedHashMap<Int, Pair<ArrayList<Float>, ArrayList<Int>>>()
         val dots = ArrayList<Float>()
         val buf = FloatArray(4)
         for (i in 0 until layer.n) {
@@ -1038,10 +1040,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val (vy, dens) = violins[i]
             val idx = xScale.indexOf(xs.categories?.get(i))
             if (idx < 0 || vy.isEmpty()) continue
-            var uc = xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.5)
-            if (xScale.reversed) uc = 1 - uc
+            if (!slots.find(i)) continue
+            val uc = (slots.start + slots.end) / 2
             if (uc < 0.0 || uc > 1.0) continue
-            val half = (xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.9) - xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.5)).let { abs(it) }
+            val half = abs(slots.end - slots.start) * (if (slots.dodged) 0.48 else 0.4)
+            val color = layer.colorOf(i)
             val peak = dens.max()
             if (peak <= 0.0) continue
             val b = ScenePath.Builder()
@@ -1057,10 +1060,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val path = b.build()
             out += PathItem(path, fill = color.withAlpha(0.35f * color.alpha / 255f), stroke = stroke(color, layer.spec.lineWidth ?: 1.2f))
             val box = boxes[i]
-            barStarts += bars.size / 2
+            val (bar, barStarts) = bars.getOrPut(color.argb) { ArrayList<Float>() to ArrayList() }
+            barStarts += bar.size / 2
             lay.coords.forward(uc, plot.y.edgeOf(box.q1), lay.panel, buf, 0)
             lay.coords.forward(uc, plot.y.edgeOf(box.q3), lay.panel, buf, 2)
-            bars += buf[0]; bars += buf[1]; bars += buf[2]; bars += buf[3]
+            bar += buf[0]; bar += buf[1]; bar += buf[2]; bar += buf[3]
             lay.coords.forward(uc, plot.y.edgeOf(box.median), lay.panel, buf, 0)
             dots += buf[0]; dots += buf[1]
             if (anchors.size < MAX_ANCHORS) {
@@ -1070,19 +1074,24 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             }
         }
         if (bars.isNotEmpty()) {
-            out += PolylineBatch(bars.toFloatArray(), barStarts.toIntArray(), stroke(color, 4f))
+            for ((color, bar) in bars) out += PolylineBatch(bar.first.toFloatArray(), bar.second.toIntArray(), stroke(PlotColor(color), 4f))
             out += PointBatch(MarkerShape.Circle, dots.toFloatArray(), floatArrayOf(plot.theme.pointSize * 0.6f), intArrayOf(PlotColor.White.argb))
         }
         return out
     }
 
     // A filled box from q1 to q3 with an outline, a median line, whiskers with caps, and points for outliers.
-    private fun boxes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
+    private fun boxes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> =
+        (0 until layer.n).groupBy { layer.colorOf(it) }.flatMap { (color, rows) -> boxes(plot, layer, lay, anchors, rows, color) }
+
+    private fun boxes(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>, rows: List<Int>, color: PlotColor): List<SceneItem> {
         val boxes = layer.boxes ?: return emptyList()
         val xs = layer.x ?: return emptyList()
         val xScale = plot.x as? PositionScale.Category ?: return emptyList()
         if (lay.coords is Polar) return emptyList()
-        val color = layer.seriesColor
+        val slots = Slots(plot, layer)
+        // A box takes 60% of its band. Side by side, it takes nearly all of its slot.
+        val inset = if (slots.dodged) 0.05 else 0.2
         val rects = ArrayList<Float>()
         val lines = ArrayList<Float>()
         val starts = ArrayList<Int>()
@@ -1098,15 +1107,15 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             at(u0, v0, 0); at(u1, v1, 2)
             out += buf[0]; out += buf[1]; out += buf[2]; out += buf[3]
         }
-        for (i in 0 until layer.n) {
+        for (i in rows) {
             if (plot.isHidden(layer, i)) continue
             val b = boxes[i]
             if (!b.median.isFinite()) continue
             val idx = xScale.indexOf(xs.categories?.get(i))
             if (idx < 0) continue
-            var u0 = xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.2)
-            var u1 = xScale.toWindow(xScale.band.start(idx) + xScale.band.bandwidth * 0.8)
-            if (xScale.reversed) { u0 = 1 - u0; u1 = 1 - u1 }
+            if (!slots.find(i)) continue
+            val u0 = slots.start + (slots.end - slots.start) * inset
+            val u1 = slots.end - (slots.end - slots.start) * inset
             if (max(u0, u1) < 0.0 || min(u0, u1) > 1.0) continue
             val uc = (u0 + u1) / 2
             val uq0 = uc - (uc - u0) / 2
@@ -1220,7 +1229,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private val streamPoint = FloatArray(2)
 
     // The two edges of a tile on one axis, as positions. Category tiles fill their whole step, so cells touch.
-    private fun tileSpan(scale: PositionScale, r: Resolved, i: Int, lo: DoubleArray?, hi: DoubleArray?, out: DoubleArray): Boolean {
+    private fun tileSpan(scale: PositionScale, r: Values, i: Int, lo: DoubleArray?, hi: DoubleArray?, out: DoubleArray): Boolean {
         if (scale is PositionScale.Category) {
             val idx = scale.indexOf(r.categories?.get(i))
             if (idx < 0) return false
@@ -1319,7 +1328,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun v(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double = layer.y?.let { plot.y.position(it, i) } ?: Double.NaN
 
     private fun jitter(layer: BuiltLayer, plot: BuiltPlot): Pair<DoubleArray, DoubleArray>? {
-        val j = layer.spec.position as? PositionSpec.Jitter ?: return null
+        val j = layer.position as? PositionSpec.Jitter ?: return null
         val rnd = Random(j.seed)
         val bandX = (plot.x as? PositionScale.Category)?.band?.step ?: 0.02
         val bandY = (plot.y as? PositionScale.Category)?.band?.step ?: 0.02
@@ -1328,7 +1337,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     // Offsets in window units. Each point takes the free sideways spot nearest the category center.
     private fun swarm(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): Pair<DoubleArray, DoubleArray>? {
-        val sw = layer.spec.position as? PositionSpec.Swarm ?: return null
+        val sw = layer.position as? PositionSpec.Swarm ?: return null
         val coords = lay.coords as? Cartesian ?: return null
         val side = DoubleArray(layer.n)
         val none = DoubleArray(layer.n)
@@ -1369,12 +1378,14 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val fills = ArrayList<Int>()
         val sizes = ArrayList<Float>()
         val jit = jitter(layer, plot) ?: swarm(plot, layer, lay)
+        val slots = Slots(plot, layer)
         val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
         val perRowSize = layer.sizes?.takeIf { it.size == layer.n && layer.n > 1 }
         for (i in 0 until layer.n) {
             var uu = u(plot, layer, i)
             var vv = v(plot, layer, i)
             if (!uu.isFinite() || !vv.isFinite()) continue
+            if (slots.dodged) uu = slots.center(i)
             jit?.let { uu += it.first[i]; vv += it.second[i] }
             // Points well outside a zoomed panel are not drawn and get no anchor.
             if (uu < -OUTSIDE || uu > 1 + OUTSIDE || vv < -OUTSIDE || vv > 1 + OUTSIDE) continue
@@ -1432,10 +1443,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     /** The rows of each group, in x order. */
     private fun groupsInOrder(plot: BuiltPlot, layer: BuiltLayer): List<IntArray> {
-        val byGroup = (0 until layer.n).groupBy { layer.groups.getOrElse(it) { 0 } }
-        if (layer.path) return byGroup.values.map { it.toIntArray() }
-        return byGroup.values.map { rows ->
-            rows.sortedBy { i -> u(plot, layer, i).let { if (it.isNaN()) Double.MAX_VALUE else it } }.toIntArray()
+        val turned = plot.x is PositionScale.Category || plot.x.reversed
+        return (0 until layer.groupCount).map { layer.rows.members(it) }.filter { it.isNotEmpty() }.map { rows ->
+            // The order of a category axis, and a reversed axis, are known only after the scale is trained.
+            if (layer.path || !turned) rows
+            else rows.sortedBy { i -> u(plot, layer, i).let { if (it.isNaN()) Double.MAX_VALUE else it } }.toIntArray()
         }
     }
 
@@ -1567,10 +1579,9 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     private fun lodRows(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): IntArray? {
         val coords = lay.coords as? Cartesian ?: return null
         if (layer.n <= lodThreshold || layer.groupCount > 1 || plot.x.reversed) return null
-        val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: return null
         val xr = layer.x ?: return null
-        if (!layer.sortedX()) return null
-        val index = layer.lodIndex ?: MinMaxIndex(ys).also { layer.lodIndex = it }
+        if (!layer.sortedX) return null
+        val index = layer.lodIndex ?: return null
         // Screen pixel s = scale × (a + b × u). Column edges sit where s is a whole number.
         val p = lay.panel
         val ps = pixelScale.toDouble() * LOD_COLUMNS_PER_PIXEL
@@ -1637,7 +1648,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     private fun areas(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
         val out = ArrayList<SceneItem>()
-        val stacked = layer.spec.position is PositionSpec.Stack
+        val stacked = layer.position is PositionSpec.Stack
         val zero = baseline(plot)
         for (rows in groupsInOrder(plot, layer)) {
             val run = rows.filter { u(plot, layer, it).isFinite() && v(plot, layer, it).isFinite() }
@@ -1698,49 +1709,17 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     private fun bars(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult, anchors: MutableList<SceneItem>): List<SceneItem> {
         val zero = baseline(plot)
-        val dodge = layer.spec.position as? PositionSpec.Dodge
+        val slots = Slots(plot, layer)
         val rects = ArrayList<Float>()
         val fills = ArrayList<Int>()
         val wedges = ArrayList<SceneItem>()
-        val xs = layer.x ?: return emptyList()
-        val resolution = resolution(plot, layer)
         val buf = FloatArray(4)
         for (i in 0 until layer.n) {
             val vTop = v(plot, layer, i)
             if (!vTop.isFinite() || plot.isHidden(layer, i)) continue
-            var u0: Double
-            var u1: Double
-            val xScale = plot.x
-            when {
-                layer.xStart != null -> { u0 = xScale.edgeOf(layer.xStart!![i]); u1 = xScale.edgeOf(layer.xEnd!![i]) }
-                xScale is PositionScale.Category -> {
-                    val idx = xScale.indexOf(xs.categories?.get(i))
-                    if (idx < 0) continue
-                    var start = xScale.band.start(idx)
-                    var width = xScale.band.bandwidth
-                    if (dodge != null && layer.groupCount > 1) {
-                        width /= layer.groupCount
-                        start += width * layer.groups[i]
-                        val pad = width * dodge.padding
-                        start += pad / 2; width -= pad
-                    }
-                    u0 = xScale.toWindow(start); u1 = xScale.toWindow(start + width)
-                    if (xScale.reversed) { u0 = 1 - u0; u1 = 1 - u1 }
-                }
-                else -> {
-                    val c = u(plot, layer, i)
-                    if (!c.isFinite()) continue
-                    u0 = c - resolution * 0.4; u1 = c + resolution * 0.4
-                    if (dodge != null && layer.groupCount > 1) {
-                        val width = (u1 - u0) / layer.groupCount
-                        val pad = width * dodge.padding / 2
-                        // A reversed axis puts the first group on the right, as its categories do.
-                        val slot = if (xScale.reversed) layer.groupCount - 1 - layer.groups[i] else layer.groups[i]
-                        u0 += width * slot + pad
-                        u1 = u0 + width - 2 * pad
-                    }
-                }
-            }
+            if (!slots.find(i)) continue
+            val u0 = slots.start
+            val u1 = slots.end
             val vBase = layer.yMin?.get(i)?.let { if (it.isFinite()) plot.y.edgeOf(it).coerceIn(0.0, 1.0) else zero } ?: zero
             val vEnd = vTop.coerceIn(-0.05, 1.05)
             if (lay.coords is Polar) {
@@ -1855,10 +1834,6 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
     }
 
     // The smallest gap between neighboring x positions, for bars on a continuous or time axis.
-    private fun resolution(plot: BuiltPlot, layer: BuiltLayer): Double {
-        return smallestStep(DoubleArray(layer.n) { u(plot, layer, it) }) ?: 0.1
-    }
-
     private fun labels(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {
         val out = ArrayList<SceneItem>()
         val buf = FloatArray(2)

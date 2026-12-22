@@ -77,6 +77,23 @@ public object Bins {
         return BinResult(edges, counts)
     }
 
+    /** The number of finite [values] in each bin of [edges], which are the edges of equal bins. */
+    internal fun count(values: DoubleArray, edges: DoubleArray): IntArray {
+        val counts = IntArray(edges.size - 1)
+        val norm = counts.size / (edges.last() - edges.first())
+        for (v in values) if (v.isFinite()) counts[binOf(v, edges, norm)]++
+        return counts
+    }
+
+    // The bin of a value, corrected for rounding at the edges, as NumPy does.
+    private fun binOf(v: Double, edges: DoubleArray, norm: Double): Int {
+        val last = edges.size - 2
+        var i = ((v - edges[0]) * norm).toInt().coerceIn(0, last)
+        if (i > 0 && v < edges[i]) i--
+        if (i < last && v >= edges[i + 1]) i++
+        return i
+    }
+
     /** True when every finite value is a whole number. */
     public fun allIntegers(values: DoubleArray): Boolean = values.all { !it.isFinite() || it == floor(it) }
 
@@ -88,12 +105,7 @@ public object Bins {
         val counts = IntArray(count)
         val norm = count / (hi - lo)
         for (v in sorted) {
-            var i = ((v - lo) * norm).toInt()
-            if (i >= count) i = count - 1
-            // Correct for rounding at the edges, as NumPy does.
-            if (i > 0 && v < edges[i]) i--
-            if (i < count - 1 && v >= edges[i + 1]) i++
-            counts[i]++
+            counts[binOf(v, edges, norm)]++
         }
         return BinResult(edges, counts)
     }

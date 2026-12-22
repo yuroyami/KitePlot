@@ -1,0 +1,229 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.pipeline
+
+import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.PositionSpec
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.lod.MinMaxIndex
+import io.github.yuroyami.kiteplot.lod.PointIndex
+import io.github.yuroyami.kiteplot.stat.BoxStats
+
+/** What a stat made for a mark that needs more than x and y. */
+internal sealed class Shapes {
+    /** The numbers of each box, one per row. */
+    class Boxes(val boxes: List<BoxStats>) : Shapes()
+
+    /** The numbers of each box, and the y values and densities of each violin, one per row. */
+    class Violins(val boxes: List<BoxStats>, val curves: List<Pair<DoubleArray, DoubleArray>>) : Shapes()
+
+    /** The triangles of each row, as x, y pairs in data units, three points per triangle. */
+    class Meshes(val meshes: List<DoubleArray>) : Shapes()
+
+    /** The size of a hexagon in x and y, in data units. */
+    class Hexagons(val width: Double, val height: Double) : Shapes()
+}
+
+/**
+ * The rows of one layer. The stages of a build never change rows: a stat or a position returns new ones.
+ * Every array that is set holds one value per row, except [extentX] and [extentY].
+ */
+internal data class Rows(
+    val n: Int,
+    val x: Values? = null,
+    val y: Values? = null,
+    /** The lower edge in y units for bars, areas and stacks. Null means zero. */
+    val yMin: DoubleArray? = null,
+    /** The upper edge in y units for tiles, bands and intervals. */
+    val yMax: DoubleArray? = null,
+    /** The left and right edge in x units, for bins and tiles. */
+    val xStart: DoubleArray? = null,
+    val xEnd: DoubleArray? = null,
+    /** The far end of a segment. */
+    val toX: DoubleArray? = null,
+    val toY: DoubleArray? = null,
+    /** The open value of a candlestick. */
+    val opens: DoubleArray? = null,
+    /** Extra values that the x and y domains must cover, such as the edges of a contour grid. */
+    val extentX: DoubleArray? = null,
+    val extentY: DoubleArray? = null,
+    /** The group of each row, from 0. Lines draw one per group, and a stack or a dodge places them in this order. */
+    val groups: IntArray = IntArray(n),
+    val groupCount: Int = 1,
+    /** The raw values of a scaled color channel. */
+    val colorKeys: Values? = null,
+    /** The raw values of a scaled size channel. */
+    val sizeValues: DoubleArray? = null,
+    val labels: Array<String?>? = null,
+    /** The id of each row from `key { }`, or null to use the row number. */
+    val ids: Array<String>? = null,
+    /** The data row that each row came from, or the first data row of its group. Null means row i is data row i. */
+    val source: IntArray? = null,
+    /** True when each row is one data row, so it keeps the key, the size and the label of that row. */
+    val exact: Boolean = true,
+    /** True when the rows of each group are a path in their own order, not a series sorted by x. */
+    val path: Boolean = false,
+    val shapes: Shapes? = null,
+    /** For a stream: the time of the newest sample shown. */
+    val streamNow: Long = 0L,
+) {
+    /** The data row behind row [i]. */
+    fun sourceOf(i: Int): Int = source?.get(i) ?: i
+
+    // The rows sorted by group and then by x. A missing x comes last, and equal rows keep their order.
+    private val order: IntArray by lazy { sortedOrder() }
+    private val starts: IntArray by lazy {
+        val s = IntArray(groupCount + 1)
+        for (g in groups) s[g + 1]++
+        for (g in 0 until groupCount) s[g + 1] += s[g]
+        s
+    }
+
+    /** The rows of group [g], in x order. Rows on a category axis and the rows of a path keep their own order. */
+    fun members(g: Int): IntArray = order.copyOfRange(starts[g], starts[g + 1])
+
+    private fun sortedOrder(): IntArray {
+        val out = IntArray(n)
+        val next = starts.copyOf()
+        for (i in 0 until n) out[next[groups[i]]++] = i
+        val r = x
+        if (path || r == null || r.categories != null) return out
+        val scratch = IntArray(n)
+        val times = r.times
+        val numbers = r.numbers
+        for (g in 0 until groupCount) {
+            if (times != null) {
+                mergeSort(out, scratch, starts[g], starts[g + 1]) { a, b -> times[b] != MISSING_TIME && (times[a] == MISSING_TIME || times[b] < times[a]) }
+            } else if (numbers != null) {
+                mergeSort(out, scratch, starts[g], starts[g + 1]) { a, b -> !numbers[b].isNaN() && (numbers[a].isNaN() || numbers[b] < numbers[a]) }
+            }
+        }
+        return out
+    }
+}
+
+/** Sorts [a] from [from] to [to] and keeps equal rows in order. [after] is true when its first row belongs after its second. */
+private inline fun mergeSort(a: IntArray, scratch: IntArray, from: Int, to: Int, after: (Int, Int) -> Boolean) {
+    // Most series arrive sorted, so look first.
+    var k0 = from + 1
+    while (k0 < to && !after(a[k0 - 1], a[k0])) k0++
+    if (k0 >= to) return
+    var width = 1
+    while (width < to - from) {
+        var lo = from
+        while (lo < to) {
+            val mid = minOf(lo + width, to)
+            val hi = minOf(mid + width, to)
+            var i = lo
+            var j = mid
+            for (k in lo until hi) scratch[k] = if (i < mid && (j >= hi || !after(a[i], a[j]))) a[i++] else a[j++]
+            lo = hi
+        }
+        scratch.copyInto(a, from, from, to)
+        width *= 2
+    }
+}
+
+/** The colors and sizes of the rows of one layer, set when the color and size scales are trained. */
+internal class Paint(
+    val colors: IntArray = IntArray(0),
+    val seriesColor: PlotColor = PlotColor.Black,
+    /** One size for every row, one size per row, or null for the size of the theme. */
+    val sizes: FloatArray? = null,
+    /** The color of each grid cell of a raster, row 0 at the lowest y. */
+    val pixels: IntArray? = null,
+)
+
+/** One layer of a built plot: its rows, how it places groups, and its paint. */
+internal class BuiltLayer(
+    val spec: LayerSpec,
+    val index: Int,
+    val rows: Rows,
+    /** How the layer places its groups. It can differ from the spec: a histogram with groups stacks by default. */
+    val position: PositionSpec = spec.position,
+    /** The rows before they were stacked, or null when they are not stacked. */
+    private val unstacked: Rows? = null,
+    val paint: Paint = Paint(),
+) {
+    val n: Int get() = rows.n
+    val x: Values? get() = rows.x
+    val y: Values? get() = rows.y
+    val yMin: DoubleArray? get() = rows.yMin
+    val yMax: DoubleArray? get() = rows.yMax
+    val xStart: DoubleArray? get() = rows.xStart
+    val xEnd: DoubleArray? get() = rows.xEnd
+    val toX: DoubleArray? get() = rows.toX
+    val toY: DoubleArray? get() = rows.toY
+    val opens: DoubleArray? get() = rows.opens
+    val extentX: DoubleArray? get() = rows.extentX
+    val extentY: DoubleArray? get() = rows.extentY
+    val groups: IntArray get() = rows.groups
+    val groupCount: Int get() = rows.groupCount
+    val colorKeys: Values? get() = rows.colorKeys
+    val labels: Array<String?>? get() = rows.labels
+    val ids: Array<String>? get() = rows.ids
+    val path: Boolean get() = rows.path
+    val streamNow: Long get() = rows.streamNow
+    val boxes: List<BoxStats>? get() = (rows.shapes as? Shapes.Boxes)?.boxes ?: (rows.shapes as? Shapes.Violins)?.boxes
+    val violins: List<Pair<DoubleArray, DoubleArray>>? get() = (rows.shapes as? Shapes.Violins)?.curves
+    val meshes: List<DoubleArray>? get() = (rows.shapes as? Shapes.Meshes)?.meshes
+    val hexagons: Shapes.Hexagons? get() = rows.shapes as? Shapes.Hexagons
+    val colors: IntArray get() = paint.colors
+    val sizes: FloatArray? get() = paint.sizes
+    val seriesColor: PlotColor get() = paint.seriesColor
+    val rasterPixels: IntArray? get() = paint.pixels
+
+    fun with(rows: Rows = this.rows, position: PositionSpec = this.position, unstacked: Rows? = this.unstacked, paint: Paint = this.paint): BuiltLayer =
+        BuiltLayer(spec, index, rows, position, unstacked, paint)
+
+    /** The key of row [i]: its own id, else the number of its data row, else its number among the rows of a stat. */
+    fun markKey(i: Int): MarkKey = MarkKey(spec.name, ids?.getOrNull(i) ?: (if (rows.exact) rows.sourceOf(i) else i).toString())
+
+    /** The color of row [i]. */
+    fun colorOf(i: Int): PlotColor = if (i < colors.size) PlotColor(colors[i]) else seriesColor
+
+    /** Whether row [i] belongs to a series in [hidden]: the layer itself, or its color level. */
+    fun isHidden(i: Int, hidden: Set<String>): Boolean =
+        hidden.isNotEmpty() && (spec.name in hidden || colorKeys?.categories?.get(i)?.let { it in hidden } == true)
+
+    private var closed: Pair<Set<String>, BuiltLayer>? = null
+
+    /** This layer with its stacks closed up over the series in [hidden]. Other layers stay as they are. */
+    fun closedOver(hidden: Set<String>): BuiltLayer {
+        val base = unstacked ?: return this
+        val stack = position as? PositionSpec.Stack ?: return this
+        val levels = colorKeys?.categories ?: return this
+        if (hidden.isEmpty() || levels.none { it in hidden }) return this
+        closed?.let { (key, layer) -> if (key == hidden) return layer }
+        return with(rows = Positions.stack(base, stack) { isHidden(it, hidden) }).also { closed = hidden to it }
+    }
+
+    /**
+     * How many groups sit side by side at one x. It is 1 when each x holds one group, as when the color repeats
+     * the category, so those marks stay centered.
+     */
+    val slots: Int by lazy { if (position is PositionSpec.Dodge) Positions.slots(rows) else 1 }
+
+    /** The min and max pyramid over y for long lines. Null when y is not a number. */
+    val lodIndex: MinMaxIndex? by lazy { y?.numbers?.let { MinMaxIndex(it) } }
+
+    /** A spatial index over x and y in data units, for hover on large scatters. Null for category axes. */
+    val pointIndex: PointIndex? by lazy {
+        val xs = x?.plainNumbers()
+        val ys = y?.plainNumbers()
+        if (xs == null || ys == null) null else PointIndex(xs, ys)
+    }
+
+    /** Whether x never decreases and has no missing value. */
+    val sortedX: Boolean by lazy {
+        val r = x
+        val v = r?.numbers
+        val t = r?.times
+        when {
+            v != null -> (0 until n).none { v[it].isNaN() || (it > 0 && v[it] < v[it - 1]) }
+            t != null -> (0 until n).none { t[it] == MISSING_TIME || (it > 0 && t[it] < t[it - 1]) }
+            else -> false
+        }
+    }
+}

@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.data.EpochUnit
+import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PositionSpec
@@ -13,7 +15,6 @@ import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -47,6 +48,14 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
 
     private val buf = FloatArray(2)
 
+    var rowsRead: Long = 0
+        private set
+
+    fun isFor(plot: BuiltPlot, lay: LayoutResult, scene: Scene): Boolean = base === plot && this.lay === lay && this.scene === scene
+
+    // The places of the layers whose groups sit side by side.
+    private val slots = HashMap<BuiltLayer, Slots>()
+
     /** The nearest point of any shown series within [radius], or a bar under the pointer. */
     fun nearest(px: Float, py: Float, radius: Float): PlotHit? {
         var best: PlotHit? = null
@@ -79,7 +88,7 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
 
     private fun screen(layer: BuiltLayer, i: Int): Boolean {
         if (plot.isHidden(layer, i)) return false
-        val u = layer.x?.let { plot.x.position(it, i) } ?: return false
+        val u = if (layer.slots > 1) slots.getOrPut(layer) { Slots(plot, layer) }.center(i) else layer.x?.let { plot.x.position(it, i) } ?: return false
         val v = layer.y?.let { plot.y.position(it, i) } ?: return false
         if (!u.isFinite() || !v.isFinite() || u < -1e-9 || u > 1 + 1e-9) return false
         lay.coords.forward(u, v, lay.panel, buf, 0)
@@ -93,6 +102,7 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
         var bx = 0f
         var by = 0f
         fun consider(i: Int): Float {
+            rowsRead++
             if (group >= 0 && layer.groups[i] != group) return Float.NaN
             if (!screen(layer, i)) return Float.NaN
             val dx = buf[0] - px
@@ -102,16 +112,16 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
         }
         val coords = lay.coords as? Cartesian
         val xr = layer.x
-        val box = if (py != null && coords != null && !coords.flip && layer.n > LINEAR_SCAN && layer.spec.mark == MarkKind.Point) {
+        val box = if (py != null && coords != null && !coords.flip && layer.n > LINEAR_SCAN && layer.spec.mark == MarkKind.Point && layer.slots == 1) {
             searchBox(px, py, radius)
         } else {
             null
         }
-        val index = box?.let { layer.pointIndex() }
+        val index = box?.let { layer.pointIndex }
         if (box != null && index != null) {
             // A large scatter: only the points in a box around the pointer.
             for (i in index.query(box[0], box[1], box[2], box[3])) consider(i)
-        } else if (coords != null && !coords.flip && xr != null && layer.sortedX() && layer.n > LINEAR_SCAN && !plot.x.reversed) {
+        } else if (coords != null && !coords.flip && xr != null && layer.sortedX && layer.slots == 1 && layer.n > LINEAR_SCAN && !plot.x.reversed) {
             // Sorted x: start at the row under the pointer and walk out while the x gap alone is small enough.
             val target = ((px - lay.panel.left) / lay.panel.width).toDouble()
             var lo = 0
@@ -196,18 +206,18 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
 
 /** The value of row [i] of [r] as text: a number, a date, a category or "missing". */
 @OptIn(ExperimentalTime::class)
-internal fun valueText(r: Resolved?, scale: PositionScale, i: Int): String = when (r?.kind) {
+internal fun valueText(r: Values?, scale: PositionScale, i: Int): String = when (r?.kind) {
     ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else NumberFormat.significant(4).format(it) }
-    ScaleKind.Time -> r.epochMillis!![i].let { ms -> if (ms == Long.MIN_VALUE) "missing" else timeText(ms, scale) }
+    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) "missing" else timeText(t, r.unit, scale) }
     ScaleKind.Category -> r.categories!![i] ?: "missing"
     null -> ""
 }
 
-/** An epoch time as a date, or a date and time when it is not midnight, in the zone of [scale]. */
+/** A time in [unit] as a date, or a date and time when it is not midnight, in the zone of [scale]. */
 @OptIn(ExperimentalTime::class)
-internal fun timeText(epochMillis: Long, scale: PositionScale): String {
+internal fun timeText(time: Long, unit: EpochUnit, scale: PositionScale): String {
     val zone = (scale as? PositionScale.Time)?.scale?.zone ?: TimeZone.UTC
-    val t = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone)
+    val t = TimeTickGenerator.toInstant(time, unit).toLocalDateTime(zone)
     return if (t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0) t.date.toString() else t.toString()
 }
 
@@ -236,7 +246,7 @@ internal fun rowText(plot: BuiltPlot, layer: BuiltLayer, i: Int): String {
     val lower = layer.yMin?.get(i)
     val upper = layer.y?.numbers?.get(i)
     // A stacked row shows its own value, not the top of the stack.
-    parts += if (layer.spec.position is PositionSpec.Stack && lower != null && upper != null && lower.isFinite() && upper.isFinite()) {
+    parts += if (layer.position is PositionSpec.Stack && lower != null && upper != null && lower.isFinite() && upper.isFinite()) {
         NumberFormat.significant(4).format(upper - lower)
     } else {
         valueText(layer.y, plot.y, i)

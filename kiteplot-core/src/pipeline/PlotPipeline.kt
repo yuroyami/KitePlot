@@ -167,7 +167,7 @@ public class PlotPipeline(
         if (progress <= 0.0) return scene(from, width, height, dark, pixelScale, view, rules)
         val a = build(from, dark)
         val b = build(to, dark)
-        val mixed = ViewStage.apply(Tween.between(a, b, progress), view, rules)
+        val mixed = ViewStage.apply(Tween.between(a.closedOver(view.hidden), b.closedOver(view.hidden), progress), view, rules)
         val lay = layoutEngine.layout(mixed, width, height)
         // Ticks of both ends, merged by label: shared ticks slide, the others fade out or in.
         val endsKey = listOf(a, b, view, rules, width, height)
@@ -231,8 +231,13 @@ public class PlotPipeline(
         val p = viewed ?: return null
         val l = laid ?: return null
         val sc = scene ?: return null
-        return HitTester(p, l, sc)
+        return tester?.takeIf { it.isFor(p, l, sc) } ?: HitTester(p, l, sc).also { tester = it }
     }
+
+    private var tester: HitTester? = null
+
+    /** How many rows the hover calls on the last scene looked at. A test reads it to check that hover stays fast. */
+    internal val hoverRowsRead: Long get() = tester?.rowsRead ?: 0
 
     /**
      * A plain-language summary of the last plot for screen readers: the type, the title, the series, the axis

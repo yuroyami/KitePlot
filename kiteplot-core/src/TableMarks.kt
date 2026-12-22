@@ -46,8 +46,8 @@ public fun CartesianScope.density(table: DataTable, x: String, bandwidth: Double
 }
 
 /** A Tukey box plot of [y] for each category of [x]. */
-public fun CartesianScope.boxplot(table: DataTable, x: String, y: String, whisker: Double = 1.5, notch: Boolean = false, style: StrokeScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Box, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), StrokeScope<TableRow>(table).apply(style), boxStat(whisker, notch))
+public fun CartesianScope.boxplot(table: DataTable, x: String, y: String, whisker: Double = 1.5, notch: Boolean = false, style: BandScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Box, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), BandScope<TableRow>(table).apply(style), boxStat(whisker, notch))
 }
 
 /** A fitted curve of [y] on [x], with a confidence band at [level]. */
@@ -61,8 +61,8 @@ public fun CartesianScope.ecdf(table: DataTable, x: String, style: CurveScope<Ta
 }
 
 /** A violin of [y] for each category of [x]. */
-public fun CartesianScope.violin(table: DataTable, x: String, y: String, bandwidth: Double? = null, style: StrokeScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Violin, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), StrokeScope<TableRow>(table).apply(style), densityStat(bandwidth))
+public fun CartesianScope.violin(table: DataTable, x: String, y: String, bandwidth: Double? = null, style: BandScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Violin, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), BandScope<TableRow>(table).apply(style), densityStat(bandwidth))
 }
 
 /** A 2D histogram of [x] and [y] in equal cells. */
@@ -84,8 +84,8 @@ public fun CartesianScope.qq(table: DataTable, y: String, line: Boolean = true, 
 }
 
 /** A point at [y] with a vertical error bar from [low] to [high], for each row of [table]. */
-public fun CartesianScope.errorbar(table: DataTable, x: String, y: String, low: String, high: String, style: StrokeScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Range, null, table, columnChannel(table, x), columnChannel(table, y, ScaleKind.Continuous), StrokeScope<TableRow>(table).apply {
+public fun CartesianScope.errorbar(table: DataTable, x: String, y: String, low: String, high: String, style: BandScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Range, null, table, columnChannel(table, x), columnChannel(table, y, ScaleKind.Continuous), BandScope<TableRow>(table).apply {
         setColumn(Aes.YMin, low, ScaleKind.Continuous)
         setColumn(Aes.YMax, high, ScaleKind.Continuous)
         style()
@@ -93,8 +93,8 @@ public fun CartesianScope.errorbar(table: DataTable, x: String, y: String, low: 
 }
 
 /** The center of [y] with its [interval] for each category of [x]. */
-public fun CartesianScope.summary(table: DataTable, x: String, y: String, interval: SummaryInterval = SummaryInterval.ConfidenceInterval, style: StrokeScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Range, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), StrokeScope<TableRow>(table).apply(style), summaryStat(interval))
+public fun CartesianScope.summary(table: DataTable, x: String, y: String, interval: SummaryInterval = SummaryInterval.ConfidenceInterval, style: BandScope<TableRow>.() -> Unit = {}) {
+    addLayer(MarkKind.Range, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), BandScope<TableRow>(table).apply(style), summaryStat(interval))
 }
 
 /** The mean of [y] over the last [window] rows in x order. */

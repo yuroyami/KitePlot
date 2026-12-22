@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot
 
+import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DateColumn
@@ -221,6 +222,15 @@ public class AxisScope internal constructor() {
     private var max: Double? = null
     private var reversed = false
     private var visible = true
+    private var zone: TimeZone = TimeZone.UTC
+
+    /**
+     * The time zone of a time axis: an `Instant` shows at its local time in [zone], and ticks sit on local hours
+     * and days. A `LocalDate` or a `LocalDateTime` keeps its own wall-clock time in every zone. The default is UTC.
+     */
+    public fun timeZone(zone: TimeZone) {
+        this.zone = zone
+    }
 
     /** A log scale. Zero and negative values are dropped and reported. */
     public fun log(base: Double = 10.0) {
@@ -252,7 +262,7 @@ public class AxisScope internal constructor() {
         visible = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone)
 }
 
 @PublishedApi

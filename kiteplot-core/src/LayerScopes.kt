@@ -128,6 +128,11 @@ public class PointScope<T> @PublishedApi internal constructor(table: DataTable? 
         position = PositionSpec.Swarm(gap)
     }
 
+    /** Puts the points of each group side by side at each x, as dodged bars do. [padding] is the free share of each place. */
+    public fun dodge(padding: Float = 0.1f) {
+        position = PositionSpec.Dodge(checkedPadding(padding))
+    }
+
     /** Moves each point by a small random amount, the same for the same [seed], to show overlap. */
     public fun jitter(width: Float = 0.4f, height: Float = 0f, seed: Int = 1) {
         position = PositionSpec.Jitter(width, height, seed)
@@ -158,6 +163,22 @@ public open class StrokeScope<T> @PublishedApi internal constructor(table: DataT
         require(width >= 0f && width.isFinite()) { "a line width must be zero or more, got $width" }
         lineWidth = width
     }
+}
+
+/** The settings of marks that take a place in a band, such as boxes, violins and error bars. */
+public class BandScope<T> @PublishedApi internal constructor(table: DataTable? = null) : StrokeScope<T>(table) {
+    /**
+     * Puts the groups of `colorBy` or `group` side by side at each x. [padding] is the free share of each place.
+     * Boxes, violins and summaries do this by default when one x holds more than one group.
+     */
+    public fun dodge(padding: Float = 0.1f) {
+        position = PositionSpec.Dodge(checkedPadding(padding))
+    }
+}
+
+internal fun checkedPadding(padding: Float): Float {
+    require(padding >= 0f && padding < 1f) { "the padding must be from 0 to below 1, got $padding" }
+    return padding
 }
 
 /** The settings of straight lines, such as reference lines, segments and contours. */
@@ -224,7 +245,7 @@ public open class BinScope<T> @PublishedApi internal constructor(table: DataTabl
 
     /** Puts groups side by side in each band. */
     public fun dodge(padding: Float = 0.1f) {
-        position = PositionSpec.Dodge(padding)
+        position = PositionSpec.Dodge(checkedPadding(padding))
     }
 }
 
