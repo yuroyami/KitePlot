@@ -255,4 +255,7 @@ public class SemanticAnchor(
     public val row: Int = -1,
     /** The series that a legend entry stands for, or null for other anchors. */
     public val series: String? = null,
-) : SceneItem()
+) : SceneItem() {
+    /** True when the anchor stands for a mark, that is for one row of the data. */
+    public val isMark: Boolean get() = key != null
+}

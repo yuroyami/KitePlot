@@ -62,6 +62,14 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
         setLiteral(Aes.Key, read)
     }
 
+    /**
+     * The text of each row for tooltips and screen readers. Without it the text lists the values of the row. A mark that
+     * computes its rows, such as a histogram, ignores it.
+     */
+    public fun describe(text: (T) -> String) {
+        setLiteral(Aes.Text, text)
+    }
+
     @PublishedApi
     internal fun setScaled(aes: Aes, read: (T) -> Any?, kind: ScaleKind) {
         channels[aes] = rowChannel(read, kind)
@@ -175,6 +183,14 @@ public open class StrokeScope<T> @PublishedApi internal constructor(table: DataT
     public fun lineWidth(width: Float) {
         require(width >= 0f && width.isFinite()) { "a line width must be zero or more, got $width" }
         lineWidth = width
+    }
+}
+
+/** The settings of filled shapes. The line width is the width of the border, and 0 draws none. */
+public class ShapeScope<T> @PublishedApi internal constructor(table: DataTable? = null) : StrokeScope<T>(table) {
+    /** The name of each row, for tooltips and screen readers. */
+    public fun label(read: (T) -> Any?) {
+        setLiteral(Aes.Label, read)
     }
 }
 

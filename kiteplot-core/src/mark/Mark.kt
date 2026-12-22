@@ -166,6 +166,7 @@ internal val MarkKind.mark: Mark
         MarkKind.Candle -> CandleMark
         MarkKind.Segment -> SegmentMark
         MarkKind.Trail -> TrailMark
+        MarkKind.Shape -> ShapeMark
         MarkKind.Custom -> RowDrawnMark
     }
 

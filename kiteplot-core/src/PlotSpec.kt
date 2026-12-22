@@ -57,7 +57,7 @@ internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
 
 /** The channels a layer can map data to. */
 @PublishedApi
-internal enum class Aes { X, Y, YMin, YMax, Open, XEnd, YEnd, Color, Size, Shape, Alpha, Label, Group, Key }
+internal enum class Aes { X, Y, YMin, YMax, Open, XEnd, YEnd, Color, Size, Shape, Alpha, Label, Group, Key, Text }
 
 /** How a layer reads one channel. */
 @PublishedApi
@@ -108,7 +108,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Custom }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -348,6 +348,8 @@ public class LayerSpec internal constructor(
     internal val fade: Float? = null,
     /** For a reference band: the value where it ends. */
     internal val ruleEnd: Any? = null,
+    /** For shapes: the shape of each row. */
+    internal val shapes: List<PlotShape>? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -356,14 +358,15 @@ public class LayerSpec internal constructor(
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
         other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom &&
-        other.legendLabel == legendLabel && other.fade == fade && other.ruleEnd == ruleEnd
+        other.legendLabel == legendLabel && other.fade == fade && other.ruleEnd == ruleEnd &&
+        other.shapes == shapes
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
 
     internal fun renamed(name: String): LayerSpec = LayerSpec(
         name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
-        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade, ruleEnd,
+        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade, ruleEnd, shapes,
     )
 }
 

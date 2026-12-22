@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.mark
 
+import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
@@ -11,6 +13,7 @@ import io.github.yuroyami.kiteplot.pipeline.BuiltPlot
 import io.github.yuroyami.kiteplot.pipeline.LayoutEngine
 import io.github.yuroyami.kiteplot.pipeline.LayoutResult
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
+import io.github.yuroyami.kiteplot.pipeline.Resolver
 import io.github.yuroyami.kiteplot.pipeline.Slots
 import io.github.yuroyami.kiteplot.pipeline.smallestStep
 import io.github.yuroyami.kiteplot.pipeline.valueText
@@ -152,7 +155,14 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
     fun isPlaced(i: Int): Boolean = u(i).isFinite() && v(i).isFinite()
 
     /** Row [i] in words. */
-    fun describe(i: Int): String = with(spec.shape) { text(i) }
+    fun describe(i: Int): String = ownText(i) ?: with(spec.shape) { text(i) }
+
+    // The text from `describe { }`, when row i is a data row.
+    private fun ownText(i: Int): String? {
+        val read = (spec.channels[Aes.Text] as? ChannelSpec.Literal)?.read ?: return null
+        val row = layer.rows.sourceOf(i)
+        return if (layer.rows.exact && row in 0 until spec.data.size) Resolver.read(read, spec.data, row) as String? else null
+    }
 
     fun xText(i: Int): String = valueText(layer.x, plot.x, i)
 

@@ -161,6 +161,7 @@ final enum class io.github.yuroyami.kiteplot/Aes : kotlin/Enum<io.github.yuroyam
     enum entry Open // io.github.yuroyami.kiteplot/Aes.Open|null[0]
     enum entry Shape // io.github.yuroyami.kiteplot/Aes.Shape|null[0]
     enum entry Size // io.github.yuroyami.kiteplot/Aes.Size|null[0]
+    enum entry Text // io.github.yuroyami.kiteplot/Aes.Text|null[0]
     enum entry X // io.github.yuroyami.kiteplot/Aes.X|null[0]
     enum entry XEnd // io.github.yuroyami.kiteplot/Aes.XEnd|null[0]
     enum entry Y // io.github.yuroyami.kiteplot/Aes.Y|null[0]
@@ -272,6 +273,7 @@ final enum class io.github.yuroyami.kiteplot/MarkKind : kotlin/Enum<io.github.yu
     enum entry Range // io.github.yuroyami.kiteplot/MarkKind.Range|null[0]
     enum entry Raster // io.github.yuroyami.kiteplot/MarkKind.Raster|null[0]
     enum entry Segment // io.github.yuroyami.kiteplot/MarkKind.Segment|null[0]
+    enum entry Shape // io.github.yuroyami.kiteplot/MarkKind.Shape|null[0]
     enum entry Stream // io.github.yuroyami.kiteplot/MarkKind.Stream|null[0]
     enum entry Text // io.github.yuroyami.kiteplot/MarkKind.Text|null[0]
     enum entry Tile // io.github.yuroyami.kiteplot/MarkKind.Tile|null[0]
@@ -502,7 +504,7 @@ abstract class io.github.yuroyami.kiteplot/PlotScope { // io.github.yuroyami.kit
         final fun <get-yAxisForRecipe>(): kotlin/Function1<io.github.yuroyami.kiteplot/AxisSpec, io.github.yuroyami.kiteplot/AxisSpec> // io.github.yuroyami.kiteplot/PlotScope.yAxisForRecipe.<get-yAxisForRecipe>|<get-yAxisForRecipe>(){}[0]
         final fun <set-yAxisForRecipe>(kotlin/Function1<io.github.yuroyami.kiteplot/AxisSpec, io.github.yuroyami.kiteplot/AxisSpec>) // io.github.yuroyami.kiteplot/PlotScope.yAxisForRecipe.<set-yAxisForRecipe>|<set-yAxisForRecipe>(kotlin.Function1<io.github.yuroyami.kiteplot.AxisSpec,io.github.yuroyami.kiteplot.AxisSpec>){}[0]
 
-    final fun <#A1: kotlin/Any?> addLayer(io.github.yuroyami.kiteplot/MarkKind, kotlin.collections/List<#A1>?, io.github.yuroyami.kiteplot.data/DataTable?, io.github.yuroyami.kiteplot/ChannelSpec?, io.github.yuroyami.kiteplot/ChannelSpec?, io.github.yuroyami.kiteplot/LayerScope<#A1>, io.github.yuroyami.kiteplot/StatSpec = ..., kotlin/Any? = ..., io.github.yuroyami.kiteplot/RasterSpec? = ..., io.github.yuroyami.kiteplot/StreamSpec? = ..., io.github.yuroyami.kiteplot/CustomMark<*>? = ..., kotlin/Any? = ...) // io.github.yuroyami.kiteplot/PlotScope.addLayer|addLayer(io.github.yuroyami.kiteplot.MarkKind;kotlin.collections.List<0:0>?;io.github.yuroyami.kiteplot.data.DataTable?;io.github.yuroyami.kiteplot.ChannelSpec?;io.github.yuroyami.kiteplot.ChannelSpec?;io.github.yuroyami.kiteplot.LayerScope<0:0>;io.github.yuroyami.kiteplot.StatSpec;kotlin.Any?;io.github.yuroyami.kiteplot.RasterSpec?;io.github.yuroyami.kiteplot.StreamSpec?;io.github.yuroyami.kiteplot.CustomMark<*>?;kotlin.Any?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> addLayer(io.github.yuroyami.kiteplot/MarkKind, kotlin.collections/List<#A1>?, io.github.yuroyami.kiteplot.data/DataTable?, io.github.yuroyami.kiteplot/ChannelSpec?, io.github.yuroyami.kiteplot/ChannelSpec?, io.github.yuroyami.kiteplot/LayerScope<#A1>, io.github.yuroyami.kiteplot/StatSpec = ..., kotlin/Any? = ..., io.github.yuroyami.kiteplot/RasterSpec? = ..., io.github.yuroyami.kiteplot/StreamSpec? = ..., io.github.yuroyami.kiteplot/CustomMark<*>? = ..., kotlin/Any? = ..., kotlin.collections/List<io.github.yuroyami.kiteplot/PlotShape>? = ...) // io.github.yuroyami.kiteplot/PlotScope.addLayer|addLayer(io.github.yuroyami.kiteplot.MarkKind;kotlin.collections.List<0:0>?;io.github.yuroyami.kiteplot.data.DataTable?;io.github.yuroyami.kiteplot.ChannelSpec?;io.github.yuroyami.kiteplot.ChannelSpec?;io.github.yuroyami.kiteplot.LayerScope<0:0>;io.github.yuroyami.kiteplot.StatSpec;kotlin.Any?;io.github.yuroyami.kiteplot.RasterSpec?;io.github.yuroyami.kiteplot.StreamSpec?;io.github.yuroyami.kiteplot.CustomMark<*>?;kotlin.Any?;kotlin.collections.List<io.github.yuroyami.kiteplot.PlotShape>?){0§<kotlin.Any?>}[0]
     final fun drawAbovePanel(kotlin/Function1<io.github.yuroyami.kiteplot/PanelDrawScope, kotlin/Unit>) // io.github.yuroyami.kiteplot/PlotScope.drawAbovePanel|drawAbovePanel(kotlin.Function1<io.github.yuroyami.kiteplot.PanelDrawScope,kotlin.Unit>){}[0]
     final fun drawBehindPanel(kotlin/Function1<io.github.yuroyami.kiteplot/PanelDrawScope, kotlin/Unit>) // io.github.yuroyami.kiteplot/PlotScope.drawBehindPanel|drawBehindPanel(kotlin.Function1<io.github.yuroyami.kiteplot.PanelDrawScope,kotlin.Unit>){}[0]
 }
@@ -578,6 +580,12 @@ final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/PointScope : io.github
     final fun stat(io.github.yuroyami.kiteplot/Stat) // io.github.yuroyami.kiteplot/PointScope.stat|stat(io.github.yuroyami.kiteplot.Stat){}[0]
     final fun swarm(kotlin/Float = ...) // io.github.yuroyami.kiteplot/PointScope.swarm|swarm(kotlin.Float){}[0]
     final inline fun <#A1: reified kotlin/Number> sizeBy(noinline kotlin/Function1<#A, #A1>) // io.github.yuroyami.kiteplot/PointScope.sizeBy|sizeBy(kotlin.Function1<1:0,0:0>){0§<kotlin.Number>}[0]
+}
+
+final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/ShapeScope : io.github.yuroyami.kiteplot/StrokeScope<#A> { // io.github.yuroyami.kiteplot/ShapeScope|null[0]
+    constructor <init>(io.github.yuroyami.kiteplot.data/DataTable? = ...) // io.github.yuroyami.kiteplot/ShapeScope.<init>|<init>(io.github.yuroyami.kiteplot.data.DataTable?){}[0]
+
+    final fun label(kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/ShapeScope.label|label(kotlin.Function1<1:0,kotlin.Any?>){}[0]
 }
 
 final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/TextScope : io.github.yuroyami.kiteplot/SeriesScope<#A> { // io.github.yuroyami.kiteplot/TextScope|null[0]
@@ -1714,6 +1722,8 @@ final class io.github.yuroyami.kiteplot.scene/SemanticAnchor : io.github.yuroyam
 
     final val bounds // io.github.yuroyami.kiteplot.scene/SemanticAnchor.bounds|{}bounds[0]
         final fun <get-bounds>(): io.github.yuroyami.kiteplot.scene/SceneRect // io.github.yuroyami.kiteplot.scene/SemanticAnchor.bounds.<get-bounds>|<get-bounds>(){}[0]
+    final val isMark // io.github.yuroyami.kiteplot.scene/SemanticAnchor.isMark|{}isMark[0]
+        final fun <get-isMark>(): kotlin/Boolean // io.github.yuroyami.kiteplot.scene/SemanticAnchor.isMark.<get-isMark>|<get-isMark>(){}[0]
     final val key // io.github.yuroyami.kiteplot.scene/SemanticAnchor.key|{}key[0]
         final fun <get-key>(): io.github.yuroyami.kiteplot.interact/MarkKey? // io.github.yuroyami.kiteplot.scene/SemanticAnchor.key.<get-key>|<get-key>(){}[0]
     final val label // io.github.yuroyami.kiteplot.scene/SemanticAnchor.label|{}label[0]
@@ -2305,6 +2315,19 @@ final class io.github.yuroyami.kiteplot/PanelDrawScope { // io.github.yuroyami.k
     final fun text(kotlin/CharSequence, kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.scene/TextStyle = ..., io.github.yuroyami.kiteplot.scene/TextAnchor = ..., kotlin/Float = ...) // io.github.yuroyami.kiteplot/PanelDrawScope.text|text(kotlin.CharSequence;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.scene.TextStyle;io.github.yuroyami.kiteplot.scene.TextAnchor;kotlin.Float){}[0]
 }
 
+final class io.github.yuroyami.kiteplot/PlotShape { // io.github.yuroyami.kiteplot/PlotShape|null[0]
+    constructor <init>(kotlin.collections/List<kotlin.collections/List<kotlin/DoubleArray>>, kotlin.collections/List<kotlin/DoubleArray> = ...) // io.github.yuroyami.kiteplot/PlotShape.<init>|<init>(kotlin.collections.List<kotlin.collections.List<kotlin.DoubleArray>>;kotlin.collections.List<kotlin.DoubleArray>){}[0]
+
+    final val lines // io.github.yuroyami.kiteplot/PlotShape.lines|{}lines[0]
+        final fun <get-lines>(): kotlin.collections/List<kotlin/DoubleArray> // io.github.yuroyami.kiteplot/PlotShape.lines.<get-lines>|<get-lines>(){}[0]
+    final val parts // io.github.yuroyami.kiteplot/PlotShape.parts|{}parts[0]
+        final fun <get-parts>(): kotlin.collections/List<kotlin.collections/List<kotlin/DoubleArray>> // io.github.yuroyami.kiteplot/PlotShape.parts.<get-parts>|<get-parts>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot/PlotShape.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot/PlotShape.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot/PlotShape.toString|toString(){}[0]
+}
+
 final class io.github.yuroyami.kiteplot/PlotSpec { // io.github.yuroyami.kiteplot/PlotSpec|null[0]
     final val caption // io.github.yuroyami.kiteplot/PlotSpec.caption|{}caption[0]
         final fun <get-caption>(): io.github.yuroyami.kiteplot/Label? // io.github.yuroyami.kiteplot/PlotSpec.caption.<get-caption>|<get-caption>(){}[0]
@@ -2588,6 +2611,7 @@ open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/LayerScope { // io.gith
         final fun <set-showInLegend>(kotlin/Boolean) // io.github.yuroyami.kiteplot/LayerScope.showInLegend.<set-showInLegend>|<set-showInLegend>(kotlin.Boolean){}[0]
 
     final fun alpha(kotlin/Float) // io.github.yuroyami.kiteplot/LayerScope.alpha|alpha(kotlin.Float){}[0]
+    final fun describe(kotlin/Function1<#A, kotlin/String>) // io.github.yuroyami.kiteplot/LayerScope.describe|describe(kotlin.Function1<1:0,kotlin.String>){}[0]
     final fun key(kotlin/Function1<#A, kotlin/Any>) // io.github.yuroyami.kiteplot/LayerScope.key|key(kotlin.Function1<1:0,kotlin.Any>){}[0]
     final fun setLiteral(io.github.yuroyami.kiteplot/Aes, kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/LayerScope.setLiteral|setLiteral(io.github.yuroyami.kiteplot.Aes;kotlin.Function1<1:0,kotlin.Any?>){}[0]
     final fun setScaled(io.github.yuroyami.kiteplot/Aes, kotlin/Function1<#A, kotlin/Any?>, io.github.yuroyami.kiteplot/ScaleKind) // io.github.yuroyami.kiteplot/LayerScope.setScaled|setScaled(io.github.yuroyami.kiteplot.Aes;kotlin.Function1<1:0,kotlin.Any?>;io.github.yuroyami.kiteplot.ScaleKind){}[0]
@@ -3187,6 +3211,7 @@ final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.gith
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/qqLine(kotlin.collections/List<#A>?, io.github.yuroyami.kiteplot.data/DataTable?, io.github.yuroyami.kiteplot/ChannelSpec, io.github.yuroyami.kiteplot/PointScope<#A>) // io.github.yuroyami.kiteplot/qqLine|qqLine@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>?;io.github.yuroyami.kiteplot.data.DataTable?;io.github.yuroyami.kiteplot.ChannelSpec;io.github.yuroyami.kiteplot.PointScope<0:0>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/raincloud(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Double? = ..., kotlin/Int = ...) // io.github.yuroyami.kiteplot/raincloud|raincloud@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Double?;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/ridgeline(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Double = ..., kotlin/Double? = ...) // io.github.yuroyami.kiteplot/ridgeline|ridgeline@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Double;kotlin.Double?){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/shape(kotlin.collections/List<#A>, kotlin/Function1<#A, io.github.yuroyami.kiteplot/PlotShape>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<#A>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/shape|shape@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,io.github.yuroyami.kiteplot.PlotShape>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/slope(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/slope|slope@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Function1<0:0,kotlin.Any?>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/strip(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Function1<io.github.yuroyami.kiteplot/PointScope<#A>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/strip|strip@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Function1<io.github.yuroyami.kiteplot.PointScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/tileLayer(kotlin.collections/List<#A>?, io.github.yuroyami.kiteplot.data/DataTable?, io.github.yuroyami.kiteplot/ChannelSpec, io.github.yuroyami.kiteplot/ChannelSpec, io.github.yuroyami.kiteplot/ChannelSpec, kotlin/Function1<io.github.yuroyami.kiteplot/LayerScope<#A>, kotlin/Unit>) // io.github.yuroyami.kiteplot/tileLayer|tileLayer@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>?;io.github.yuroyami.kiteplot.data.DataTable?;io.github.yuroyami.kiteplot.ChannelSpec;io.github.yuroyami.kiteplot.ChannelSpec;io.github.yuroyami.kiteplot.ChannelSpec;kotlin.Function1<io.github.yuroyami.kiteplot.LayerScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]

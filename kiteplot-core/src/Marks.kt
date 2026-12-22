@@ -209,6 +209,15 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.pol
 }
 
 /**
+ * A filled shape for each row, such as a region of a map or a room of a floor plan. A pointer finds a shape when it is
+ * inside of it. Call [CartesianScope.equalAspect] when both axes have the same unit.
+ */
+public fun <T> CartesianScope.shape(data: List<T>, outline: (T) -> PlotShape, style: ShapeScope<T>.() -> Unit = {}) {
+    val rows = data.toList()
+    addLayer(MarkKind.Shape, rows, null, null, null, ShapeScope<T>().apply(style), shapes = rows.map(outline))
+}
+
+/**
  * A candlestick for each row: a thin wick from [low] to [high], and a body from [open] to [close]. The body
  * takes [up] when close is at or above open, and [down] when it is below.
  */

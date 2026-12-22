@@ -10,6 +10,8 @@ import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.mark.MarkFrame
+import io.github.yuroyami.kiteplot.mark.ShapeMark
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
@@ -63,14 +65,14 @@ public class PlotFrame internal constructor(
      * part of its marks, and [summary] covers the rest.
      */
     public val marks: List<PlotHit> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        scene.anchors().filter { it.role == "point" || it.role == "bar" }.mapNotNull { a ->
+        scene.anchors().filter { it.isMark }.mapNotNull { a ->
             a.key?.let { PlotHit(it, a.row, (a.bounds.left + a.bounds.right) / 2, (a.bounds.top + a.bounds.bottom) / 2, 0f, a.label) }
         }
     }
 
     /** The box around each of [marks], in the same order. */
     public val markBounds: List<SceneRect> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        scene.anchors().filter { (it.role == "point" || it.role == "bar") && it.key != null }.map { it.bounds }
+        scene.anchors().filter { it.isMark }.map { it.bounds }
     }
 
     private val legendAnchors: List<SemanticAnchor> by lazy(LazyThreadSafetyMode.PUBLICATION) { scene.anchors().filter { it.role == "legend" } }
@@ -103,6 +105,8 @@ public class PlotFrame internal constructor(
     public fun nearest(x: Float, y: Float, radius: Float = 24f, previous: PlotHit? = null, hysteresis: Float = 2f): PlotHit? {
         val hit = tester.nearest(x, y, radius) ?: return null
         if (previous == null || previous.key == hit.key) return hit
+        // A shape has a clear border, so it lets go as soon as the pointer leaves it.
+        if (frames.any { it.spec.name == previous.key.series && it.spec.shape === ShapeMark }) return hit
         val kept = tester.nearest(previous.x, previous.y, 0.5f)?.takeIf { it.key == previous.key } ?: return hit
         val distance = hypot(kept.x - x, kept.y - y)
         return if (distance <= radius && hit.distance > distance - hysteresis) PlotHit(kept.key, kept.row, kept.x, kept.y, distance, kept.text) else hit

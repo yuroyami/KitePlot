@@ -188,7 +188,7 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
             is TextRun -> text(item)
             is Group -> group(StringBuilder(), item.clip, item.transform, item.opacity, BlendMode.Normal) { item.items.forEach(::item) }
             // The SVG carries its summary in <desc>. With markLabels, each mark also gets a labelled rectangle.
-            is SemanticAnchor -> if (options.markLabels && (item.role == "point" || item.role == "bar")) {
+            is SemanticAnchor -> if (options.markLabels && item.isMark) {
                 val b = item.bounds
                 sink.append("<rect x=\"").append(num(b.left)).append("\" y=\"").append(num(b.top)).append("\" width=\"").append(num(b.width))
                     .append("\" height=\"").append(num(b.height)).append("\" fill=\"none\" role=\"img\" aria-label=\"").append(escape(item.label))

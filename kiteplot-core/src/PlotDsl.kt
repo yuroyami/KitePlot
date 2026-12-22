@@ -89,6 +89,7 @@ public abstract class PlotScope internal constructor() {
         stream: StreamSpec? = null,
         custom: CustomMark<*>? = null,
         ruleEnd: Any? = null,
+        shapes: List<PlotShape>? = null,
     ) {
         val channels = LinkedHashMap<Aes, ChannelSpec>()
         x?.let { channels[Aes.X] = it }
@@ -113,7 +114,7 @@ public abstract class PlotScope internal constructor() {
             scope.cornerRadius, scope.showInLegend && (scope.name != null || scope.legendLabel != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
-            secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade, ruleEnd = ruleEnd,
+            secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade, ruleEnd = ruleEnd, shapes = shapes,
         )
     }
 

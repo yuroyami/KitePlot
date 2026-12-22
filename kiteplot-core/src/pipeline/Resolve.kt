@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.LayerData
 import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.PlotShape
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.RasterSpec
@@ -43,16 +44,19 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
     private val yZone = (if (spec.secondaryY) plot.y2 ?: AxisSpec.Default else plot.y).zone
 
     fun rows(): Rows {
-        val x = channel(Aes.X, "x", xZone)
-        val toX = channel(Aes.XEnd, "xEnd", xZone)?.plainNumbers()
-        val toY = channel(Aes.YEnd, "yEnd", yZone)?.plainNumbers()
+        // The corners of a shape are its place on the axes.
+        val shapes = spec.shapes
+        fun corner(read: (PlotShape) -> Double) = shapes?.let { s -> DoubleArray(n) { read(s[it]) } }
+        val x = corner { it.left }?.let { Values(it) } ?: channel(Aes.X, "x", xZone)
+        val toX = corner { it.right } ?: channel(Aes.XEnd, "xEnd", xZone)?.plainNumbers()
+        val toY = corner { it.top } ?: channel(Aes.YEnd, "yEnd", yZone)?.plainNumbers()
         val colorKeys = spec.raster?.grid?.let { Values(rasterRange(spec.raster)) }
             ?: (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { resolve(it, "color", TimeZone.UTC) }
         val (groups, groupCount) = groups(colorKeys)
         return Rows(
             n = n,
             x = x,
-            y = channel(Aes.Y, "y", yZone),
+            y = corner { it.bottom }?.let { Values(it) } ?: channel(Aes.Y, "y", yZone),
             yMin = channel(Aes.YMin, "yMin", yZone)?.plainNumbers(),
             yMax = channel(Aes.YMax, "yMax", yZone)?.plainNumbers(),
             toX = toX,
