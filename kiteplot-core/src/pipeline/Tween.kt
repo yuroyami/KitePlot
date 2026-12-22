@@ -2,9 +2,10 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.mark.Morph
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.BandScale
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.Interval
@@ -25,13 +26,7 @@ internal object Tween {
         val old = a.layers.associateBy { it.spec.name }
         val newNames = b.layers.map { it.spec.name }.toSet()
         for (nb in b.layers) {
-            // Grids do not morph: the new one shows at once.
-            if (nb.spec.mark == MarkKind.Raster || nb.spec.mark == MarkKind.Tile || nb.spec.mark == MarkKind.Stream ||
-                nb.spec.mark == MarkKind.Box || nb.spec.mark == MarkKind.Violin ||
-                nb.spec.mark == MarkKind.Range || nb.spec.mark == MarkKind.Hex ||
-                nb.spec.mark == MarkKind.Mesh || nb.spec.mark == MarkKind.Polygon || nb.spec.mark == MarkKind.Candle ||
-                    nb.spec.mark == MarkKind.Segment || nb.spec.mark == MarkKind.Trail
-            ) { layers += nb; continue }
+            if (nb.spec.shape.morph == Morph.None) { layers += nb; continue }
             val la = old[nb.spec.name]
             when {
                 la == null -> layers += faded(nb, t, layers.size)
@@ -51,10 +46,11 @@ internal object Tween {
         if (a.x?.kind != b.x?.kind || a.y?.kind != b.y?.kind || a.xStart != null || b.xStart != null ||
             a.extentX != null || b.extentX != null
         ) return false
-        // A custom mark draws from its own data rows, and a mixed layer has none.
-        if (b.spec.mark == MarkKind.Custom) return false
-        if (b.spec.mark != MarkKind.Line && b.spec.mark != MarkKind.Area) return true
-        return keys(a, byId(a, b)).toSet() == keys(b, byId(a, b)).toSet()
+        return when (b.spec.shape.morph) {
+            Morph.None, Morph.Fade -> false
+            Morph.Rows -> true
+            Morph.Line -> keys(a, byId(a, b)).toSet() == keys(b, byId(a, b)).toSet()
+        }
     }
 
     private fun byId(a: BuiltLayer, b: BuiltLayer): Boolean = a.ids != null && b.ids != null

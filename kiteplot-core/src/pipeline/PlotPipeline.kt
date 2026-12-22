@@ -2,15 +2,17 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.interact.PlotAxes
-import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.guide.TickFade
+import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
@@ -61,6 +63,7 @@ public class PlotPipeline(
     private var viewed: BuiltPlot? = null
     private var laidFor: Triple<BuiltPlot, Float, Float>? = null
     private var laid: LayoutResult? = null
+    private var frames: List<MarkFrame> = emptyList()
     private var sceneScale = 0f
     private var scene: Scene? = null
 
@@ -135,13 +138,14 @@ public class PlotPipeline(
         val layoutKey = Triple(b, width, height)
         if (laidFor != layoutKey) {
             laid = layoutEngine.layout(b, width, height)
+            frames = MarkFrame.all(b, laid!!)
             laidFor = layoutKey
             layoutRuns++
             scene = null
         }
         if (sceneScale != pixelScale) scene = null
         sceneScale = pixelScale
-        return scene ?: writer.write(b, laid!!, pixelScale).also { scene = it; sceneRuns++ }
+        return scene ?: writer.write(b, laid!!, pixelScale, frames).also { scene = it; sceneRuns++ }
     }
 
     /**
@@ -227,11 +231,12 @@ public class PlotPipeline(
     /** For each shown series, the row nearest to scene x [x] in the last scene: the rows of a shared tooltip. */
     public fun atX(x: Float): List<PlotHit> = tester()?.atX(x) ?: emptyList()
 
+    /** The marks of the last scene whose middle lies in [area], for a brush. It finds every mark, also in very large plots. */
+    public fun marksIn(area: io.github.yuroyami.kiteplot.scene.SceneRect): Set<MarkKey> = tester()?.within(area) ?: emptySet()
+
     private fun tester(): HitTester? {
-        val p = viewed ?: return null
-        val l = laid ?: return null
-        val sc = scene ?: return null
-        return tester?.takeIf { it.isFor(p, l, sc) } ?: HitTester(p, l, sc).also { tester = it }
+        if (scene == null) return null
+        return tester?.takeIf { it.isFor(frames) } ?: HitTester(frames).also { tester = it }
     }
 
     private var tester: HitTester? = null

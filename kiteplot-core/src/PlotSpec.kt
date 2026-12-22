@@ -154,6 +154,12 @@ internal sealed class StatSpec {
         override fun hashCode(): Int = (bandwidth?.hashCode() ?: 0) * 31 + points
     }
 
+    /** The box of y for each x category, with a Gaussian kernel density of y. */
+    class Violin(val bandwidth: Double?) : StatSpec() {
+        override fun equals(other: Any?): Boolean = other is Violin && other.bandwidth == bandwidth
+        override fun hashCode(): Int = bandwidth?.hashCode() ?: 0
+    }
+
     /** A fit of y on x per group. A linear fit has a confidence band at [level], or none when null. */
     class Smooth(
         val level: Double?, val points: Int, val method: SmoothMethod = SmoothMethod.Linear, val span: Double = 0.75, val degree: Int = 2,

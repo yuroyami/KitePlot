@@ -62,7 +62,7 @@ public fun CartesianScope.ecdf(table: DataTable, x: String, style: CurveScope<Ta
 
 /** A violin of [y] for each category of [x]. */
 public fun CartesianScope.violin(table: DataTable, x: String, y: String, bandwidth: Double? = null, style: BandScope<TableRow>.() -> Unit = {}) {
-    addLayer(MarkKind.Violin, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), BandScope<TableRow>(table).apply(style), densityStat(bandwidth))
+    addLayer(MarkKind.Violin, null, table, columnChannel(table, x, ScaleKind.Category), columnChannel(table, y, ScaleKind.Continuous), BandScope<TableRow>(table).apply(style), violinStat(bandwidth))
 }
 
 /** A 2D histogram of [x] and [y] in equal cells. */

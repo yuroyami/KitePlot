@@ -3,9 +3,8 @@
 package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.LayerSpec
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PositionSpec
-import io.github.yuroyami.kiteplot.StatSpec
+import io.github.yuroyami.kiteplot.mark.shape
 import kotlin.math.abs
 
 /** Places the groups of a layer: on each other, or side by side. */
@@ -14,12 +13,8 @@ internal object Positions {
      * The position of a layer with [rows]. Without a setting, groups that a stat counted stack, and boxes, violins
      * and summaries go side by side, because on top of each other they would hide each other.
      */
-    fun of(spec: LayerSpec, rows: Rows): PositionSpec = when {
-        spec.position != PositionSpec.Identity || rows.groupCount < 2 -> spec.position
-        spec.mark == MarkKind.Bar && (spec.stat is StatSpec.Bin || spec.stat == StatSpec.Count) -> PositionSpec.Stack(false)
-        spec.mark == MarkKind.Box || spec.mark == MarkKind.Violin || spec.stat is StatSpec.Summary -> PositionSpec.Dodge(0.1f)
-        else -> spec.position
-    }
+    fun of(spec: LayerSpec, rows: Rows): PositionSpec =
+        if (spec.position != PositionSpec.Identity || rows.groupCount < 2) spec.position else spec.shape.defaultPosition(spec.stat)
 
     /**
      * Stacks the groups at each x in group order, so a group has the same place in every stack. Positive and

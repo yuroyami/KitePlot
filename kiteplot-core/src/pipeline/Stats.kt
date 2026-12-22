@@ -6,7 +6,6 @@ import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.BinOutput
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.LayerSpec
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.SmoothMethod
@@ -46,7 +45,7 @@ internal object Stats {
     /** The rows of [layer] after its stat. [zone] is the time zone of the x axis. */
     fun apply(layer: BuiltLayer, zone: TimeZone): Rows {
         val spec = layer.spec
-        val byCategory = spec.stat is StatSpec.Count || spec.stat is StatSpec.Summary || spec.stat is StatSpec.Box || spec.mark == MarkKind.Violin
+        val byCategory = spec.stat is StatSpec.Count || spec.stat is StatSpec.Summary || spec.stat is StatSpec.Box || spec.stat is StatSpec.Violin
         val rows = if (byCategory) layer.rows.copy(x = layer.rows.x?.asCategories(zone)) else layer.rows
         val out = when (val stat = spec.stat) {
             StatSpec.Identity, is StatSpec.Sample -> rows
@@ -60,7 +59,8 @@ internal object Stats {
             is StatSpec.Bin2D -> bin2d(rows, stat)
             is StatSpec.Contour -> contour(rows, stat)
             is StatSpec.Density2d -> density2d(rows, stat)
-            is StatSpec.Density -> if (spec.mark == MarkKind.Violin) violin(rows, stat) else perGroup(spec, rows, density(stat))
+            is StatSpec.Density -> perGroup(spec, rows, density(stat))
+            is StatSpec.Violin -> violin(rows, stat)
             StatSpec.Ecdf -> perGroup(spec, rows, Ecdf)
             is StatSpec.Smooth -> perGroup(spec, rows, smooth(stat))
             is StatSpec.Qq -> perGroup(spec, rows, qq(stat))
@@ -321,7 +321,7 @@ internal object Stats {
     }
 
     // A box for each violin, plus a density cut to the range of its values.
-    private fun violin(rows: Rows, spec: StatSpec.Density): Rows {
+    private fun violin(rows: Rows, spec: StatSpec.Violin): Rows {
         val y = rows.y?.numbers ?: return rows
         return box(rows, 1.5) { cells, boxes ->
             Shapes.Violins(boxes, cells.map { cell ->

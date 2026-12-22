@@ -124,7 +124,7 @@ public inline fun <T, reified X : Number> CartesianScope.ecdf(
 public inline fun <T, reified X, reified Y : Number> CartesianScope.violin(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, bandwidth: Double? = null, noinline style: BandScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), BandScope<T>().apply(style), densityStat(bandwidth))
+    addLayer(MarkKind.Violin, data, null, rowChannel(x, ScaleKind.Category), rowChannel(y, ScaleKind.Continuous), BandScope<T>().apply(style), violinStat(bandwidth))
 }
 
 /**
@@ -554,6 +554,12 @@ internal fun countStat(): StatSpec = StatSpec.Count
 internal fun densityStat(bandwidth: Double?): StatSpec {
     require(bandwidth == null || bandwidth > 0.0) { "bandwidth must be positive, got $bandwidth" }
     return StatSpec.Density(bandwidth, 256)
+}
+
+@PublishedApi
+internal fun violinStat(bandwidth: Double?): StatSpec {
+    require(bandwidth == null || bandwidth > 0.0) { "bandwidth must be positive, got $bandwidth" }
+    return StatSpec.Violin(bandwidth)
 }
 
 @PublishedApi

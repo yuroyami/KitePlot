@@ -2,8 +2,8 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.mark.shape
 import kotlin.math.abs
 
 /**
@@ -21,8 +21,8 @@ internal object Summary {
             return "Live line plot" + (plot.spec.title?.let { ": $it." } ?: ".") + " ${live.size} series: $names."
         }
         val parts = ArrayList<String>()
-        val series = plot.layers.filter { it.spec.mark != MarkKind.HRule && it.spec.mark != MarkKind.VRule }
-        val kinds = series.map { it.spec.custom?.name ?: if (it.spec.raster?.image != null) "image" else kindName(it.spec.mark) }.distinct()
+        val series = plot.layers.filter { it.spec.shape.ruleAxis == null }
+        val kinds = series.map { it.spec.custom?.name ?: if (it.spec.raster?.image != null) "image" else it.spec.shape.title }.distinct()
         val head = (if (kinds.size == 1) kinds[0].replaceFirstChar { it.uppercase() } else "Plot") + " plot"
         parts += head + (plot.spec.title?.let { ": $it." } ?: ".")
         val count = series.sumOf { l -> l.colorKeys?.categories?.filterNotNull()?.distinct()?.size?.takeIf { it > 1 } ?: 1 }
@@ -32,27 +32,6 @@ internal object Summary {
         for (layer in series) describe(plot, layer)?.let { parts += it }
         plot.diagnostics.summary()?.let { parts += "$it." }
         return parts.joinToString(" ")
-    }
-
-    private fun kindName(mark: MarkKind): String = when (mark) {
-        MarkKind.Point -> "scatter"
-        MarkKind.Custom -> "custom"
-        MarkKind.Line, MarkKind.Function -> "line"
-        MarkKind.Area -> "area"
-        MarkKind.Bar -> "bar"
-        MarkKind.Text -> "text"
-        MarkKind.HRule, MarkKind.VRule -> "rule"
-        MarkKind.Tile, MarkKind.Raster -> "heatmap"
-        MarkKind.Stream -> "live line"
-        MarkKind.Box -> "box"
-        MarkKind.Violin -> "violin"
-        MarkKind.Range -> "error bar"
-        MarkKind.Hex -> "hexagon"
-        MarkKind.Mesh -> "filled contour"
-        MarkKind.Polygon -> "polygon"
-        MarkKind.Candle -> "candlestick"
-        MarkKind.Segment -> "segment"
-        MarkKind.Trail -> "trail"
     }
 
     // A listener hears the range of the data, not the padded range of the axis.
@@ -85,10 +64,10 @@ internal object Summary {
         val high = rows.maxBy { own[it] }
         val last = ordered.last()
         val parts = ArrayList<String>()
-        if (layer.spec.mark != MarkKind.Bar && layer.spec.mark != MarkKind.Point && ordered.size >= 3) parts += trend(plot, layer, ordered, own)
+        if (layer.spec.shape.hasTrend && ordered.size >= 3) parts += trend(plot, layer, ordered, own)
         parts += "lowest ${plot.y.text(own[low])} at ${valueText(layer.x, plot.x, low)}"
         parts += "highest ${plot.y.text(own[high])} at ${valueText(layer.x, plot.x, high)}"
-        if (layer.spec.mark == MarkKind.Line || layer.spec.mark == MarkKind.Area) parts += "last ${plot.y.text(own[last])}"
+        if (layer.spec.shape.hasLastValue) parts += "last ${plot.y.text(own[last])}"
         return "${layer.spec.name.replaceFirstChar { it.uppercase() }}: ${parts.joinToString(", ")}."
     }
 

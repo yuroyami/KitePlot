@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import io.github.yuroyami.kiteplot.CartesianScope
 import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -521,11 +522,7 @@ private fun Modifier.gestures(host: Host, state: PlotState, readout: PlotReadout
                     host.dispatch(state, PlotAction.ZoomToBox(fx(box.left), fy(box.top), fx(box.right), fy(box.bottom)))
                 }
                 BrushMode.Select -> state.select(
-                    host.series().flatten().filter {
-                        val cx = (it.bounds.left + it.bounds.right) / 2 * density
-                        val cy = (it.bounds.top + it.bounds.bottom) / 2 * density
-                        box.contains(Offset(cx, cy))
-                    }.mapNotNull { it.key }.toSet(),
+                    host.pipeline.marksIn(SceneRect(box.left / density, box.top / density, box.right / density, box.bottom / density)),
                 )
                 BrushMode.None -> Unit
             }

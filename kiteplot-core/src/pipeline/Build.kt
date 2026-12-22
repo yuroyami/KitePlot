@@ -2,27 +2,27 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import kotlin.math.abs
-import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
+import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.LayerSpec
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.StatSpec
+import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.color.ColorScale
 import io.github.yuroyami.kiteplot.color.Colormap
-import io.github.yuroyami.kiteplot.ColorNorm
-import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.color.KeyedColors
 import io.github.yuroyami.kiteplot.color.Norm
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.EpochUnit
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.mark.BarMark
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.BandScale
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.DomainBuilder
@@ -31,6 +31,7 @@ import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.abs
 
 /** The trained color scales: one for category colors and one for number colors. A plot can use both. */
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
@@ -81,7 +82,7 @@ internal object Builder {
         val polar = spec.coord as? CoordSpec.Polar
         val x = trainPosition(spec.x, placed, diag, isX = true, polarRole(polar, isX = true))
         // Function layers sample over the trained x range, then y trains with their values.
-        val layers = placed.map { if (it.spec.mark == MarkKind.Function) it.with(rows = Stats.sample(it, x)) else it }
+        val layers = placed.map { if (it.spec.stat is StatSpec.Sample) it.with(rows = Stats.sample(it, x)) else it }
         val secondary = if (polar == null) layers.filter { it.spec.secondaryY } else emptyList()
         val primary = layers.filter { it !in secondary }
         val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false))
@@ -91,13 +92,12 @@ internal object Builder {
         return BuiltPlot(spec, theme, paint(layers, theme, color, spec.seriesNames), x, y, color, diag.build(), y2 = y2)
     }
 
-    // The layer with its groups stacked, or with the edges of its tiles.
+    // The layer with its groups stacked, or with the edges that its shape needs.
     private fun place(layer: BuiltLayer): BuiltLayer {
         val position = Positions.of(layer.spec, layer.rows)
         return when {
             position is PositionSpec.Stack -> layer.with(rows = Positions.stack(layer.rows, position), position = position, unstacked = layer.rows)
-            layer.spec.mark == MarkKind.Tile -> layer.with(rows = tileEdges(layer.rows))
-            else -> layer.with(position = position)
+            else -> layer.with(rows = layer.spec.shape.withEdges(layer.rows), position = position)
         }
     }
 
@@ -152,18 +152,10 @@ internal object Builder {
         else -> PolarRole.Radius
     }
 
-    // The x range that bars centered on their x need: half a gap more at both ends.
-    private fun barRoom(layer: BuiltLayer, x: Values): Pair<Double, Double>? {
-        if (layer.spec.mark != MarkKind.Bar || layer.xStart != null) return null
-        val v = x.plainNumbers() ?: return null
-        val gap = smallestStep(v) ?: return null
-        return (v.filter { it.isFinite() }.min() - gap / 2) to (v.filter { it.isFinite() }.max() + gap / 2)
-    }
-
     private fun trainPosition(axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
         val parts = layers.mapNotNull { l -> (if (isX) l.x else l.y)?.let { l to it } }
         val kind = parts.firstOrNull()?.second?.kind ?: ScaleKind.Continuous
-        val hasBars = layers.any { it.spec.mark == MarkKind.Bar }
+        val hasBars = layers.any { it.spec.shape === BarMark }
         return when (kind) {
             ScaleKind.Category -> {
                 val levels = LinkedHashSet<String>()
@@ -195,7 +187,7 @@ internal object Builder {
                     // Bounds such as the start of a Gantt bar also widen the time domain.
                     val bounds = if (isX) listOf(layer.xStart, layer.xEnd, layer.extentX) else listOf(layer.yMin, layer.yMax, layer.extentY)
                     for (arr in bounds) arr?.forEach { add(timeOf(it, unit)) }
-                    if (isX && role == null) barRoom(layer, r)?.let { (a, b) -> add(timeOf(a, unit)); add(timeOf(b, unit)) }
+                    if (isX && role == null) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> add(timeOf(a, unit)); add(timeOf(b, unit)) }
                 }
                 axis.min?.let { lo = timeOf(it, unit) }
                 axis.max?.let { hi = timeOf(it, unit) }
@@ -223,14 +215,14 @@ internal object Builder {
                 // A bar is centered on its x and spans most of the smallest gap, so the domain grows by half a gap
                 // at both ends. Otherwise the first and the last bar stick out of the panel.
                 if (isX && role == null && transform == ScaleTransform.Linear) {
-                    for ((layer, r) in parts) barRoom(layer, r)?.let { (a, b) -> builder.add(a); builder.add(b) }
+                    for ((layer, r) in parts) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> builder.add(a); builder.add(b) }
                 }
                 // Reference lines widen the domain so they stay in view.
                 for (layer in layers) {
                     val v = layer.spec.ruleValue ?: continue
-                    if ((isX && layer.spec.mark == MarkKind.VRule) || (!isX && layer.spec.mark == MarkKind.HRule)) builder.add(v)
+                    if (layer.spec.shape.ruleAxis == (if (isX) Aes.X else Aes.Y)) builder.add(v)
                 }
-                val fills = layers.any { it.spec.mark == MarkKind.Bar || it.spec.mark == MarkKind.Area || it.spec.stat is StatSpec.Density }
+                val fills = layers.any { it.fromZero }
                 // A log scale cannot hold zero. A symlog or a square root scale can, so its bars also start at zero.
                 val zeroFits = transform.accepts(0.0)
                 val zero = axis.includeZero ?: when (role) {
@@ -240,8 +232,8 @@ internal object Builder {
                 }
                 // An angle must close the circle exactly, and a radius must reach the rim.
                 // A heatmap fills the panel to its edges.
-                val grids = layers.all { it.spec.mark == MarkKind.Raster || it.spec.mark == MarkKind.Tile }
-                val padded = role == null && !grids && (!isX || layers.any { it.spec.mark == MarkKind.Point || it.spec.mark == MarkKind.Text || it.spec.mark == MarkKind.Custom })
+                val grids = layers.all { it.spec.shape.fillsPanel }
+                val padded = role == null && !grids && (!isX || layers.any { it.spec.shape.padsX })
                 val policy = DomainPolicy(includeZero = zero, padding = if (padded) 0.05 else 0.0, nice = false)
                 var domain = builder.build(policy).domain
                 // Bars start at zero with no gap under them.
@@ -365,18 +357,6 @@ internal object Builder {
         return out
     }
 
-    // A tile on a continuous or time axis spans half the smallest gap between its values on each side.
-    private fun tileEdges(rows: Rows): Rows {
-        val x = rows.x?.plainNumbers()
-        val y = rows.y?.plainNumbers()
-        val dx = x?.let { smallestStep(it) ?: 1.0 } ?: 0.0
-        val dy = y?.let { smallestStep(it) ?: 1.0 } ?: 0.0
-        return rows.copy(
-            xStart = x?.let { v -> DoubleArray(rows.n) { v[it] - dx / 2 } }, xEnd = x?.let { v -> DoubleArray(rows.n) { v[it] + dx / 2 } },
-            yMin = y?.let { v -> DoubleArray(rows.n) { v[it] - dy / 2 } }, yMax = y?.let { v -> DoubleArray(rows.n) { v[it] + dy / 2 } },
-        )
-    }
-
     // The value of the data row behind row [i]. A row that a stat made reads the first data row of its group.
     private fun literal(ch: ChannelSpec.Literal, layer: BuiltLayer, i: Int): Any? {
         val row = layer.rows.sourceOf(i)
@@ -385,23 +365,7 @@ internal object Builder {
 
     private fun sizes(layer: BuiltLayer, theme: Theme): FloatArray? {
         (layer.spec.channels[Aes.Size] as? ChannelSpec.Constant)?.let { return floatArrayOf((it.value as? Float) ?: theme.pointSize) }
-        val v = layer.rows.sizeValues ?: return null
-        val finite = v.filter { it.isFinite() }
-        if (layer.spec.mark == MarkKind.Trail) {
-            // A trail width is in proportion to the value, so zero is no width.
-            val top = finite.maxOfOrNull { kotlin.math.abs(it) }?.takeIf { it > 0.0 } ?: 1.0
-            val max = layer.spec.lineWidth ?: 12f
-            return FloatArray(layer.n) { i -> if (v[i].isFinite()) (kotlin.math.abs(v[i]) / top * max).toFloat() else Float.NaN }
-        }
-        val lo = finite.minOrNull() ?: 0.0
-        val hi = finite.maxOrNull() ?: 1.0
-        // Area grows with the value, so a value twice as large looks twice as large.
-        val minArea = (theme.pointSize * 0.6).let { it * it }
-        val maxArea = (theme.pointSize * 3.0).let { it * it }
-        return FloatArray(layer.n) { i ->
-            val t = if (hi > lo && v[i].isFinite()) (v[i] - lo) / (hi - lo) else 0.5
-            kotlin.math.sqrt(minArea + (maxArea - minArea) * t).toFloat()
-        }
+        return layer.rows.sizeValues?.let { layer.spec.shape.sizes(it, layer.spec, theme) }
     }
 }
 

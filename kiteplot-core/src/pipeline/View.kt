@@ -2,11 +2,11 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.interact.PlotAxes
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
+import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.Interval
 import kotlin.math.abs
 import kotlin.math.max
@@ -58,8 +58,8 @@ internal object ViewStage {
             if (layer.spec.name in view.hidden) continue
             val xr = layer.x ?: continue
             val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: continue
-            if (layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule) continue
-            fills = fills || layer.spec.mark == MarkKind.Bar || layer.spec.mark == MarkKind.Area || layer.spec.stat is io.github.yuroyami.kiteplot.StatSpec.Density
+            if (layer.spec.shape.ruleAxis != null) continue
+            fills = fills || layer.fromZero
             val inView = { i: Int -> x.position(xr, i).let { it >= 0.0 && it <= 1.0 } }
             if (layer.sortedX && !x.reversed && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
                 val first = firstIn(layer.n) { x.position(xr, it) >= 0.0 }

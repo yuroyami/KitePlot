@@ -32,7 +32,6 @@ import kotlin.math.max
 public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private val text = CachingTextShaper(io.github.yuroyami.kiteplot.text.math.MathAwareShaper(shaper))
     private val layoutEngine = LayoutEngine(text)
-    private val writer = SceneWriter(layoutEngine, M4.THRESHOLD)
 
     /** The panel rectangles of the last scene, in the order of [FigureSpec.panels], in figure units. */
     public var panelAreas: List<SceneRect> = emptyList()
@@ -71,7 +70,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             val box = lay.legendBox
             if (box != null) {
                 right = width - box.width - 2 * s
-                val layer = writer.write(built, lay, pixelScale).layers.first { it.id == "legend" }
+                val layer = write(built, lay, pixelScale).layers.first { it.id == "legend" }
                 legendLayer = Layer("legend", layer.items, transform = Transform.translate(right + s - box.left, top - box.top + s))
             }
         }
@@ -116,7 +115,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             val insets = floatArrayOf(leftOf[p.column], topOf[p.row], rightOf[p.column + p.columnSpan - 1], bottomOf[p.row + p.rowSpan - 1])
             val lay = layoutEngine.layout(builts[i], c.width, c.height, insets, spans[i])
             areas += SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
-            layers += placed(writer.write(builts[i], lay, pixelScale), i, c)
+            layers += placed(write(builts[i], lay, pixelScale), i, c)
         }
         for ((k, p) in figure.panels.withIndex()) {
             val box = p.insetBox ?: continue
@@ -124,7 +123,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             val built = Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme)
             val lay = layoutEngine.layout(built, c.width, c.height)
             areas += SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
-            layers += placed(writer.write(built, lay, pixelScale), k, c)
+            layers += placed(write(built, lay, pixelScale), k, c)
         }
         titleRun?.let { layers += Layer("figure-title", listOf(it)) }
         legendLayer?.let { layers += it }
@@ -138,6 +137,9 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         }
         return Scene(width, height, io.github.yuroyami.kiteplot.text.math.MathText.expand(layers, text))
     }
+
+    // Each panel has a writer of its own, so the live layers of two panels never share a buffer.
+    private fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float): Scene = SceneWriter(layoutEngine, M4.THRESHOLD).write(plot, lay, pixelScale)
 
     // The layers of one panel, moved to its cell. Each id gets the panel index, so ids stay unique.
     private fun placed(scene: Scene, index: Int, cell: SceneRect): List<Layer> {

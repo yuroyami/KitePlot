@@ -8,7 +8,6 @@ import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.LayerData
 import io.github.yuroyami.kiteplot.LayerSpec
-import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.RasterSpec
@@ -21,17 +20,18 @@ import io.github.yuroyami.kiteplot.data.InstantColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
 import io.github.yuroyami.kiteplot.data.cellValue
 import io.github.yuroyami.kiteplot.levelKey
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.markupOf
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import kotlin.math.abs
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import kotlinx.datetime.ExperimentalTransitionHandlerApi
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.ExperimentalTransitionHandlerApi
 import kotlinx.datetime.TransitionHandler
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toInstant
 
 /** Reads the data of one layer into [Rows]. */
@@ -57,7 +57,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             toX = toX,
             toY = toY,
             opens = channel(Aes.Open, "open", yZone)?.plainNumbers(),
-            extentX = if (spec.mark == MarkKind.Candle) candleRoom(x) else toX,
+            extentX = spec.shape.extentX(x) ?: toX,
             extentY = toY,
             groups = groups,
             groupCount = groupCount,
@@ -67,18 +67,11 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             ids = (spec.channels[Aes.Key] as? ChannelSpec.Literal)?.let { ch ->
                 Array(n) { i -> read(ch.read, spec.data, i)?.let { levelKey(it) } ?: i.toString() }
             },
-            path = spec.mark == MarkKind.Polygon || spec.mark == MarkKind.Trail,
+            path = spec.shape.inRowOrder,
         )
     }
 
     private fun channel(aes: Aes, name: String, zone: TimeZone): Values? = spec.channels[aes]?.let { resolve(it, name, zone) }
-
-    // Candles at the ends need half a step of room so their bodies stay whole.
-    private fun candleRoom(x: Values?): DoubleArray? {
-        val v = x?.plainNumbers()?.filter { it.isFinite() } ?: return null
-        val step = smallestStep(v.toDoubleArray()) ?: return null
-        return doubleArrayOf(v.min() - step / 2, v.max() + step / 2)
-    }
 
     private fun labels(): Array<String?>? = when (val ch = spec.channels[Aes.Label]) {
         is ChannelSpec.Literal -> Array(n) { i -> read(ch.read, spec.data, i)?.let { markupOf(it) } }

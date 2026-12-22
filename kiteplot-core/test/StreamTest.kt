@@ -139,8 +139,8 @@ class StreamTest {
 
     @Test
     fun streamBinsSitOnAbsoluteTimeSoScrollingKeepsThem() {
-        val a = io.github.yuroyami.kiteplot.pipeline.StreamBins.align(1_003, 2_003, 100)
-        val b = io.github.yuroyami.kiteplot.pipeline.StreamBins.align(1_010, 2_010, 100)
+        val a = io.github.yuroyami.kiteplot.mark.StreamBins.align(1_003, 2_003, 100)
+        val b = io.github.yuroyami.kiteplot.mark.StreamBins.align(1_010, 2_010, 100)
         assertEquals(10, a.width); assertEquals(1_000, a.from); assertEquals(1_010, b.from)
         // The second frame reuses every bin of the first but one: the same edges, shifted by whole bins.
         val edgesA = (0..a.count).map { a.from + it * a.width }.toSet()
@@ -148,6 +148,6 @@ class StreamTest {
         assertTrue(edgesB.count { it in edgesA } >= a.count)
         assertTrue(a.from + a.width * a.count >= 2_003)
         // Negative times floor down, not toward zero.
-        assertEquals(-20, io.github.yuroyami.kiteplot.pipeline.StreamBins.align(-13, 87, 10).from)
+        assertEquals(-20, io.github.yuroyami.kiteplot.mark.StreamBins.align(-13, 87, 10).from)
     }
 }

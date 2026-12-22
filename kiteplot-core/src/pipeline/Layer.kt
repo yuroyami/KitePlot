@@ -4,10 +4,12 @@ package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.LayerSpec
 import io.github.yuroyami.kiteplot.PositionSpec
+import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.lod.MinMaxIndex
 import io.github.yuroyami.kiteplot.lod.PointIndex
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.stat.BoxStats
 
 /** What a stat made for a mark that needs more than x and y. */
@@ -176,6 +178,9 @@ internal class BuiltLayer(
 
     fun with(rows: Rows = this.rows, position: PositionSpec = this.position, unstacked: Rows? = this.unstacked, paint: Paint = this.paint): BuiltLayer =
         BuiltLayer(spec, index, rows, position, unstacked, paint)
+
+    /** True when the shape of the layer grows from zero, so its axis starts there. */
+    val fromZero: Boolean get() = spec.shape.fromZero || spec.stat is StatSpec.Density
 
     /** The key of row [i]: its own id, else the number of its data row, else its number among the rows of a stat. */
     fun markKey(i: Int): MarkKey = MarkKey(spec.name, ids?.getOrNull(i) ?: (if (rows.exact) rows.sourceOf(i) else i).toString())
