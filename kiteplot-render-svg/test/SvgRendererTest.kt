@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.render.svg
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.mark
 import io.github.yuroyami.kiteplot.markOf
@@ -94,5 +95,12 @@ class SvgRendererTest {
         }.toSvg(300f, 200f)
         assertTrue("note above" in svg)
         assertEquals(2, Regex(">\\*<").findAll(svg).count(), "one star for each row")
+    }
+
+    @Test
+    fun aStackOnALogAxisWritesASvg() {
+        val rows = listOf("a" to 1.0, "b" to 20.0)
+        val svg = plot { yAxis { log() }; bar(rows, x = { "x" }, y = { it.second }) { colorBy { it.first }; stack() } }.toSvg(400f, 300f)
+        assertTrue("NaN" !in svg)
     }
 }

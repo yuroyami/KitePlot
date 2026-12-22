@@ -43,6 +43,9 @@ public object Cvd {
 
 /** A list of colors for categories, assigned by key. */
 public class Palette(public val name: String, public val colors: List<PlotColor>) {
+    override fun equals(other: Any?): Boolean = other is Palette && other.name == name && other.colors == colors
+    override fun hashCode(): Int = name.hashCode() * 31 + colors.hashCode()
+
     init {
         require(colors.isNotEmpty()) { "a palette needs at least one color" }
     }

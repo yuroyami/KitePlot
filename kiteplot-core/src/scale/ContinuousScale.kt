@@ -26,6 +26,19 @@ public class ContinuousScale(
     /** Maps a position in the range 0 to 1 back to a data value. */
     public fun invert(position: Double): Double = transform.inverse(t0 + position * (t1 - t0))
 
+    /**
+     * The scale cut to the positions from [from] to [to]. The window keeps a width that Double can resolve, so a
+     * deep zoom stops instead of failing.
+     */
+    internal fun window(from: Double, to: Double): ContinuousScale {
+        val a = t0 + from * (t1 - t0)
+        val b = t0 + to * (t1 - t0)
+        val least = 1e-12 * maxOf(kotlin.math.abs(a), kotlin.math.abs(b), Double.MIN_VALUE)
+        if (kotlin.math.abs(b - a) >= least) return ContinuousScale(transform, Interval(transform.inverse(a), transform.inverse(b)))
+        val half = if (t1 >= t0) least else -least
+        return ContinuousScale(transform, Interval(transform.inverse((a + b) / 2 - half), transform.inverse((a + b) / 2 + half)))
+    }
+
     /** The same scale with a new domain, for example after a zoom. */
     public fun withDomain(domain: Interval): ContinuousScale = ContinuousScale(transform, domain)
 

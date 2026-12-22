@@ -137,7 +137,7 @@ public inline fun <T, reified Y : Number> CartesianScope.qq(
     data: List<T>, noinline y: (T) -> Y, line: Boolean = true, noinline style: LayerScope<T>.() -> Unit = {},
 ) {
     addLayer(MarkKind.Point, data, null, null, rowChannel(y, ScaleKind.Continuous), style, qqStat(false))
-    if (line) addLayer(MarkKind.Line, data, null, null, rowChannel(y, ScaleKind.Continuous), { style(); showInLegend = false }, qqStat(true))
+    if (line) addLayer(MarkKind.Line, data, null, null, rowChannel(y, ScaleKind.Continuous), { style(); name = name?.let { "$it line" }; showInLegend = false }, qqStat(true))
 }
 
 /** A point at y with a vertical error bar from [low] to [high], for each row. */

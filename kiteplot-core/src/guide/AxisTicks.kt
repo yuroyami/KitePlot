@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.guide
 
 import io.github.yuroyami.kiteplot.format.Decimal
+import io.github.yuroyami.kiteplot.scale.LogTransform
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.TimeFormat
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
@@ -81,7 +82,7 @@ internal object AxisGuide {
             }
             is PositionScale.Continuous -> {
                 val d = scale.scale.domain
-                val isLog = scale.scale.transform.name.startsWith("log")
+                val isLog = scale.scale.transform is LogTransform
                 val majors: List<Decimal> =
                     if (isLog) Ticks.log(d.low, d.high, target) else Ticks.linear(d.low, d.high, target)
                 val inside = majors.filter { val p = scale.positionOf(it.toDouble()); p >= -EPS && p <= 1 + EPS }

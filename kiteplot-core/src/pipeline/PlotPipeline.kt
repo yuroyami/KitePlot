@@ -39,9 +39,8 @@ public class PlotPipeline(
     private val writer = SceneWriter(layoutEngine, lodThreshold)
 
     // The last two builds, so an animation between two specs reads neither again.
-    private val builds = LinkedHashMap<Pair<PlotSpec, Theme>, BuiltPlot>()
+    private val builds = ArrayDeque<CachedBuild>()
     private val live = LiveState()
-    private val stamps = HashMap<Pair<PlotSpec, Theme>, Long>()
 
     /**
      * The time that stream layers show as their newest, to pause them and scrub through the history that the
@@ -186,15 +185,23 @@ public class PlotPipeline(
     private var tweenEnds: Pair<LayoutResult, LayoutResult>? = null
 
     private fun build(spec: PlotSpec, dark: Boolean): BuiltPlot {
-        val key = spec to (spec.theme ?: fallbackTheme ?: Theme.default(dark))
+        val theme = spec.theme ?: fallbackTheme ?: Theme.default(dark)
         // A stream spec stays equal while its ring fills, so the stamp of the rings decides when to build again.
         val stamp = if (spec.layers.any { it.stream != null }) live.stamp(spec.layers) else 0L
-        if (stamps[key] == stamp) builds[key]?.let { return it }
-        val b = Builder.build(spec, key.second, live)
-        stamps[key] = stamp
+        // The same spec object is the common case, and finding it reads no data. Equal specs compare their rows.
+        val at = builds.indexOfFirst { it.spec === spec && it.theme == theme }.takeIf { it >= 0 }
+            ?: builds.indexOfFirst { it.theme == theme && it.spec == spec }
+        if (at >= 0) {
+            val kept = builds.removeAt(at)
+            if (kept.stamp == stamp) {
+                builds.addLast(CachedBuild(spec, theme, stamp, kept.plot))
+                return kept.plot
+            }
+        }
+        val b = Builder.build(spec, theme, live)
         buildRuns++
-        builds[key] = b
-        while (builds.size > 2) stamps.remove(builds.keys.first()).also { builds.remove(builds.keys.first()) }
+        builds.addLast(CachedBuild(spec, theme, stamp, b))
+        while (builds.size > 2) builds.removeFirst()
         return b
     }
 
@@ -231,6 +238,8 @@ public class PlotPipeline(
      */
     public fun summary(): String = viewed?.let { Summary.of(it) } ?: "Empty plot."
 }
+
+private class CachedBuild(val spec: PlotSpec, val theme: Theme, val stamp: Long, val plot: BuiltPlot)
 
 /** The scene of this spec, built once with a new [PlotPipeline]. */
 @ExperimentalKitePlotApi

@@ -294,7 +294,10 @@ internal class SceneDrawer(
             LineJoin.Round -> StrokeJoin.Round
             LineJoin.Bevel -> StrokeJoin.Bevel
         },
-        pathEffect = dash?.let { d -> PathEffect.dashPathEffect(FloatArray(d.size) { d[it] * k }, dashPhase * k) },
+        pathEffect = dash?.let { d ->
+            // An odd number of lengths repeats, as in SVG. Skia takes only an even number.
+            PathEffect.dashPathEffect(FloatArray(if (d.size % 2 == 0) d.size else d.size * 2) { d[it % d.size] * k }, dashPhase * k)
+        },
     )
 }
 

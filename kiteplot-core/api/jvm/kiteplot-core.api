@@ -752,11 +752,13 @@ public final class io/github/yuroyami/kiteplot/color/ColorScale {
 public final class io/github/yuroyami/kiteplot/color/Colormap {
 	public static final field Companion Lio/github/yuroyami/kiteplot/color/Colormap$Companion;
 	public final fun bands (I)Lio/github/yuroyami/kiteplot/color/Colormap;
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBad-OfHxvy0 ()I
 	public final fun getName ()Ljava/lang/String;
 	public final fun getOver-OfHxvy0 ()I
 	public final fun getSize ()I
 	public final fun getUnder-OfHxvy0 ()I
+	public fun hashCode ()I
 	public final fun map-Cjlztxs (D)I
 	public final fun reversed ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public fun toString ()Ljava/lang/String;
@@ -855,9 +857,11 @@ public final class io/github/yuroyami/kiteplot/color/Oklch {
 public final class io/github/yuroyami/kiteplot/color/Palette {
 	public static final field Companion Lio/github/yuroyami/kiteplot/color/Palette$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun get-Cjlztxs (I)I
 	public final fun getColors ()Ljava/util/List;
 	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -2124,6 +2128,7 @@ public final class io/github/yuroyami/kiteplot/stat/Distribution {
 public final class io/github/yuroyami/kiteplot/stat/FunctionSampler {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/stat/FunctionSampler;
 	public final fun sample (Lkotlin/jvm/functions/Function1;DDI)Lkotlin/Pair;
+	public final fun sample (Lkotlin/jvm/functions/Function1;DDILio/github/yuroyami/kiteplot/scale/ScaleTransform;)Lkotlin/Pair;
 	public static synthetic fun sample$default (Lio/github/yuroyami/kiteplot/stat/FunctionSampler;Lkotlin/jvm/functions/Function1;DDIILjava/lang/Object;)Lkotlin/Pair;
 }
 
@@ -2261,10 +2266,12 @@ public final class io/github/yuroyami/kiteplot/theme/LineElement {
 	public synthetic fun <init> (IF[FLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun copy-jlUnMC4 (IF[F)Lio/github/yuroyami/kiteplot/theme/LineElement;
 	public static synthetic fun copy-jlUnMC4$default (Lio/github/yuroyami/kiteplot/theme/LineElement;IF[FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/LineElement;
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColor-OfHxvy0 ()I
 	public final fun getDash ()[F
 	public final fun getVisible ()Z
 	public final fun getWidth ()F
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/theme/LineElement$Companion {
@@ -2277,6 +2284,7 @@ public final class io/github/yuroyami/kiteplot/theme/Theme {
 	public synthetic fun <init> (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun copy-Ast5Rxc (Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;)Lio/github/yuroyami/kiteplot/theme/Theme;
 	public static synthetic fun copy-Ast5Rxc$default (Lio/github/yuroyami/kiteplot/theme/Theme;Ljava/lang/String;IILio/github/yuroyami/kiteplot/theme/Typography;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;FLio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/theme/LineElement;Lio/github/yuroyami/kiteplot/color/Palette;Lio/github/yuroyami/kiteplot/color/Colormap;Ljava/util/List;FFFZLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/theme/Theme;
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccent-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
 	public final fun getAxisLine ()Lio/github/yuroyami/kiteplot/theme/LineElement;
 	public final fun getBackground-OfHxvy0 ()I
@@ -2293,6 +2301,7 @@ public final class io/github/yuroyami/kiteplot/theme/Theme {
 	public final fun getTick ()Lio/github/yuroyami/kiteplot/theme/LineElement;
 	public final fun getTickLength ()F
 	public final fun getTypography ()Lio/github/yuroyami/kiteplot/theme/Typography;
+	public fun hashCode ()I
 	public final fun isDark ()Z
 	public fun toString ()Ljava/lang/String;
 }
@@ -2327,6 +2336,7 @@ public final class io/github/yuroyami/kiteplot/theme/ThemeValidator {
 public final class io/github/yuroyami/kiteplot/theme/Typography {
 	public static final field Companion Lio/github/yuroyami/kiteplot/theme/Typography$Companion;
 	public fun <init> (Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextStyle;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAnnotation ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
 	public final fun getAxisTitle ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
 	public final fun getCaption ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
@@ -2336,6 +2346,7 @@ public final class io/github/yuroyami/kiteplot/theme/Typography {
 	public final fun getTickLabel ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
 	public final fun getTitle ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
 	public final fun getTooltip ()Lio/github/yuroyami/kiteplot/scene/TextStyle;
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/theme/Typography$Companion {

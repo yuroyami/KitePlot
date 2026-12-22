@@ -167,7 +167,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         if (grid.isEmpty()) return emptyList()
         val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
         val colorLevels = LinkedHashSet<String>()
-        for (b in built) b.color?.let { c -> (c as? ColorChannel.Keyed)?.levels?.let { colorLevels += it } }
+        for (b in built) b.color.keyed?.let { colorLevels += it.levels }
         // Named series take palette colors by name over the whole figure, so two panels never give two names one
         // color, and one name keeps its color in every panel. An unnamed series keeps the color it has alone.
         val seriesNames = grid.flatMap { p -> p.spec.layers.filter { it.channels[Aes.Color] == null && it.showInLegend }.map { it.name } }.distinct()

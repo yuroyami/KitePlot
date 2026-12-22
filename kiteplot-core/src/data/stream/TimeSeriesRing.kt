@@ -20,7 +20,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  * one step per block instead of one step per sample.
  */
 public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
-    /** The number of samples the ring holds, rounded up to a whole number of blocks. */
+    /** The number of samples that can be read once the ring is full: the requested number, rounded up to whole blocks. */
     public val capacity: Int
 
     private val times: LongArray
@@ -28,15 +28,18 @@ public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
     private val blockMin: FloatArray
     private val blockMax: FloatArray
     private val blocks: Int
+    private val slots: Int
     private val written = AtomicLong(0L)
 
     init {
         require(capacity > 0) { "capacity must be positive, got $capacity" }
         require(channels > 0) { "channels must be positive, got $channels" }
-        blocks = (capacity + BLOCK - 1) / BLOCK
-        this.capacity = blocks * BLOCK
-        times = LongArray(this.capacity)
-        values = FloatArray(this.capacity * channels)
+        // One block more than a reader sees, so the writer never overwrites a sample that is being read.
+        blocks = (capacity + BLOCK - 1) / BLOCK + 1
+        this.capacity = (blocks - 1) * BLOCK
+        slots = blocks * BLOCK
+        times = LongArray(slots)
+        values = FloatArray(slots * channels)
         blockMin = FloatArray(blocks * channels)
         blockMax = FloatArray(blocks * channels)
     }
@@ -50,7 +53,7 @@ public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
     /** Writes one sample with one value for each channel, from [samples] at [offset]. */
     public fun append(time: Long, samples: FloatArray, offset: Int = 0) {
         val seq = written.load()
-        val slot = (seq % capacity).toInt()
+        val slot = (seq % slots).toInt()
         times[slot] = time
         val block = slot / BLOCK
         val first = slot % BLOCK == 0
@@ -70,7 +73,7 @@ public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
     public fun append(time: Long, value: Float) {
         require(channels == 1) { "this ring has $channels channels: use append(time, samples)" }
         val seq = written.load()
-        val slot = (seq % capacity).toInt()
+        val slot = (seq % slots).toInt()
         times[slot] = time
         values[slot] = value
         val block = slot / BLOCK
@@ -81,10 +84,10 @@ public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
     }
 
     /** The time of sample [seq]. It must be from [oldest] to [count] - 1. */
-    public fun timeAt(seq: Long): Long = times[(seq % capacity).toInt()]
+    public fun timeAt(seq: Long): Long = times[(seq % slots).toInt()]
 
     /** The value of sample [seq] in [channel]. */
-    public fun valueAt(seq: Long, channel: Int = 0): Float = values[(seq % capacity).toInt() * channels + channel]
+    public fun valueAt(seq: Long, channel: Int = 0): Float = values[(seq % slots).toInt() * channels + channel]
 
     /** The sequence number of the first sample at [time] or later, or [count] when there is none. */
     public fun seqAt(time: Long): Long {
@@ -116,7 +119,7 @@ public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
             val t = timeAt(seq)
             if (t >= to) break
             val bin = ((t - from) / span * bins).toInt().coerceIn(0, bins - 1)
-            val slot = (seq % capacity).toInt()
+            val slot = (seq % slots).toInt()
             // A whole block inside one bin uses its min and max: one step for BLOCK samples.
             if (slot % BLOCK == 0 && seq + BLOCK <= end) {
                 val lastT = timeAt(seq + BLOCK - 1)
@@ -148,8 +151,8 @@ public class TimeSeriesRing(capacity: Int, public val channels: Int = 1) {
         if (outMax[bin].isNaN() || hi > outMax[bin]) outMax[bin] = hi
     }
 
-    // The oldest sample that the writer cannot overwrite before a reader is done with it: one block of margin.
-    private fun safeOldest(end: Long): Long = if (end <= capacity - BLOCK) 0L else end - capacity + BLOCK
+    // The oldest sample that the writer cannot overwrite before a reader is done with it.
+    private fun safeOldest(end: Long): Long = maxOf(0L, end - capacity)
 
     public companion object {
         /** The number of samples in each block of the min and max summary. */

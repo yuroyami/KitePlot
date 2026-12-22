@@ -18,6 +18,11 @@ public class LineElement(public val color: PlotColor, public val width: Float, p
     public fun copy(color: PlotColor = this.color, width: Float = this.width, dash: FloatArray? = this.dash): LineElement =
         LineElement(color, width, dash)
 
+    override fun equals(other: Any?): Boolean = other is LineElement && other.color == color && other.width == width &&
+        (other.dash?.contentEquals(dash) ?: (dash == null))
+
+    override fun hashCode(): Int = color.hashCode() * 31 + width.hashCode()
+
     public companion object {
         public val None: LineElement = LineElement(PlotColor.Transparent, 0f)
     }
@@ -42,6 +47,9 @@ public class Typography(
         "tickLabel" to tickLabel, "legend" to legend, "dataLabel" to dataLabel, "annotation" to annotation,
         "tooltip" to tooltip,
     )
+
+    override fun equals(other: Any?): Boolean = other is Typography && other.all() == all()
+    override fun hashCode(): Int = all().hashCode()
 
     public companion object {
         /** The default typography in [ink], with tick labels at 11. */
@@ -113,6 +121,13 @@ public class Theme(
         colormap, shapes, lineWidth, pointSize, spacing, isDark, accent,
     )
 
+    private fun parts(): List<Any?> = listOf(
+        name, background, panelBackground, typography, axisLine, tick, tickLength, gridMajor, gridMinor, palette,
+        colormap, shapes, lineWidth, pointSize, spacing, isDark, accent,
+    )
+
+    override fun equals(other: Any?): Boolean = this === other || (other is Theme && other.parts() == parts())
+    override fun hashCode(): Int = name.hashCode() * 31 + background.hashCode()
     override fun toString(): String = "Theme($name)"
 
     public companion object {

@@ -193,12 +193,15 @@ public fun <T> facetGrid(
         shareX = if (scales == FacetScales.Fixed || scales == FacetScales.FreeY) Share.All else Share.Column
         shareY = if (scales == FacetScales.Fixed || scales == FacetScales.FreeX) Share.All else Share.Row
         for ((r, rl) in rowLevels.withIndex()) for ((c, cl) in colLevels.withIndex()) {
-            val cell = data.filter { rows(it).toString() == rl && columns(it).toString() == cl }
+            val cell = data.filter { levelKey(rows(it)) == rl && levelKey(columns(it)) == cl }
             val name = listOfNotNull(if (r == 0) label(cl) else null, if (c == 0) label(rl) else null).joinToString(" · ")
             panel(plot { if (name.isNotEmpty()) subtitle = name; block(cell) }, r, c)
         }
     }
 }
+
+// The text that names a category level. An enum uses its name, also when it overrides toString.
+internal fun levelKey(value: Any?): String = if (value is Enum<*>) value.name else value.toString()
 
 // The rows of each level, in the order the levels first appear. Enums keep their declaration order.
 private fun <T> levelsOf(data: List<T>, by: (T) -> Any?): Map<String, List<T>> {
@@ -206,6 +209,6 @@ private fun <T> levelsOf(data: List<T>, by: (T) -> Any?): Map<String, List<T>> {
     val enums = keys.filterIsInstance<Enum<*>>()
     val out = LinkedHashMap<String, MutableList<T>>()
     if (enums.isNotEmpty()) enums.distinct().sortedBy { it.ordinal }.forEach { out[it.name] = ArrayList() }
-    for ((i, row) in data.withIndex()) out.getOrPut(keys[i].toString()) { ArrayList() } += row
+    for ((i, row) in data.withIndex()) out.getOrPut(levelKey(keys[i])) { ArrayList() } += row
     return out
 }

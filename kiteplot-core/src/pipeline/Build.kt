@@ -42,6 +42,7 @@ import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.stat.Bins
 import io.github.yuroyami.kiteplot.stat.FunctionSampler
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.roundToLong
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -100,7 +101,6 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     /** The color of each grid cell of a raster, row 0 at the lowest y. Set when the color scale is trained. */
     var rasterPixels: IntArray? = null
 
-    /** Bin edges in x units, for histogram bars. */
     /** For a segment: the end of each row. */
     var toX: DoubleArray? = null
     var toY: DoubleArray? = null
@@ -115,6 +115,7 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var extentX: DoubleArray? = null
     var extentY: DoubleArray? = null
 
+    /** Bin edges in x units, for histogram bars. */
     var xStart: DoubleArray? = null
     var xEnd: DoubleArray? = null
 
@@ -159,13 +160,13 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     }
 }
 
-/** A trained position scale. */
 // Numbers for a bound channel such as yMin. A time becomes epoch milliseconds, which a time scale reads with
 // positionOf, and a missing time becomes NaN.
 internal fun Resolved.plainNumbers(): DoubleArray? = numbers ?: epochMillis?.let { e ->
     DoubleArray(e.size) { if (e[it] == Long.MIN_VALUE) Double.NaN else e[it].toDouble() }
 }
 
+/** A trained position scale. */
 internal sealed class PositionScale {
     abstract val kind: ScaleKind
     abstract val reversed: Boolean
@@ -202,6 +203,18 @@ internal sealed class PositionScale {
         return if (reversed) 1.0 - p else p
     }
 
+    /**
+     * [positionOf] for an edge of a shape. A finite value that the scale cannot show, such as zero on a log scale,
+     * goes to the end of the axis on its side, so the shape still reaches the edge of the panel.
+     */
+    fun edgeOf(value: Double): Double {
+        val p = positionOf(value)
+        if (p.isFinite() || this !is Continuous) return p
+        val d = scale.domain
+        val atEnd = (value >= d.high) == (d.end >= d.start)
+        return if (atEnd != reversed) 1.0 else 0.0
+    }
+
     /** The data value at [position], the inverse of [positionOf]. Null for category scales. */
     fun valueAt(position: Double): Double? {
         val p = if (reversed) 1.0 - position else position
@@ -223,10 +236,10 @@ internal sealed class PositionScale {
     }
 }
 
-/** A trained color scale. */
-internal sealed class ColorChannel {
-    class Keyed(val keys: KeyedColors, val levels: List<String>) : ColorChannel()
-    class Continuous(val scale: ColorScale, val domain: Interval) : ColorChannel()
+/** The trained color scales: one for category colors and one for number colors. A plot can use both. */
+internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
+    class Keyed(val keys: KeyedColors, val levels: List<String>)
+    class Continuous(val scale: ColorScale, val domain: Interval)
 }
 
 /** The output of the build stage: layers with trained scales. */
@@ -236,7 +249,7 @@ internal class BuiltPlot(
     val layers: List<BuiltLayer>,
     val x: PositionScale,
     val y: PositionScale,
-    val color: ColorChannel?,
+    val color: ColorScales,
     val diagnostics: PlotDiagnostics,
     /** Legend labels of series that the view hides: layer names or levels of a color key. */
     val hidden: Set<String> = emptySet(),
@@ -268,11 +281,10 @@ internal object Builder {
         val diag = DiagnosticsCollector()
         val layers = spec.layers.mapIndexed { i, layer -> resolve(layer, i, diag) }
         (live ?: LiveState()).apply(layers)
-        checkKinds(layers, Aes.X) { it.x }
-        // The two y scales can hold different kinds, so each is checked on its own.
-        checkKinds(layers.filter { !it.spec.secondaryY }, Aes.Y) { it.y }
-        checkKinds(layers.filter { it.spec.secondaryY }, Aes.Y) { it.y }
+        checkKinds(layers)
         layers.forEach { stat(it) }
+        // A stat can change the kind: a count of numbers makes categories.
+        checkKinds(layers)
         layers.forEach { position(it) }
         layers.filter { it.spec.mark == MarkKind.Tile }.forEach { tileEdges(it) }
 
@@ -288,6 +300,13 @@ internal object Builder {
         trainSize(layers, theme)
         checkMath(spec, diag)
         return BuiltPlot(spec, theme, layers, x, y, color, diag.build(), y2 = y2)
+    }
+
+    private fun checkKinds(layers: List<BuiltLayer>) {
+        checkKinds(layers, Aes.X) { it.x }
+        // The two y scales can hold different kinds, so each is checked on its own.
+        checkKinds(layers.filter { !it.spec.secondaryY }, Aes.Y) { it.y }
+        checkKinds(layers.filter { it.spec.secondaryY }, Aes.Y) { it.y }
     }
 
     // An unknown command in a math label draws as text, and the diagnostics name it.
@@ -317,7 +336,7 @@ internal object Builder {
         spec.channels[Aes.XEnd]?.let { ch -> layer.toX = resolveChannel(ch, spec, n, "xEnd", diag).plainNumbers()?.also { layer.extentX = it } }
         spec.channels[Aes.YEnd]?.let { ch -> layer.toY = resolveChannel(ch, spec, n, "yEnd", diag).plainNumbers()?.also { layer.extentY = it } }
         // Candles at the ends need half a step of room so their bodies stay whole.
-        if (spec.mark == MarkKind.Candle) layer.x?.numbers?.let { v ->
+        if (spec.mark == MarkKind.Candle) layer.x?.plainNumbers()?.let { v ->
             val sorted = v.filter { it.isFinite() }.distinct().sorted()
             val step = (1 until sorted.size).minOfOrNull { sorted[it] - sorted[it - 1] }
             if (step != null) layer.extentX = doubleArrayOf(sorted.first() - step / 2, sorted.last() + step / 2)
@@ -526,10 +545,16 @@ internal object Builder {
 
     private fun sample(layer: BuiltLayer, x: PositionScale) {
         val stat = layer.spec.stat as? StatSpec.Sample ?: return
-        val domain = (x as? PositionScale.Continuous)?.scale?.domain ?: Interval(0.0, 1.0)
-        val (xs, ys) = FunctionSampler.sample(stat.f, stat.from ?: domain.low, stat.to ?: domain.high, stat.points)
+        // On a time axis, f takes epoch milliseconds.
+        val (domain, transform) = when (x) {
+            is PositionScale.Continuous -> x.scale.domain to x.scale.transform
+            is PositionScale.Time -> Interval(x.scale.start.toDouble(), x.scale.end.toDouble()) to ScaleTransform.Linear
+            is PositionScale.Category -> throw PlotSpecException("the function '${layer.spec.name}' needs a number or time x axis, and this x axis has categories.")
+        }
+        val (xs, ys) = FunctionSampler.sample(stat.f, stat.from ?: domain.low, stat.to ?: domain.high, stat.points, transform)
         layer.n = xs.size
-        layer.x = Resolved(ScaleKind.Continuous, numbers = xs)
+        layer.x = if (x is PositionScale.Time) Resolved(ScaleKind.Time, epochMillis = LongArray(xs.size) { xs[it].roundToLong() })
+            else Resolved(ScaleKind.Continuous, numbers = xs)
         layer.y = Resolved(ScaleKind.Continuous, numbers = DoubleArray(ys.size) { if (ys[it].isFinite()) ys[it] else Double.NaN })
         layer.groups = IntArray(xs.size)
     }
@@ -1039,6 +1064,14 @@ internal object Builder {
         else -> PolarRole.Radius
     }
 
+    // The x range that bars centered on their x need: half a gap more at both ends.
+    private fun barRoom(layer: BuiltLayer, x: Resolved): Pair<Double, Double>? {
+        if (layer.spec.mark != MarkKind.Bar || layer.xStart != null) return null
+        val v = x.plainNumbers() ?: return null
+        val gap = smallestStep(v) ?: return null
+        return (v.filter { it.isFinite() }.min() - gap / 2) to (v.filter { it.isFinite() }.max() + gap / 2)
+    }
+
     private fun trainPosition(axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
         val parts = layers.mapNotNull { l -> (if (isX) l.x else l.y)?.let { l to it } }
         val kind = parts.firstOrNull()?.second?.kind ?: ScaleKind.Continuous
@@ -1071,6 +1104,9 @@ internal object Builder {
                     val bounds = if (isX) listOf(layer.xStart, layer.xEnd, layer.extentX) else listOf(layer.yMin, layer.yMax, layer.extentY)
                     for (arr in bounds) arr?.forEach { if (it.isFinite()) { lo = minOf(lo, it.toLong()); hi = maxOf(hi, it.toLong()) } }
                 }
+                if (isX && role == null) {
+                    for ((layer, r) in parts) barRoom(layer, r)?.let { (a, b) -> lo = minOf(lo, a.toLong()); hi = maxOf(hi, b.toLong()) }
+                }
                 axis.min?.let { lo = it.toLong() }
                 axis.max?.let { hi = it.toLong() }
                 if (lo > hi) { lo = 0; hi = 86_400_000L }
@@ -1097,14 +1133,7 @@ internal object Builder {
                 // A bar is centered on its x and spans most of the smallest gap, so the domain grows by half a gap
                 // at both ends. Otherwise the first and the last bar stick out of the panel.
                 if (isX && role == null && transform == ScaleTransform.Linear) {
-                    for ((layer, r) in parts) {
-                        if (layer.spec.mark != MarkKind.Bar || layer.xStart != null) continue
-                        val xs = r.numbers!!.filter { it.isFinite() }.distinct().sorted()
-                        if (xs.size < 2) continue
-                        var gap = Double.POSITIVE_INFINITY
-                        for (k in 1 until xs.size) gap = minOf(gap, xs[k] - xs[k - 1])
-                        builder.add(xs.first() - gap / 2); builder.add(xs.last() + gap / 2)
-                    }
+                    for ((layer, r) in parts) barRoom(layer, r)?.let { (a, b) -> builder.add(a); builder.add(b) }
                 }
                 // Reference lines widen the domain so they stay in view.
                 for (layer in layers) {
@@ -1112,8 +1141,8 @@ internal object Builder {
                     if ((isX && layer.spec.mark == MarkKind.VRule) || (!isX && layer.spec.mark == MarkKind.HRule)) builder.add(v)
                 }
                 val fills = layers.any { it.spec.mark == MarkKind.Bar || it.spec.mark == MarkKind.Area || it.spec.stat is StatSpec.Density }
-                // A log scale cannot hold zero. A square root scale can, so its bars also start at zero.
-                val zeroFits = transform == ScaleTransform.Linear || transform == ScaleTransform.Sqrt
+                // A log scale cannot hold zero. A symlog or a square root scale can, so its bars also start at zero.
+                val zeroFits = transform.accepts(0.0)
                 val zero = axis.includeZero ?: when (role) {
                     PolarRole.Radius -> zeroFits
                     PolarRole.Angle -> false
@@ -1136,35 +1165,33 @@ internal object Builder {
         }
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, names: List<String>?): ColorChannel? {
-        val scaled = layers.filter { it.colorKeys != null }
-        val channel: ColorChannel? = when {
-            scaled.isEmpty() -> null
-            scaled.first().colorKeys!!.kind == ScaleKind.Category -> {
-                val levels = LinkedHashSet<String>()
-                first?.let { levels += it }
-                for (l in scaled) {
-                    val ordered = l.colorKeys!!.order
-                    if (ordered != null) levels += ordered else l.colorKeys!!.categories!!.forEach { c -> if (c != null) levels += c }
-                }
-                ColorChannel.Keyed(KeyedColors(theme.palette, levels.toList()), levels.toList())
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, names: List<String>?): ColorScales {
+        val byKey = layers.filter { it.colorKeys?.kind == ScaleKind.Category }
+        val byNumber = layers.filter { it.colorKeys?.kind == ScaleKind.Continuous }
+        val keyed = if (byKey.isEmpty()) null else {
+            val levels = LinkedHashSet<String>()
+            first?.let { levels += it }
+            for (l in byKey) {
+                val ordered = l.colorKeys!!.order
+                if (ordered != null) levels += ordered else l.colorKeys!!.categories!!.forEach { c -> if (c != null) levels += c }
             }
-            else -> {
-                var lo = Double.POSITIVE_INFINITY
-                var hi = Double.NEGATIVE_INFINITY
-                for (l in scaled) l.colorKeys!!.numbers?.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
-                if (lo > hi) { lo = 0.0; hi = 1.0 }
-                if (lo == hi) { lo -= 0.5; hi += 0.5 }
-                val kind = scaled.firstNotNullOfOrNull { it.spec.raster?.norm } ?: ColorNorm.Linear
-                val norm = when {
-                    kind == ColorNorm.Log && lo > 0.0 -> Norm.log(lo, hi)
-                    kind == ColorNorm.EqualHistogram -> Norm.equalHistogram(normSample(scaled))
-                    else -> Norm.linear(lo, hi)
-                }
-                ColorChannel.Continuous(ColorScale(norm, colormap), Interval(lo, hi))
-            }
+            ColorScales.Keyed(KeyedColors(theme.palette, levels.toList()), levels.toList())
         }
-        val offset = (channel as? ColorChannel.Keyed)?.levels?.size ?: 0
+        val continuous = if (byNumber.isEmpty()) null else {
+            var lo = Double.POSITIVE_INFINITY
+            var hi = Double.NEGATIVE_INFINITY
+            for (l in byNumber) l.colorKeys!!.numbers!!.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
+            if (lo > hi) { lo = 0.0; hi = 1.0 }
+            if (lo == hi) { lo -= 0.5; hi += 0.5 }
+            val kind = byNumber.firstNotNullOfOrNull { it.spec.raster?.norm } ?: ColorNorm.Linear
+            val norm = when {
+                kind == ColorNorm.Log && lo > 0.0 -> Norm.log(lo, hi)
+                kind == ColorNorm.EqualHistogram -> Norm.equalHistogram(normSample(byNumber))
+                else -> Norm.linear(lo, hi)
+            }
+            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi))
+        }
+        val offset = keyed?.levels?.size ?: 0
         var series = 0
         // A plot with one palette series and no color scale uses the accent of the theme.
         // A Q-Q line with no color of its own takes the colors of the points before it.
@@ -1188,23 +1215,19 @@ internal object Builder {
                 val c = when (ch) {
                     is ChannelSpec.Constant -> ch.value as? PlotColor ?: default
                     is ChannelSpec.Literal -> (literal(ch, layer, i) as? PlotColor) ?: default
-                    is ChannelSpec.Scaled -> when (channel) {
-                        is ColorChannel.Keyed -> layer.colorKeys?.categories?.getOrNull(i)?.let { channel.keys.colorOf(it) } ?: default
-                        is ColorChannel.Continuous -> layer.colorKeys?.numbers?.getOrNull(i)?.let { channel.scale.colorOf(it) } ?: default
-                        null -> default
-                    }
-                    // A stat can set numeric keys with no color channel, as a contour does for its levels.
-                    null -> (channel as? ColorChannel.Continuous)?.let { cc ->
-                        layer.colorKeys?.takeIf { it.kind == ScaleKind.Continuous }?.numbers?.getOrNull(i)?.let { cc.scale.colorOf(it) }
+                    // A stat can set number keys with no color channel, as a contour does for its levels.
+                    is ChannelSpec.Scaled, null -> layer.colorKeys?.let { k ->
+                        if (k.kind == ScaleKind.Category) k.categories!!.getOrNull(i)?.let { keyed?.keys?.colorOf(it) }.takeIf { ch != null }
+                        else k.numbers?.getOrNull(i)?.let { continuous?.scale?.colorOf(it) }
                     } ?: default
                 }
                 if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f).argb else c.argb
             }
             if (alpha < 1f) layer.seriesColor = layer.seriesColor.withAlpha(alpha)
             val raster = layer.spec.raster
-            if (raster?.grid != null && channel is ColorChannel.Continuous) layer.rasterPixels = colorGrid(raster.grid, channel.scale, alpha)
+            if (raster?.grid != null && continuous != null) layer.rasterPixels = colorGrid(raster.grid, continuous.scale, alpha)
         }
-        return channel
+        return ColorScales(keyed, continuous)
     }
 
     // The finite range of a grid. A log norm skips zero and negative values.
@@ -1256,12 +1279,7 @@ internal object Builder {
         }
     }
 
-    private fun smallestGap(v: DoubleArray): Double {
-        val s = v.filter { it.isFinite() }.distinct().sorted()
-        var gap = Double.POSITIVE_INFINITY
-        for (i in 1 until s.size) gap = minOf(gap, s[i] - s[i - 1])
-        return if (gap.isFinite()) gap else 1.0
-    }
+    private fun smallestGap(v: DoubleArray): Double = smallestStep(v) ?: 1.0
 
     private fun literal(ch: ChannelSpec.Literal, layer: BuiltLayer, i: Int): Any? =
         if (i < layer.spec.data.size) read(ch.read, layer.spec.data, i) else null
@@ -1297,6 +1315,9 @@ internal object Builder {
 
     private fun resolveSizes(ch: ChannelSpec.Scaled, layer: BuiltLayer): DoubleArray {
         val data = layer.spec.data
+        if (layer.n != data.size) {
+            throw PlotSpecException("the layer '${layer.spec.name}' has a stat that makes its own rows, so sizeBy has no data row to read. Remove sizeBy or the stat.")
+        }
         if (ch.column != null && data is LayerData.Table) {
             val col = data.table[ch.column] as? NumericColumn ?: return DoubleArray(layer.n) { Double.NaN }
             return DoubleArray(layer.n) { col.getDouble(it) }
@@ -1304,4 +1325,21 @@ internal object Builder {
         val fn = ch.read ?: return DoubleArray(layer.n) { Double.NaN }
         return DoubleArray(layer.n) { (read(fn, data, it) as? Number)?.toDouble() ?: Double.NaN }
     }
+}
+
+/**
+ * The smallest step between neighboring values, or null with fewer than two different values. Values that differ
+ * only by rounding, such as 0.3 and 0.1 + 0.2, count as one.
+ */
+internal fun smallestStep(values: DoubleArray): Double? {
+    val s = values.filter { it.isFinite() }.sorted()
+    if (s.size < 2) return null
+    val least = (s.last() - s.first()) * 1e-9
+    var best = Double.POSITIVE_INFINITY
+    var last = s[0]
+    for (k in 1 until s.size) {
+        val gap = s[k] - last
+        if (gap > least) { best = minOf(best, gap); last = s[k] }
+    }
+    return best.takeIf { it.isFinite() }
 }

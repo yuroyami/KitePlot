@@ -49,10 +49,9 @@ class TimeSeriesRingTest {
         // Only the second half of the window has data.
         ring.minMax(0, 2600, 3400, 4, lo, hi)
         assertTrue(lo[0].isNaN() == false && lo[3].isNaN(), "lo ${lo.toList()}")
-        // The oldest held sample is 300 - 128 = 172. A reader keeps one block of 64 away from the writer, so it
-        // starts at 236.
+        // The last 128 samples can all be read, so the oldest is 300 - 128 = 172.
         assertEquals(172L, ring.oldest)
-        assertEquals(236L, ring.seqAt(0))
+        assertEquals(172L, ring.seqAt(0))
         assertEquals(-1L, ring.minMax(0, 0, 1000, 4, lo, hi))
     }
 }

@@ -291,29 +291,39 @@ public class Loess(xs: DoubleArray, ys: DoubleArray, public val span: Double = 0
     private fun weights(at: Double): DoubleArray? {
         val dist = DoubleArray(x.size) { abs(x[it] - at) }.also { it.sort() }
         val h = dist[q - 1]
-        val k = degree + 1
-        val a = Array(k) { DoubleArray(k) }
         val w = DoubleArray(x.size)
         for (i in x.indices) {
             val d = abs(x[i] - at)
-            if (h <= 0.0 || d >= h) continue
+            // With q ties at this x, the window has no width and the ties alone make the value.
+            if (h <= 0.0) { if (d == 0.0) w[i] = 1.0; continue }
+            if (d >= h) continue
             val u = d / h
             w[i] = (1 - u * u * u).let { it * it * it }
-            val t = x[i] - at
-            var pr = 1.0
-            val pows = DoubleArray(2 * k - 1) { if (it == 0) 1.0 else { pr *= t; pr } }
-            for (r in 0 until k) for (c in 0 until k) a[r][c] += w[i] * pows[r + c]
         }
-        val c = solve(a, DoubleArray(k) { if (it == 0) 1.0 else 0.0 }) ?: return null
-        return DoubleArray(x.size) { i ->
-            if (w[i] == 0.0) 0.0 else {
-                val t = x[i] - at
-                var v = 0.0
-                var p = 1.0
-                for (r in 0 until k) { v += c[r] * p; p *= t }
-                w[i] * v
+        // The fit works on t = (x - at) / h, from -1 to 1. A window with too few distinct x for the degree takes a lower one.
+        val unit = if (h > 0.0) h else 1.0
+        for (deg in degree downTo 0) {
+            val k = deg + 1
+            val a = Array(k) { DoubleArray(k) }
+            for (i in x.indices) {
+                if (w[i] == 0.0) continue
+                val t = (x[i] - at) / unit
+                var pr = 1.0
+                val pows = DoubleArray(2 * k - 1) { if (it == 0) 1.0 else { pr *= t; pr } }
+                for (r in 0 until k) for (c in 0 until k) a[r][c] += w[i] * pows[r + c]
+            }
+            val c = solve(a, DoubleArray(k) { if (it == 0) 1.0 else 0.0 }) ?: continue
+            return DoubleArray(x.size) { i ->
+                if (w[i] == 0.0) 0.0 else {
+                    val t = (x[i] - at) / unit
+                    var v = 0.0
+                    var p = 1.0
+                    for (r in 0 until k) { v += c[r] * p; p *= t }
+                    w[i] * v
+                }
             }
         }
+        return null
     }
 
     public companion object {
@@ -324,9 +334,11 @@ public class Loess(xs: DoubleArray, ys: DoubleArray, public val span: Double = 0
     // Gaussian elimination with partial pivoting. Null when the system is singular.
     private fun solve(a: Array<DoubleArray>, b: DoubleArray): DoubleArray? {
         val k = b.size
+        val smallest = 1e-11 * a.maxOf { row -> row.maxOf { abs(it) } }
         for (col in 0 until k) {
             val p = (col until k).maxBy { abs(a[it][col]) }
-            if (abs(a[p][col]) < 1e-300) return null
+            // Rounding leaves a small pivot where the exact one is zero, so the limit follows the size of the matrix.
+            if (abs(a[p][col]) <= smallest) return null
             val tr = a[col]; a[col] = a[p]; a[p] = tr
             val tb = b[col]; b[col] = b[p]; b[p] = tb
             for (r in col + 1 until k) {

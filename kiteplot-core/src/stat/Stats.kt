@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.stat
 
+import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.ln
@@ -44,8 +45,8 @@ public object Bins {
             BinRule.Scott -> 3.49 * std(finite) * n.toDouble().pow(-1.0 / 3)
             BinRule.Sturges -> (hi - lo) / (ln(n.toDouble()) / ln(2.0) + 1)
         }
-        // NumPy falls back to one bin when the width is zero (all values in the IQR are equal).
-        val count = if (width > 0.0) ceil((hi - lo) / width).toInt().coerceIn(1, 100_000) else 1
+        // The width is zero when all values between the quartiles are equal. Sturges then sets the count.
+        val count = if (width > 0.0) ceil((hi - lo) / width).toInt().coerceIn(1, 100_000) else ceil(ln(n.toDouble()) / ln(2.0) + 1).toInt()
         return equalWidth(finite, lo, hi, count)
     }
 
@@ -116,7 +117,19 @@ public object Bins {
  * Where f is not finite, the curve breaks.
  */
 public object FunctionSampler {
-    public fun sample(f: (Double) -> Double, from: Double, to: Double, points: Int = 400): Pair<DoubleArray, DoubleArray> {
+    public fun sample(f: (Double) -> Double, from: Double, to: Double, points: Int = 400): Pair<DoubleArray, DoubleArray> =
+        sample(f, from, to, points, ScaleTransform.Linear)
+
+    /** Samples at even steps of the scale [transform], so a log axis gets as many samples in each decade. */
+    public fun sample(f: (Double) -> Double, from: Double, to: Double, points: Int, transform: ScaleTransform): Pair<DoubleArray, DoubleArray> {
+        val t0 = transform.forward(from)
+        val t1 = transform.forward(to)
+        require(t0.isFinite() && t1.isFinite()) { "the scale ${transform.name} cannot show the range from $from to $to" }
+        val (ts, ys) = even({ t -> f(transform.inverse(t)) }, t0, t1, points)
+        return DoubleArray(ts.size) { if (it == 0) from else if (it == ts.size - 1) to else transform.inverse(ts[it]) } to ys
+    }
+
+    private fun even(f: (Double) -> Double, from: Double, to: Double, points: Int): Pair<DoubleArray, DoubleArray> {
         require(points >= 2) { "points must be 2 or more, got $points" }
         val xs = ArrayList<Double>(points * 2)
         val ys = ArrayList<Double>(points * 2)

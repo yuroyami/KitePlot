@@ -34,6 +34,7 @@ public class ScenePoint(public val x: Float, public val y: Float) {
  *
  * [at] maps data values to the scene through the scales of the plot, in any coordinate system.
  */
+@KitePlotDsl
 public class PanelDrawScope internal constructor(
     private val plot: BuiltPlot,
     private val coords: Coordinates,

@@ -30,7 +30,10 @@ internal object ViewStage {
             if (!vp.isFullX) x = window(x, hStart, hEnd)
             // A vertical zoom cuts both y scales to the same screen fractions.
             if (!vp.isFullY) { y = window(y, vStart, vEnd); y2 = y2?.let { window(it, vStart, vEnd) } }
-            else if (rules.fitY && !vp.isFullX) y = fit(plot, x, view) ?: y
+            else if (rules.fitY && !vp.isFullX) {
+                y = fit(y, plot, plot.layers.filter { !it.spec.secondaryY || y2 == null }, x, view) ?: y
+                y2 = y2?.let { fit(it, plot, plot.layers.filter { l -> l.spec.secondaryY }, x, view) ?: it }
+            }
         } else {
             if (!vp.isFullX) y = window(y, hStart, hEnd)
             if (!vp.isFullY) x = window(x, vStart, vEnd)
@@ -42,8 +45,8 @@ internal object ViewStage {
     fun window(scale: PositionScale, start: Double, end: Double): PositionScale {
         val (a, b) = if (scale.reversed) (1.0 - end) to (1.0 - start) else start to end
         return when (scale) {
-            is PositionScale.Continuous -> PositionScale.Continuous(scale.scale.withDomain(Interval(scale.scale.invert(a), scale.scale.invert(b))), scale.reversed)
-            is PositionScale.Time -> PositionScale.Time(scale.scale.withDomain(scale.scale.invert(a), scale.scale.invert(b)), scale.reversed)
+            is PositionScale.Continuous -> PositionScale.Continuous(scale.scale.window(a, b), scale.reversed)
+            is PositionScale.Time -> PositionScale.Time(scale.scale.window(a, b), scale.reversed)
             is PositionScale.Category -> {
                 val w = scale.window
                 PositionScale.Category(scale.band, scale.reversed, Interval(w.start + a * w.span, w.start + b * w.span))
@@ -52,20 +55,20 @@ internal object ViewStage {
     }
 
     // The y range of the rows in view, padded by 5%. Long sorted layers use their min and max pyramid.
-    private fun fit(plot: BuiltPlot, x: PositionScale, view: PlotView): PositionScale? {
-        val yScale = plot.y as? PositionScale.Continuous ?: return null
+    private fun fit(y: PositionScale, plot: BuiltPlot, layers: List<BuiltLayer>, x: PositionScale, view: PlotView): PositionScale? {
+        val yScale = y as? PositionScale.Continuous ?: return null
         var lo = Double.POSITIVE_INFINITY
         var hi = Double.NEGATIVE_INFINITY
         var fills = false
         val q = IntArray(3)
-        for (layer in plot.layers) {
+        for (layer in layers) {
             if (layer.spec.name in view.hidden) continue
             val xr = layer.x ?: continue
             val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: continue
             if (layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule) continue
             fills = fills || layer.spec.mark == MarkKind.Bar || layer.spec.mark == MarkKind.Area || layer.spec.stat is io.github.yuroyami.kiteplot.StatSpec.Density
             val inView = { i: Int -> x.position(xr, i).let { it >= 0.0 && it <= 1.0 } }
-            if (layer.sortedX() && layer.yMin == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
+            if (layer.sortedX() && !x.reversed && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
                 val first = firstIn(layer.n) { x.position(xr, it) >= 0.0 }
                 val end = firstIn(layer.n) { x.position(xr, it) > 1.0 }
                 if (end > first) {
@@ -82,17 +85,30 @@ internal object ViewStage {
                 if (v.isFinite()) { lo = min(lo, v); hi = max(hi, v) }
                 val m = layer.yMin?.get(i)
                 if (m != null && m.isFinite()) { lo = min(lo, m); hi = max(hi, m) }
+                val top = layer.yMax?.get(i)
+                if (top != null && top.isFinite()) { lo = min(lo, top); hi = max(hi, top) }
             }
         }
         if (!lo.isFinite() || !hi.isFinite()) return null
         val full = yScale.scale.domain
         // Bars and areas keep their zero line when the full plot has one.
         if (fills && full.low <= 0.0 && full.high >= 0.0) { lo = min(lo, 0.0); hi = max(hi, 0.0) }
-        if (hi == lo) { val d = if (lo == 0.0) 0.5 else abs(lo) * 0.1; lo -= d; hi += d }
-        val pad = (hi - lo) * 0.05
-        val padLo = if (fills && lo == 0.0) 0.0 else lo - pad
-        return runCatching { PositionScale.Continuous(yScale.scale.withDomain(Interval(padLo, hi + pad)), yScale.reversed) }.getOrNull()
+        // The padding works in the space of the scale, so a log axis never gets an end at or below zero.
+        val tr = yScale.scale.transform
+        if (!tr.accepts(lo) || !tr.accepts(hi)) return null
+        var a = tr.forward(lo)
+        var b = tr.forward(hi)
+        if (a == b) { val d = if (a == 0.0) 0.5 else abs(a) * 0.1; a -= d; b += d }
+        val pad = (b - a) * 0.05
+        val start = if (fills && lo == 0.0) lo else tr.inverse(a - pad)
+        val end = tr.inverse(b + pad)
+        if (!start.isFinite() || !end.isFinite() || !tr.accepts(start) || !tr.accepts(end) || start == end) return null
+        val turned = isDescending(yScale)
+        return PositionScale.Continuous(yScale.scale.withDomain(if (turned) Interval(end, start) else Interval(start, end)), yScale.reversed)
     }
+
+    // True when the domain of the scale runs from high to low.
+    private fun isDescending(scale: PositionScale.Continuous): Boolean = scale.scale.domain.start > scale.scale.domain.end
 
     private inline fun firstIn(n: Int, pass: (Int) -> Boolean): Int {
         var lo = 0

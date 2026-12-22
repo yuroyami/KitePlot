@@ -61,7 +61,7 @@ internal class LegendEntry(
     val text: String get() = if (note == null) label else "$label ($note)"
 }
 
-internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorChannel.Continuous?) {
+internal class LegendModel(val entries: List<LegendEntry>, val colorbar: ColorScales.Continuous?) {
     val isEmpty: Boolean get() = entries.isEmpty() && colorbar == null
 }
 
@@ -328,9 +328,9 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
     private fun legendModel(plot: BuiltPlot, density: Set<String>): LegendModel {
         val entries = ArrayList<LegendEntry>()
         val theme = plot.theme
-        val keyed = (plot.color as? ColorChannel.Keyed)?.takeIf { plot.layers.none { it.spec.pieLabels == PieLabels.Outside } }
+        val keyed = plot.color.keyed?.takeIf { plot.layers.none { it.spec.pieLabels == PieLabels.Outside } }
         if (keyed != null) {
-            val layer = plot.layers.first { it.colorKeys != null }
+            val layer = plot.layers.first { it.colorKeys?.kind == ScaleKind.Category }
             for (level in keyed.levels) {
                 entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.mark, MarkerShape.Circle, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
             }
@@ -345,7 +345,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             )
         }
         for (e in entries) e.hidden = e.label in plot.hidden
-        val bar = plot.color as? ColorChannel.Continuous
+        val bar = plot.color.continuous
         // One unnamed series needs no legend, unless the legend must say that it shows density.
         val show = bar != null || keyed != null || entries.size >= 2 || density.isNotEmpty()
         return LegendModel(if (show) entries else emptyList(), bar)
@@ -355,7 +355,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
     fun h(text: String, style: TextStyle): Float = shaper.measure(text, style).height
 }
 
-internal fun colorbarLabels(bar: ColorChannel.Continuous): List<Pair<Double, String>> {
+internal fun colorbarLabels(bar: ColorScales.Continuous): List<Pair<Double, String>> {
     val d = bar.domain
     // The middle label is the value at the middle color, found by bisection, so it fits any norm.
     var lo = d.low
@@ -898,16 +898,16 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val o = opens[i]; val c = layer.y?.numbers?.get(i) ?: continue
             if (!o.isFinite() || !c.isFinite() || !lows[i].isFinite() || !highs[i].isFinite()) continue
             val color = layer.colors.getOrElse(i) { layer.seriesColor.argb }
-            coords.forward(uu, plot.y.positionOf(lows[i]), lay.panel, buf, 0)
-            coords.forward(uu, plot.y.positionOf(highs[i]), lay.panel, buf, 2)
+            coords.forward(uu, plot.y.edgeOf(lows[i]), lay.panel, buf, 0)
+            coords.forward(uu, plot.y.edgeOf(highs[i]), lay.panel, buf, 2)
             val (pts, starts) = wicks.getOrPut(color) { ArrayList<Float>() to ArrayList() }
             starts += pts.size / 2
             pts += buf[0]; pts += buf[1]; pts += buf[2]; pts += buf[3]
             if (layer.spec.ohlc) {
                 val wickTop = min(pts[pts.size - 3], pts[pts.size - 1]); val wickBottom = max(pts[pts.size - 3], pts[pts.size - 1])
                 val x0 = pts[pts.size - 4]
-                coords.forward(uu, plot.y.positionOf(o), lay.panel, buf, 0)
-                coords.forward(uu, plot.y.positionOf(c), lay.panel, buf, 2)
+                coords.forward(uu, plot.y.edgeOf(o), lay.panel, buf, 0)
+                coords.forward(uu, plot.y.edgeOf(c), lay.panel, buf, 2)
                 starts += pts.size / 2
                 pts += x0 - half; pts += buf[1]; pts += x0; pts += buf[1]
                 starts += pts.size / 2
@@ -915,8 +915,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(x0 - half, wickTop, x0 + half, wickBottom), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
                 continue
             }
-            coords.forward(uu, plot.y.positionOf(o), lay.panel, buf, 0)
-            coords.forward(uu, plot.y.positionOf(c), lay.panel, buf, 2)
+            coords.forward(uu, plot.y.edgeOf(o), lay.panel, buf, 0)
+            coords.forward(uu, plot.y.edgeOf(c), lay.panel, buf, 2)
             val top = min(buf[1], buf[3]); var bottom = max(buf[1], buf[3])
             if (bottom - top < 1f) bottom = top + 1f
             rects += buf[0] - half; rects += top; rects += buf[0] + half; rects += bottom
@@ -941,7 +941,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val m = meshes[i]
             val color = layer.colors.getOrElse(i) { layer.seriesColor.argb }
             for (k in m.indices step 2) {
-                lay.coords.forward(plot.x.positionOf(m[k]), plot.y.positionOf(m[k + 1]), lay.panel, buf, 0)
+                lay.coords.forward(plot.x.edgeOf(m[k]), plot.y.edgeOf(m[k + 1]), lay.panel, buf, 0)
                 verts += buf[0]; verts += buf[1]; colors += color
             }
         }
@@ -964,7 +964,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (!cu.isFinite() || !cv.isFinite() || cu < -0.05 || cu > 1.05 || cv < -0.05 || cv > 1.05) continue
             val base = verts.size / 2
             for (c in 0 until 6) {
-                lay.coords.forward(plot.x.positionOf(xs[i] + corners[2 * c] * sx), plot.y.positionOf(ys[i] + corners[2 * c + 1] * sy), lay.panel, buf, 0)
+                lay.coords.forward(plot.x.edgeOf(xs[i] + corners[2 * c] * sx), plot.y.edgeOf(ys[i] + corners[2 * c + 1] * sy), lay.panel, buf, 0)
                 verts += buf[0]; verts += buf[1]
                 colors += layer.colors.getOrElse(i) { layer.seriesColor.argb }
             }
@@ -993,8 +993,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (!uu.isFinite() || uu !in 0.0..1.0) continue
             val lo = layer.yMin?.get(i); val hi = layer.yMax?.get(i)
             if (lo != null && hi != null && lo.isFinite() && hi.isFinite()) {
-                lay.coords.forward(uu, plot.y.positionOf(lo), lay.panel, buf, 0)
-                lay.coords.forward(uu, plot.y.positionOf(hi), lay.panel, buf, 2)
+                lay.coords.forward(uu, plot.y.edgeOf(lo), lay.panel, buf, 0)
+                lay.coords.forward(uu, plot.y.edgeOf(hi), lay.panel, buf, 2)
                 starts += lines.size / 2
                 lines += buf[0]; lines += buf[1]; lines += buf[2]; lines += buf[3]
                 if (cap > 0f) for (e in intArrayOf(0, 2)) {
@@ -1043,11 +1043,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (peak <= 0.0) continue
             val b = ScenePath.Builder()
             for (k in vy.indices) {
-                lay.coords.forward(uc + half * dens[k] / peak, plot.y.positionOf(vy[k]), lay.panel, buf, 0)
+                lay.coords.forward(uc + half * dens[k] / peak, plot.y.edgeOf(vy[k]), lay.panel, buf, 0)
                 if (k == 0) b.moveTo(buf[0], buf[1]) else b.lineTo(buf[0], buf[1])
             }
             for (k in vy.indices.reversed()) {
-                lay.coords.forward(uc - half * dens[k] / peak, plot.y.positionOf(vy[k]), lay.panel, buf, 0)
+                lay.coords.forward(uc - half * dens[k] / peak, plot.y.edgeOf(vy[k]), lay.panel, buf, 0)
                 b.lineTo(buf[0], buf[1])
             }
             b.close()
@@ -1055,14 +1055,14 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             out += PathItem(path, fill = color.withAlpha(0.35f * color.alpha / 255f), stroke = stroke(color, layer.spec.lineWidth ?: 1.2f))
             val box = boxes[i]
             barStarts += bars.size / 2
-            lay.coords.forward(uc, plot.y.positionOf(box.q1), lay.panel, buf, 0)
-            lay.coords.forward(uc, plot.y.positionOf(box.q3), lay.panel, buf, 2)
+            lay.coords.forward(uc, plot.y.edgeOf(box.q1), lay.panel, buf, 0)
+            lay.coords.forward(uc, plot.y.edgeOf(box.q3), lay.panel, buf, 2)
             bars += buf[0]; bars += buf[1]; bars += buf[2]; bars += buf[3]
-            lay.coords.forward(uc, plot.y.positionOf(box.median), lay.panel, buf, 0)
+            lay.coords.forward(uc, plot.y.edgeOf(box.median), lay.panel, buf, 0)
             dots += buf[0]; dots += buf[1]
             if (anchors.size < MAX_ANCHORS) {
-                lay.coords.forward(uc - half, plot.y.positionOf(vy.last()), lay.panel, buf, 0)
-                lay.coords.forward(uc + half, plot.y.positionOf(vy.first()), lay.panel, buf, 2)
+                lay.coords.forward(uc - half, plot.y.edgeOf(vy.last()), lay.panel, buf, 0)
+                lay.coords.forward(uc + half, plot.y.edgeOf(vy.first()), lay.panel, buf, 2)
                 anchors += SemanticAnchor(SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3])), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
             }
         }
@@ -1089,7 +1089,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val notched = (layer.spec.stat as? StatSpec.Box)?.notch == true
         val notchFill = if (notched) ScenePath.Builder() else null
         val buf = FloatArray(4)
-        fun at(u: Double, value: Double, offset: Int) = lay.coords.forward(u, plot.y.positionOf(value), lay.panel, buf, offset)
+        fun at(u: Double, value: Double, offset: Int) = lay.coords.forward(u, plot.y.edgeOf(value), lay.panel, buf, offset)
         fun segment(out: MutableList<Float>, outStarts: MutableList<Int>, u0: Double, v0: Double, u1: Double, v1: Double) {
             outStarts += out.size / 2
             at(u0, v0, 0); at(u1, v1, 2)
@@ -1140,7 +1140,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 medians[k] += medianInset * (if (medians[k] < medians[k + 2]) 1 else -1)
                 medians[k + 2] -= medianInset * (if (medians[k] < medians[k + 2]) 1 else -1)
             }
-            for (o in b.outliers) { at(uc, o, 0); dots += buf[0]; dots += buf[1] }
+            for (o in b.outliers) if (plot.y.positionOf(o).isFinite()) { at(uc, o, 0); dots += buf[0]; dots += buf[1] }
             if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, t, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
         }
         if (rects.isEmpty() && starts.isEmpty()) return emptyList()
@@ -1201,10 +1201,10 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val u = plot.x.positionOf(t)
             if (u < -0.01 || u > 1.01) { open = false; continue }
             if (!open) { starts[lines++] = used / 2; open = true }
-            lay.coords.forward(u, plot.y.positionOf(lo[b].toDouble()), panel, buf, 0)
+            lay.coords.forward(u, plot.y.edgeOf(lo[b].toDouble()), panel, buf, 0)
             pts[used++] = buf[0]; pts[used++] = buf[1]
             if (hi[b] != lo[b]) {
-                lay.coords.forward(u, plot.y.positionOf(hi[b].toDouble()), panel, buf, 0)
+                lay.coords.forward(u, plot.y.edgeOf(hi[b].toDouble()), panel, buf, 0)
                 pts[used++] = buf[0]; pts[used++] = buf[1]
             }
         }
@@ -1649,7 +1649,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val lower = ArrayList<Float>()
             for (k in run.indices.reversed()) {
                 val i = run[k]
-                val vv = layer.yMin?.get(i)?.let { plot.y.positionOf(it).coerceIn(0.0, 1.0) } ?: zero
+                val vv = layer.yMin?.get(i)?.let { plot.y.edgeOf(it).coerceIn(0.0, 1.0) } ?: zero
                 lay.coords.forward(u(plot, layer, i), vv, lay.panel, buf, 0)
                 lower += buf[0]; lower += buf[1]
             }
@@ -1674,11 +1674,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (run.size < 2) continue
             val b = ScenePath.Builder()
             for ((k, i) in run.withIndex()) {
-                lay.coords.forward(u(plot, layer, i), plot.y.positionOf(upper[i]), lay.panel, buf, 0)
+                lay.coords.forward(u(plot, layer, i), plot.y.edgeOf(upper[i]), lay.panel, buf, 0)
                 if (k == 0) b.moveTo(buf[0], buf[1]) else b.lineTo(buf[0], buf[1])
             }
             for (i in run.asReversed()) {
-                lay.coords.forward(u(plot, layer, i), plot.y.positionOf(lower[i]), lay.panel, buf, 0)
+                lay.coords.forward(u(plot, layer, i), plot.y.edgeOf(lower[i]), lay.panel, buf, 0)
                 b.lineTo(buf[0], buf[1])
             }
             b.close()
@@ -1704,12 +1704,12 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val buf = FloatArray(4)
         for (i in 0 until layer.n) {
             val vTop = v(plot, layer, i)
-            if (!vTop.isFinite()) continue
+            if (!vTop.isFinite() || plot.isHidden(layer, i)) continue
             var u0: Double
             var u1: Double
             val xScale = plot.x
             when {
-                layer.xStart != null -> { u0 = xScale.positionOf(layer.xStart!![i]); u1 = xScale.positionOf(layer.xEnd!![i]) }
+                layer.xStart != null -> { u0 = xScale.edgeOf(layer.xStart!![i]); u1 = xScale.edgeOf(layer.xEnd!![i]) }
                 xScale is PositionScale.Category -> {
                     val idx = xScale.indexOf(xs.categories?.get(i))
                     if (idx < 0) continue
@@ -1728,9 +1728,17 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                     val c = u(plot, layer, i)
                     if (!c.isFinite()) continue
                     u0 = c - resolution * 0.4; u1 = c + resolution * 0.4
+                    if (dodge != null && layer.groupCount > 1) {
+                        val width = (u1 - u0) / layer.groupCount
+                        val pad = width * dodge.padding / 2
+                        // A reversed axis puts the first group on the right, as its categories do.
+                        val slot = if (xScale.reversed) layer.groupCount - 1 - layer.groups[i] else layer.groups[i]
+                        u0 += width * slot + pad
+                        u1 = u0 + width - 2 * pad
+                    }
                 }
             }
-            val vBase = layer.yMin?.get(i)?.let { if (it.isFinite()) plot.y.positionOf(it).coerceIn(0.0, 1.0) else zero } ?: zero
+            val vBase = layer.yMin?.get(i)?.let { if (it.isFinite()) plot.y.edgeOf(it).coerceIn(0.0, 1.0) else zero } ?: zero
             val vEnd = vTop.coerceIn(-0.05, 1.05)
             if (lay.coords is Polar) {
                 wedges += PathItem(wedge(lay, u0, u1, vBase, vEnd), fill = PlotColor(layer.colors[i]))
@@ -1845,11 +1853,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     // The smallest gap between neighboring x positions, for bars on a continuous or time axis.
     private fun resolution(plot: BuiltPlot, layer: BuiltLayer): Double {
-        val ps = (0 until layer.n).map { u(plot, layer, it) }.filter { it.isFinite() }.distinct().sorted()
-        if (ps.size < 2) return 0.1
-        var best = 1.0
-        for (k in 1 until ps.size) best = min(best, ps[k] - ps[k - 1])
-        return best
+        return smallestStep(DoubleArray(layer.n) { u(plot, layer, it) }) ?: 0.1
     }
 
     private fun labels(plot: BuiltPlot, layer: BuiltLayer, lay: LayoutResult): List<SceneItem> {

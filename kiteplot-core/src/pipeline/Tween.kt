@@ -52,6 +52,8 @@ internal object Tween {
         if (a.x?.kind != b.x?.kind || a.y?.kind != b.y?.kind || a.xStart != null || b.xStart != null ||
             a.extentX != null || b.extentX != null
         ) return false
+        // A custom mark draws from its own data rows, and a mixed layer has none.
+        if (b.spec.mark == MarkKind.Custom) return false
         if (b.spec.mark != MarkKind.Line && b.spec.mark != MarkKind.Area) return true
         return keys(a).toSet() == keys(b).toSet()
     }

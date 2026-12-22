@@ -63,14 +63,14 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
     }
 
     /** For each shown series, the row nearest to scene x [px]: the rows of a shared tooltip. */
-    fun atX(px: Float): List<PlotHit> = base.layers.mapNotNull { layer ->
+    fun atX(px: Float): List<PlotHit> = base.layers.flatMap { layer ->
         plot = base.forLayer(layer)
         if (layer.spec.name in plot.hidden || layer.spec.mark == MarkKind.HRule || layer.spec.mark == MarkKind.VRule || layer.spec.mark == MarkKind.Raster ||
             layer.spec.mark == MarkKind.Stream || layer.spec.mark == MarkKind.Box ||
             layer.spec.mark == MarkKind.Violin || layer.spec.mark == MarkKind.Mesh ||
             layer.spec.mark == MarkKind.Polygon || layer.spec.mark == MarkKind.Candle
-        ) null
-        else nearestRow(layer, px, null, Float.MAX_VALUE)
+        ) emptyList()
+        else (0 until layer.groupCount).mapNotNull { g -> nearestRow(layer, px, null, Float.MAX_VALUE, if (layer.groupCount > 1) g else -1) }
     }
 
     private fun screen(layer: BuiltLayer, i: Int): Boolean {
@@ -83,12 +83,13 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
     }
 
     // With [py] null, only the x distance counts.
-    private fun nearestRow(layer: BuiltLayer, px: Float, py: Float?, radius: Float): PlotHit? {
+    private fun nearestRow(layer: BuiltLayer, px: Float, py: Float?, radius: Float, group: Int = -1): PlotHit? {
         var bestRow = -1
         var bestD = radius
         var bx = 0f
         var by = 0f
         fun consider(i: Int): Float {
+            if (group >= 0 && layer.groups[i] != group) return Float.NaN
             if (!screen(layer, i)) return Float.NaN
             val dx = buf[0] - px
             val d = if (py == null) abs(dx) else hypot(dx, buf[1] - py)

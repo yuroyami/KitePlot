@@ -28,6 +28,11 @@ public class Colormap private constructor(
         else -> PlotColor(table[minOf(table.size - 1, floor(position * table.size).toInt())])
     }
 
+    override fun equals(other: Any?): Boolean = this === other || (other is Colormap && other.name == name &&
+        other.under == under && other.over == over && other.bad == bad && other.table.contentEquals(table))
+
+    override fun hashCode(): Int = name.hashCode() * 31 + table.size
+
     /** The same colors in the opposite order. */
     public fun reversed(): Colormap = Colormap("${name}_r", table.reversedArray(), over, under, bad)
 

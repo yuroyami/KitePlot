@@ -85,16 +85,23 @@ public abstract class PlotScope internal constructor() {
         channels.putAll(scope.channels)
         val layerData = when {
             table != null -> LayerData.Table(table)
-            data != null -> LayerData.Rows(data)
+            // A copy, so a list that changes later does not change this spec.
+            data != null -> LayerData.Rows(data.toList())
             else -> LayerData.None
         }
-        val name = scope.name ?: "${mark.name.lowercase()} ${layers.size + 1}"
+        val name = scope.name ?: freeName(mark)
         val used = scope.customStat?.let { open ->
             if (stat != StatSpec.Identity) throw PlotSpecException("the layer '$name' already has a stat, so it cannot take '${open.name}' too.")
             if (custom != null) throw PlotSpecException("the custom mark '$name' draws its own rows, so it cannot take the stat '${open.name}'.")
             StatSpec.Custom(open)
         } ?: stat
-        if (layers.any { it.name == name }) throw PlotSpecException("two layers are named '$name'. Give each layer its own name.")
+        val clash = layers.indexOfFirst { it.name == name }
+        if (clash >= 0) {
+            // An automatic name gives way to a name that the user picked.
+            if (!autoNames.remove(name)) throw PlotSpecException("two layers are named '$name'. Give each layer its own name.")
+            layers[clash] = layers[clash].renamed(freeName(layers[clash].mark, taken = name))
+        }
+        if (scope.name == null) autoNames += name
         layers += LayerSpec(
             name, mark, layerData, channels, used, scope.position, scope.curve, scope.lineWidth, scope.dash,
             scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
@@ -102,6 +109,18 @@ public abstract class PlotScope internal constructor() {
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
             secondaryY = addingSecondaryY, custom = custom,
         )
+    }
+
+    // The names that layers got from their mark, such as "line 2".
+    private val autoNames = HashSet<String>()
+
+    private fun freeName(mark: MarkKind, taken: String? = null): String {
+        var k = layers.size + 1
+        while (true) {
+            val name = "${mark.name.lowercase()} $k"
+            if (name != taken && layers.none { it.name == name }) return name.also { if (taken != null) autoNames += it }
+            k++
+        }
     }
 
     // True while the block of secondaryY adds its layers.
@@ -138,7 +157,6 @@ public class CartesianScope internal constructor() : PlotScope() {
         yAxis = AxisScope().apply(block).build()
     }
 
-    /** Swaps the axes: x runs up the side and y across, for horizontal bars. */
     /**
      * Draws the layers of [block] against a second y scale, with its axis on the right, as `twinx` does in
      * matplotlib. [axis] sets that axis, for example its title. The x scale stays shared. A flipped or polar plot
@@ -150,6 +168,7 @@ public class CartesianScope internal constructor() : PlotScope() {
         try { block() } finally { addingSecondaryY = false }
     }
 
+    /** Swaps the axes: x runs up the side and y across, for horizontal bars. */
     public fun flip() {
         flip = true
     }
@@ -353,8 +372,11 @@ public class LayerScope<T> @PublishedApi internal constructor(private val table:
         lineWidth = width
     }
 
-    /** A dashed line: on and off lengths. */
+    /** A dashed line: on and off lengths. An odd number of lengths repeats, so `dash(6f)` is 6 on and 6 off. */
     public fun dash(vararg lengths: Float) {
+        require(lengths.isNotEmpty() && lengths.all { it >= 0f && it.isFinite() } && lengths.any { it > 0f }) {
+            "a dash needs lengths of 0 or more, and at least one above 0, got ${lengths.toList()}"
+        }
         dash = lengths
     }
 

@@ -31,6 +31,13 @@ public class TimeScale(
     /** Maps a position in the range 0 to 1 back to a point in time. */
     public fun invert(position: Double): Long = start + (position * span).roundToLong()
 
+    /** The scale cut to the positions from [from] to [to], and never narrower than one [unit]. */
+    internal fun window(from: Double, to: Double): TimeScale {
+        val a = invert(from)
+        val b = invert(to)
+        return withDomain(a, if (a != b) b else if (end > start) a + 1 else a - 1)
+    }
+
     /** The same scale with new ends, for example after a zoom. */
     public fun withDomain(start: Long, end: Long): TimeScale = TimeScale(start, end, unit, zone)
 

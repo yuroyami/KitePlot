@@ -70,7 +70,8 @@ internal sealed class LayerData {
     class Rows(val rows: List<Any?>) : LayerData() {
         override val size: Int get() = rows.size
         override fun equals(other: Any?): Boolean = other is Rows && other.rows == rows
-        override fun hashCode(): Int = rows.hashCode()
+        // The size only: a hash of every row would read all the data each time.
+        override fun hashCode(): Int = rows.size
     }
 
     class Table(val table: DataTable) : LayerData() {
@@ -247,7 +248,7 @@ internal sealed class StatSpec {
 
     /** Samples y = f(x) over the x range. */
     class Sample(val f: (Double) -> Double, val from: Double?, val to: Double?, val points: Int) : StatSpec() {
-        override fun equals(other: Any?): Boolean = other is Sample && other.f == f && other.from == from && other.to == to
+        override fun equals(other: Any?): Boolean = other is Sample && other.f == f && other.from == from && other.to == to && other.points == points
         override fun hashCode(): Int = f.hashCode()
     }
 }
@@ -311,6 +312,11 @@ public class LayerSpec internal constructor(
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
+
+    internal fun renamed(name: String): LayerSpec = LayerSpec(
+        name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
+        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom,
+    )
 }
 
 /** The curve of a [link]. */

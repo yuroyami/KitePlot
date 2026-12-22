@@ -452,4 +452,12 @@ class PlotTest {
         frames()
         assertEquals(0, differ(live, shot()), "release goes back to live")
     }
+
+    @Test
+    fun aDashWithOneLengthDraws() = runComposeUiTest {
+        val rows = listOf(1.0 to 1.0, 2.0 to 2.0)
+        setContent { Plot(plot { line(rows, x = { it.first }, y = { it.second }) { dash(6f) } }, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false) }
+        waitForIdle()
+        onNodeWithTag("plot").captureToImage()
+    }
 }
