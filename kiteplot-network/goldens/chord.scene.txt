@@ -1,0 +1,43 @@
+scene 300x300
+layer background version=0
+  rects count=1 bounds=[0,0,300,300] fills=#ffffff
+layer grid version=0
+layer marks clip=[8,51.43,284,248.57] version=0
+  path verbs=81 bounds=[148.36,71.18,192.48,114.76] fill=#8c2c29e2 stroke=#ffffff w=0.6
+  path verbs=89 bounds=[172.27,161.51,223.64,218.13] fill=#8c8a0700 stroke=#ffffff w=0.6
+  path verbs=79 bounds=[161.22,146.29,224.85,226.57] fill=#8ca088cb stroke=#ffffff w=0.6
+  path verbs=83 bounds=[111.93,186.9,164.86,228.86] fill=#8ca088cb stroke=#ffffff w=0.6
+  path verbs=91 bounds=[67.14,133.74,112.95,203.67] fill=#8c5b2c82 stroke=#ffffff w=0.6
+  path verbs=87 bounds=[82.18,84.28,223.57,139.11] fill=#8ceb6c0e stroke=#ffffff w=0.6
+  path verbs=89 bounds=[112.88,71.18,213.7,124.14] fill=#8ceb6c0e stroke=#ffffff w=0.6
+  path verbs=73 bounds=[68.84,123.58,224.77,146.98] fill=#8ceb6c0e stroke=#ffffff w=0.6
+  path verbs=79 bounds=[73.51,103.68,121.29,217.8] fill=#8c7b5088 stroke=#ffffff w=0.6
+  path verbs=71 bounds=[105.73,78.44,129.2,221.12] fill=#8c7b5088 stroke=#ffffff w=0.6
+  path verbs=19 bounds=[148.55,63.3,171.59,72.39] fill=#2c29e2 stroke=#ffffff w=0.6
+  path verbs=107 bounds=[174.78,68.89,232.74,197.41] fill=#eb6c0e stroke=#ffffff w=0.6
+  path verbs=27 bounds=[186.9,198.58,215.52,224.94] fill=#8a0700 stroke=#ffffff w=0.6
+  path verbs=35 bounds=[139.83,222.6,184.89,236.74] fill=#a088cb stroke=#ffffff w=0.6
+  path verbs=39 bounds=[86.28,208.91,135.15,235.97] fill=#7b5088 stroke=#ffffff w=0.6
+  path verbs=29 bounds=[63.18,174.15,86.49,209.04] fill=#5b2c82 stroke=#ffffff w=0.6
+  path verbs=37 bounds=[59.26,120.94,69.47,170.54] fill=#ba480d stroke=#ffffff w=0.6
+  path verbs=37 bounds=[66.26,77.71,101.11,118.04] fill=#39a678 stroke=#ffffff w=0.6
+  path verbs=33 bounds=[102.69,63.3,143.45,79.63] fill=#7668c6 stroke=#ffffff w=0.6
+layer above clip=[8,51.43,284,248.57] version=0
+  text "Solar" at=160.8,59.13 align=Center width=33 size=11 color=#1f2328
+  text "Power" at=231.47,125.44 align=Start width=33 size=11 color=#1f2328
+  text "Wind" at=205.86,220.37 align=Start width=26.4 size=11 color=#1f2328
+  text "Gas" at=163.58,246.96 align=Center width=19.8 size=11 color=#1f2328
+  text "Heat" at=107.17,234.38 align=End width=26.4 size=11 color=#1f2328
+  text "Oil" at=68.22,198.38 align=End width=19.8 size=11 color=#1f2328
+  text "Transport" at=56.22,148.69 align=End width=59.4 size=11 color=#1f2328
+  text "Homes" at=76.94,95.74 align=End width=33 size=11 color=#1f2328
+  text "Industry" at=121.41,66.83 align=End width=52.8 size=11 color=#1f2328
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=shape label="Solar to Power: 30" bounds=[148.36,71.18,192.48,114.76]
+  anchor role=shape label="Wind to Power: 45" bounds=[172.27,161.51,223.64,218.13]
+  anchor role=shape label="Gas to Power: 25" bounds=[161.22,146.29,224.85,226.57]
+  anchor role=shape label="Gas to Heat: 35" bounds=[111.93,186.9,164.86,228.86]
+  anchor role=shape label="Oil to Transport: 50" bounds=[67.14,133.74,112.95,203.67]
+  anchors +14

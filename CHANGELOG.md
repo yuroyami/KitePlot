@@ -12,6 +12,10 @@ First version. Nothing is published yet.
 - Screen readers and SVG labels include the marks made with `markOf`.
 - `kiteplot-geo` draws maps with regions, symbols, routes and a graticule. It has nine map projections and a GeoJSON reader that never throws for a bad file.
 - `kiteplot-finance` has the common indicators, Heikin-Ashi candles, and Renko, Kagi, point and figure, volume profile and depth charts.
+- `kiteplot-hierarchy` draws trees as treemap, icicle, sunburst and circle packing charts. `cluster` and `dendrogram` show which rows are alike.
+- Shapes can show their label inside, with `showLabels`.
+- Fix: `showInLegend = false` now also hides the categories, shapes and sizes of the layer.
+- `kiteplot-network` draws links as Sankey, chord, arc and force-directed graph charts.
 - `kiteplot-render-raster` writes PNG files and `kiteplot-render-svg` writes SVG documents, both with no UI.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.

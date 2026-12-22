@@ -116,6 +116,8 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 | `kiteplot-3d` | Draws 3D surfaces, meshes, points and lines in an axis box, from any side, into the same scene as a 2D plot. | the same 17 |
 | `kiteplot-geo` | Maps: regions, symbols, routes and a graticule in nine projections, and a GeoJSON reader. | the same 17 |
 | `kiteplot-finance` | Finance indicators such as RSI and MACD, and Renko, Kagi, point and figure, volume profile and depth charts. | the same 17 |
+| `kiteplot-hierarchy` | Charts for trees: treemap, icicle, sunburst and circle packing. Clustering with a dendrogram. | the same 17 |
+| `kiteplot-network` | Charts for links: Sankey, chord, arc diagram and force-directed graph. | the same 17 |
 | `kiteplot-render-raster` | Draws a scene into pixels and PNG files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
 | `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |

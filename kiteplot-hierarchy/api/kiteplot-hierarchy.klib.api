@@ -1,0 +1,98 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-hierarchy>
+final enum class io.github.yuroyami.kiteplot.hierarchy/Linkage : kotlin/Enum<io.github.yuroyami.kiteplot.hierarchy/Linkage> { // io.github.yuroyami.kiteplot.hierarchy/Linkage|null[0]
+    enum entry Average // io.github.yuroyami.kiteplot.hierarchy/Linkage.Average|null[0]
+    enum entry Complete // io.github.yuroyami.kiteplot.hierarchy/Linkage.Complete|null[0]
+    enum entry Single // io.github.yuroyami.kiteplot.hierarchy/Linkage.Single|null[0]
+    enum entry Ward // io.github.yuroyami.kiteplot.hierarchy/Linkage.Ward|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.hierarchy/Linkage.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.hierarchy/Linkage> // io.github.yuroyami.kiteplot.hierarchy/Linkage.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.hierarchy/Linkage // io.github.yuroyami.kiteplot.hierarchy/Linkage.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.hierarchy/Linkage> // io.github.yuroyami.kiteplot.hierarchy/Linkage.values|values#static(){}[0]
+}
+
+final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/TreeBox { // io.github.yuroyami.kiteplot.hierarchy/TreeBox|null[0]
+    constructor <init>(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.hierarchy/TreeBox.<init>|<init>(io.github.yuroyami.kiteplot.hierarchy.TreeNode<1:0>;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val bottom // io.github.yuroyami.kiteplot.hierarchy/TreeBox.bottom|{}bottom[0]
+        final fun <get-bottom>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeBox.bottom.<get-bottom>|<get-bottom>(){}[0]
+    final val left // io.github.yuroyami.kiteplot.hierarchy/TreeBox.left|{}left[0]
+        final fun <get-left>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeBox.left.<get-left>|<get-left>(){}[0]
+    final val node // io.github.yuroyami.kiteplot.hierarchy/TreeBox.node|{}node[0]
+        final fun <get-node>(): io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A> // io.github.yuroyami.kiteplot.hierarchy/TreeBox.node.<get-node>|<get-node>(){}[0]
+    final val right // io.github.yuroyami.kiteplot.hierarchy/TreeBox.right|{}right[0]
+        final fun <get-right>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeBox.right.<get-right>|<get-right>(){}[0]
+    final val top // io.github.yuroyami.kiteplot.hierarchy/TreeBox.top|{}top[0]
+        final fun <get-top>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeBox.top.<get-top>|<get-top>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.hierarchy/TreeBox.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/TreeCircle { // io.github.yuroyami.kiteplot.hierarchy/TreeCircle|null[0]
+    constructor <init>(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.<init>|<init>(io.github.yuroyami.kiteplot.hierarchy.TreeNode<1:0>;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val node // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.node|{}node[0]
+        final fun <get-node>(): io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A> // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.node.<get-node>|<get-node>(){}[0]
+    final val radius // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.radius|{}radius[0]
+        final fun <get-radius>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.radius.<get-radius>|<get-radius>(){}[0]
+    final val x // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.x|{}x[0]
+        final fun <get-x>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.x.<get-x>|<get-x>(){}[0]
+    final val y // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.y|{}y[0]
+        final fun <get-y>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.y.<get-y>|<get-y>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.hierarchy/TreeCircle.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/TreeNode { // io.github.yuroyami.kiteplot.hierarchy/TreeNode|null[0]
+    final val branch // io.github.yuroyami.kiteplot.hierarchy/TreeNode.branch|{}branch[0]
+        final fun <get-branch>(): io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A> // io.github.yuroyami.kiteplot.hierarchy/TreeNode.branch.<get-branch>|<get-branch>(){}[0]
+    final val depth // io.github.yuroyami.kiteplot.hierarchy/TreeNode.depth|{}depth[0]
+        final fun <get-depth>(): kotlin/Int // io.github.yuroyami.kiteplot.hierarchy/TreeNode.depth.<get-depth>|<get-depth>(){}[0]
+    final val isLeaf // io.github.yuroyami.kiteplot.hierarchy/TreeNode.isLeaf|{}isLeaf[0]
+        final fun <get-isLeaf>(): kotlin/Boolean // io.github.yuroyami.kiteplot.hierarchy/TreeNode.isLeaf.<get-isLeaf>|<get-isLeaf>(){}[0]
+    final val item // io.github.yuroyami.kiteplot.hierarchy/TreeNode.item|{}item[0]
+        final fun <get-item>(): #A // io.github.yuroyami.kiteplot.hierarchy/TreeNode.item.<get-item>|<get-item>(){}[0]
+    final val parent // io.github.yuroyami.kiteplot.hierarchy/TreeNode.parent|{}parent[0]
+        final fun <get-parent>(): io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>? // io.github.yuroyami.kiteplot.hierarchy/TreeNode.parent.<get-parent>|<get-parent>(){}[0]
+
+    final var children // io.github.yuroyami.kiteplot.hierarchy/TreeNode.children|{}children[0]
+        final fun <get-children>(): kotlin.collections/List<io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>> // io.github.yuroyami.kiteplot.hierarchy/TreeNode.children.<get-children>|<get-children>(){}[0]
+    final var value // io.github.yuroyami.kiteplot.hierarchy/TreeNode.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/TreeNode.value.<get-value>|<get-value>(){}[0]
+
+    final fun all(): kotlin.collections/List<io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>> // io.github.yuroyami.kiteplot.hierarchy/TreeNode.all|all(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.hierarchy/TreeNode.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.hierarchy/Cluster { // io.github.yuroyami.kiteplot.hierarchy/Cluster|null[0]
+    final val first // io.github.yuroyami.kiteplot.hierarchy/Cluster.first|{}first[0]
+        final fun <get-first>(): io.github.yuroyami.kiteplot.hierarchy/Cluster? // io.github.yuroyami.kiteplot.hierarchy/Cluster.first.<get-first>|<get-first>(){}[0]
+    final val height // io.github.yuroyami.kiteplot.hierarchy/Cluster.height|{}height[0]
+        final fun <get-height>(): kotlin/Double // io.github.yuroyami.kiteplot.hierarchy/Cluster.height.<get-height>|<get-height>(){}[0]
+    final val rows // io.github.yuroyami.kiteplot.hierarchy/Cluster.rows|{}rows[0]
+        final fun <get-rows>(): kotlin.collections/List<kotlin/Int> // io.github.yuroyami.kiteplot.hierarchy/Cluster.rows.<get-rows>|<get-rows>(){}[0]
+    final val second // io.github.yuroyami.kiteplot.hierarchy/Cluster.second|{}second[0]
+        final fun <get-second>(): io.github.yuroyami.kiteplot.hierarchy/Cluster? // io.github.yuroyami.kiteplot.hierarchy/Cluster.second.<get-second>|<get-second>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.hierarchy/Cluster.toString|toString(){}[0]
+}
+
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.hierarchy/dendrogram(io.github.yuroyami.kiteplot.hierarchy/Cluster, kotlin/Function1<kotlin/Int, kotlin/String>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.hierarchy/Cluster>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.hierarchy/dendrogram|dendrogram@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.hierarchy.Cluster;kotlin.Function1<kotlin.Int,kotlin.String>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.hierarchy.Cluster>,kotlin.Unit>){}[0]
+final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.hierarchy/circlePackingChart(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Function1<#A, kotlin/String>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.hierarchy/circlePackingChart|circlePackingChart@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>;kotlin.Function1<0:0,kotlin.String>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.hierarchy/icicleChart(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Function1<#A, kotlin/String>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.hierarchy/icicleChart|icicleChart@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>;kotlin.Function1<0:0,kotlin.String>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.hierarchy/sunburstChart(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Function1<#A, kotlin/String>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.hierarchy/sunburstChart|sunburstChart@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>;kotlin.Function1<0:0,kotlin.String>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.hierarchy/treemapChart(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Function1<#A, kotlin/String>, kotlin/Double = ..., kotlin/Double = ..., kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.hierarchy/treemapChart|treemapChart@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>;kotlin.Function1<0:0,kotlin.String>;kotlin.Double;kotlin.Double;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/circlePacking(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Double = ...): kotlin.collections/List<io.github.yuroyami.kiteplot.hierarchy/TreeCircle<#A>> // io.github.yuroyami.kiteplot.hierarchy/circlePacking|circlePacking(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>;kotlin.Double){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/icicle(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>): kotlin.collections/List<io.github.yuroyami.kiteplot.hierarchy/TreeBox<#A>> // io.github.yuroyami.kiteplot.hierarchy/icicle|icicle(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/treeOf(#A, kotlin/Function1<#A, kotlin.collections/List<#A>>, kotlin/Function1<#A, kotlin/Double>): io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A> // io.github.yuroyami.kiteplot.hierarchy/treeOf|treeOf(0:0;kotlin.Function1<0:0,kotlin.collections.List<0:0>>;kotlin.Function1<0:0,kotlin.Double>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> io.github.yuroyami.kiteplot.hierarchy/treemap(io.github.yuroyami.kiteplot.hierarchy/TreeNode<#A>, kotlin/Double, kotlin/Double, kotlin/Double = ...): kotlin.collections/List<io.github.yuroyami.kiteplot.hierarchy/TreeBox<#A>> // io.github.yuroyami.kiteplot.hierarchy/treemap|treemap(io.github.yuroyami.kiteplot.hierarchy.TreeNode<0:0>;kotlin.Double;kotlin.Double;kotlin.Double){0§<kotlin.Any?>}[0]
+final fun io.github.yuroyami.kiteplot.hierarchy/cluster(kotlin/Array<kotlin/DoubleArray>, io.github.yuroyami.kiteplot.hierarchy/Linkage = ...): io.github.yuroyami.kiteplot.hierarchy/Cluster // io.github.yuroyami.kiteplot.hierarchy/cluster|cluster(kotlin.Array<kotlin.DoubleArray>;io.github.yuroyami.kiteplot.hierarchy.Linkage){}[0]
+final fun io.github.yuroyami.kiteplot.hierarchy/distances(kotlin.collections/List<kotlin/DoubleArray>): kotlin/Array<kotlin/DoubleArray> // io.github.yuroyami.kiteplot.hierarchy/distances|distances(kotlin.collections.List<kotlin.DoubleArray>){}[0]

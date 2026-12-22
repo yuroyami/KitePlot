@@ -1,0 +1,154 @@
+scene 480x300
+layer background version=0
+  rects count=1 bounds=[0,0,480,300] fills=#ffffff
+layer grid version=0
+layer marks clip=[8,8,464,292] version=0
+  path verbs=5 bounds=[11.42,11.41,274.68,152.28] fill=#2c29e2 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[11.42,152.28,274.68,288.59] fill=#eb6c0e stroke=#ffffff w=0.6
+  path verbs=5 bounds=[274.68,11.41,368.32,212.82] fill=#8a0700 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[368.32,11.41,460.58,212.82] fill=#a088cb stroke=#ffffff w=0.6
+  path verbs=5 bounds=[274.68,212.82,460.58,288.59] fill=#7b5088 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[14.84,14.82,156.56,86.1] fill=#4d69ee stroke=#ffffff w=0.6
+  path verbs=5 bounds=[14.84,86.1,156.56,148.88] fill=#4d69ee stroke=#ffffff w=0.6
+  path verbs=5 bounds=[156.56,14.82,219.93,148.88] fill=#4d69ee stroke=#ffffff w=0.6
+  path verbs=5 bounds=[219.93,14.82,271.26,148.88] fill=#4d69ee stroke=#ffffff w=0.6
+  path verbs=5 bounds=[14.84,155.69,146.78,221.32] fill=#f3905a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[14.84,221.32,146.78,285.18] fill=#f3905a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[146.78,155.69,221.76,266.02] fill=#f3905a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[221.76,155.69,271.26,266.02] fill=#f3905a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[146.78,266.02,271.26,285.18] fill=#f3905a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[278.1,14.82,364.9,89.23] fill=#a94d40 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[278.1,89.23,364.9,158.04] fill=#a94d40 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[278.1,158.04,331.56,209.41] fill=#a94d40 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[331.56,158.04,364.9,209.41] fill=#a94d40 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[371.74,14.82,457.16,117.01] fill=#b4a2d7 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[371.74,117.01,414.66,209.41] fill=#b4a2d7 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[414.66,117.01,457.16,209.41] fill=#b4a2d7 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[278.1,216.23,350.06,285.18] fill=#9875a2 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[350.06,216.23,421.2,285.18] fill=#9875a2 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[421.2,216.23,457.16,285.18] fill=#9875a2 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,18.22,88.86,55.6] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,55.6,88.86,82.7] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[88.86,18.22,122.14,70.84] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[122.14,18.22,153.14,70.84] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[88.86,70.84,153.14,82.7] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,89.51,66.83,145.47] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[66.83,89.51,133.22,123.62] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[66.83,123.62,133.22,145.47] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[133.22,89.51,153.14,130.8] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[133.22,130.8,153.14,145.47] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[159.98,18.22,191.79,97.3] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[191.79,18.22,216.51,97.3] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[159.98,97.3,216.51,125.7] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[159.98,125.7,216.51,145.47] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[223.35,18.22,267.84,79.29] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[223.35,79.29,267.84,137.69] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[223.35,137.69,267.84,145.47] fill=#7b97f6 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,159.1,102.35,189.83] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,189.83,102.35,217.91] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[102.35,159.1,125.21,206.27] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[125.21,159.1,143.36,206.27] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[102.35,206.27,143.36,217.91] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,224.73,87.97,260.94] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[18.26,260.94,87.97,281.78] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[87.97,224.73,115.71,269.44] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[115.71,224.73,143.36,269.44] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[87.97,269.44,143.36,281.78] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[150.2,159.1,194.47,225.31] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[194.47,159.1,218.34,225.31] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[150.2,225.31,180.99,262.61] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[180.99,225.31,203.31,262.61] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[203.31,225.31,218.34,262.61] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[225.18,159.1,267.84,211.77] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[225.18,211.77,253.56,253.36] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[253.56,211.77,267.84,253.36] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[225.18,253.36,267.84,262.61] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[150.2,269.42,267.84,281.78] fill=#fab18c stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,18.22,349.75,59.91] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,59.91,349.75,85.82] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[349.75,18.22,361.48,85.82] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,92.64,356.14,124.9] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,124.9,356.14,154.63] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[356.14,92.64,361.48,154.63] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,161.45,328.14,187.01] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,187.01,328.14,206.01] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[334.98,161.45,361.48,206.01] fill=#c68175 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[375.16,18.22,415.27,80.3] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[415.27,18.22,453.74,80.3] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[375.16,80.3,440.73,113.6] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[440.73,80.3,453.74,113.6] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[375.16,120.42,411.24,161.65] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[375.16,161.65,397.26,194.25] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[397.26,161.65,411.24,194.25] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[375.16,194.25,411.24,206.01] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[418.08,120.42,453.74,174.15] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[418.08,174.15,453.74,206.01] fill=#c9bde3 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,219.64,346.64,260.32] fill=#b59cbd stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.52,260.32,346.64,281.78] fill=#b59cbd stroke=#ffffff w=0.6
+  path verbs=5 bounds=[353.48,219.64,405.99,255.82] fill=#b59cbd stroke=#ffffff w=0.6
+  path verbs=5 bounds=[353.48,255.82,405.99,281.78] fill=#b59cbd stroke=#ffffff w=0.6
+  path verbs=5 bounds=[405.99,219.64,417.78,281.78] fill=#b59cbd stroke=#ffffff w=0.6
+  path verbs=5 bounds=[424.62,219.64,453.74,281.78] fill=#b59cbd stroke=#ffffff w=0.6
+  text "e" at=53.56,40.21 align=Center width=6.6 size=11 color=#000000
+  text "c" at=53.56,72.45 align=Center width=6.6 size=11 color=#000000
+  text "a" at=105.5,47.83 align=Center width=6.6 size=11 color=#000000
+  text "b" at=137.64,47.83 align=Center width=6.6 size=11 color=#000000
+  text "e" at=42.55,120.79 align=Center width=6.6 size=11 color=#000000
+  text "c" at=100.02,109.87 align=Center width=6.6 size=11 color=#000000
+  text "a" at=100.02,137.84 align=Center width=6.6 size=11 color=#000000
+  text "d" at=143.18,113.45 align=Center width=6.6 size=11 color=#000000
+  text "b" at=143.18,141.43 align=Center width=6.6 size=11 color=#000000
+  text "d" at=175.88,61.06 align=Center width=6.6 size=11 color=#000000
+  text "a" at=204.15,61.06 align=Center width=6.6 size=11 color=#000000
+  text "b" at=188.25,114.8 align=Center width=6.6 size=11 color=#000000
+  text "c" at=188.25,138.88 align=Center width=6.6 size=11 color=#000000
+  text "a" at=245.6,52.06 align=Center width=6.6 size=11 color=#000000
+  text "b" at=245.6,111.79 align=Center width=6.6 size=11 color=#000000
+  text "b" at=60.31,177.77 align=Center width=6.6 size=11 color=#000000
+  text "e" at=60.31,207.17 align=Center width=6.6 size=11 color=#000000
+  text "c" at=113.78,185.98 align=Center width=6.6 size=11 color=#000000
+  text "a" at=134.28,185.98 align=Center width=6.6 size=11 color=#000000
+  text "a" at=53.12,246.14 align=Center width=6.6 size=11 color=#000000
+  text "d" at=53.12,274.66 align=Center width=6.6 size=11 color=#000000
+  text "b" at=101.84,250.38 align=Center width=6.6 size=11 color=#000000
+  text "c" at=129.53,250.38 align=Center width=6.6 size=11 color=#000000
+  text "a" at=172.33,195.51 align=Center width=6.6 size=11 color=#000000
+  text "d" at=206.4,195.51 align=Center width=6.6 size=11 color=#000000
+  text "e" at=165.59,247.26 align=Center width=6.6 size=11 color=#000000
+  text "b" at=192.15,247.26 align=Center width=6.6 size=11 color=#000000
+  text "c" at=210.82,247.26 align=Center width=6.6 size=11 color=#000000
+  text "a" at=246.51,188.73 align=Center width=6.6 size=11 color=#000000
+  text "c" at=239.37,235.86 align=Center width=6.6 size=11 color=#000000
+  text "b" at=260.7,235.86 align=Center width=6.6 size=11 color=#000000
+  text "c" at=315.63,42.36 align=Center width=6.6 size=11 color=#000000
+  text "a" at=315.63,76.16 align=Center width=6.6 size=11 color=#000000
+  text "b" at=355.61,55.32 align=Center width=6.6 size=11 color=#000000
+  text "a" at=318.83,112.07 align=Center width=6.6 size=11 color=#000000
+  text "c" at=318.83,143.06 align=Center width=6.6 size=11 color=#000000
+  text "b" at=304.83,177.53 align=Center width=6.6 size=11 color=#000000
+  text "a" at=304.83,199.81 align=Center width=6.6 size=11 color=#000000
+  text "a" at=348.23,187.03 align=Center width=6.6 size=11 color=#000000
+  text "a" at=395.21,52.56 align=Center width=6.6 size=11 color=#000000
+  text "b" at=434.5,52.56 align=Center width=6.6 size=11 color=#000000
+  text "c" at=407.94,100.25 align=Center width=6.6 size=11 color=#000000
+  text "d" at=447.23,100.25 align=Center width=6.6 size=11 color=#000000
+  text "a" at=393.2,144.33 align=Center width=6.6 size=11 color=#000000
+  text "b" at=386.21,181.25 align=Center width=6.6 size=11 color=#000000
+  text "c" at=404.25,181.25 align=Center width=6.6 size=11 color=#000000
+  text "a" at=435.91,150.59 align=Center width=6.6 size=11 color=#000000
+  text "b" at=435.91,193.38 align=Center width=6.6 size=11 color=#000000
+  text "b" at=314.08,243.28 align=Center width=6.6 size=11 color=#000000
+  text "a" at=314.08,274.35 align=Center width=6.6 size=11 color=#000000
+  text "b" at=379.73,241.03 align=Center width=6.6 size=11 color=#000000
+  text "a" at=379.73,272.1 align=Center width=6.6 size=11 color=#000000
+  text "c" at=411.89,254.01 align=Center width=6.6 size=11 color=#000000
+  text "a" at=439.18,254.01 align=Center width=6.6 size=11 color=#000000
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=shape label="Mail: 116.844" bounds=[11.42,11.41,274.68,152.28]
+  anchor role=shape label="Code: 113.055" bounds=[11.42,152.28,274.68,288.59]
+  anchor role=shape label="Music: 59.4192" bounds=[274.68,11.41,368.32,212.82]
+  anchor role=shape label="Games: 58.5433" bounds=[368.32,11.41,460.58,212.82]
+  anchor role=shape label="Photos: 44.3765" bounds=[274.68,212.82,460.58,288.59]
+  anchors +81

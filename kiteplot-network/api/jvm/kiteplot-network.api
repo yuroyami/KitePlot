@@ -1,0 +1,91 @@
+public final class io/github/yuroyami/kiteplot/network/ChordLayout {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getNodes ()Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/network/ChordLink {
+	public fun <init> (Lio/github/yuroyami/kiteplot/network/Link;DDDD)V
+	public final fun getEndFrom ()D
+	public final fun getEndTo ()D
+	public final fun getLink ()Lio/github/yuroyami/kiteplot/network/Link;
+	public final fun getStartFrom ()D
+	public final fun getStartTo ()D
+}
+
+public final class io/github/yuroyami/kiteplot/network/ChordNode {
+	public fun <init> (Ljava/lang/String;DDD)V
+	public final fun getFrom ()D
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTo ()D
+	public final fun getValue ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/network/GraphNode {
+	public fun <init> (Ljava/lang/String;DDD)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun getValue ()D
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/network/GraphsKt {
+	public static final fun chord (Ljava/util/List;D)Lio/github/yuroyami/kiteplot/network/ChordLayout;
+	public static synthetic fun chord$default (Ljava/util/List;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/network/ChordLayout;
+	public static final fun forceLayout (Ljava/util/List;Ljava/util/List;I)Ljava/util/List;
+	public static synthetic fun forceLayout$default (Ljava/util/List;Ljava/util/List;IILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/network/Link {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;D)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFrom ()Ljava/lang/String;
+	public final fun getTo ()Ljava/lang/String;
+	public final fun getValue ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/network/NetworkChartsKt {
+	public static final fun arcDiagram (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun arcDiagram$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun chordChart (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun chordChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun networkGraph (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Ljava/util/List;ZLkotlin/jvm/functions/Function2;)V
+	public static synthetic fun networkGraph$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Ljava/util/List;ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun sankeyChart (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun sankeyChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/network/SankeyKt {
+	public static final fun sankey (Ljava/util/List;DDDDI)Lio/github/yuroyami/kiteplot/network/SankeyLayout;
+	public static synthetic fun sankey$default (Ljava/util/List;DDDDIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/network/SankeyLayout;
+}
+
+public final class io/github/yuroyami/kiteplot/network/SankeyLayout {
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getNodes ()Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/network/SankeyLink {
+	public final fun getEndY ()D
+	public final fun getFrom ()Lio/github/yuroyami/kiteplot/network/SankeyNode;
+	public final fun getLink ()Lio/github/yuroyami/kiteplot/network/Link;
+	public final fun getStartY ()D
+	public final fun getTo ()Lio/github/yuroyami/kiteplot/network/SankeyNode;
+	public final fun getWidth ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/network/SankeyNode {
+	public final fun getBottom ()D
+	public final fun getColumn ()I
+	public final fun getLeft ()D
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRight ()D
+	public final fun getTop ()D
+	public final fun getValue ()D
+	public fun toString ()Ljava/lang/String;
+}
+

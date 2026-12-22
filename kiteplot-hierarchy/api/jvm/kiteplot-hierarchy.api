@@ -1,0 +1,77 @@
+public final class io/github/yuroyami/kiteplot/hierarchy/Cluster {
+	public final fun getFirst ()Lio/github/yuroyami/kiteplot/hierarchy/Cluster;
+	public final fun getHeight ()D
+	public final fun getRows ()Ljava/util/List;
+	public final fun getSecond ()Lio/github/yuroyami/kiteplot/hierarchy/Cluster;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/ClustersKt {
+	public static final fun cluster ([[DLio/github/yuroyami/kiteplot/hierarchy/Linkage;)Lio/github/yuroyami/kiteplot/hierarchy/Cluster;
+	public static synthetic fun cluster$default ([[DLio/github/yuroyami/kiteplot/hierarchy/Linkage;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/hierarchy/Cluster;
+	public static final fun dendrogram (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/Cluster;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun dendrogram$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/Cluster;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun distances (Ljava/util/List;)[[D
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/Linkage : java/lang/Enum {
+	public static final field Average Lio/github/yuroyami/kiteplot/hierarchy/Linkage;
+	public static final field Complete Lio/github/yuroyami/kiteplot/hierarchy/Linkage;
+	public static final field Single Lio/github/yuroyami/kiteplot/hierarchy/Linkage;
+	public static final field Ward Lio/github/yuroyami/kiteplot/hierarchy/Linkage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/hierarchy/Linkage;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/hierarchy/Linkage;
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/TreeBox {
+	public fun <init> (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;DDDD)V
+	public final fun getBottom ()D
+	public final fun getLeft ()D
+	public final fun getNode ()Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;
+	public final fun getRight ()D
+	public final fun getTop ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/TreeChartsKt {
+	public static final fun circlePackingChart (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun circlePackingChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun icicleChart (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun icicleChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun sunburstChart (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun sunburstChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun treemapChart (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;DDLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun treemapChart$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;Lkotlin/jvm/functions/Function1;DDLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/TreeCircle {
+	public fun <init> (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;DDD)V
+	public final fun getNode ()Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;
+	public final fun getRadius ()D
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/TreeKt {
+	public static final fun circlePacking (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;D)Ljava/util/List;
+	public static synthetic fun circlePacking$default (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;DILjava/lang/Object;)Ljava/util/List;
+	public static final fun icicle (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;)Ljava/util/List;
+	public static final fun treeOf (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;
+	public static final fun treemap (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;DDD)Ljava/util/List;
+	public static synthetic fun treemap$default (Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;DDDILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/hierarchy/TreeNode {
+	public final fun all ()Ljava/util/List;
+	public final fun getBranch ()Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getDepth ()I
+	public final fun getItem ()Ljava/lang/Object;
+	public final fun getParent ()Lio/github/yuroyami/kiteplot/hierarchy/TreeNode;
+	public final fun getValue ()D
+	public final fun isLeaf ()Z
+	public fun toString ()Ljava/lang/String;
+}
+

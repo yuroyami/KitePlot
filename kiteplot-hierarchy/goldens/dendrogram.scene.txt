@@ -1,0 +1,50 @@
+scene 480x300
+layer background version=0
+  rects count=1 bounds=[0,0,480,300] fills=#ffffff
+layer grid version=0
+  polylines lines=8 points=16 bounds=[55.5,13.5,424.5,273] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[42.4,48.5,464,273.5] stroke=#e6e8eb w=1
+layer marks clip=[42.4,13.5,464,273] version=0
+  path verbs=4 bounds=[424.48,264.2,450.83,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[240.03,269.53,266.38,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[398.13,258.4,437.65,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[345.43,263.23,371.77,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[292.73,264.8,319.08,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[213.68,267.04,253.2,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[160.98,271.72,187.32,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[81.93,270.01,108.28,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[358.6,245.47,417.89,263.23] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[233.44,251.31,305.9,267.04] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[134.63,265,174.15,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[55.58,268.11,95.1,273] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[269.67,147.22,388.24,251.31] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[75.34,234.47,154.39,268.11] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[114.86,23.48,328.96,234.47] stroke=#2c29e2 w=2
+layer axes version=0
+  polylines lines=1 points=2 bounds=[42.4,273.5,464,273.5] stroke=#8c959f w=1
+  polylines lines=8 points=16 bounds=[55.5,273,424.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[42.5,13.5,42.5,273] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[38.4,48.5,42.4,273.5] stroke=#8c959f w=1
+layer text version=0
+  text "R6" at=55.58,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "R12" at=108.28,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "R3" at=160.98,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "R13" at=213.68,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "R7" at=266.38,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "R10" at=319.08,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "R14" at=371.77,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "R8" at=424.48,288.8 align=Center width=13.2 size=11 color=#57606a
+  text "0.0" at=34.4,276.3 align=End width=19.8 size=11 color=#57606a
+  text "2.5" at=34.4,238.9 align=End width=19.8 size=11 color=#57606a
+  text "5.0" at=34.4,201.5 align=End width=19.8 size=11 color=#57606a
+  text "7.5" at=34.4,164.1 align=End width=19.8 size=11 color=#57606a
+  text "10.0" at=34.4,126.7 align=End width=26.4 size=11 color=#57606a
+  text "12.5" at=34.4,89.29 align=End width=26.4 size=11 color=#57606a
+  text "15.0" at=34.4,51.89 align=End width=26.4 size=11 color=#57606a
+layer semantics version=0
+  anchor role=shape label="2 rows join at 0.5879" bounds=[424.48,264.2,450.83,273]
+  anchor role=shape label="2 rows join at 0.2317" bounds=[240.03,269.53,266.38,273]
+  anchor role=shape label="3 rows join at 0.9762" bounds=[398.13,258.4,437.65,273]
+  anchor role=shape label="2 rows join at 0.6532" bounds=[345.43,263.23,371.77,273]
+  anchor role=shape label="2 rows join at 0.548" bounds=[292.73,264.8,319.08,273]
+  anchors +10

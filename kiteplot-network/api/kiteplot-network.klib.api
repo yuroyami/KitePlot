@@ -1,0 +1,127 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-network>
+final class io.github.yuroyami.kiteplot.network/ChordLayout { // io.github.yuroyami.kiteplot.network/ChordLayout|null[0]
+    constructor <init>(kotlin.collections/List<io.github.yuroyami.kiteplot.network/ChordNode>, kotlin.collections/List<io.github.yuroyami.kiteplot.network/ChordLink>) // io.github.yuroyami.kiteplot.network/ChordLayout.<init>|<init>(kotlin.collections.List<io.github.yuroyami.kiteplot.network.ChordNode>;kotlin.collections.List<io.github.yuroyami.kiteplot.network.ChordLink>){}[0]
+
+    final val links // io.github.yuroyami.kiteplot.network/ChordLayout.links|{}links[0]
+        final fun <get-links>(): kotlin.collections/List<io.github.yuroyami.kiteplot.network/ChordLink> // io.github.yuroyami.kiteplot.network/ChordLayout.links.<get-links>|<get-links>(){}[0]
+    final val nodes // io.github.yuroyami.kiteplot.network/ChordLayout.nodes|{}nodes[0]
+        final fun <get-nodes>(): kotlin.collections/List<io.github.yuroyami.kiteplot.network/ChordNode> // io.github.yuroyami.kiteplot.network/ChordLayout.nodes.<get-nodes>|<get-nodes>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/ChordLink { // io.github.yuroyami.kiteplot.network/ChordLink|null[0]
+    constructor <init>(io.github.yuroyami.kiteplot.network/Link, kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.network/ChordLink.<init>|<init>(io.github.yuroyami.kiteplot.network.Link;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val endFrom // io.github.yuroyami.kiteplot.network/ChordLink.endFrom|{}endFrom[0]
+        final fun <get-endFrom>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordLink.endFrom.<get-endFrom>|<get-endFrom>(){}[0]
+    final val endTo // io.github.yuroyami.kiteplot.network/ChordLink.endTo|{}endTo[0]
+        final fun <get-endTo>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordLink.endTo.<get-endTo>|<get-endTo>(){}[0]
+    final val link // io.github.yuroyami.kiteplot.network/ChordLink.link|{}link[0]
+        final fun <get-link>(): io.github.yuroyami.kiteplot.network/Link // io.github.yuroyami.kiteplot.network/ChordLink.link.<get-link>|<get-link>(){}[0]
+    final val startFrom // io.github.yuroyami.kiteplot.network/ChordLink.startFrom|{}startFrom[0]
+        final fun <get-startFrom>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordLink.startFrom.<get-startFrom>|<get-startFrom>(){}[0]
+    final val startTo // io.github.yuroyami.kiteplot.network/ChordLink.startTo|{}startTo[0]
+        final fun <get-startTo>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordLink.startTo.<get-startTo>|<get-startTo>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/ChordNode { // io.github.yuroyami.kiteplot.network/ChordNode|null[0]
+    constructor <init>(kotlin/String, kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.network/ChordNode.<init>|<init>(kotlin.String;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val from // io.github.yuroyami.kiteplot.network/ChordNode.from|{}from[0]
+        final fun <get-from>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordNode.from.<get-from>|<get-from>(){}[0]
+    final val name // io.github.yuroyami.kiteplot.network/ChordNode.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.network/ChordNode.name.<get-name>|<get-name>(){}[0]
+    final val to // io.github.yuroyami.kiteplot.network/ChordNode.to|{}to[0]
+        final fun <get-to>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordNode.to.<get-to>|<get-to>(){}[0]
+    final val value // io.github.yuroyami.kiteplot.network/ChordNode.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // io.github.yuroyami.kiteplot.network/ChordNode.value.<get-value>|<get-value>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.network/ChordNode.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/GraphNode { // io.github.yuroyami.kiteplot.network/GraphNode|null[0]
+    constructor <init>(kotlin/String, kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.network/GraphNode.<init>|<init>(kotlin.String;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val name // io.github.yuroyami.kiteplot.network/GraphNode.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.network/GraphNode.name.<get-name>|<get-name>(){}[0]
+    final val value // io.github.yuroyami.kiteplot.network/GraphNode.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // io.github.yuroyami.kiteplot.network/GraphNode.value.<get-value>|<get-value>(){}[0]
+    final val x // io.github.yuroyami.kiteplot.network/GraphNode.x|{}x[0]
+        final fun <get-x>(): kotlin/Double // io.github.yuroyami.kiteplot.network/GraphNode.x.<get-x>|<get-x>(){}[0]
+    final val y // io.github.yuroyami.kiteplot.network/GraphNode.y|{}y[0]
+        final fun <get-y>(): kotlin/Double // io.github.yuroyami.kiteplot.network/GraphNode.y.<get-y>|<get-y>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.network/GraphNode.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/Link { // io.github.yuroyami.kiteplot.network/Link|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Double = ...) // io.github.yuroyami.kiteplot.network/Link.<init>|<init>(kotlin.String;kotlin.String;kotlin.Double){}[0]
+
+    final val from // io.github.yuroyami.kiteplot.network/Link.from|{}from[0]
+        final fun <get-from>(): kotlin/String // io.github.yuroyami.kiteplot.network/Link.from.<get-from>|<get-from>(){}[0]
+    final val to // io.github.yuroyami.kiteplot.network/Link.to|{}to[0]
+        final fun <get-to>(): kotlin/String // io.github.yuroyami.kiteplot.network/Link.to.<get-to>|<get-to>(){}[0]
+    final val value // io.github.yuroyami.kiteplot.network/Link.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // io.github.yuroyami.kiteplot.network/Link.value.<get-value>|<get-value>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.network/Link.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/SankeyLayout { // io.github.yuroyami.kiteplot.network/SankeyLayout|null[0]
+    final val links // io.github.yuroyami.kiteplot.network/SankeyLayout.links|{}links[0]
+        final fun <get-links>(): kotlin.collections/List<io.github.yuroyami.kiteplot.network/SankeyLink> // io.github.yuroyami.kiteplot.network/SankeyLayout.links.<get-links>|<get-links>(){}[0]
+    final val nodes // io.github.yuroyami.kiteplot.network/SankeyLayout.nodes|{}nodes[0]
+        final fun <get-nodes>(): kotlin.collections/List<io.github.yuroyami.kiteplot.network/SankeyNode> // io.github.yuroyami.kiteplot.network/SankeyLayout.nodes.<get-nodes>|<get-nodes>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/SankeyLink { // io.github.yuroyami.kiteplot.network/SankeyLink|null[0]
+    final val endY // io.github.yuroyami.kiteplot.network/SankeyLink.endY|{}endY[0]
+        final fun <get-endY>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyLink.endY.<get-endY>|<get-endY>(){}[0]
+    final val from // io.github.yuroyami.kiteplot.network/SankeyLink.from|{}from[0]
+        final fun <get-from>(): io.github.yuroyami.kiteplot.network/SankeyNode // io.github.yuroyami.kiteplot.network/SankeyLink.from.<get-from>|<get-from>(){}[0]
+    final val link // io.github.yuroyami.kiteplot.network/SankeyLink.link|{}link[0]
+        final fun <get-link>(): io.github.yuroyami.kiteplot.network/Link // io.github.yuroyami.kiteplot.network/SankeyLink.link.<get-link>|<get-link>(){}[0]
+    final val startY // io.github.yuroyami.kiteplot.network/SankeyLink.startY|{}startY[0]
+        final fun <get-startY>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyLink.startY.<get-startY>|<get-startY>(){}[0]
+    final val to // io.github.yuroyami.kiteplot.network/SankeyLink.to|{}to[0]
+        final fun <get-to>(): io.github.yuroyami.kiteplot.network/SankeyNode // io.github.yuroyami.kiteplot.network/SankeyLink.to.<get-to>|<get-to>(){}[0]
+
+    final var width // io.github.yuroyami.kiteplot.network/SankeyLink.width|{}width[0]
+        final fun <get-width>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyLink.width.<get-width>|<get-width>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.network/SankeyLink.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.network/SankeyNode { // io.github.yuroyami.kiteplot.network/SankeyNode|null[0]
+    final val bottom // io.github.yuroyami.kiteplot.network/SankeyNode.bottom|{}bottom[0]
+        final fun <get-bottom>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyNode.bottom.<get-bottom>|<get-bottom>(){}[0]
+    final val name // io.github.yuroyami.kiteplot.network/SankeyNode.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.network/SankeyNode.name.<get-name>|<get-name>(){}[0]
+    final val top // io.github.yuroyami.kiteplot.network/SankeyNode.top|{}top[0]
+        final fun <get-top>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyNode.top.<get-top>|<get-top>(){}[0]
+
+    final var column // io.github.yuroyami.kiteplot.network/SankeyNode.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // io.github.yuroyami.kiteplot.network/SankeyNode.column.<get-column>|<get-column>(){}[0]
+    final var left // io.github.yuroyami.kiteplot.network/SankeyNode.left|{}left[0]
+        final fun <get-left>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyNode.left.<get-left>|<get-left>(){}[0]
+    final var right // io.github.yuroyami.kiteplot.network/SankeyNode.right|{}right[0]
+        final fun <get-right>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyNode.right.<get-right>|<get-right>(){}[0]
+    final var value // io.github.yuroyami.kiteplot.network/SankeyNode.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // io.github.yuroyami.kiteplot.network/SankeyNode.value.<get-value>|<get-value>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.network/SankeyNode.toString|toString(){}[0]
+}
+
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.network/arcDiagram(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin/Function2<kotlin/String, kotlin/Int, io.github.yuroyami.kiteplot.color/PlotColor> = ...) // io.github.yuroyami.kiteplot.network/arcDiagram|arcDiagram@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.Function2<kotlin.String,kotlin.Int,io.github.yuroyami.kiteplot.color.PlotColor>){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.network/chordChart(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin/Function2<kotlin/String, kotlin/Int, io.github.yuroyami.kiteplot.color/PlotColor> = ...) // io.github.yuroyami.kiteplot.network/chordChart|chordChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.Function2<kotlin.String,kotlin.Int,io.github.yuroyami.kiteplot.color.PlotColor>){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.network/networkGraph(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ..., kotlin/Function2<kotlin/String, kotlin/Int, io.github.yuroyami.kiteplot.color/PlotColor> = ...) // io.github.yuroyami.kiteplot.network/networkGraph|networkGraph@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.collections.List<kotlin.String>;kotlin.Boolean;kotlin.Function2<kotlin.String,kotlin.Int,io.github.yuroyami.kiteplot.color.PlotColor>){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.network/sankeyChart(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin/Function2<kotlin/String, kotlin/Int, io.github.yuroyami.kiteplot.color/PlotColor> = ...) // io.github.yuroyami.kiteplot.network/sankeyChart|sankeyChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.Function2<kotlin.String,kotlin.Int,io.github.yuroyami.kiteplot.color.PlotColor>){}[0]
+final fun io.github.yuroyami.kiteplot.network/chord(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin/Double = ...): io.github.yuroyami.kiteplot.network/ChordLayout // io.github.yuroyami.kiteplot.network/chord|chord(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.Double){}[0]
+final fun io.github.yuroyami.kiteplot.network/forceLayout(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin.collections/List<kotlin/String> = ..., kotlin/Int = ...): kotlin.collections/List<io.github.yuroyami.kiteplot.network/GraphNode> // io.github.yuroyami.kiteplot.network/forceLayout|forceLayout(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.collections.List<kotlin.String>;kotlin.Int){}[0]
+final fun io.github.yuroyami.kiteplot.network/sankey(kotlin.collections/List<io.github.yuroyami.kiteplot.network/Link>, kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Int = ...): io.github.yuroyami.kiteplot.network/SankeyLayout // io.github.yuroyami.kiteplot.network/sankey|sankey(kotlin.collections.List<io.github.yuroyami.kiteplot.network.Link>;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Int){}[0]
