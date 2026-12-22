@@ -28,25 +28,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The legend of the plot that uses [state], to place anywhere. A tap on an entry hides or shows its series.
+ * The legend of the plot that uses [state] and [readout], to place anywhere. A tap on an entry hides or shows its series.
  * Set the legend of the spec to `LegendPosition.None` so the plot does not draw its own.
  *
  * @param vertical one entry per line, or all entries in a row.
  */
 @Composable
-public fun PlotLegend(state: PlotState, modifier: Modifier = Modifier, vertical: Boolean = true, dark: Boolean = isSystemInDarkTheme()) {
+public fun PlotLegend(state: PlotState, readout: PlotReadout, modifier: Modifier = Modifier, vertical: Boolean = true, dark: Boolean = isSystemInDarkTheme()) {
     val ink = ink(dark)
     val entries: @Composable () -> Unit = {
-        for (item in state.legend) {
+        for (item in readout.legend) {
             val alpha = if (item.hidden) 0.35f else 1f
             Row(
                 Modifier
-                    .toggleable(value = !item.hidden, role = Role.Checkbox) { shown -> state.hide(item.label, !shown) }
+                    .toggleable(value = !item.hidden, role = Role.Checkbox) { shown -> state.hide(item.series, !shown) }
                     .padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(12.dp).background(item.color.toColor().copy(alpha = alpha), RoundedCornerShape(3.dp)))
-                BasicText(item.text, Modifier.padding(start = 6.dp), style = TextStyle(color = ink.copy(alpha = alpha), fontSize = 13.sp))
+                BasicText(item.label.toString(), Modifier.padding(start = 6.dp), style = TextStyle(color = ink.copy(alpha = alpha), fontSize = 13.sp))
             }
         }
     }
@@ -54,13 +54,13 @@ public fun PlotLegend(state: PlotState, modifier: Modifier = Modifier, vertical:
 }
 
 /**
- * The data of the plot that uses [state] as text, one line per mark, under a heading per series. It is the
+ * The data of the plot that uses [readout] as text, one line per mark, under a heading per series. It is the
  * accessible alternative to the drawing: it lists the marks the plot shows now, so a zoom narrows it.
  */
 @Composable
-public fun PlotDataTable(state: PlotState, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme()) {
+public fun PlotDataTable(readout: PlotReadout, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme()) {
     val ink = ink(dark)
-    val groups = state.visibleMarks.groupBy { it.series }
+    val groups = readout.visibleMarks.groupBy { it.series }
     LazyColumn(modifier) {
         for ((series, rows) in groups) {
             item(key = "series:$series") {
@@ -70,7 +70,7 @@ public fun PlotDataTable(state: PlotState, modifier: Modifier = Modifier, dark: 
                     style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                 )
             }
-            items(rows, key = { it.key }) { row ->
+            items(rows, key = { "${it.key} ${it.row}" }) { row ->
                 BasicText(row.text, Modifier.padding(vertical = 2.dp), style = TextStyle(color = ink, fontSize = 13.sp))
             }
         }

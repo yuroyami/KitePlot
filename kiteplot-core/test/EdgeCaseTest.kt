@@ -6,7 +6,9 @@ package io.github.yuroyami.kiteplot
 
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.interact.PlotView
-import io.github.yuroyami.kiteplot.interact.Viewport
+import io.github.yuroyami.kiteplot.interact.ViewRange
+import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scene.Group
@@ -137,7 +139,7 @@ class EdgeCaseTest {
             val p = PlotPipeline()
             val scene = p.scene(plot { order.forEach { it() } }, 300f, 200f)
             assertEquals(2, scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>().flatMap { it.fills.toList() }.distinct().size)
-            assertEquals(listOf("a", "b"), p.legend.map { it.label })
+            assertEquals(listOf("a", "b"), p.legend.map { it.series })
         }
     }
 
@@ -158,11 +160,30 @@ class EdgeCaseTest {
     }
 
     @Test
+    fun aSecondAxisBlockAddsToTheFirst() {
+        val spec = plot {
+            xAxis { title = "Day"; limits(0.0, 10.0) }
+            xAxis { reverse() }
+            point(listOf(1.0), x = { it }, y = { it })
+        }
+        assertEquals("Day", spec.x.title.toString())
+        assertEquals(10.0, spec.x.max)
+        assertTrue(spec.x.reversed)
+    }
+
+    @Test
     fun aDeepZoomStopsInsteadOfFailing() {
         val times = plot { line((0..60).toList(), x = { Instant.fromEpochMilliseconds(1_772_323_200_000L + it * 1000L) }, y = { it.toDouble() }) }
         val numbers = plot { line((0..60).toList(), x = { 1e15 + it }, y = { it.toDouble() }) }
-        val at = PlotView(Viewport(0.5000021, 0.5000031, 0.0, 1.0), emptySet(), null, emptySet())
-        for (spec in listOf(times, numbers)) PlotPipeline().scene(spec, 400f, 300f, view = at)
+        for (spec in listOf(times, numbers)) {
+            val p = PlotPipeline()
+            p.scene(spec, 400f, 300f)
+            var view = PlotView.Initial
+            repeat(60) {
+                view = view.reduce(PlotAction.ZoomAt(3.0, 0.37, 0.4), p.axes, ViewRules(minSpan = 1e-15))
+                p.scene(spec, 400f, 300f, view = view)
+            }
+        }
     }
 
     @Test
@@ -170,7 +191,7 @@ class EdgeCaseTest {
         val rows = (0..30).map { Row(it.toDouble(), it.toDouble()) }
         val scene = PlotPipeline().scene(
             plot { line(rows, x = { it.x }, y = { it.y }); secondaryY { line(rows, x = { it.x }, y = { it.y + 1000 }) } }, 400f, 300f,
-            view = PlotView(Viewport(0.2, 0.8, 0.0, 1.0), emptySet(), null, emptySet()),
+            view = PlotView(x = ViewRange(6.0, 24.0)),
         )
         assertTrue(scene.yLabels().all { it.toDouble() < 100 }, "left labels ${scene.yLabels()}")
     }
@@ -204,7 +225,7 @@ class EdgeCaseTest {
     fun aHiddenBarSeriesIsNotDrawn() {
         val rows = listOf(Triple("x", "A", 5.0), Triple("x", "B", 2.0))
         val spec = plot { bar(rows, x = { it.first }, y = { it.third }) { colorBy { it.second }; dodge() } }
-        val view = PlotView(Viewport.Full, emptySet(), null, setOf("A"))
+        val view = PlotView(hidden = setOf("A"))
         assertEquals(1, PlotPipeline().scene(spec, 400f, 300f, view = view).bars().size)
     }
 

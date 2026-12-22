@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -117,7 +118,8 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * The scene is recorded into a graphics layer. A hover or a tooltip redraws that layer, and does not draw the
  * scene again.
  *
- * @param state the view, to read it or to change it from outside.
+ * @param state the zoom, the selection and the hidden series, to read them or to change them from outside.
+ * @param readout what the plot shows now, for [PlotLegend], [PlotDataTable] or your own content.
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param tooltip the content of the tooltip, or null for none.
  * @param empty shown over the plot when the spec has no rows to draw, or null for nothing.
@@ -135,6 +137,7 @@ public fun Plot(
     spec: PlotSpec,
     modifier: Modifier = Modifier,
     state: PlotState = rememberPlotState(),
+    readout: PlotReadout = rememberPlotReadout(),
     dark: Boolean = isSystemInDarkTheme(),
     animate: Boolean = true,
     interactive: Boolean = true,
@@ -158,6 +161,14 @@ public fun Plot(
     val progress = remember(spec) { Animatable(if (from == null) 1f else 0f) }
     LaunchedEffect(progress) {
         if (progress.value < 1f) progress.animateTo(1f, tween(Motion.DURATION_MILLIS, easing = LinearEasing))
+    }
+
+    // A zoom or a pan moves the marks, so the tooltip and the focus ring go away.
+    LaunchedEffect(state, readout) {
+        snapshotFlow { state.view.x to state.view.y }.collect {
+            readout.hits = emptyList()
+            readout.focusedMark = null
+        }
     }
 
     // A live plot draws again on each frame. The frame time is read in the draw phase only.
@@ -192,12 +203,12 @@ public fun Plot(
             }
         }
         if (interactive) {
-            canvas = canvas.gestures(host, state, hover, brush, wheelZoom).semantics {
+            canvas = canvas.gestures(host, state, readout, hover, brush, wheelZoom).semantics {
                 customActions = buildList {
-                    add(CustomAccessibilityAction("Reset view") { state.dispatch(PlotAction.Reset); true })
-                    for (item in state.legend) {
+                    add(CustomAccessibilityAction("Reset view") { host.dispatch(state, PlotAction.Reset); true })
+                    for (item in readout.legend) {
                         val verb = if (item.hidden) "Show" else "Hide"
-                        add(CustomAccessibilityAction("$verb ${item.label}") { state.hide(item.label, !item.hidden); true })
+                        add(CustomAccessibilityAction("$verb ${item.label}") { state.hide(item.series, !item.hidden); true })
                     }
                 }
             }
@@ -219,6 +230,7 @@ public fun Plot(
                 } else {
                     host.pipeline.scene(spec, w, h, dark, d, state.view, state.rules)
                 }
+                state.axes = host.pipeline.axes
                 // The pipeline returns the same scene object when nothing changed, so the layer is reused.
                 if (scene !== host.scene || size != host.size) {
                     host.scene = scene
@@ -235,10 +247,10 @@ public fun Plot(
                     val shown = all.map { it.key to it.label }
                     if (shown != host.shownMarks) {
                         host.shownMarks = shown
-                        state.visibleMarks = all.map { it.toHit() }
+                        readout.visibleMarks = all.mapNotNull { it.toHit() }
                     }
                     val legend = host.pipeline.legend
-                    if (legend != state.legend) state.legend = legend
+                    if (legend != readout.legend) readout.legend = legend
                     if (m.map { it.key } != host.marks) {
                         host.marks = m.map { it.key }
                         marks = m
@@ -248,12 +260,12 @@ public fun Plot(
             },
         )
         MarkNodes(marks, density.density)
-        if (interactive) FocusOverlay(host, state, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
+        if (interactive) FocusOverlay(host, readout, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
         if (loading != null) loading() else if (empty != null && spec.isEmpty) empty()
-        val hits = state.hits
+        val hits = readout.hits
         if (tooltip != null && hits.isNotEmpty()) {
             val first = hits.first()
-            TooltipPopup(Offset(first.x * density.density, first.y * density.density), state.hitsFromTouch) { tooltip(hits) }
+            TooltipPopup(Offset(first.x * density.density, first.y * density.density), readout.hitsFromTouch) { tooltip(hits) }
         }
     }
 }
@@ -274,6 +286,7 @@ public fun Plot(
 public fun Plot(
     modifier: Modifier = Modifier,
     state: PlotState = rememberPlotState(),
+    readout: PlotReadout = rememberPlotReadout(),
     dark: Boolean = isSystemInDarkTheme(),
     animate: Boolean = true,
     interactive: Boolean = true,
@@ -286,7 +299,7 @@ public fun Plot(
     block: CartesianScope.() -> Unit,
 ) {
     val spec by remember(block) { derivedStateOf { plot(block) } }
-    Plot(spec, modifier, state, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom, loading)
+    Plot(spec, modifier, state, readout, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom, loading)
 }
 
 /** When the mouse wheel zooms a [Plot]. */
@@ -390,17 +403,20 @@ internal class Host(val pipeline: PlotPipeline) {
     /** The marks a keyboard moves through: points and bars, by series, in x order. */
     fun series(): List<List<SemanticAnchor>> = (scene?.anchors() ?: emptyList())
         .filter { it.role == "point" || it.role == "bar" }
-        .groupBy { it.key.toString().substringBeforeLast('#') }
+        .groupBy { it.key?.series }
         .values.map { marks -> marks.sortedBy { it.bounds.left + it.bounds.right } }
     val images = ImageCache()
 
+    /** Applies [action] with the axes of this plot, since other plots can share the [state]. */
+    fun dispatch(state: PlotState, action: PlotAction): Unit = state.dispatch(action, pipeline.axes)
+
     fun legendAt(x: Float, y: Float): String? = scene?.anchors()?.firstOrNull {
         it.role == "legend" && x >= it.bounds.left && x <= it.bounds.right && y >= it.bounds.top && y <= it.bounds.bottom
-    }?.key?.toString()
+    }?.series
 }
 
-private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, brush: BrushMode, wheelZoom: WheelZoom): Modifier = this
-    .pointerInput(host, state) {
+private fun Modifier.gestures(host: Host, state: PlotState, readout: PlotReadout, hover: HoverMode, brush: BrushMode, wheelZoom: WheelZoom): Modifier = this
+    .pointerInput(host, state, readout) {
         // Two fingers always zoom and pan. One finger pans only a zoomed plot, so in the full view the drag
         // reaches a scrolling parent.
         awaitEachGesture {
@@ -408,7 +424,7 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
             do {
                 val event = awaitPointerEvent()
                 val fingers = event.changes.count { it.pressed }
-                val zoomed = !state.view.viewport.isFullX || !state.view.viewport.isFullY
+                val zoomed = state.view.isZoomed
                 val panel = host.pipeline.panel
                 if (panel != null && fingers > 0 && (fingers >= 2 || zoomed) && event.changes.none { it.isConsumed }) {
                     val zoom = event.calculateZoom()
@@ -419,34 +435,33 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
                     if (zoom != 1f && centroid != Offset.Unspecified) {
                         val fx = ((centroid.x - panel.left * density) / pw).toDouble().coerceIn(0.0, 1.0)
                         val fy = ((centroid.y - panel.top * density) / ph).toDouble().coerceIn(0.0, 1.0)
-                        state.dispatch(PlotAction.ZoomAt(zoom.toDouble(), fx, fy))
+                        host.dispatch(state, PlotAction.ZoomAt(zoom.toDouble(), fx, fy))
                     }
-                    if (pan != Offset.Zero) state.dispatch(PlotAction.PanBy((pan.x / pw).toDouble(), (pan.y / ph).toDouble()))
+                    if (pan != Offset.Zero) host.dispatch(state, PlotAction.PanBy((pan.x / pw).toDouble(), (pan.y / ph).toDouble()))
                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                 }
             } while (event.changes.any { it.pressed })
         }
     }
-    .pointerInput(host, state) {
+    .pointerInput(host, state, readout) {
         detectTapGestures(
-            onDoubleTap = { state.dispatch(PlotAction.Reset) },
-            onPress = { state.hitsFromTouch = true },
+            onDoubleTap = { host.dispatch(state, PlotAction.Reset) },
+            onPress = { readout.hitsFromTouch = true },
             onTap = { o ->
                 val x = o.x / density
                 val y = o.y / density
                 val series = host.legendAt(x, y)
                 if (series != null) {
-                    state.dispatch(PlotAction.ToggleSeries(series))
+                    host.dispatch(state, PlotAction.ToggleSeries(series))
                 } else {
-                    val hits = host.hitsAt(x, y, hover, state.hits.firstOrNull())
-                    state.hits = hits
-                    state.focusedMark = null
-                    state.dispatch(PlotAction.Hover(hits.firstOrNull()?.key))
+                    val hits = host.hitsAt(x, y, hover, readout.hits.firstOrNull())
+                    readout.hits = hits
+                    readout.focusedMark = null
                 }
             },
         )
     }
-    .pointerInput(host, state) {
+    .pointerInput(host, state, readout) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent()
@@ -459,20 +474,18 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
                         val panel = host.pipeline.panel ?: continue
                         val fx = ((change.position.x - panel.left * density) / (panel.width * density)).toDouble().coerceIn(0.0, 1.0)
                         val fy = ((change.position.y - panel.top * density) / (panel.height * density)).toDouble().coerceIn(0.0, 1.0)
-                        state.dispatch(PlotAction.ZoomAt(1.1.pow(-change.scrollDelta.y.toDouble()), fx, fy))
+                        host.dispatch(state, PlotAction.ZoomAt(1.1.pow(-change.scrollDelta.y.toDouble()), fx, fy))
                         change.consume()
                     }
                     PointerEventType.Move -> if (change.type == PointerType.Mouse) {
-                        val hits = host.hitsAt(change.position.x / density, change.position.y / density, hover, state.hits.firstOrNull())
-                        if (hits.map { it.key } != state.hits.map { it.key }) {
-                            state.hitsFromTouch = false
-                            state.hits = hits
-                            state.dispatch(PlotAction.Hover(hits.firstOrNull()?.key))
+                        val hits = host.hitsAt(change.position.x / density, change.position.y / density, hover, readout.hits.firstOrNull())
+                        if (hits.map { it.key } != readout.hits.map { it.key }) {
+                            readout.hitsFromTouch = false
+                            readout.hits = hits
                         }
                     }
-                    PointerEventType.Exit -> if (state.hits.isNotEmpty()) {
-                        state.hits = emptyList()
-                        state.dispatch(PlotAction.Hover(null))
+                    PointerEventType.Exit -> if (readout.hits.isNotEmpty()) {
+                        readout.hits = emptyList()
                     }
                 }
             }
@@ -505,14 +518,14 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
                 BrushMode.Zoom -> {
                     fun fx(v: Float) = ((v / density - panel.left) / panel.width).toDouble().coerceIn(0.0, 1.0)
                     fun fy(v: Float) = ((v / density - panel.top) / panel.height).toDouble().coerceIn(0.0, 1.0)
-                    state.dispatch(PlotAction.ZoomToBox(fx(box.left), fy(box.top), fx(box.right), fy(box.bottom)))
+                    host.dispatch(state, PlotAction.ZoomToBox(fx(box.left), fy(box.top), fx(box.right), fy(box.bottom)))
                 }
                 BrushMode.Select -> state.select(
                     host.series().flatten().filter {
                         val cx = (it.bounds.left + it.bounds.right) / 2 * density
                         val cy = (it.bounds.top + it.bounds.bottom) / 2 * density
                         box.contains(Offset(cx, cy))
-                    }.map { it.key.toString() }.toSet(),
+                    }.mapNotNull { it.key }.toSet(),
                 )
                 BrushMode.None -> Unit
             }
@@ -529,30 +542,29 @@ private fun Modifier.gestures(host: Host, state: PlotState, hover: HoverMode, br
                 else -> null
             }
             if (pan != null) {
-                state.dispatch(pan)
+                host.dispatch(state, pan)
                 return@onKeyEvent true
             }
         }
         when (e.key) {
-            Key.DirectionLeft -> moveFocus(host, state, 0, -1)
-            Key.DirectionRight -> moveFocus(host, state, 0, 1)
-            Key.DirectionUp -> moveFocus(host, state, -1, 0)
-            Key.DirectionDown -> moveFocus(host, state, 1, 0)
-            Key.MoveHome -> moveFocus(host, state, 0, Int.MIN_VALUE)
-            Key.MoveEnd -> moveFocus(host, state, 0, Int.MAX_VALUE)
-            Key.PageUp -> moveFocus(host, state, 0, PAGE_BACK)
-            Key.PageDown -> moveFocus(host, state, 0, PAGE_FORWARD)
-            Key.Enter, Key.NumPadEnter -> state.focusedMark?.let { state.select(setOf(it)) } ?: return@onKeyEvent false
-            Key.Plus, Key.Equals, Key.NumPadAdd -> state.dispatch(PlotAction.ZoomAt(KEY_ZOOM))
-            Key.Minus, Key.NumPadSubtract -> state.dispatch(PlotAction.ZoomAt(1 / KEY_ZOOM))
-            Key.Zero -> state.dispatch(PlotAction.Reset)
-            Key.Escape -> if (state.focusedMark != null || state.view.selection.isNotEmpty()) {
-                state.focusedMark = null
-                state.hits = emptyList()
-                state.dispatch(PlotAction.ClearSelection)
-                state.dispatch(PlotAction.Hover(null))
+            Key.DirectionLeft -> moveFocus(host, readout, 0, -1)
+            Key.DirectionRight -> moveFocus(host, readout, 0, 1)
+            Key.DirectionUp -> moveFocus(host, readout, -1, 0)
+            Key.DirectionDown -> moveFocus(host, readout, 1, 0)
+            Key.MoveHome -> moveFocus(host, readout, 0, Int.MIN_VALUE)
+            Key.MoveEnd -> moveFocus(host, readout, 0, Int.MAX_VALUE)
+            Key.PageUp -> moveFocus(host, readout, 0, PAGE_BACK)
+            Key.PageDown -> moveFocus(host, readout, 0, PAGE_FORWARD)
+            Key.Enter, Key.NumPadEnter -> readout.focusedMark?.let { state.select(setOf(it)) } ?: return@onKeyEvent false
+            Key.Plus, Key.Equals, Key.NumPadAdd -> host.dispatch(state, PlotAction.ZoomAt(KEY_ZOOM))
+            Key.Minus, Key.NumPadSubtract -> host.dispatch(state, PlotAction.ZoomAt(1 / KEY_ZOOM))
+            Key.Zero -> host.dispatch(state, PlotAction.Reset)
+            Key.Escape -> if (readout.focusedMark != null || state.view.selection.isNotEmpty()) {
+                readout.focusedMark = null
+                readout.hits = emptyList()
+                host.dispatch(state, PlotAction.ClearSelection)
             } else {
-                state.dispatch(PlotAction.Reset)
+                host.dispatch(state, PlotAction.Reset)
             }
             else -> return@onKeyEvent false
         }
@@ -566,12 +578,12 @@ private const val PAGE_BACK = Int.MIN_VALUE + 1
 private const val PAGE_FORWARD = Int.MAX_VALUE - 1
 
 /** Moves the keyboard focus by [seriesStep] series and [markStep] marks, then shows and announces the mark. */
-private fun moveFocus(host: Host, state: PlotState, seriesStep: Int, markStep: Int) {
+private fun moveFocus(host: Host, readout: PlotReadout, seriesStep: Int, markStep: Int) {
     val all = host.series().filter { it.isNotEmpty() }
     if (all.isEmpty()) return
-    val current = state.focusedMark
-    var s = all.indexOfFirst { list -> list.any { it.key.toString() == current } }
-    var m = if (s >= 0) all[s].indexOfFirst { it.key.toString() == current } else -1
+    val current = readout.focusedMark
+    var s = all.indexOfFirst { list -> list.any { it.key == current } }
+    var m = if (s >= 0) all[s].indexOfFirst { it.key == current } else -1
     if (s < 0) {
         s = 0
         m = 0
@@ -591,18 +603,16 @@ private fun moveFocus(host: Host, state: PlotState, seriesStep: Int, markStep: I
         }.coerceIn(0, n - 1)
     }
     val a = all[s][m]
-    val key = a.key.toString()
-    val hit = a.toHit()
-    state.focusedMark = key
-    state.hits = listOf(hit)
-    state.announcement = "${a.label}, ${m + 1} of ${all[s].size}"
-    state.dispatch(PlotAction.Hover(key))
+    val hit = a.toHit() ?: return
+    readout.focusedMark = hit.key
+    readout.hits = listOf(hit)
+    readout.announcement = "${a.label}, ${m + 1} of ${all[s].size}"
 }
 
 /** The focus ring around a focused plot, a ring around the focused mark, and the live region for announcements. */
 @Composable
-private fun FocusOverlay(host: Host, state: PlotState, ink: Color) {
-    val announcement = state.announcement
+private fun FocusOverlay(host: Host, readout: PlotReadout, ink: Color) {
+    val announcement = readout.announcement
     Spacer(
         Modifier.fillMaxSize()
             .semantics {
@@ -619,8 +629,8 @@ private fun FocusOverlay(host: Host, state: PlotState, ink: Color) {
                 if (!host.focused.value) return@drawBehind
                 val w = 2.dp.toPx()
                 drawRoundRect(ink, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(4.dp.toPx()), style = ComposeStroke(w))
-                val mark = state.focusedMark ?: return@drawBehind
-                val hit = state.hits.firstOrNull { it.key == mark } ?: return@drawBehind
+                val mark = readout.focusedMark ?: return@drawBehind
+                val hit = readout.hits.firstOrNull { it.key == mark } ?: return@drawBehind
                 drawCircle(ink, 8.dp.toPx(), Offset(hit.x * density, hit.y * density), style = ComposeStroke(w))
             },
     )
@@ -675,11 +685,6 @@ public fun PlotTooltip(hits: List<PlotHit>, dark: Boolean = isSystemInDarkTheme(
     )
 }
 
-/** This anchor as a hit, for the tooltip and the data table. */
-internal fun SemanticAnchor.toHit(): PlotHit {
-    val key = key.toString()
-    return PlotHit(
-        key, key.substringBeforeLast('#'), key.substringAfterLast('#').toIntOrNull() ?: -1,
-        (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2, 0f, label,
-    )
-}
+/** This anchor as a hit, for the tooltip and the data table. Null when it is not a mark. */
+internal fun SemanticAnchor.toHit(): PlotHit? =
+    key?.let { PlotHit(it, row, (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2, 0f, label) }

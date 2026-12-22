@@ -2,6 +2,11 @@
 
 package io.github.yuroyami.kiteplot
 
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import io.github.yuroyami.kiteplot.interact.PlotAxes
+import io.github.yuroyami.kiteplot.interact.ViewRange
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
@@ -28,29 +33,90 @@ class InteractTest {
         assertEquals(expected.yEnd, actual.yEnd, 1e-12, "y end of $actual")
     }
 
+    private fun Viewport.afterAll(vararg actions: PlotAction, rules: ViewRules = ViewRules.Default) = actions.fold(this) { v, a -> v.after(a, rules) }
+
     @Test
     fun aReplayedActionListGivesTheExpectedViewport() {
-        val view = PlotView.Initial.reduceAll(listOf(PlotAction.ZoomAt(2.0), PlotAction.PanBy(0.25, 0.0)))
-        assertViewport(Viewport(0.125, 0.625, 0.25, 0.75), view.viewport)
+        val view = Viewport.Full.afterAll(PlotAction.ZoomAt(2.0), PlotAction.PanBy(0.25, 0.0))
+        assertViewport(Viewport(0.125, 0.625, 0.25, 0.75), view)
         // A drag down shows what was above, so y moves up.
-        assertViewport(Viewport(0.125, 0.625, 0.3, 0.8), view.reduce(PlotAction.PanBy(0.0, 0.1)).viewport)
-        assertEquals(Viewport.Full, view.reduce(PlotAction.Reset).viewport)
+        assertViewport(Viewport(0.125, 0.625, 0.3, 0.8), view.afterAll(PlotAction.PanBy(0.0, 0.1)))
     }
 
     @Test
     fun theViewStaysInsideTheFullRangeAndAboveTheSmallestSpan() {
-        val zoomed = PlotView.Initial.reduce(PlotAction.ZoomAt(2.0))
-        assertViewport(Viewport(0.0, 0.5, 0.25, 0.75), zoomed.reduce(PlotAction.PanBy(5.0, 0.0)).viewport.let { Viewport(it.xStart, it.xEnd, it.yStart, it.yEnd) })
-        assertEquals(Viewport.Full, PlotView.Initial.reduce(PlotAction.ZoomAt(0.25)).viewport)
-        val deep = PlotView.Initial.reduceAll(List(40) { PlotAction.ZoomAt(10.0) }, ViewRules(minSpan = 1e-3))
-        assertEquals(1e-3, deep.viewport.xSpan, 1e-12)
+        assertViewport(Viewport(0.0, 0.5, 0.25, 0.75), Viewport.Full.afterAll(PlotAction.ZoomAt(2.0), PlotAction.PanBy(5.0, 0.0)))
+        assertViewport(Viewport.Full, Viewport.Full.afterAll(PlotAction.ZoomAt(0.25)))
+        val deep = Viewport.Full.afterAll(*Array(40) { PlotAction.ZoomAt(10.0) }, rules = ViewRules(minSpan = 1e-3))
+        assertEquals(1e-3, deep.xSpan, 1e-12)
     }
 
     @Test
     fun aBoxZoomShowsTheBox() {
-        val view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.2, 0.1, 0.6, 0.5))
         // The box top is 0.1 from the top of the panel, so 0.9 from the bottom.
-        assertViewport(Viewport(0.2, 0.6, 0.5, 0.9), view.viewport)
+        assertViewport(Viewport(0.2, 0.6, 0.5, 0.9), Viewport.Full.afterAll(PlotAction.ZoomToBox(0.2, 0.1, 0.6, 0.5)))
+    }
+
+    private fun axesOf(spec: PlotSpec): PlotAxes = PlotPipeline().apply { scene(spec, 400f, 300f) }.axes!!
+
+    private fun square(max: Double, block: CartesianScope.() -> Unit = {}) = plot {
+        xAxis { limits(0.0, max) }
+        yAxis { limits(0.0, max) }
+        block()
+        point(listOf(1.0, max / 2), x = { it }, y = { it })
+    }
+
+    private fun assertRange(start: Double, end: Double, range: ViewRange?) {
+        assertEquals(start, range!!.start, 1e-9, "start of $range")
+        assertEquals(end, range.end, 1e-9, "end of $range")
+    }
+
+    @Test
+    fun aGestureGivesDataValuesAndAResetTheFullAxes() {
+        val axes = axesOf(square(10.0))
+        val view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.2, 0.1, 0.6, 0.5), axes)
+        assertRange(2.0, 6.0, view.x)
+        assertRange(5.0, 9.0, view.y)
+        assertEquals(PlotView.Initial, view.reduce(PlotAction.Reset))
+        assertEquals(PlotView.Initial, view.reduce(PlotAction.ZoomAt(1e-3), axes), "a zoom all the way out follows the data again")
+        // An axis that a gesture leaves alone keeps its exact range.
+        val panned = view.reduce(PlotAction.PanBy(0.1, 0.0), axes)
+        assertTrue(panned.y === view.y && panned.x != view.x)
+        assertEquals(PlotView.Initial, PlotView.Initial.reduce(PlotAction.ZoomAt(2.0)), "no axes, no zoom")
+    }
+
+    @Test
+    fun aGestureOnFlippedReversedAndLogAxesGivesTheValuesUnderIt() {
+        val left = PlotAction.ZoomToBox(0.0, 0.0, 0.5, 1.0)
+        val flipped = PlotView.Initial.reduce(left, axesOf(square(10.0) { flip() }))
+        assertRange(0.0, 5.0, flipped.y)
+        assertNull(flipped.x)
+        assertRange(5.0, 10.0, PlotView.Initial.reduce(left, axesOf(square(10.0) { xAxis { reverse() } })).x)
+        val log = plot { xAxis { log(); limits(1.0, 10_000.0) }; point(listOf(1.0, 100.0), x = { it }, y = { it }) }
+        assertRange(1.0, 100.0, PlotView.Initial.reduce(left, axesOf(log)).x)
+    }
+
+    @Test
+    fun aZoomKeepsItsValuesWhenTheDataGrows() {
+        fun xDomain(max: Double, view: PlotView) =
+            (ViewStage.apply(Builder.build(square(max), Theme.KiteLight), view, ViewRules.Default).x as PositionScale.Continuous).scale.domain
+        val view = PlotView(x = ViewRange(2.0, 6.0))
+        for (max in listOf(10.0, 20.0, 1000.0)) {
+            assertEquals(2.0, xDomain(max, view).start, 1e-9)
+            assertEquals(6.0, xDomain(max, view).end, 1e-9)
+        }
+        // A range with no data on the axis shows the full axis.
+        assertEquals(10.0, xDomain(10.0, PlotView(x = ViewRange(50.0, 60.0))).end, 1e-9)
+    }
+
+    @Test
+    fun aTimeZoomTakesInstants() {
+        val t0 = Instant.fromEpochMilliseconds(1_772_323_200_000L)
+        val spec = plot { line((0..60).toList(), x = { t0 + it.minutes }, y = { it.toDouble() }) }
+        val view = PlotView(x = ViewRange(t0 + 10.minutes, t0 + 20.minutes))
+        val x = (ViewStage.apply(Builder.build(spec, Theme.KiteLight), view, ViewRules.Default).x as PositionScale.Time).scale
+        assertEquals(t0 + 10.minutes, Instant.fromEpochMilliseconds(x.start))
+        assertEquals(t0 + 20.minutes, Instant.fromEpochMilliseconds(x.end))
     }
 
     @Test
@@ -58,14 +124,17 @@ class InteractTest {
         val spec = plot { line((0 until 1000).toList(), x = { it.toDouble() }, y = { it.toDouble() }) }
         val built = Builder.build(spec, Theme.KiteLight)
         val rules = ViewRules(axes = ZoomAxes.X)
-        val view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.1, 1.0), rules)
-        assertTrue(view.viewport.isFullY)
+        val box = PlotAction.ZoomToBox(0.0, 0.0, 0.1, 1.0)
+        val view = PlotView.Initial.reduce(box, PlotAxes(built), rules)
+        assertNull(view.y)
         val y = (ViewStage.apply(built, view, rules).y as PositionScale.Continuous).scale.domain
         // Rows 0 to 99 are in view: y fits them with 5% padding.
         assertTrue(y.low in -6.0..0.0 && y.high in 99.0..106.0, "y domain $y")
         // The same with a long line, which uses the min and max pyramid.
         val long = plot { line((0 until 100_000).toList(), x = { it.toDouble() }, y = { it.toDouble() }) }
-        val longY = (ViewStage.apply(Builder.build(long, Theme.KiteLight), view, rules).y as PositionScale.Continuous).scale.domain
+        val longBuilt = Builder.build(long, Theme.KiteLight)
+        val longView = PlotView.Initial.reduce(box, PlotAxes(longBuilt), rules)
+        val longY = (ViewStage.apply(longBuilt, longView, rules).y as PositionScale.Continuous).scale.domain
         assertTrue(longY.high in 9_999.0..10_600.0, "y domain $longY")
     }
 
@@ -89,9 +158,9 @@ class InteractTest {
         // Row 0 sits at the bottom left, row 1 in the middle.
         val first = pipeline.nearest(0f, 300f, radius = 1_000f)!!
         val second = pipeline.nearest(200f, 150f, radius = 1_000f)!!
-        assertEquals("point 1#0", first.key)
-        assertEquals("point 1#1", second.key)
-        assertEquals("point 1#0", pipeline.nearest(first.x + 1f, first.y + 1f, radius = 8f)?.key)
+        assertEquals(MarkKey("point 1", 0), first.key)
+        assertEquals(MarkKey("point 1", 1), second.key)
+        assertEquals(MarkKey("point 1", 0), pipeline.nearest(first.x + 1f, first.y + 1f, radius = 8f)?.key)
         assertNull(pipeline.nearest(first.x + 60f, first.y - 60f, radius = 8f))
         // Just past halfway, row 1 is closer by less than the hysteresis, so row 0 stays.
         val dx = (second.x - first.x) / 2
@@ -99,10 +168,10 @@ class InteractTest {
         val len = kotlin.math.hypot(dx, dy)
         val px = first.x + dx + dx / len * 0.5f
         val py = first.y + dy + dy / len * 0.5f
-        assertEquals("point 1#1", pipeline.nearest(px, py, radius = 1_000f)?.key)
-        assertEquals("point 1#0", pipeline.nearest(px, py, radius = 1_000f, previous = first)?.key)
+        assertEquals(MarkKey("point 1", 1), pipeline.nearest(px, py, radius = 1_000f)?.key)
+        assertEquals(MarkKey("point 1", 0), pipeline.nearest(px, py, radius = 1_000f, previous = first)?.key)
         // Well past halfway, row 1 wins.
-        assertEquals("point 1#1", pipeline.nearest(first.x + dx * 1.5f, first.y + dy * 1.5f, radius = 1_000f, previous = first)?.key)
+        assertEquals(MarkKey("point 1", 1), pipeline.nearest(first.x + dx * 1.5f, first.y + dy * 1.5f, radius = 1_000f, previous = first)?.key)
     }
 
     @Test
@@ -124,7 +193,8 @@ class InteractTest {
     fun aCategoryZoomKeepsOnlyTheCategoriesInView() {
         val names = listOf("a", "b", "c", "d", "e", "f", "g", "h")
         val spec = plot { bar(names, x = { it }, y = { names.indexOf(it) + 1.0 }) }
-        val view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 1.0), ViewRules(axes = ZoomAxes.X))
+        val view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 1.0), axesOf(spec), ViewRules(axes = ZoomAxes.X))
+        assertEquals(PlotView(x = ViewRange(0.0, 4.0)), view)
         val texts = PlotPipeline().scene(spec, 600f, 300f, view = view, rules = ViewRules(axes = ZoomAxes.X))
             .layers.first { it.id == "text" }.items.filterIsInstance<TextRun>().map { it.text }
         assertEquals(listOf("a", "b", "c", "d"), texts.filter { it in names })
@@ -134,14 +204,15 @@ class InteractTest {
     fun aPanRunsTheViewAndLayoutButNotTheBuild() {
         val pipeline = PlotPipeline()
         val spec = plot { line((0 until 500).toList(), x = { it.toDouble() }, y = { it.toDouble() }) }
-        var view = PlotView.Initial.reduce(PlotAction.ZoomAt(4.0))
+        pipeline.scene(spec, 400f, 300f)
+        var view = PlotView.Initial.reduce(PlotAction.ZoomAt(4.0), pipeline.axes)
         pipeline.scene(spec, 400f, 300f, view = view)
         repeat(5) {
-            view = view.reduce(PlotAction.PanBy(0.05, 0.0))
+            view = view.reduce(PlotAction.PanBy(0.05, 0.0), pipeline.axes)
             pipeline.scene(spec, 400f, 300f, view = view)
         }
         assertEquals(1, pipeline.buildRuns)
-        assertEquals(6, pipeline.layoutRuns)
+        assertEquals(7, pipeline.layoutRuns)
     }
 
     private fun twoNamed() = plot {
@@ -153,7 +224,7 @@ class InteractTest {
     fun legendEntriesHaveAnchorsWithTheSeriesAsKey() {
         val pipeline = PlotPipeline()
         val legend = pipeline.scene(twoNamed(), 400f, 300f).anchors().filter { it.role == "legend" }
-        assertEquals(listOf("A", "B"), legend.map { it.key })
+        assertEquals(listOf("A", "B"), legend.map { it.series })
         val hidden = pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ToggleSeries("A")))
         assertEquals("A, hidden", hidden.anchors().first { it.role == "legend" }.label)
         // A legend anchor is not a hit target for marks.
@@ -169,16 +240,6 @@ class InteractTest {
     }
 
     @Test
-    fun aHoverChangeReusesTheLastScene() {
-        val pipeline = PlotPipeline()
-        val first = pipeline.scene(twoNamed(), 400f, 300f)
-        val runs = pipeline.layoutRuns to pipeline.sceneRuns
-        val hovered = pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.Hover("A#1")))
-        assertTrue(first === hovered)
-        assertEquals(runs, pipeline.layoutRuns to pipeline.sceneRuns)
-    }
-
-    @Test
     fun eachLineRowIsAPointAnchor() {
         val anchors = PlotPipeline().scene(twoNamed(), 400f, 300f).anchors().filter { it.role == "point" }
         assertEquals(setOf("A#0", "A#1", "A#2", "B#0", "B#1", "B#2"), anchors.map { it.key.toString() }.toSet())
@@ -188,6 +249,6 @@ class InteractTest {
     fun thePipelineGivesItsLegendEntries() {
         val pipeline = PlotPipeline()
         pipeline.scene(twoNamed(), 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ToggleSeries("B")))
-        assertEquals(listOf("A" to false, "B" to true), pipeline.legend.map { it.label to it.hidden })
+        assertEquals(listOf("A" to false, "B" to true), pipeline.legend.map { it.series to it.hidden })
     }
 }

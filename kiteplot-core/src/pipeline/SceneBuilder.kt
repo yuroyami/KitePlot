@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.CoordSpec
@@ -48,11 +49,13 @@ import kotlin.random.Random
 
 /** One row of a legend. */
 internal class LegendEntry(
-    val label: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float,
+    val series: String, val color: PlotColor, val mark: MarkKind, val shape: MarkerShape, val dash: FloatArray?, val lineWidth: Float,
     /** For a custom mark: the code that draws its legend key. */
     val custom: io.github.yuroyami.kiteplot.CustomMark<*>? = null,
-    /** A note after the label, such as "density". The label alone stays the key of the series. */
+    /** A note after the label, such as "density". */
     val note: String? = null,
+    /** What the entry shows, with math marks. */
+    val label: String = series,
 ) {
     /** A hidden series keeps its legend entry, dimmed, so it can be shown again. */
     var hidden: Boolean = false
@@ -140,10 +143,10 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         val polar = coords is Polar
 
         var top = s
-        plot.spec.title?.let { top += h(it, t.title) + s / 2 }
-        plot.spec.subtitle?.let { top += h(it, t.subtitle) + s / 2 }
+        plot.spec.title?.let { top += h(it.markup, t.title) + s / 2 }
+        plot.spec.subtitle?.let { top += h(it.markup, t.subtitle) + s / 2 }
         var bottom = height - s
-        plot.spec.caption?.let { bottom -= h(it, t.caption) + s / 2 }
+        plot.spec.caption?.let { bottom -= h(it.markup, t.caption) + s / 2 }
 
         val density = densityLayers(plot)
         val legend = legendOf ?: legendModel(plot, density)
@@ -174,10 +177,10 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             else -> Unit
         }
 
-        val xTitle = if (compact || plot.spec.x.labelsHidden) null else plot.spec.x.title ?: defaultTitle(plot, Aes.X)
-        val yTitle = if (compact || plot.spec.y.labelsHidden) null else plot.spec.y.title ?: defaultTitle(plot, Aes.Y)
+        val xTitle = if (compact || plot.spec.x.labelsHidden) null else plot.spec.x.title?.markup ?: defaultTitle(plot, Aes.X)
+        val yTitle = if (compact || plot.spec.y.labelsHidden) null else plot.spec.y.title?.markup ?: defaultTitle(plot, Aes.Y)
         val rightScale = if (polar || flip) null else plot.y2
-        val rightTitle = if (compact || rightScale == null) null else plot.spec.y2?.title
+        val rightTitle = if (compact || rightScale == null) null else plot.spec.y2?.title?.markup
         var rightLabelW = 0f
         var rt: AxisTicks? = null
         val bottomHidden = if (flip) plot.spec.y.labelsHidden else plot.spec.x.labelsHidden
@@ -341,10 +344,10 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             val shape = (layer.spec.channels[Aes.Shape] as? ChannelSpec.Constant)?.value as? MarkerShape ?: MarkerShape.Circle
             entries += LegendEntry(
                 layer.spec.name, layer.seriesColor, layer.spec.mark, shape, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth,
-                note = if (dense) "density" else null, custom = layer.spec.custom,
+                note = if (dense) "density" else null, custom = layer.spec.custom, label = layer.spec.legendLabel?.markup ?: layer.spec.name,
             )
         }
-        for (e in entries) e.hidden = e.label in plot.hidden
+        for (e in entries) e.hidden = e.series in plot.hidden
         val bar = plot.color.continuous
         // One unnamed series needs no legend, unless the legend must say that it shows density.
         val show = bar != null || keyed != null || entries.size >= 2 || density.isNotEmpty()
@@ -450,7 +453,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             scope.color = PlotColor(layer.colors[i])
             mark.drawAny(scope, customRow(layer, i), buf[0], buf[1])
             if (anchors.size < MAX_ANCHORS) {
-                anchors += SemanticAnchor(SceneRect(buf[0] - reach, buf[1] - reach, buf[0] + reach, buf[1] + reach), "mark", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                anchors += SemanticAnchor(SceneRect(buf[0] - reach, buf[1] - reach, buf[0] + reach, buf[1] + reach), "mark", rowText(plot, layer, i), layer.markKey(i), i)
             }
         }
         return out
@@ -593,11 +596,11 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val out = ArrayList<SceneItem>()
         var y = s
         plot.spec.title?.let {
-            out += TextRun(it, s, y, t.title, TOP_START)
-            y += layout.h(it, t.title) + s / 2
+            out += TextRun(it.markup, s, y, t.title, TOP_START)
+            y += layout.h(it.markup, t.title) + s / 2
         }
-        plot.spec.subtitle?.let { out += TextRun(it, s, y, t.subtitle, TOP_START) }
-        plot.spec.caption?.let { out += TextRun(it, s, lay.height - s, t.caption, BOTTOM_START) }
+        plot.spec.subtitle?.let { out += TextRun(it.markup, s, y, t.subtitle, TOP_START) }
+        plot.spec.caption?.let { out += TextRun(it.markup, s, lay.height - s, t.caption, BOTTOM_START) }
 
         val tl = plot.theme.tickLength
         lay.bottomTicks?.takeIf { !lay.bottomLabelsHidden }?.let { ticks ->
@@ -696,7 +699,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val cy = y + row / 2
             val dim = if (e.hidden) 0.3f else 1f
             out += key(plot, lay, e, x, cy, theme.pointSize, dim)
-            anchors += SemanticAnchor(SceneRect(x, y, x + ew - 12f, y + row), "legend", if (e.hidden) "${e.text}, hidden" else e.text, e.label)
+            anchors += SemanticAnchor(SceneRect(x, y, x + ew - 12f, y + row), "legend", Label(e.text).toString() + if (e.hidden) ", hidden" else "", series = e.series)
             out += TextRun(e.text, x + 24f, cy, if (e.hidden) TextStyle(style.size, style.color.withAlpha(style.color.alpha / 255f * dim), style.weight, style.family, style.italic) else style, TextAnchor.MiddleStart)
             if (vertical) y += row else x += ew
         }
@@ -912,7 +915,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 pts += x0 - half; pts += buf[1]; pts += x0; pts += buf[1]
                 starts += pts.size / 2
                 pts += x0; pts += buf[3]; pts += x0 + half; pts += buf[3]
-                if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(x0 - half, wickTop, x0 + half, wickBottom), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(x0 - half, wickTop, x0 + half, wickBottom), "bar", rowText(plot, layer, i), layer.markKey(i), i)
                 continue
             }
             coords.forward(uu, plot.y.edgeOf(o), lay.panel, buf, 0)
@@ -921,7 +924,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (bottom - top < 1f) bottom = top + 1f
             rects += buf[0] - half; rects += top; rects += buf[0] + half; rects += bottom
             fills += color
-            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(buf[0] - half, top, buf[0] + half, bottom), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(buf[0] - half, top, buf[0] + half, bottom), "bar", rowText(plot, layer, i), layer.markKey(i), i)
         }
         val out = ArrayList<SceneItem>()
         val wickWidth = if (layer.spec.ohlc) layer.spec.lineWidth ?: 1.5f else 1f
@@ -972,7 +975,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (anchors.size < MAX_ANCHORS) {
                 lay.coords.forward(cu, cv, lay.panel, buf, 0)
                 val r = 4f
-                anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), layer.markKey(i), i)
             }
         }
         if (verts.isEmpty()) return emptyList()
@@ -1008,7 +1011,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             colors += layer.colors.getOrElse(i) { layer.seriesColor.argb }
             if (anchors.size < MAX_ANCHORS) {
                 val r = plot.theme.pointSize + 3f
-                anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), layer.markKey(i), i)
             }
         }
         val out = ArrayList<SceneItem>()
@@ -1063,7 +1066,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             if (anchors.size < MAX_ANCHORS) {
                 lay.coords.forward(uc - half, plot.y.edgeOf(vy.last()), lay.panel, buf, 0)
                 lay.coords.forward(uc + half, plot.y.edgeOf(vy.first()), lay.panel, buf, 2)
-                anchors += SemanticAnchor(SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3])), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                anchors += SemanticAnchor(SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3])), "bar", rowText(plot, layer, i), layer.markKey(i), i)
             }
         }
         if (bars.isNotEmpty()) {
@@ -1141,7 +1144,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 medians[k + 2] -= medianInset * (if (medians[k] < medians[k + 2]) 1 else -1)
             }
             for (o in b.outliers) if (plot.y.positionOf(o).isFinite()) { at(uc, o, 0); dots += buf[0]; dots += buf[1] }
-            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, t, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, t, r, bt), "bar", rowText(plot, layer, i), layer.markKey(i), i)
         }
         if (rects.isEmpty() && starts.isEmpty()) return emptyList()
         val width = layer.spec.lineWidth ?: 1.2f
@@ -1251,7 +1254,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val tp = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
             rects += l; rects += tp; rects += r; rects += bt
             fills += layer.colors[i]
-            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), layer.markKey(i), i)
         }
         if (fills.isEmpty()) return emptyList()
         return listOf(RectBatch(rects.toFloatArray(), fills.toIntArray()))
@@ -1381,7 +1384,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val size = perRowSize?.get(i) ?: layer.sizes?.get(0) ?: plot.theme.pointSize
             sizes += size
             if (anchors.size < MAX_ANCHORS) {
-                anchors += SemanticAnchor(SceneRect(buf[0] - size / 2, buf[1] - size / 2, buf[0] + size / 2, buf[1] + size / 2), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                anchors += SemanticAnchor(SceneRect(buf[0] - size / 2, buf[1] - size / 2, buf[0] + size / 2, buf[1] + size / 2), "point", rowText(plot, layer, i), layer.markKey(i), i)
             }
         }
         if (fills.isEmpty()) return emptyList()
@@ -1465,7 +1468,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
                 if (layer.spec.mark == MarkKind.Line && uu.isFinite() && vv.isFinite() && uu in 0.0..1.0 && vv in 0.0..1.0 && anchors.size < MAX_ANCHORS) {
                     lay.coords.forward(uu, vv, lay.panel, buf, 0)
                     val r = width + 3f
-                    anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), "${layer.spec.name}#$i")
+                    anchors += SemanticAnchor(SceneRect(buf[0] - r, buf[1] - r, buf[0] + r, buf[1] + r), "point", rowText(plot, layer, i), layer.markKey(i), i)
                 }
             }
             if (closed && run.size >= 3 && run.size == rows.size) run += run[0]
@@ -1749,7 +1752,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
             val l = min(buf[0], buf[2]); val r = max(buf[0], buf[2]); val tp = min(buf[1], buf[3]); val bt = max(buf[1], buf[3])
             rects += l; rects += tp; rects += r; rects += bt
             fills += layer.colors[i]
-            if (anchors.size < MAX_ANCHORS && r >= lay.panel.left && l <= lay.panel.right) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), "${layer.spec.name}#$i")
+            if (anchors.size < MAX_ANCHORS && r >= lay.panel.left && l <= lay.panel.right) anchors += SemanticAnchor(SceneRect(l, tp, r, bt), "bar", rowText(plot, layer, i), layer.markKey(i), i)
         }
         if (wedges.isNotEmpty()) return wedges + pieLabels(plot, layer, lay)
         if (fills.isEmpty()) return emptyList()

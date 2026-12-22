@@ -43,7 +43,7 @@ heights, and insets. `facetGrid` makes one panel per pair of two levels. In Comp
 
 `secondaryY { ... }` draws its layers against a second y scale, with its axis on the right.
 
-`math("...")` marks part of any label as TeX math, for example `"Speed (" + math("m\\,s^{-1}") + ")"`. It covers
+Titles, legend labels and text marks take TeX math: `title = labelOf("Speed (", math("m\\,s^{-1}"), ")")`. It covers
 scripts, fractions, radicals, growing delimiters, Greek letters, symbols, large operators, accents and math fonts.
 
 A mark of your own draws each row with your code. KitePlot still places the rows, trains the scales, and gives

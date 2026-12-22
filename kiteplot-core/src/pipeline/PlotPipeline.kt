@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.interact.PlotAxes
+import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
@@ -79,6 +81,9 @@ public class PlotPipeline(
     /** The plot panel of the last scene, in scene units: the area inside the axes. Null before the first scene. */
     public val panel: io.github.yuroyami.kiteplot.scene.SceneRect? get() = laid?.panel
 
+    /** The full axes of the last scene, for [PlotView.reduce]. Null before the first scene. */
+    public val axes: PlotAxes? get() = built?.let { PlotAxes(it) }
+
     /** The time of the newest sample that the stream layers of the last build show, or null with no stream. */
     public val streamNewest: Long?
         get() = built?.layers?.filter { it.spec.stream != null && it.n > 0 }?.maxOfOrNull { it.streamNow }
@@ -93,7 +98,7 @@ public class PlotPipeline(
 
     /** The legend entries of the last scene, also when the spec places no legend. */
     public val legend: List<LegendItem>
-        get() = laid?.legend?.entries?.map { LegendItem(it.label, it.color, it.hidden) } ?: emptyList()
+        get() = laid?.legend?.entries?.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) } ?: emptyList()
 
     /** What the last build did not draw, and why. */
     public val diagnostics: PlotDiagnostics get() = built?.diagnostics ?: PlotDiagnostics.None
@@ -121,11 +126,9 @@ public class PlotPipeline(
         require(width > 0f && height > 0f) { "a plot needs a positive size, got $width by $height" }
         require(pixelScale > 0f) { "pixelScale must be positive, got $pixelScale" }
         built = build(spec, dark)
-        // The scene does not draw the hover target, so a hover change reuses the last scene.
-        val drawn = if (view.hover == null) view else PlotView(view.viewport, view.selection, null, view.hidden)
-        val viewKey = Triple(built!!, drawn, rules)
+        val viewKey = Triple(built!!, view, rules)
         if (viewedFor != viewKey) {
-            viewed = ViewStage.apply(built!!, drawn, rules)
+            viewed = ViewStage.apply(built!!, view, rules)
             viewedFor = viewKey
         }
         val b = viewed!!
@@ -218,7 +221,7 @@ public class PlotPipeline(
         if (previous == null || previous.key == hit.key) return hit
         val kept = tester.nearest(previous.x, previous.y, 0.5f)?.takeIf { it.key == previous.key } ?: return hit
         val keptDistance = kotlin.math.hypot(kept.x - x, kept.y - y)
-        return if (keptDistance <= radius && hit.distance > keptDistance - hysteresis) PlotHit(kept.key, kept.series, kept.row, kept.x, kept.y, keptDistance, kept.text) else hit
+        return if (keptDistance <= radius && hit.distance > keptDistance - hysteresis) PlotHit(kept.key, kept.row, kept.x, kept.y, keptDistance, kept.text) else hit
     }
 
     /** For each shown series, the row nearest to scene x [x] in the last scene: the rows of a shared tooltip. */
@@ -251,12 +254,11 @@ public fun PlotSpec.toScene(
     pixelScale: Float = 1f,
 ): Scene = PlotPipeline(shaper).scene(this, width, height, dark, pixelScale)
 
-/** One entry of a legend: the series label, its color, and whether the view hides it. */
-public class LegendItem(public val label: String, public val color: PlotColor, public val hidden: Boolean) {
-    /** [label] as plain text for display, with math parts turned into their characters. [label] stays the key. */
-    public val text: String get() = io.github.yuroyami.kiteplot.text.math.MathText.plain(label)
+/** One entry of a legend: the series it stands for, the label to show, its color, and whether the view hides it. */
+public class LegendItem(public val series: String, public val label: Label, public val color: PlotColor, public val hidden: Boolean) {
+    override fun equals(other: Any?): Boolean =
+        other is LegendItem && other.series == series && other.label == label && other.color == color && other.hidden == hidden
 
-    override fun equals(other: Any?): Boolean = other is LegendItem && other.label == label && other.color == color && other.hidden == hidden
-    override fun hashCode(): Int = (label.hashCode() * 31 + color.hashCode()) * 31 + hidden.hashCode()
+    override fun hashCode(): Int = (series.hashCode() * 31 + color.hashCode()) * 31 + hidden.hashCode()
     override fun toString(): String = "LegendItem($label${if (hidden) ", hidden" else ""})"
 }

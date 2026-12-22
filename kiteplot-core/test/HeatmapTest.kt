@@ -55,7 +55,7 @@ class HeatmapTest {
         assertEquals(100 to 50, img.pixelWidth to img.pixelHeight)
         assertEquals(panel.left, img.destination.left, 0.01f)
         assertEquals(panel.bottom, img.destination.bottom, 0.01f)
-        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 0.5))).image()
+        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.0, 0.0, 0.5, 0.5), pipeline.axes)).image()
         assertTrue(zoomed.pixelWidth <= 51 && zoomed.pixelHeight <= 26, "zoomed ${zoomed.pixelWidth} × ${zoomed.pixelHeight}")
     }
 

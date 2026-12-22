@@ -37,7 +37,7 @@ internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
 
 /** The channels a layer can map data to. */
 @PublishedApi
-internal enum class Aes { X, Y, YMin, YMax, Open, XEnd, YEnd, Color, Size, Shape, Alpha, Label, Group }
+internal enum class Aes { X, Y, YMin, YMax, Open, XEnd, YEnd, Color, Size, Shape, Alpha, Label, Group, Key }
 
 /** How a layer reads one channel. */
 @PublishedApi
@@ -267,7 +267,7 @@ public enum class BinOutput {
 
 /** One layer of a plot: data, a mark, channels, a stat and a position. */
 public class LayerSpec internal constructor(
-    /** The name of the layer. Legends show it, and error messages use it. */
+    /** The name of the layer. It is the key of the series, and the legend shows it when there is no other label. */
     public val name: String,
     internal val mark: MarkKind,
     internal val data: LayerData,
@@ -301,6 +301,8 @@ public class LayerSpec internal constructor(
     internal val secondaryY: Boolean = false,
     /** For a custom mark: the code that draws each row. */
     internal val custom: CustomMark<*>? = null,
+    /** What the legend shows in place of the name. */
+    internal val legendLabel: Label? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -308,14 +310,15 @@ public class LayerSpec internal constructor(
         other.barRadius == barRadius && other.showInLegend == showInLegend && other.ruleValue == ruleValue &&
         other.raster == raster && other.stream == stream && other.arrow == arrow &&
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
-        other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom
+        other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom &&
+        other.legendLabel == legendLabel
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
 
     internal fun renamed(name: String): LayerSpec = LayerSpec(
         name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
-        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom,
+        arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel,
     )
 }
 
@@ -345,7 +348,7 @@ public enum class PieLabels {
 
 /** Overrides for one position scale: the transform, the domain and the axis title. */
 public class AxisSpec internal constructor(
-    public val title: String?,
+    public val title: Label?,
     internal val transform: ScaleTransform?,
     internal val min: Double?,
     internal val max: Double?,
@@ -399,9 +402,9 @@ internal sealed class CoordSpec {
  * renderer or a composable.
  */
 public class PlotSpec internal constructor(
-    public val title: String?,
-    public val subtitle: String?,
-    public val caption: String?,
+    public val title: Label?,
+    public val subtitle: Label?,
+    public val caption: Label?,
     /** The theme, or null to follow the light or dark mode of the host. */
     public val theme: Theme?,
     public val layers: List<LayerSpec>,
@@ -423,16 +426,16 @@ public class PlotSpec internal constructor(
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
-        title: String? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
+        title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
     ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames)
+
+    /** True when a layer is a [stream], so a host draws the plot again on each frame. */
+    public val isLive: Boolean get() = layers.any { it.stream != null }
 
     /**
      * True when the plot has no rows to draw: it has no layers, or every data layer is empty. Function and rule
      * layers count as content.
      */
-    /** True when a layer is a [stream], so a host draws the plot again on each frame. */
-    public val isLive: Boolean get() = layers.any { it.stream != null }
-
     public val isEmpty: Boolean
         get() = layers.all {
             it.mark != MarkKind.Function && it.mark != MarkKind.HRule && it.mark != MarkKind.VRule && it.stream == null && it.data.size == 0

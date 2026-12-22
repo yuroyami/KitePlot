@@ -41,7 +41,7 @@ class RecipesTest {
             yAxis { title = "Rank" }
             bump(ranks, x = { it.first }, rank = { it.second }, series = { it.third })
         }
-        assertTrue(bump.y.reversed && bump.y.title == "Rank")
+        assertTrue(bump.y.reversed && bump.y.title.toString() == "Rank")
         val funnel = plot { funnel(listOf("Visit" to 100.0, "Cart" to 40.0, "Buy" to 10.0), stage = { it.first }, value = { it.second }) }
         assertTrue(funnel.x.reversed && !funnel.y.visible)
     }

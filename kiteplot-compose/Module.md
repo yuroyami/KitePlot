@@ -20,7 +20,7 @@ Plot(spec, Modifier.fillMaxWidth().height(240.dp))
   in it with `brush = BrushMode.Select`.
 - `wheelZoom = WheelZoom.WithModifier` lets the wheel scroll a page and zoom only with Ctrl or Cmd.
 - Screen readers get custom actions: reset the view, and hide or show each series.
-- `PlotLegend(state)` places the legend anywhere. `PlotDataTable(state)` lists the shown marks as text.
+- `PlotLegend(state, readout)` places the legend anywhere. `PlotDataTable(readout)` lists the shown marks as text.
 - The tooltip shows in a popup, so it can go past the edges of the plot. After a touch it sits above the finger.
 - `loading = { PlotLoading() }` shows a loading state over the plot. It hides the empty state.
 - A scatter with more points in view than a limit draws as a density image, and its legend entry says
@@ -43,8 +43,18 @@ Plot(Modifier.height(200.dp)) {
 }
 ```
 
-`PlotState` holds the view and survives recreation through `rememberPlotState`. Read it, change it with
-`dispatch`, `zoomTo`, `animateTo`, `select` or `hide`, or share one state between two plots so they zoom together. `LocalPlotTheme` sets the theme of plots whose spec has none.
+`PlotState` holds what a person chose: the zoom, the selection and the hidden series. It survives recreation
+through `rememberPlotState`. Change it with `dispatch`, `zoomTo`, `animateTo`, `select` or `hide`. The zoom is in
+data values, so a saved zoom shows the same dates after the data grows:
+
+```kotlin
+state.zoomTo(x = ViewRange(monday, friday))
+```
+
+Plots that share one state zoom together. `PlotReadout` holds what one plot shows now: its legend, its marks and
+the marks of the tooltip. Pass one from `rememberPlotReadout` to read it.
+
+`LocalPlotTheme` sets the theme of plots whose spec has none.
 
 One scene unit is one dp. Text sizes are in sp, so the font scale of the system applies.
 

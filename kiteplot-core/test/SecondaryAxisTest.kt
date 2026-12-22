@@ -38,7 +38,7 @@ class SecondaryAxisTest {
         val right = texts.filter { it.anchor == TextAnchor.MiddleStart && it.x > panel.right }
         assertTrue(right.any { it.text.contains("00") }, "the right axis labels the rain scale: ${right.map { it.text }}")
         assertTrue(texts.any { it.text == "Rain (mm)" && it.rotation == 90f })
-        assertEquals("Rain (mm)", twin().y2?.title)
+        assertEquals("Rain (mm)", twin().y2?.title.toString())
     }
 
     @Test

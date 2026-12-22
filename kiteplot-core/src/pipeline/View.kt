@@ -2,7 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.CoordSpec
+import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -16,27 +16,20 @@ import kotlin.math.min
 /** Applies a [PlotView] to a built plot: zoomed scales, y fitted to the data in view, hidden series. */
 internal object ViewStage {
     fun apply(plot: BuiltPlot, view: PlotView, rules: ViewRules): BuiltPlot {
-        val vp = view.viewport
-        val cartesian = plot.spec.coord as? CoordSpec.Cartesian
-        // Polar plots do not zoom. A flipped plot zooms its screen axes, so x and y swap.
-        if (cartesian == null || (vp.isFullX && vp.isFullY)) return plot.with(hidden = view.hidden, selection = view.selection)
-        val flip = cartesian.flip
-        val (hStart, hEnd) = vp.xStart to vp.xEnd
-        val (vStart, vEnd) = vp.yStart to vp.yEnd
+        val axes = PlotAxes(plot)
+        val xs = axes.shareX(view)
+        val ys = axes.shareY(view)
         var x = plot.x
         var y = plot.y
         var y2 = plot.y2
-        if (!flip) {
-            if (!vp.isFullX) x = window(x, hStart, hEnd)
-            // A vertical zoom cuts both y scales to the same screen fractions.
-            if (!vp.isFullY) { y = window(y, vStart, vEnd); y2 = y2?.let { window(it, vStart, vEnd) } }
-            else if (rules.fitY && !vp.isFullX) {
-                y = fit(y, plot, plot.layers.filter { !it.spec.secondaryY || y2 == null }, x, view) ?: y
-                y2 = y2?.let { fit(it, plot, plot.layers.filter { l -> l.spec.secondaryY }, x, view) ?: it }
-            }
-        } else {
-            if (!vp.isFullX) y = window(y, hStart, hEnd)
-            if (!vp.isFullY) x = window(x, vStart, vEnd)
+        if (xs != PlotAxes.FULL) x = window(x, xs.start, xs.end)
+        if (ys != PlotAxes.FULL) {
+            // The second y axis is cut to the same share of the panel.
+            y = window(y, ys.start, ys.end)
+            y2 = y2?.let { window(it, ys.start, ys.end) }
+        } else if (rules.fitY && xs != PlotAxes.FULL) {
+            y = fit(y, plot, plot.layers.filter { !it.spec.secondaryY || y2 == null }, x, view) ?: y
+            y2 = y2?.let { fit(it, plot, plot.layers.filter { l -> l.spec.secondaryY }, x, view) ?: it }
         }
         return plot.with(x = x, y = y, hidden = view.hidden, selection = view.selection, y2 = y2)
     }

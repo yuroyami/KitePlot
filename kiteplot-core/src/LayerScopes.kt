@@ -11,8 +11,11 @@ import io.github.yuroyami.kiteplot.scene.MarkerShape
 /** The settings that every layer has. A mark whose colors come from its values, such as a heatmap, has only these. */
 @KitePlotDsl
 public open class LayerScope<T> @PublishedApi internal constructor(private val table: DataTable? = null) {
-    /** The name of the layer. The legend shows a named layer. */
+    /** The name of the layer, which is the key of its series. The legend shows a named layer. */
     public var name: String? = null
+
+    /** What the legend shows in place of [name]: a string, or a [Label] with math. */
+    public var legendLabel: CharSequence? = null
 
     /** False keeps the layer out of the legend. */
     public var showInLegend: Boolean = true
@@ -46,6 +49,15 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
     /** The opacity of every row, from 0 to 1. */
     public fun alpha(alpha: Float) {
         channels[Aes.Alpha] = ChannelSpec.Constant(alpha.coerceIn(0f, 1f))
+    }
+
+    /**
+     * An id for each row, such as a database id. A selection, a tooltip and an animation then follow the row when
+     * its position in the data changes. Without it the id is the row number. A mark that computes its rows, such as
+     * a histogram, ignores it.
+     */
+    public fun key(read: (T) -> Any) {
+        setLiteral(Aes.Key, read)
     }
 
     @PublishedApi
@@ -129,7 +141,7 @@ public class PointScope<T> @PublishedApi internal constructor(table: DataTable? 
 
 /** The settings of text marks. */
 public class TextScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SeriesScope<T>(table) {
-    /** The text of each row. */
+    /** The text of each row: a string, a [Label] with math, or any value. */
     public fun label(read: (T) -> Any?) {
         setLiteral(Aes.Label, read)
     }

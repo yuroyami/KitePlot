@@ -45,9 +45,10 @@ public abstract class PlotScope internal constructor() {
         hooks += DrawHook(above = true, block)
     }
 
-    public var title: String? = null
-    public var subtitle: String? = null
-    public var caption: String? = null
+    /** The title: a string, or a [Label] with math. */
+    public var title: CharSequence? = null
+    public var subtitle: CharSequence? = null
+    public var caption: CharSequence? = null
 
     /** The theme, or null to follow the light or dark mode of the host. */
     public var theme: Theme? = null
@@ -60,8 +61,15 @@ public abstract class PlotScope internal constructor() {
     public var description: String? = null
 
     internal val layers = ArrayList<LayerSpec>()
-    internal var xAxis = AxisSpec.Default
-    internal var yAxis = AxisSpec.Default
+    // One scope for each axis, so a second axis block adds to the first.
+    private val xScope = AxisScope()
+    private val yScope = AxisScope()
+    private val y2Scope = AxisScope()
+    internal val xAxis: AxisSpec get() = xScope.build()
+    internal val yAxis: AxisSpec get() = yScope.build()
+    internal fun editX(block: AxisScope.() -> Unit) { xScope.block() }
+    internal fun editY(block: AxisScope.() -> Unit) { yScope.block() }
+    internal fun y2Axis(block: AxisScope.() -> Unit): AxisSpec = y2Scope.apply(block).build()
 
     internal abstract fun coord(): CoordSpec
 
@@ -99,10 +107,10 @@ public abstract class PlotScope internal constructor() {
         if (scope.name == null) autoNames += name
         layers += LayerSpec(
             name, mark, layerData, channels, scope.customStat?.let { StatSpec.Custom(it) } ?: stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
-            scope.cornerRadius, scope.showInLegend && (scope.name != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
+            scope.cornerRadius, scope.showInLegend && (scope.name != null || scope.legendLabel != null || Aes.Color in scope.channels) && mark != MarkKind.Raster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
-            secondaryY = addingSecondaryY, custom = custom,
+            secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) },
         )
     }
 
@@ -131,7 +139,7 @@ public abstract class PlotScope internal constructor() {
     internal var yAxisForRecipe: (AxisSpec) -> AxisSpec = { it }
 
     internal fun build(): PlotSpec = PlotSpec(
-        title, subtitle, caption, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
+        title?.let { labelOf(it) }, subtitle?.let { labelOf(it) }, caption?.let { labelOf(it) }, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
         legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
         hooks.toList(),
     )
@@ -144,12 +152,12 @@ public class CartesianScope internal constructor() : PlotScope() {
 
     /** Sets the x axis. */
     public fun xAxis(block: AxisScope.() -> Unit) {
-        xAxis = AxisScope().apply(block).build()
+        editX(block)
     }
 
     /** Sets the y axis. */
     public fun yAxis(block: AxisScope.() -> Unit) {
-        yAxis = AxisScope().apply(block).build()
+        editY(block)
     }
 
     /**
@@ -158,7 +166,7 @@ public class CartesianScope internal constructor() : PlotScope() {
      * draws no second axis.
      */
     public fun secondaryY(axis: AxisScope.() -> Unit = {}, block: CartesianScope.() -> Unit) {
-        y2Axis = AxisScope().apply(axis).build()
+        y2Axis = y2Axis(axis)
         addingSecondaryY = true
         try { block() } finally { addingSecondaryY = false }
     }
@@ -189,12 +197,12 @@ public class PolarScope internal constructor() : PlotScope() {
 
     /** Sets the angle axis, which shows x. */
     public fun angleAxis(block: AxisScope.() -> Unit) {
-        xAxis = AxisScope().apply(block).build()
+        editX(block)
     }
 
     /** Sets the radius axis, which shows y. */
     public fun radiusAxis(block: AxisScope.() -> Unit) {
-        yAxis = AxisScope().apply(block).build()
+        editY(block)
     }
 
     override fun coord(): CoordSpec = CoordSpec.Polar(startAngle, clockwise, innerRadius.coerceIn(0.0, 0.9), thetaFromY)
@@ -203,7 +211,8 @@ public class PolarScope internal constructor() : PlotScope() {
 /** The settings of one axis and its scale. */
 @KitePlotDsl
 public class AxisScope internal constructor() {
-    public var title: String? = null
+    /** The title of the axis: a string, or a [Label] with math. */
+    public var title: CharSequence? = null
 
     /** Null decides by the mark: bars and areas include zero. */
     public var includeZero: Boolean? = null
@@ -243,7 +252,7 @@ public class AxisScope internal constructor() {
         visible = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible)
 }
 
 @PublishedApi

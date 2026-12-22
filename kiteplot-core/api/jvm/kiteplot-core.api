@@ -2,6 +2,7 @@ public final class io/github/yuroyami/kiteplot/Aes : java/lang/Enum {
 	public static final field Alpha Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Color Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Group Lio/github/yuroyami/kiteplot/Aes;
+	public static final field Key Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Label Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Open Lio/github/yuroyami/kiteplot/Aes;
 	public static final field Shape Lio/github/yuroyami/kiteplot/Aes;
@@ -29,21 +30,21 @@ public final class io/github/yuroyami/kiteplot/AreaScope : io/github/yuroyami/ki
 
 public final class io/github/yuroyami/kiteplot/AxisScope {
 	public final fun getIncludeZero ()Ljava/lang/Boolean;
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/CharSequence;
 	public final fun hide ()V
 	public final fun limits (Ljava/lang/Double;Ljava/lang/Double;)V
 	public final fun log (D)V
 	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/AxisScope;DILjava/lang/Object;)V
 	public final fun reverse ()V
 	public final fun setIncludeZero (Ljava/lang/Boolean;)V
-	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/CharSequence;)V
 	public final fun sqrt ()V
 	public final fun transform (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;)V
 }
 
 public final class io/github/yuroyami/kiteplot/AxisSpec {
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitle ()Lio/github/yuroyami/kiteplot/Label;
 	public fun hashCode ()I
 	public final fun reversed ()Lio/github/yuroyami/kiteplot/AxisSpec;
 }
@@ -174,10 +175,10 @@ public final class io/github/yuroyami/kiteplot/FacetScales : java/lang/Enum {
 }
 
 public final class io/github/yuroyami/kiteplot/FigureKt {
-	public static final fun facetGrid (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/FigureSpec;
-	public static synthetic fun facetGrid$default (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/FigureSpec;
-	public static final fun facetWrap (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/FigureSpec;
-	public static synthetic fun facetWrap$default (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/FigureSpec;
+	public static final fun facetGrid (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/CharSequence;Lkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/FigureSpec;
+	public static synthetic fun facetGrid$default (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/CharSequence;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/FigureSpec;
+	public static final fun facetWrap (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/CharSequence;Lkotlin/jvm/functions/Function2;)Lio/github/yuroyami/kiteplot/FigureSpec;
+	public static synthetic fun facetWrap$default (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/FacetScales;Lkotlin/jvm/functions/Function1;Ljava/lang/CharSequence;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/FigureSpec;
 	public static final fun figure (IILkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/FigureSpec;
 }
 
@@ -197,7 +198,7 @@ public final class io/github/yuroyami/kiteplot/FigureScope {
 	public final fun getShareX ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getShareY ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/CharSequence;
 	public final fun heights ([F)V
 	public final fun inset (Lio/github/yuroyami/kiteplot/PlotSpec;FFFF)V
 	public final fun panel (IIIILkotlin/jvm/functions/Function1;)V
@@ -208,7 +209,7 @@ public final class io/github/yuroyami/kiteplot/FigureScope {
 	public final fun setShareX (Lio/github/yuroyami/kiteplot/Share;)V
 	public final fun setShareY (Lio/github/yuroyami/kiteplot/Share;)V
 	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
-	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/CharSequence;)V
 	public final fun widths ([F)V
 }
 
@@ -221,12 +222,28 @@ public final class io/github/yuroyami/kiteplot/FigureSpec {
 	public final fun getShareX ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getShareY ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitle ()Lio/github/yuroyami/kiteplot/Label;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface annotation class io/github/yuroyami/kiteplot/KitePlotDsl : java/lang/annotation/Annotation {
+}
+
+public final class io/github/yuroyami/kiteplot/Label : java/lang/CharSequence {
+	public final fun charAt (I)C
+	public fun equals (Ljava/lang/Object;)Z
+	public fun get (I)C
+	public fun getLength ()I
+	public fun hashCode ()I
+	public final fun length ()I
+	public fun subSequence (II)Ljava/lang/CharSequence;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/LabelKt {
+	public static final fun labelOf ([Ljava/lang/CharSequence;)Lio/github/yuroyami/kiteplot/Label;
+	public static final fun math (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/Label;
 }
 
 public class io/github/yuroyami/kiteplot/LayerScope {
@@ -236,14 +253,17 @@ public class io/github/yuroyami/kiteplot/LayerScope {
 	public final fun alpha (F)V
 	public final fun getArrow ()Z
 	public final fun getCapWidth ()F
+	public final fun getLegendLabel ()Ljava/lang/CharSequence;
 	public final fun getLineWidth ()Ljava/lang/Float;
 	public final fun getLink ()Lio/github/yuroyami/kiteplot/LinkShape;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getOhlc ()Z
 	public final fun getPieLabels ()Lio/github/yuroyami/kiteplot/PieLabels;
 	public final fun getShowInLegend ()Z
+	public final fun key (Lkotlin/jvm/functions/Function1;)V
 	public final fun setArrow (Z)V
 	public final fun setCapWidth (F)V
+	public final fun setLegendLabel (Ljava/lang/CharSequence;)V
 	public final fun setLineWidth (Ljava/lang/Float;)V
 	public final fun setLink (Lio/github/yuroyami/kiteplot/LinkShape;)V
 	public final fun setLiteral (Lio/github/yuroyami/kiteplot/Aes;Lkotlin/jvm/functions/Function1;)V
@@ -358,11 +378,6 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun vline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
-public final class io/github/yuroyami/kiteplot/MathLabelKt {
-	public static final fun math (Ljava/lang/String;)Ljava/lang/String;
-	public static final fun plainLabel (Ljava/lang/String;)Ljava/lang/String;
-}
-
 public final class io/github/yuroyami/kiteplot/PanelDrawScope {
 	public final fun add (Lio/github/yuroyami/kiteplot/scene/SceneItem;)V
 	public final fun at (Ljava/lang/Object;Ljava/lang/Object;)Lio/github/yuroyami/kiteplot/ScenePoint;
@@ -403,35 +418,35 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Double;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;ILjava/lang/Object;)V
 	public final fun drawAbovePanel (Lkotlin/jvm/functions/Function1;)V
 	public final fun drawBehindPanel (Lkotlin/jvm/functions/Function1;)V
-	public final fun getCaption ()Ljava/lang/String;
+	public final fun getCaption ()Ljava/lang/CharSequence;
 	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getLegend ()Lio/github/yuroyami/kiteplot/LegendPosition;
-	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getSubtitle ()Ljava/lang/CharSequence;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/CharSequence;
 	public final fun getXAxisForRecipe ()Lkotlin/jvm/functions/Function1;
 	public final fun getYAxisForRecipe ()Lkotlin/jvm/functions/Function1;
-	public final fun setCaption (Ljava/lang/String;)V
+	public final fun setCaption (Ljava/lang/CharSequence;)V
 	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
 	public final fun setDescription (Ljava/lang/String;)V
 	public final fun setLegend (Lio/github/yuroyami/kiteplot/LegendPosition;)V
-	public final fun setSubtitle (Ljava/lang/String;)V
+	public final fun setSubtitle (Ljava/lang/CharSequence;)V
 	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
-	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/CharSequence;)V
 	public final fun setXAxisForRecipe (Lkotlin/jvm/functions/Function1;)V
 	public final fun setYAxisForRecipe (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class io/github/yuroyami/kiteplot/PlotSpec {
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getCaption ()Ljava/lang/String;
+	public final fun getCaption ()Lio/github/yuroyami/kiteplot/Label;
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getLayers ()Ljava/util/List;
 	public final fun getLegend ()Lio/github/yuroyami/kiteplot/LegendPosition;
-	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getSubtitle ()Lio/github/yuroyami/kiteplot/Label;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitle ()Lio/github/yuroyami/kiteplot/Label;
 	public final fun getX ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public final fun getY ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public final fun getY2 ()Lio/github/yuroyami/kiteplot/AxisSpec;
@@ -1404,6 +1419,16 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 	public final fun getLabels ()Ljava/util/List;
 }
 
+public final class io/github/yuroyami/kiteplot/interact/MarkKey {
+	public fun <init> (Ljava/lang/String;I)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getSeries ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/interact/Motion {
 	public static final field DURATION_MILLIS I
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/interact/Motion;
@@ -1416,11 +1441,6 @@ public abstract class io/github/yuroyami/kiteplot/interact/PlotAction {
 
 public final class io/github/yuroyami/kiteplot/interact/PlotAction$ClearSelection : io/github/yuroyami/kiteplot/interact/PlotAction {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/interact/PlotAction$ClearSelection;
-}
-
-public final class io/github/yuroyami/kiteplot/interact/PlotAction$Hover : io/github/yuroyami/kiteplot/interact/PlotAction {
-	public fun <init> (Ljava/lang/String;)V
-	public final fun getKey ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/interact/PlotAction$PanBy : io/github/yuroyami/kiteplot/interact/PlotAction {
@@ -1461,26 +1481,42 @@ public final class io/github/yuroyami/kiteplot/interact/PlotAction$ZoomToBox : i
 	public final fun getTop ()D
 }
 
+public final class io/github/yuroyami/kiteplot/interact/PlotAxes {
+	public final fun between (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/PlotView;D)Lio/github/yuroyami/kiteplot/interact/PlotView;
+}
+
 public final class io/github/yuroyami/kiteplot/interact/PlotView {
 	public static final field Companion Lio/github/yuroyami/kiteplot/interact/PlotView$Companion;
 	public fun <init> ()V
-	public fun <init> (Lio/github/yuroyami/kiteplot/interact/Viewport;Ljava/util/Set;Ljava/lang/String;Ljava/util/Set;)V
-	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/Viewport;Ljava/util/Set;Ljava/lang/String;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getHidden ()Ljava/util/Set;
-	public final fun getHover ()Ljava/lang/String;
 	public final fun getSelection ()Ljava/util/Set;
-	public final fun getViewport ()Lio/github/yuroyami/kiteplot/interact/Viewport;
+	public final fun getX ()Lio/github/yuroyami/kiteplot/interact/ViewRange;
+	public final fun getY ()Lio/github/yuroyami/kiteplot/interact/ViewRange;
 	public fun hashCode ()I
-	public final fun reduce (Lio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/PlotView;
-	public static synthetic fun reduce$default (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/PlotView;
-	public final fun reduceAll (Ljava/util/List;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/PlotView;
-	public static synthetic fun reduceAll$default (Lio/github/yuroyami/kiteplot/interact/PlotView;Ljava/util/List;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public final fun isZoomed ()Z
+	public final fun reduce (Lio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/PlotAxes;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public static synthetic fun reduce$default (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/PlotAxes;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public final fun reduceAll (Ljava/util/List;Lio/github/yuroyami/kiteplot/interact/PlotAxes;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public static synthetic fun reduceAll$default (Lio/github/yuroyami/kiteplot/interact/PlotView;Ljava/util/List;Lio/github/yuroyami/kiteplot/interact/PlotAxes;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/PlotView;
 	public fun toString ()Ljava/lang/String;
+	public final fun zoomedTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;)Lio/github/yuroyami/kiteplot/interact/PlotView;
 }
 
 public final class io/github/yuroyami/kiteplot/interact/PlotView$Companion {
 	public final fun getInitial ()Lio/github/yuroyami/kiteplot/interact/PlotView;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/ViewRange {
+	public fun <init> (DD)V
+	public fun <init> (Lkotlin/time/Instant;Lkotlin/time/Instant;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()D
+	public final fun getStart ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/interact/ViewRules {
@@ -1498,28 +1534,6 @@ public final class io/github/yuroyami/kiteplot/interact/ViewRules {
 
 public final class io/github/yuroyami/kiteplot/interact/ViewRules$Companion {
 	public final fun getDefault ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
-}
-
-public final class io/github/yuroyami/kiteplot/interact/Viewport {
-	public static final field Companion Lio/github/yuroyami/kiteplot/interact/Viewport$Companion;
-	public fun <init> ()V
-	public fun <init> (DDDD)V
-	public synthetic fun <init> (DDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getXEnd ()D
-	public final fun getXSpan ()D
-	public final fun getXStart ()D
-	public final fun getYEnd ()D
-	public final fun getYSpan ()D
-	public final fun getYStart ()D
-	public fun hashCode ()I
-	public final fun isFullX ()Z
-	public final fun isFullY ()Z
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/yuroyami/kiteplot/interact/Viewport$Companion {
-	public final fun getFull ()Lio/github/yuroyami/kiteplot/interact/Viewport;
 }
 
 public final class io/github/yuroyami/kiteplot/interact/ZoomAxes : java/lang/Enum {
@@ -1595,12 +1609,12 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigurePipelineKt {
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/LegendItem {
-	public synthetic fun <init> (Ljava/lang/String;IZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/Label;IZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColor-OfHxvy0 ()I
 	public final fun getHidden ()Z
-	public final fun getLabel ()Ljava/lang/String;
-	public final fun getText ()Ljava/lang/String;
+	public final fun getLabel ()Lio/github/yuroyami/kiteplot/Label;
+	public final fun getSeries ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1621,9 +1635,9 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics$Companio
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotHit {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;IFFFLjava/lang/String;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/MarkKey;IFFFLjava/lang/String;)V
 	public final fun getDistance ()F
-	public final fun getKey ()Ljava/lang/String;
+	public final fun getKey ()Lio/github/yuroyami/kiteplot/interact/MarkKey;
 	public final fun getRow ()I
 	public final fun getSeries ()Ljava/lang/String;
 	public final fun getText ()Ljava/lang/String;
@@ -1637,6 +1651,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;II)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun atX (F)Ljava/util/List;
+	public final fun getAxes ()Lio/github/yuroyami/kiteplot/interact/PlotAxes;
 	public final fun getBuildRuns ()I
 	public final fun getDiagnostics ()Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;
 	public final fun getFallbackTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
@@ -2085,12 +2100,14 @@ public final class io/github/yuroyami/kiteplot/scene/SceneRect {
 }
 
 public final class io/github/yuroyami/kiteplot/scene/SemanticAnchor : io/github/yuroyami/kiteplot/scene/SceneItem {
-	public fun <init> (Lio/github/yuroyami/kiteplot/scene/SceneRect;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
-	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/scene/SceneRect;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/scene/SceneRect;Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/interact/MarkKey;ILjava/lang/String;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/scene/SceneRect;Ljava/lang/String;Ljava/lang/String;Lio/github/yuroyami/kiteplot/interact/MarkKey;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBounds ()Lio/github/yuroyami/kiteplot/scene/SceneRect;
-	public final fun getKey ()Ljava/lang/Object;
+	public final fun getKey ()Lio/github/yuroyami/kiteplot/interact/MarkKey;
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getRole ()Ljava/lang/String;
+	public final fun getRow ()I
+	public final fun getSeries ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/scene/Stroke {

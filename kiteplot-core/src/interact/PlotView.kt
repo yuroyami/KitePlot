@@ -2,41 +2,29 @@
 
 package io.github.yuroyami.kiteplot.interact
 
-import kotlin.math.max
-import kotlin.math.min
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
- * The visible part of a plot, as fractions of its full range on screen: 0 is the left or bottom edge of the
- * unzoomed plot, 1 the right or top edge. The full view is 0 to 1 on both axes.
+ * The part of one axis that a plot shows, in data values: numbers on a number axis, and epoch milliseconds on a
+ * time axis, which the constructor with two [Instant]s fills in. On a category axis the bands count from 0, so
+ * 0.0 to 3.0 shows the first three.
  */
-public class Viewport(
-    public val xStart: Double = 0.0,
-    public val xEnd: Double = 1.0,
-    public val yStart: Double = 0.0,
-    public val yEnd: Double = 1.0,
-) {
+public class ViewRange(public val start: Double, public val end: Double) {
+    /** A range of a time axis. */
+    @OptIn(ExperimentalTime::class)
+    public constructor(start: Instant, end: Instant) : this(start.toEpochMilliseconds().toDouble(), end.toEpochMilliseconds().toDouble())
+
     init {
-        require(xEnd > xStart && yEnd > yStart) { "a viewport needs a positive size, got x $xStart to $xEnd, y $yStart to $yEnd" }
+        require(start.isFinite() && end.isFinite() && end > start) { "a view range needs a finite start below its end, got $start to $end" }
     }
 
-    public val xSpan: Double get() = xEnd - xStart
-    public val ySpan: Double get() = yEnd - yStart
-    public val isFullX: Boolean get() = xStart == 0.0 && xEnd == 1.0
-    public val isFullY: Boolean get() = yStart == 0.0 && yEnd == 1.0
-
-    override fun equals(other: Any?): Boolean = other is Viewport && other.xStart == xStart && other.xEnd == xEnd &&
-        other.yStart == yStart && other.yEnd == yEnd
-
-    override fun hashCode(): Int = ((xStart.hashCode() * 31 + xEnd.hashCode()) * 31 + yStart.hashCode()) * 31 + yEnd.hashCode()
-
-    override fun toString(): String = "Viewport(x $xStart to $xEnd, y $yStart to $yEnd)"
-
-    public companion object {
-        public val Full: Viewport = Viewport()
-    }
+    override fun equals(other: Any?): Boolean = other is ViewRange && other.start == start && other.end == end
+    override fun hashCode(): Int = start.hashCode() * 31 + end.hashCode()
+    override fun toString(): String = "$start to $end"
 }
 
-/** The axes that a zoom or a pan changes. */
+/** The axes that a zoom or a pan changes. X is the x axis of the data, also when the plot is flipped. */
 public enum class ZoomAxes { X, Y, Both }
 
 /**
@@ -87,122 +75,58 @@ public sealed class PlotAction {
     public object Reset : PlotAction()
 
     /** Sets the selection to [keys], or adds them when [add] is true. Keys come from hit tests. */
-    public class Select(public val keys: Set<String>, public val add: Boolean = false) : PlotAction()
+    public class Select(public val keys: Set<MarkKey>, public val add: Boolean = false) : PlotAction()
 
     public object ClearSelection : PlotAction()
 
-    /** Sets the hovered mark, or clears it with null. */
-    public class Hover(public val key: String?) : PlotAction()
-
-    /** Hides a series that is shown, or shows a series that is hidden. [series] is its legend label. */
+    /** Hides a series that is shown, or shows a series that is hidden. [series] is the name of its layer, or its color level. */
     public class ToggleSeries(public val series: String) : PlotAction()
 }
 
 /**
- * What a person did to a plot: the viewport, the selection, the hovered mark and the hidden series. It is a
- * plain value. [reduce] gives the next value for an action.
+ * What a person did to a plot: the zoom, the selection and the hidden series. It is a plain value, and [reduce]
+ * gives the next value for an action.
+ *
+ * The zoom is in data values, so it keeps showing the same dates or numbers when the data grows, and two plots
+ * with different data can share it.
+ *
+ * @property x the visible part of the x axis, or null for the full axis.
+ * @property y the visible part of the y axis, or null for the full axis. A second y axis follows it.
  */
 public class PlotView(
-    public val viewport: Viewport = Viewport.Full,
-    public val selection: Set<String> = emptySet(),
-    public val hover: String? = null,
+    public val x: ViewRange? = null,
+    public val y: ViewRange? = null,
+    public val selection: Set<MarkKey> = emptySet(),
     public val hidden: Set<String> = emptySet(),
 ) {
-    /** The view after [action], kept inside [rules]. */
-    public fun reduce(action: PlotAction, rules: ViewRules = ViewRules.Default): PlotView = when (action) {
-        is PlotAction.PanBy -> withViewport(pan(action, rules), rules)
-        is PlotAction.ZoomAt -> withViewport(zoom(action, rules), rules)
-        is PlotAction.ZoomToBox -> withViewport(box(action, rules), rules)
-        PlotAction.Reset -> copy(viewport = Viewport.Full)
-        is PlotAction.Select -> copy(selection = if (action.add) selection + action.keys else action.keys)
-        PlotAction.ClearSelection -> copy(selection = emptySet())
-        is PlotAction.Hover -> copy(hover = action.key)
-        is PlotAction.ToggleSeries -> copy(hidden = if (action.series in hidden) hidden - action.series else hidden + action.series)
+    /** True when the plot shows a part of an axis. */
+    public val isZoomed: Boolean get() = x != null || y != null
+
+    /**
+     * The view after [action], kept inside [rules]. A zoom or a pan needs the [axes] of the plot, from
+     * [io.github.yuroyami.kiteplot.pipeline.PlotPipeline.axes]. Without them it changes nothing.
+     */
+    public fun reduce(action: PlotAction, axes: PlotAxes? = null, rules: ViewRules = ViewRules.Default): PlotView = when (action) {
+        is PlotAction.PanBy, is PlotAction.ZoomAt, is PlotAction.ZoomToBox -> axes?.reduce(this, action, rules) ?: this
+        PlotAction.Reset -> zoomedTo(null, null)
+        is PlotAction.Select -> PlotView(x, y, if (action.add) selection + action.keys else action.keys, hidden)
+        PlotAction.ClearSelection -> PlotView(x, y, emptySet(), hidden)
+        is PlotAction.ToggleSeries -> PlotView(x, y, selection, if (action.series in hidden) hidden - action.series else hidden + action.series)
     }
 
     /** Applies [actions] in order. */
-    public fun reduceAll(actions: List<PlotAction>, rules: ViewRules = ViewRules.Default): PlotView =
-        actions.fold(this) { view, action -> view.reduce(action, rules) }
+    public fun reduceAll(actions: List<PlotAction>, axes: PlotAxes? = null, rules: ViewRules = ViewRules.Default): PlotView =
+        actions.fold(this) { view, action -> view.reduce(action, axes, rules) }
 
-    private fun copy(
-        viewport: Viewport = this.viewport,
-        selection: Set<String> = this.selection,
-        hover: String? = this.hover,
-        hidden: Set<String> = this.hidden,
-    ): PlotView = PlotView(viewport, selection, hover, hidden)
+    /** This view with the zoom set to [x] and [y]. Null shows the full axis. */
+    public fun zoomedTo(x: ViewRange?, y: ViewRange?): PlotView = PlotView(x, y, selection, hidden)
 
-    private val v get() = viewport
-    private fun xOn(rules: ViewRules) = rules.axes != ZoomAxes.Y
-    private fun yOn(rules: ViewRules) = rules.axes != ZoomAxes.X
+    override fun equals(other: Any?): Boolean = other is PlotView && other.x == x && other.y == y &&
+        other.selection == selection && other.hidden == hidden
 
-    private fun pan(a: PlotAction.PanBy, rules: ViewRules): Viewport {
-        // Content follows the finger: a drag to the right shows what was on the left.
-        val dx = if (xOn(rules)) -a.dx * v.xSpan else 0.0
-        val dy = if (yOn(rules)) a.dy * v.ySpan else 0.0
-        return Viewport(v.xStart + dx, v.xEnd + dx, v.yStart + dy, v.yEnd + dy)
-    }
+    override fun hashCode(): Int = ((x.hashCode() * 31 + y.hashCode()) * 31 + selection.hashCode()) * 31 + hidden.hashCode()
 
-    private fun zoom(a: PlotAction.ZoomAt, rules: ViewRules): Viewport {
-        require(a.factor > 0.0) { "a zoom factor must be positive, got ${a.factor}" }
-        var (x0, x1) = v.xStart to v.xEnd
-        var (y0, y1) = v.yStart to v.yEnd
-        if (xOn(rules)) {
-            val f = x0 + a.focusX * v.xSpan
-            val span = clampSpan(v.xSpan / a.factor, rules)
-            x0 = f - a.focusX * span
-            x1 = x0 + span
-        }
-        if (yOn(rules)) {
-            val fromBottom = 1.0 - a.focusY
-            val f = y0 + fromBottom * v.ySpan
-            val span = clampSpan(v.ySpan / a.factor, rules)
-            y0 = f - fromBottom * span
-            y1 = y0 + span
-        }
-        return Viewport(x0, x1, y0, y1)
-    }
-
-    private fun box(a: PlotAction.ZoomToBox, rules: ViewRules): Viewport {
-        val l = min(a.left, a.right)
-        val r = max(a.left, a.right)
-        val t = min(a.top, a.bottom)
-        val b = max(a.top, a.bottom)
-        var (x0, x1) = v.xStart to v.xEnd
-        var (y0, y1) = v.yStart to v.yEnd
-        if (xOn(rules)) {
-            val span = clampSpan((r - l) * v.xSpan, rules)
-            x0 = v.xStart + (l + r) / 2 * v.xSpan - span / 2
-            x1 = x0 + span
-        }
-        if (yOn(rules)) {
-            val span = clampSpan((b - t) * v.ySpan, rules)
-            val mid = v.yStart + (1.0 - (t + b) / 2) * v.ySpan
-            y0 = mid - span / 2
-            y1 = y0 + span
-        }
-        return Viewport(x0, x1, y0, y1)
-    }
-
-    private fun clampSpan(span: Double, rules: ViewRules): Double = span.coerceIn(rules.minSpan, if (rules.bounded) 1.0 else Double.MAX_VALUE)
-
-    private fun withViewport(next: Viewport, rules: ViewRules): PlotView {
-        if (!rules.bounded) return copy(viewport = next)
-        fun inside(start: Double, end: Double): Pair<Double, Double> {
-            val span = min(end - start, 1.0)
-            val s = start.coerceIn(0.0, 1.0 - span)
-            return s to s + span
-        }
-        val (x0, x1) = inside(next.xStart, next.xEnd)
-        val (y0, y1) = inside(next.yStart, next.yEnd)
-        return copy(viewport = Viewport(x0, x1, y0, y1))
-    }
-
-    override fun equals(other: Any?): Boolean = other is PlotView && other.viewport == viewport &&
-        other.selection == selection && other.hover == hover && other.hidden == hidden
-
-    override fun hashCode(): Int = ((viewport.hashCode() * 31 + selection.hashCode()) * 31 + (hover?.hashCode() ?: 0)) * 31 + hidden.hashCode()
-
-    override fun toString(): String = "PlotView($viewport, ${selection.size} selected, hover $hover, hidden $hidden)"
+    override fun toString(): String = "PlotView(x ${x ?: "full"}, y ${y ?: "full"}, ${selection.size} selected, hidden $hidden)"
 
     public companion object {
         public val Initial: PlotView = PlotView()

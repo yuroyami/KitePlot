@@ -20,8 +20,8 @@ public final class io/github/yuroyami/kiteplot/compose/HoverMode : java/lang/Enu
 }
 
 public final class io/github/yuroyami/kiteplot/compose/PlotKt {
-	public static final fun Plot (Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
-	public static final fun Plot (Lio/github/yuroyami/kiteplot/PlotSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Plot (Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Plot (Lio/github/yuroyami/kiteplot/PlotSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun PlotEmpty (ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun PlotLoading (ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun PlotTooltip (Ljava/util/List;ZLandroidx/compose/runtime/Composer;II)V
@@ -29,8 +29,17 @@ public final class io/github/yuroyami/kiteplot/compose/PlotKt {
 }
 
 public final class io/github/yuroyami/kiteplot/compose/PlotLegendKt {
-	public static final fun PlotDataTable (Lio/github/yuroyami/kiteplot/compose/PlotState;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
-	public static final fun PlotLegend (Lio/github/yuroyami/kiteplot/compose/PlotState;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/runtime/Composer;II)V
+	public static final fun PlotDataTable (Lio/github/yuroyami/kiteplot/compose/PlotReadout;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun PlotLegend (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlotReadout {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getFocusedMark ()Lio/github/yuroyami/kiteplot/interact/MarkKey;
+	public final fun getHits ()Ljava/util/List;
+	public final fun getLegend ()Ljava/util/List;
+	public final fun getVisibleMarks ()Ljava/util/List;
 }
 
 public final class io/github/yuroyami/kiteplot/compose/PlotState {
@@ -39,21 +48,18 @@ public final class io/github/yuroyami/kiteplot/compose/PlotState {
 	public fun <init> ()V
 	public fun <init> (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun animateTo (Lio/github/yuroyami/kiteplot/interact/Viewport;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun animateTo$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/interact/Viewport;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun animateTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun animateTo$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun dispatch (Lio/github/yuroyami/kiteplot/interact/PlotAction;)V
-	public final fun getFocusedMark ()Ljava/lang/String;
-	public final fun getHits ()Ljava/util/List;
-	public final fun getLegend ()Ljava/util/List;
 	public final fun getRules ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
 	public final fun getStreamPausedAt ()Ljava/lang/Long;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/PlotView;
-	public final fun getVisibleMarks ()Ljava/util/List;
 	public final fun hide (Ljava/lang/String;Z)V
 	public static synthetic fun hide$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun select (Ljava/util/Set;)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V
-	public final fun zoomTo (Lio/github/yuroyami/kiteplot/interact/Viewport;)V
+	public final fun zoomTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;)V
+	public static synthetic fun zoomTo$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/compose/PlotState$Companion {
@@ -62,6 +68,7 @@ public final class io/github/yuroyami/kiteplot/compose/PlotState$Companion {
 }
 
 public final class io/github/yuroyami/kiteplot/compose/PlotStateKt {
+	public static final fun rememberPlotReadout (Landroidx/compose/runtime/Composer;I)Lio/github/yuroyami/kiteplot/compose/PlotReadout;
 	public static final fun rememberPlotState (Lio/github/yuroyami/kiteplot/interact/ViewRules;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/kiteplot/compose/PlotState;
 }
 

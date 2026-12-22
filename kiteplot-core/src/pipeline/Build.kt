@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.levelKey
+import io.github.yuroyami.kiteplot.markupOf
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.BinOutput
@@ -70,6 +73,9 @@ internal class Resolved(
 
 /** One layer after its data is resolved, its stat has run and its position is applied. */
 internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
+    /** The key of row [i]. */
+    fun markKey(i: Int): MarkKey = MarkKey(spec.name, ids?.getOrNull(i) ?: i.toString())
+
     var n = 0
     var x: Resolved? = null
     var y: Resolved? = null
@@ -126,6 +132,8 @@ internal class BuiltLayer(val spec: LayerSpec, val index: Int) {
     var colors: IntArray = IntArray(0)
     var sizes: FloatArray? = null
     var labels: Array<String?>? = null
+    /** The id of each row from `key { }`, or null to use the row number. */
+    var ids: Array<String>? = null
 
     /** The group of each row. Lines draw one per group, dodge places groups side by side. */
     var groups: IntArray = IntArray(0)
@@ -253,7 +261,7 @@ internal class BuiltPlot(
     val diagnostics: PlotDiagnostics,
     /** Legend labels of series that the view hides: layer names or levels of a color key. */
     val hidden: Set<String> = emptySet(),
-    val selection: Set<String> = emptySet(),
+    val selection: Set<MarkKey> = emptySet(),
     /** The second y scale, for layers with [LayerSpec.secondaryY]. */
     val y2: PositionScale? = null,
 ) {
@@ -269,7 +277,7 @@ internal class BuiltPlot(
     }
 
     fun with(
-        x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<String> = this.selection,
+        x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<MarkKey> = this.selection,
         y2: PositionScale? = this.y2,
     ): BuiltPlot = BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection, y2)
 }
@@ -314,8 +322,9 @@ internal object Builder {
         val labels = listOf(
             "title" to spec.title, "subtitle" to spec.subtitle, "caption" to spec.caption,
             "x axis title" to spec.x.title, "y axis title" to spec.y.title, "second y axis title" to spec.y2?.title,
-        ) + spec.layers.map { "name of layer '${it.name}'" to it.name }
-        for ((where, label) in labels) {
+        ) + spec.layers.map { "legend label of layer '${it.name}'" to it.legendLabel }
+        for ((where, text) in labels) {
+            val label = text?.markup
             if (label == null || !io.github.yuroyami.kiteplot.text.math.MathText.has(label)) continue
             for (cmd in io.github.yuroyami.kiteplot.text.math.MathText.unknownCommands(label)) diag.warn("unknown math command $cmd in the $where")
         }
@@ -346,11 +355,15 @@ internal object Builder {
             if (r.grid != null) layer.colorKeys = Resolved(ScaleKind.Continuous, numbers = rasterRange(r)) else layer.rasterPixels = r.image
         }
         when (val ch = spec.channels[Aes.Label]) {
-            is ChannelSpec.Literal -> layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.toString() }
+            is ChannelSpec.Literal -> layer.labels = Array(n) { i -> read(ch.read, spec.data, i)?.let { markupOf(it) } }
             is ChannelSpec.Scaled -> (spec.data as? LayerData.Table)?.let { d ->
-                layer.labels = Array(n) { i -> cellValue(d.table[ch.column!!], i)?.toString() }
+                layer.labels = Array(n) { i -> cellValue(d.table[ch.column!!], i)?.let { markupOf(it) } }
             }
             else -> {}
+        }
+        val rowsStay = spec.stat == StatSpec.Identity || spec.stat == StatSpec.InOrder
+        (spec.channels[Aes.Key] as? ChannelSpec.Literal)?.takeIf { rowsStay }?.let { ch ->
+            layer.ids = Array(n) { i -> read(ch.read, spec.data, i)?.let { levelKey(it) } ?: i.toString() }
         }
         val groupKeys = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolveChannel(it, spec, n, "group", diag).categories }
         val colorCats = layer.colorKeys?.categories

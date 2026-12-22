@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.ScaleKind
@@ -19,20 +20,23 @@ import kotlinx.datetime.toLocalDateTime
 /**
  * A mark under or near the pointer.
  *
- * @property key the mark key, `series#row`, the same key that [io.github.yuroyami.kiteplot.interact.PlotAction.Select] takes.
+ * @property key the key of the mark, which [io.github.yuroyami.kiteplot.interact.PlotAction.Select] takes.
+ * @property row the row of the mark in the data of its layer, or in the rows that its stat made.
  * @property x the mark position on the scene, for a tooltip or a crosshair.
  * @property distance from the pointer to the mark, in scene units.
  * @property text a plain description of the row, such as "steps: 2026-03-04, 5,400".
  */
 public class PlotHit(
-    public val key: String,
-    public val series: String,
+    public val key: MarkKey,
     public val row: Int,
     public val x: Float,
     public val y: Float,
     public val distance: Float,
     public val text: String,
 ) {
+    /** The name of the layer of the mark. */
+    public val series: String get() = key.series
+
     override fun toString(): String = "PlotHit($key at $x, $y: $text)"
 }
 
@@ -124,7 +128,7 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
             for (i in 0 until layer.n) consider(i)
         }
         if (bestRow < 0) return null
-        return PlotHit("${layer.spec.name}#$bestRow", layer.spec.name, bestRow, bx, by, bestD, rowText(plot, layer, bestRow))
+        return PlotHit(layer.markKey(bestRow), bestRow, bx, by, bestD, rowText(plot, layer, bestRow))
     }
 
     // The data box of [radius] scene units around the pointer: min x, min y, max x, max y.
@@ -143,18 +147,16 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
 
     // Bars use the anchors of the scene: their rectangles are already known there.
     private fun barAt(layer: BuiltLayer, px: Float, py: Float): PlotHit? {
-        val prefix = "${layer.spec.name}#"
         for (l in scene.layers) {
             if (l.id != "semantics") continue
             for (item in l.items) {
                 val a = item as? SemanticAnchor ?: continue
                 if (a.role != "bar") continue
-                val key = a.key?.toString() ?: continue
-                if (!key.startsWith(prefix)) continue
+                val key = a.key ?: continue
+                if (key.series != layer.spec.name) continue
                 val b = a.bounds
                 if (px >= b.left && px <= b.right && py >= b.top && py <= b.bottom) {
-                    val row = key.substring(prefix.length).toInt()
-                    return PlotHit(key, layer.spec.name, row, (b.left + b.right) / 2, b.top, 0f, rowText(plot, layer, row))
+                    return PlotHit(key, a.row, (b.left + b.right) / 2, b.top, 0f, rowText(plot, layer, a.row))
                 }
             }
         }
@@ -184,7 +186,7 @@ internal class HitTester(private val base: BuiltPlot, private val lay: LayoutRes
         val y = yr[0] + (yr[1] - yr[0]) * (r + 0.5) / grid.rows
         val value = grid[c, r]
         val text = "${layer.spec.name}: ${f.format(x)}, ${f.format(y)}, ${if (value.isNaN()) "missing" else f.format(value.toDouble())}"
-        return PlotHit("${layer.spec.name}#${r * grid.columns + c}", layer.spec.name, r * grid.columns + c, px, py, 0f, text)
+        return PlotHit(MarkKey(layer.spec.name, r * grid.columns + c), r * grid.columns + c, px, py, 0f, text)
     }
 
     private companion object {

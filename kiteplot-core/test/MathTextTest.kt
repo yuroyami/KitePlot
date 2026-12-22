@@ -19,7 +19,7 @@ class MathTextTest {
 
     private fun items(tex: String): List<SceneItem> {
         val out = ArrayList<SceneItem>()
-        MathText.layout(math(tex), style, TextShaper.Monospace).emit(0f, 0f, out)
+        MathText.layout(markupOf(math(tex)), style, TextShaper.Monospace).emit(0f, 0f, out)
         return out
     }
 
@@ -114,8 +114,8 @@ class MathTextTest {
         val all = items("\\left(\\frac{a}{b}\\right)")
         val parens = all.filterIsInstance<PathItem>().filter { it.stroke != null }
         assertEquals(2, parens.size, "two drawn parentheses")
-        val box = MathText.layout(math("\\left(\\frac{a}{b}\\right)"), style, TextShaper.Monospace)
-        val flat = MathText.layout(math("(x)"), style, TextShaper.Monospace)
+        val box = MathText.layout(markupOf(math("\\left(\\frac{a}{b}\\right)")), style, TextShaper.Monospace)
+        val flat = MathText.layout(markupOf(math("(x)")), style, TextShaper.Monospace)
         assertTrue(box.ascent + box.descent > flat.ascent + flat.descent, "the delimiters are taller than plain ones")
     }
 
@@ -134,8 +134,8 @@ class MathTextTest {
     @Test
     fun aMathTitleBecomesAGroupAndTheLayoutMeasuresItWhole() {
         val spec = plot {
-            title = "Energy " + math("E = mc^2")
-            yAxis { title = "Speed (" + math("m\\,s^{-1}") + ")" }
+            title = labelOf("Energy ", math("E = mc^2"))
+            yAxis { title = labelOf("Speed (", math("m\\,s^{-1}"), ")") }
             point(listOf(1.0 to 2.0, 2.0 to 3.0), x = { it.first }, y = { it.second })
         }
         val scene = PlotPipeline().scene(spec, 400f, 300f)
@@ -151,9 +151,9 @@ class MathTextTest {
 
     @Test
     fun aMathLabelReadsAsPlainText() {
-        assertEquals("Speed (m s^(\u22121))", plainLabel("Speed (" + math("m\\,s^{-1}") + ")"))
-        assertEquals("\u03B1/\u03B2", plainLabel(math("\\frac{\\alpha}{\\beta}")))
-        assertEquals("plain", plainLabel("plain"))
+        assertEquals("Speed (m s^(\u22121))", labelOf("Speed (", math("m\\,s^{-1}"), ")").toString())
+        assertEquals("\u03B1/\u03B2", math("\\frac{\\alpha}{\\beta}").toString())
+        assertEquals("plain", labelOf("plain").toString())
     }
 
     @Test

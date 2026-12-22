@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.interact.ViewRange
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -100,16 +103,17 @@ class PlotTest {
     fun aDragPansAndADoubleTapResets() = runComposeUiTest {
         val state = PlotState()
         setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        waitForIdle()
         // The full view can not pan past the data, so zoom in first.
         state.dispatch(io.github.yuroyami.kiteplot.interact.PlotAction.ZoomAt(2.0))
-        val start = state.view.viewport.xStart
+        val start = state.view.x!!.start
         onNodeWithTag("plot").performTouchInput { swipe(center, center + Offset(80f, 0f), 200) }
         waitForIdle()
         // Content follows the finger: a drag to the right shows lower x.
-        assertTrue(state.view.viewport.xStart < start, "viewport ${state.view.viewport}, started at $start")
+        assertTrue(state.view.x!!.start < start, "${state.view}, started at $start")
         onNodeWithTag("plot").performTouchInput { doubleClick(center) }
         waitForIdle()
-        assertTrue(state.view.viewport.isFullX && state.view.viewport.isFullY, "viewport ${state.view.viewport}")
+        assertTrue(!state.view.isZoomed, "${state.view}")
     }
 
     @Test
@@ -118,20 +122,20 @@ class PlotTest {
         setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
         onNodeWithTag("plot").performMouseInput { scroll(-3f) }
         waitForIdle()
-        assertTrue(state.view.viewport.xSpan < 1.0, "viewport ${state.view.viewport}")
+        assertTrue(state.view.x != null, "${state.view}")
     }
 
     @Test
     fun aTapShowsTheNearestMark() = runComposeUiTest {
         val state = PlotState()
+        val readout = PlotReadout()
         val one = plot { point(listOf(5.0), x = { it }, y = { it }) { color(PlotColor.rgb(0x2C29E2)) } }
-        setContent { Plot(one, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        setContent { Plot(one, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, readout = readout, animate = false) }
         onNodeWithTag("plot").performTouchInput { click(center) }
         // A single tap waits for the double tap timeout before it counts.
         mainClock.advanceTimeBy(500)
         waitForIdle()
-        assertEquals(1, state.hits.size, "hits ${state.hits}")
-        assertEquals(state.hits.first().key, state.view.hover)
+        assertEquals(1, readout.hits.size, "hits ${readout.hits}")
     }
 
     @Test
@@ -190,7 +194,7 @@ class PlotTest {
         onNodeWithTag("plot").performTouchInput { swipe(center, center - Offset(0f, 150f), 200) }
         waitForIdle()
         assertTrue(scroll.value > 0, "the column did not scroll")
-        assertTrue(state.view.viewport.isFullY, "viewport ${state.view.viewport}")
+        assertTrue(!state.view.isZoomed, "${state.view}")
     }
 
     @Test
@@ -228,72 +232,72 @@ class PlotTest {
     }
 
     @Test
-    fun aSavedStateComesBackWithItsViewport() {
+    fun aSavedStateComesBackWithItsZoom() {
         val state = PlotState()
-        state.zoomTo(io.github.yuroyami.kiteplot.interact.Viewport(0.2, 0.6, 0.1, 0.9))
+        state.zoomTo(x = ViewRange(2.0, 6.0))
         state.hide("Down")
-        state.select(setOf("Up#3"))
+        state.select(setOf(MarkKey("Up", 3)))
         val saver = PlotState.saver()
         val saved = with(saver) { androidx.compose.runtime.saveable.SaverScope { true }.save(state) }!!
         val back = saver.restore(saved)!!
-        assertEquals(state.view.viewport, back.view.viewport)
-        assertEquals(setOf("Down"), back.view.hidden)
-        assertEquals(setOf("Up#3"), back.view.selection)
+        assertEquals(PlotView(ViewRange(2.0, 6.0), null, setOf(MarkKey("Up", 3)), setOf("Down")), back.view)
     }
 
     @Test
     fun animateToEndsAtTheTarget() = runComposeUiTest {
         val state = PlotState()
-        val target = io.github.yuroyami.kiteplot.interact.Viewport(0.25, 0.75, 0.0, 1.0)
+        val target = ViewRange(5.0, 15.0)
         setContent {
             Plot(lines(), Modifier.size(300.dp, 200.dp), state = state, animate = false)
-            androidx.compose.runtime.LaunchedEffect(Unit) { state.animateTo(target) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { state.animateTo(x = target) }
         }
         mainClock.advanceTimeBy(1000)
         waitForIdle()
-        assertEquals(target, state.view.viewport)
+        assertEquals(PlotView(x = target), state.view)
     }
 
     @Test
     fun theArrowKeysMoveBetweenMarksAndAnnounceThem() = runComposeUiTest {
         val state = PlotState()
-        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        val readout = PlotReadout()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, readout = readout, animate = false) }
         val node = onNodeWithTag("plot")
         node.performClick()
         waitForIdle()
         onNode(androidx.compose.ui.test.isFocusable()).requestFocus()
         onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.DirectionRight) }
         waitForIdle()
-        val first = state.focusedMark
-        assertTrue(first != null && first.endsWith("#0"), "focused $first")
+        val first = readout.focusedMark
+        assertTrue(first != null && first.id == "0", "focused $first")
         onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.DirectionRight) }
         waitForIdle()
-        assertTrue(state.focusedMark!!.endsWith("#1"), "focused ${state.focusedMark}")
+        assertTrue(readout.focusedMark!!.id == "1", "focused ${readout.focusedMark}")
         assertTrue(onAllDescriptions().any { "2 of 21" in it }, "descriptions ${onAllDescriptions()}")
         onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.MoveEnd) }
         waitForIdle()
-        assertTrue(state.focusedMark!!.endsWith("#20"), "focused ${state.focusedMark}")
-        val series = state.focusedMark!!.substringBefore('#')
+        assertTrue(readout.focusedMark!!.id == "20", "focused ${readout.focusedMark}")
+        val series = readout.focusedMark!!.series
         onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.DirectionDown) }
         waitForIdle()
-        assertNotEquals(series, state.focusedMark!!.substringBefore('#'))
+        assertNotEquals(series, readout.focusedMark!!.series)
         onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
-        assertEquals(setOf(state.focusedMark!!), state.view.selection)
+        assertEquals(setOf(readout.focusedMark!!), state.view.selection)
         onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.Escape) }
         waitForIdle()
-        assertEquals(null, state.focusedMark)
+        assertEquals(null, readout.focusedMark)
         assertTrue(state.view.selection.isEmpty())
     }
 
     @Test
     fun sharedXShowsOneMarkPerSeries() = runComposeUiTest {
         val state = PlotState()
-        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false, hover = HoverMode.SharedX) }
+        val readout = PlotReadout()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, readout = readout, animate = false, hover = HoverMode.SharedX) }
         onNodeWithTag("plot").performTouchInput { click(center) }
         mainClock.advanceTimeBy(500)
         waitForIdle()
-        assertEquals(setOf("Up", "Down"), state.hits.map { it.series }.toSet())
+        assertEquals(setOf("Up", "Down"), readout.hits.map { it.series }.toSet())
     }
 
     @Test
@@ -325,8 +329,7 @@ class PlotTest {
         setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
         onNodeWithTag("plot").performTouchInput(longPressDrag(Offset(80f, 60f)))
         waitForIdle()
-        val v = state.view.viewport
-        assertTrue(v.xSpan < 1.0 && v.ySpan < 1.0, "viewport $v")
+        assertTrue(state.view.x != null && state.view.y != null, "${state.view}")
     }
 
     @Test
@@ -336,25 +339,49 @@ class PlotTest {
         onNodeWithTag("plot").performTouchInput(longPressDrag(Offset(-140f, 90f)))
         waitForIdle()
         assertTrue(state.view.selection.isNotEmpty(), "selection ${state.view.selection}")
-        assertTrue(state.view.viewport.isFullX, "a select brush does not zoom")
+        assertTrue(!state.view.isZoomed, "a select brush does not zoom")
     }
 
     @Test
     fun plotLegendTogglesASeriesAndTheDataTableListsMarks() = runComposeUiTest {
         val state = PlotState()
+        val readout = PlotReadout()
         setContent {
             androidx.compose.foundation.layout.Column {
-                Plot(lines(), Modifier.size(300.dp, 200.dp), state = state, animate = false)
-                PlotLegend(state)
-                PlotDataTable(state, Modifier.size(300.dp, 200.dp))
+                Plot(lines(), Modifier.size(300.dp, 200.dp), state = state, readout = readout, animate = false)
+                PlotLegend(state, readout)
+                PlotDataTable(readout, Modifier.size(300.dp, 200.dp))
             }
         }
         waitForIdle()
         onNodeWithText("Down").performClick()
         waitForIdle()
         assertEquals(setOf("Down"), state.view.hidden)
-        assertTrue(state.visibleMarks.isNotEmpty())
-        onNodeWithText(state.visibleMarks.first().text).assertExists()
+        assertTrue(readout.visibleMarks.isNotEmpty())
+        onNodeWithText(readout.visibleMarks.first().text).assertExists()
+    }
+
+    @Test
+    fun plotsThatShareAStateZoomTogetherAndKeepTheirOwnTooltip() = runComposeUiTest {
+        val state = PlotState()
+        val first = PlotReadout()
+        val second = PlotReadout()
+        fun one(name: String, at: Double) = plot { point(listOf(at), x = { it }, y = { it }) { this.name = name } }
+        setContent {
+            androidx.compose.foundation.layout.Column {
+                Plot(one("a", 5.0), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, readout = first, animate = false)
+                Plot(one("b", 9.0), Modifier.size(300.dp, 200.dp), state = state, readout = second, animate = false)
+            }
+        }
+        onNodeWithTag("plot").performTouchInput { click(center) }
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        assertEquals(listOf("a"), first.hits.map { it.series })
+        assertTrue(second.hits.isEmpty(), "the second plot shows ${second.hits}")
+        onNodeWithTag("plot").performMouseInput { scroll(-3f) }
+        waitForIdle()
+        assertTrue(state.view.isZoomed)
+        assertTrue(first.hits.isEmpty(), "a zoom hides the tooltip")
     }
 
     @Test
@@ -363,7 +390,7 @@ class PlotTest {
         setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false, wheelZoom = WheelZoom.WithModifier) }
         onNodeWithTag("plot").performMouseInput { scroll(-3f) }
         waitForIdle()
-        assertTrue(state.view.viewport.isFullX, "viewport ${state.view.viewport}")
+        assertTrue(!state.view.isZoomed, "${state.view}")
     }
 
     @Test
@@ -386,17 +413,18 @@ class PlotTest {
     @Test
     fun aTapShowsTheTooltipInAPopupAndLoadingHidesTheEmptyState() = runComposeUiTest {
         val state = PlotState()
+        val readout = PlotReadout()
         val one = plot { point(listOf(5.0), x = { it }, y = { it }) { name = "one" } }
         setContent {
             androidx.compose.foundation.layout.Column {
-                Plot(one, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false)
+                Plot(one, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, readout = readout, animate = false)
                 Plot(plot { point(emptyList<Double>(), x = { it }, y = { it }) }, Modifier.size(300.dp, 200.dp), animate = false, loading = { PlotLoading() })
             }
         }
         onNodeWithTag("plot").performTouchInput { click(center) }
         mainClock.advanceTimeBy(500)
         waitForIdle()
-        onNodeWithText(state.hits.single().text).assertExists()
+        onNodeWithText(readout.hits.single().text).assertExists()
         onNodeWithText("Loading").assertExists()
         onNodeWithText("No data").assertDoesNotExist()
     }

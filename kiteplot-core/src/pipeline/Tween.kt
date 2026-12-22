@@ -55,11 +55,14 @@ internal object Tween {
         // A custom mark draws from its own data rows, and a mixed layer has none.
         if (b.spec.mark == MarkKind.Custom) return false
         if (b.spec.mark != MarkKind.Line && b.spec.mark != MarkKind.Area) return true
-        return keys(a).toSet() == keys(b).toSet()
+        return keys(a, byId(a, b)).toSet() == keys(b, byId(a, b)).toSet()
     }
 
-    // Row keys: the x value and the color level. A repeated key gets a count so it stays unique.
-    private fun keys(layer: BuiltLayer): List<String> {
+    private fun byId(a: BuiltLayer, b: BuiltLayer): Boolean = a.ids != null && b.ids != null
+
+    // Row keys: the id from `key { }` when both layers have one, else the x value and the color level. A repeated
+    // key gets a count so it stays unique.
+    private fun keys(layer: BuiltLayer, byId: Boolean): List<String> {
         val seen = HashMap<String, Int>()
         return List(layer.n) { i ->
             val x = layer.x?.let { r ->
@@ -69,7 +72,7 @@ internal object Tween {
                     ScaleKind.Category -> r.categories!![i].toString()
                 }
             } ?: i.toString()
-            val base = "$x|${layer.colorKeys?.categories?.get(i) ?: ""}|${layer.groups.getOrElse(i) { 0 }}"
+            val base = if (byId) layer.ids!![i] else "$x|${layer.colorKeys?.categories?.get(i) ?: ""}|${layer.groups.getOrElse(i) { 0 }}"
             val k = seen.getOrElse(base) { 0 }
             seen[base] = k + 1
             if (k == 0) base else "$base#$k"
@@ -97,8 +100,8 @@ internal object Tween {
     }
 
     private fun morph(a: BuiltLayer, b: BuiltLayer, t: Double, index: Int): BuiltLayer {
-        val ka = keys(a)
-        val kb = keys(b)
+        val ka = keys(a, byId(a, b))
+        val kb = keys(b, byId(a, b))
         val inA = ka.withIndex().associate { it.value to it.index }
         val inB = kb.toSet()
         // The new rows in their order, then the rows that leave.
@@ -134,6 +137,7 @@ internal object Tween {
                 if (from != null && to != null) (from + (to - from) * t.toFloat()) else from ?: to ?: 0f
             }
         }
+        if (byId(a, b)) out.ids = Array(rows.size) { k -> rows[k].second?.let { b.ids!![it] } ?: a.ids!![rows[k].first!!] }
         out.labels = if (a.labels != null || b.labels != null) Array(rows.size) { k -> rows[k].second?.let { b.labels?.get(it) } ?: rows[k].first?.let { a.labels?.get(it) } } else null
         out.groups = IntArray(rows.size) { k -> rows[k].second?.let { b.groups.getOrElse(it) { 0 } } ?: rows[k].first?.let { a.groups.getOrElse(it) { 0 } } ?: 0 }
         out.groupCount = maxOf(a.groupCount, b.groupCount)
@@ -188,6 +192,7 @@ internal object Tween {
         out.colors = IntArray(layer.colors.size) { fade(PlotColor(layer.colors[it]), alpha).argb }
         out.sizes = layer.sizes
         out.labels = layer.labels
+        out.ids = layer.ids
         out.groups = layer.groups
         out.groupCount = layer.groupCount
         out.seriesColor = fade(layer.seriesColor, alpha)

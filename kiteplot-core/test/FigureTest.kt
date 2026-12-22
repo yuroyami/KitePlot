@@ -70,7 +70,7 @@ class FigureTest {
         // "dog" is the second level in both panels, so it has the same color.
         val dots = (0..1).map { i -> scene.layers.first { it.id == "panel-$i/marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single() }
         assertEquals(dots[0].fills[1], dots[1].fills[0], "a level keeps its color across panels")
-        assertEquals(listOf("A", "B"), fig.panels.map { it.spec.subtitle })
+        assertEquals(listOf("A", "B"), fig.panels.map { it.spec.subtitle.toString() })
     }
 
     @Test

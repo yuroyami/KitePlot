@@ -2,6 +2,10 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.runtime.remember
+import io.github.yuroyami.kiteplot.interact.ViewRange
+import io.github.yuroyami.kiteplot.interact.PlotAxes
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -10,7 +14,6 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
 import io.github.yuroyami.kiteplot.interact.Motion
-import io.github.yuroyami.kiteplot.interact.Viewport
 import androidx.compose.runtime.setValue
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -19,10 +22,10 @@ import io.github.yuroyami.kiteplot.pipeline.LegendItem
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 
 /**
- * The view of a [Plot]: zoom, pan, selection, hover and hidden series, plus the marks of the tooltip.
+ * What a person chose in a [Plot]: the zoom, the selection, the hidden series and the pause of a stream.
  *
  * Gestures change it through [dispatch]. An app can call [dispatch] too, for example for a reset button, or
- * share one state between two plots so they zoom together.
+ * share one state between plots so they zoom together. [PlotReadout] holds what a plot shows.
  */
 @Stable
 public class PlotState(initial: PlotView = PlotView.Initial, public val rules: ViewRules = ViewRules.Default) {
@@ -30,86 +33,67 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
     public var view: PlotView by mutableStateOf(initial)
         private set
 
-    /** The marks that the tooltip shows: under the mouse, or at the last tap. Empty hides the tooltip. */
-    public var hits: List<PlotHit> by mutableStateOf(emptyList())
-        internal set
-
-    /** The legend entries of the last frame, for [PlotLegend]. */
-    public var legend: List<LegendItem> by mutableStateOf(emptyList())
-        internal set
-
-    /** The marks of the last frame, for [PlotDataTable]: the visible marks, up to the anchor limit of the core. */
-    public var visibleMarks: List<PlotHit> by mutableStateOf(emptyList())
-        internal set
-
     /**
      * The time that stream layers show as their newest, to pause them or scrub through their history. Null
      * follows the newest sample. A press on the plot also pauses it until the release.
      */
     public var streamPausedAt: Long? by mutableStateOf(null)
 
-    /** True when the tooltip marks come from a touch, so the tooltip sits above the finger. */
-    internal var hitsFromTouch: Boolean by mutableStateOf(false)
+    /** The axes of the plot that drew last with this state, for a zoom that comes from code. */
+    internal var axes: PlotAxes? = null
 
-    /** The key of the mark that has keyboard focus, or null. */
-    public var focusedMark: String? by mutableStateOf(null)
-        internal set
+    /** Applies [action] to the view. A zoom or a pan changes nothing before a plot draws with this state. */
+    public fun dispatch(action: PlotAction): Unit = dispatch(action, axes)
 
-    /** The last keyboard move, read by screen readers as a live region. */
-    internal var announcement: String by mutableStateOf("")
-
-    /** Applies [action] to the view. A zoom or a pan also hides the tooltip, whose marks moved. */
-    public fun dispatch(action: PlotAction) {
-        view = view.reduce(action, rules)
-        if (action is PlotAction.PanBy || action is PlotAction.ZoomAt || action is PlotAction.ZoomToBox || action == PlotAction.Reset) {
-            hits = emptyList()
-            focusedMark = null
-        }
+    internal fun dispatch(action: PlotAction, axes: PlotAxes?) {
+        view = view.reduce(action, axes, rules)
     }
 
-    /** Shows [viewport] at once. Its fractions are of the full data range: x from the left, y from the bottom. */
-    public fun zoomTo(viewport: Viewport) {
-        view = PlotView(viewport, view.selection, view.hover, view.hidden)
-        hits = emptyList()
+    /** Shows [x] and [y] at once, in data values. An axis that is left out keeps its zoom, and null shows it in full. */
+    public fun zoomTo(x: ViewRange? = view.x, y: ViewRange? = view.y) {
+        view = view.zoomedTo(x, y)
     }
 
-    /** Moves to [viewport] over [durationMillis], with fast out and slow in. */
-    public suspend fun animateTo(viewport: Viewport, durationMillis: Int = Motion.DURATION_MILLIS) {
-        val start = view.viewport
+    /** Moves to [x] and [y] over [durationMillis], with fast out and slow in. See [zoomTo] for the ranges. */
+    public suspend fun animateTo(x: ViewRange? = view.x, y: ViewRange? = view.y, durationMillis: Int = Motion.DURATION_MILLIS) {
+        val start = view
+        val end = view.zoomedTo(x, y)
         val t0 = withFrameNanos { it }
         while (true) {
             val t = withFrameNanos { it }
-            val f = ((t - t0) / 1e6 / durationMillis).coerceIn(0.0, 1.0)
-            val e = Motion.fastOutSlowIn(f)
-            fun mix(a: Double, b: Double) = a + (b - a) * e
-            zoomTo(if (f >= 1.0) viewport else Viewport(mix(start.xStart, viewport.xStart), mix(start.xEnd, viewport.xEnd), mix(start.yStart, viewport.yStart), mix(start.yEnd, viewport.yEnd)))
-            if (f >= 1.0) return
+            val f = if (durationMillis <= 0) 1.0 else ((t - t0) / 1e6 / durationMillis).coerceIn(0.0, 1.0)
+            val now = axes?.between(start, end, Motion.fastOutSlowIn(f)) ?: end
+            zoomTo(now.x, now.y)
+            if (f >= 1.0) break
         }
+        zoomTo(x, y)
     }
 
     /** Selects the marks with [keys], the keys of [PlotHit]. */
-    public fun select(keys: Set<String>): Unit = dispatch(PlotAction.Select(keys))
+    public fun select(keys: Set<MarkKey>): Unit = dispatch(PlotAction.Select(keys))
 
-    /** Hides the series with the legend label [series], or shows it again when [hidden] is false. */
+    /** Hides the series named [series], or shows it again when [hidden] is false. */
     public fun hide(series: String, hidden: Boolean = true) {
         if ((series in view.hidden) != hidden) dispatch(PlotAction.ToggleSeries(series))
     }
 
     public companion object {
-        /** Saves the viewport, the selection and the hidden series. The hover target and the tooltip are not saved. */
+        /** Saves the zoom, the selection and the hidden series. */
         public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = Saver(
             save = {
-                val v = it.view.viewport
-                listOf(v.xStart, v.xEnd, v.yStart, v.yEnd, ArrayList(it.view.selection), ArrayList(it.view.hidden))
+                fun ends(r: ViewRange?) = ArrayList(if (r == null) emptyList() else listOf(r.start, r.end))
+                val v = it.view
+                listOf(ends(v.x), ends(v.y), ArrayList(v.selection.flatMap { k -> listOf(k.series, k.id) }), ArrayList(v.hidden))
             },
             restore = { saved ->
                 @Suppress("UNCHECKED_CAST")
+                fun range(at: Int) = (saved[at] as List<Double>).let { if (it.size == 2) ViewRange(it[0], it[1]) else null }
+                @Suppress("UNCHECKED_CAST")
                 PlotState(
                     PlotView(
-                        Viewport(saved[0] as Double, saved[1] as Double, saved[2] as Double, saved[3] as Double),
-                        (saved[4] as List<String>).toSet(),
-                        null,
-                        (saved[5] as List<String>).toSet(),
+                        range(0), range(1),
+                        (saved[2] as List<String>).chunked(2) { (series, id) -> MarkKey(series, id) }.toSet(),
+                        (saved[3] as List<String>).toSet(),
                     ),
                     rules,
                 )
@@ -122,3 +106,37 @@ public class PlotState(initial: PlotView = PlotView.Initial, public val rules: V
 @Composable
 public fun rememberPlotState(rules: ViewRules = ViewRules.Default): PlotState =
     rememberSaveable(rules, saver = PlotState.saver(rules)) { PlotState(rules = rules) }
+
+/**
+ * What one [Plot] shows now: its legend, its marks, the marks of the tooltip and the mark with keyboard focus.
+ * The plot writes it, and an app reads it, for example with [PlotLegend] and [PlotDataTable]. Give each plot its
+ * own, also when plots share a [PlotState].
+ */
+@Stable
+public class PlotReadout {
+    /** The marks that the tooltip shows: under the mouse, or at the last tap. Empty hides the tooltip. */
+    public var hits: List<PlotHit> by mutableStateOf(emptyList())
+        internal set
+
+    /** The legend entries of the last frame. */
+    public var legend: List<LegendItem> by mutableStateOf(emptyList())
+        internal set
+
+    /** The visible marks of the last frame, up to the anchor limit of the core. */
+    public var visibleMarks: List<PlotHit> by mutableStateOf(emptyList())
+        internal set
+
+    /** The key of the mark that has keyboard focus, or null. */
+    public var focusedMark: MarkKey? by mutableStateOf(null)
+        internal set
+
+    /** True when the tooltip marks come from a touch, so the tooltip sits above the finger. */
+    internal var hitsFromTouch: Boolean by mutableStateOf(false)
+
+    /** The last keyboard move, read by screen readers as a live region. */
+    internal var announcement: String by mutableStateOf("")
+}
+
+/** A [PlotReadout] for one [Plot]. */
+@Composable
+public fun rememberPlotReadout(): PlotReadout = remember { PlotReadout() }

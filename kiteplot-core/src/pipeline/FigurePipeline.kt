@@ -54,7 +54,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         // One legend stands for the whole figure: the entries of every panel, each label once. Shared color levels
         // and series names make a label the same color in every panel.
         var top = 0f
-        val titleRun = figure.title?.let { TextRun(it, s, s, theme.typography.title, TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)) }
+        val titleRun = figure.title?.let { TextRun(it.markup, s, s, theme.typography.title, TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)) }
         if (titleRun != null) top = s + layoutEngine.h(titleRun.text, theme.typography.title) + s / 2
         val withLegend = specs.filter { it.legend != LegendPosition.None }.map { spec ->
             spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
@@ -130,9 +130,9 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         legendLayer?.let { layers += it }
         panelAreas = areas
         summaryText = buildString {
-            append(figure.title ?: "Figure").append(", ").append(figure.panels.size).append(if (figure.panels.size == 1) " panel." else " panels.")
+            append((figure.title ?: "Figure").toString()).append(", ").append(figure.panels.size).append(if (figure.panels.size == 1) " panel." else " panels.")
             for ((i, b) in builts.withIndex()) {
-                val name = b.spec.title ?: b.spec.subtitle ?: "Panel ${i + 1}"
+                val name = (b.spec.title ?: b.spec.subtitle ?: "Panel ${i + 1}").toString()
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }

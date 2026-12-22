@@ -50,9 +50,9 @@ class DensityTest {
         val legend = full.layers.first { it.id == "legend" }
         assertTrue(legend.items.filterIsInstance<TextRun>().any { it.text == "cloud (density)" })
         val anchor = full.layers.first { it.id == "semantics" }.items.filterIsInstance<SemanticAnchor>().single { it.role == "legend" }
-        assertEquals("cloud", anchor.key, "the key stays the series name, so a tap still toggles it")
+        assertEquals("cloud", anchor.series, "the key stays the series name, so a tap still toggles it")
         // A tenth of each axis holds about 50 points, under the limit.
-        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.4, 0.4, 0.5, 0.5)))
+        val zoomed = pipeline.scene(spec, 400f, 300f, view = PlotView.Initial.reduce(PlotAction.ZoomToBox(0.4, 0.4, 0.5, 0.5), pipeline.axes))
         assertTrue(zoomed.marks().single() is PointBatch, "points again")
         assertTrue(zoomed.layers.firstOrNull { it.id == "legend" }?.items.orEmpty().filterIsInstance<TextRun>().none { "density" in it.text })
     }

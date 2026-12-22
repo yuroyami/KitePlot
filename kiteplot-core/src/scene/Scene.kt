@@ -222,5 +222,10 @@ public class SemanticAnchor(
     public val bounds: SceneRect,
     public val role: String,
     public val label: String,
-    public val key: Any? = null,
+    /** The key of the mark, or null for an anchor that is not a mark. */
+    public val key: io.github.yuroyami.kiteplot.interact.MarkKey? = null,
+    /** The row of the mark in its layer, or -1 for an anchor that is not a mark. */
+    public val row: Int = -1,
+    /** The series that a legend entry stands for, or null for other anchors. */
+    public val series: String? = null,
 ) : SceneItem()

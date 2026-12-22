@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.Group
@@ -59,12 +60,12 @@ class ExtensionTest {
         assertEquals(3, marks.filterIsInstance<PathItem>().size, "one dot for each row")
 
         val anchors = scene.layers.first { it.id == "semantics" }.items.filterIsInstance<SemanticAnchor>()
-        val second = anchors.single { it.key == "Wind#1" }
+        val second = anchors.single { it.key == MarkKey("Wind", 1) }
         assertEquals("wind 25 kn from 90 degrees", second.label)
         val cx = (second.bounds.left + second.bounds.right) / 2
         val cy = (second.bounds.top + second.bounds.bottom) / 2
         val hit = assertNotNull(pipeline.nearest(cx + 10f, cy, radius = 4f), "the hit radius of the mark wins over the host's")
-        assertEquals("Wind#1", hit.key)
+        assertEquals(MarkKey("Wind", 1), hit.key)
         assertEquals("wind 25 kn from 90 degrees", hit.text)
 
         val legend = scene.layers.first { it.id == "legend" }.items

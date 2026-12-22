@@ -59,7 +59,7 @@ public class FigurePanel internal constructor(
  * in a column. Build one with [figure], [facetWrap] or [facetGrid], then draw it with a renderer or a composable.
  */
 public class FigureSpec internal constructor(
-    public val title: String?,
+    public val title: Label?,
     public val rows: Int,
     public val columns: Int,
     internal val widths: FloatArray,
@@ -83,7 +83,8 @@ public class FigureSpec internal constructor(
 /** The builder of a [figure]. */
 @KitePlotDsl
 public class FigureScope internal constructor(private val rows: Int, private val columns: Int) {
-    public var title: String? = null
+    /** The title above the panels: a string, or a [Label] with math. */
+    public var title: CharSequence? = null
     public var theme: Theme? = null
 
     /** Which panels share x. Panels that share x over a column show the x labels only in the bottom row. */
@@ -135,7 +136,7 @@ public class FigureScope internal constructor(private val rows: Int, private val
         panels += FigurePanel(spec, -1, -1, 1, 1, floatArrayOf(left, top, right, bottom))
     }
 
-    internal fun build(): FigureSpec = FigureSpec(title, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap)
+    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap)
 }
 
 /** A figure with a grid of [rows] by [columns] cells. */
@@ -153,8 +154,8 @@ public fun <T> facetWrap(
     by: (T) -> Any?,
     columns: Int? = null,
     scales: FacetScales = FacetScales.Fixed,
-    label: (String) -> String = { it },
-    title: String? = null,
+    label: (String) -> CharSequence = { it },
+    title: CharSequence? = null,
     block: CartesianScope.(List<T>) -> Unit,
 ): FigureSpec {
     val groups = levelsOf(data, by)
@@ -181,8 +182,8 @@ public fun <T> facetGrid(
     rows: (T) -> Any?,
     columns: (T) -> Any?,
     scales: FacetScales = FacetScales.Fixed,
-    label: (String) -> String = { it },
-    title: String? = null,
+    label: (String) -> CharSequence = { it },
+    title: CharSequence? = null,
     block: CartesianScope.(List<T>) -> Unit,
 ): FigureSpec {
     val rowLevels = levelsOf(data, rows).keys.toList()
@@ -194,7 +195,8 @@ public fun <T> facetGrid(
         shareY = if (scales == FacetScales.Fixed || scales == FacetScales.FreeX) Share.All else Share.Row
         for ((r, rl) in rowLevels.withIndex()) for ((c, cl) in colLevels.withIndex()) {
             val cell = data.filter { levelKey(rows(it)) == rl && levelKey(columns(it)) == cl }
-            val name = listOfNotNull(if (r == 0) label(cl) else null, if (c == 0) label(rl) else null).joinToString(" · ")
+            val names = listOfNotNull(if (r == 0) label(cl) else null, if (c == 0) label(rl) else null)
+            val name = if (names.size == 2) labelOf(names[0], " · ", names[1]) else names.firstOrNull() ?: ""
             panel(plot { if (name.isNotEmpty()) subtitle = name; block(cell) }, r, c)
         }
     }
