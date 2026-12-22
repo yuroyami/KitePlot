@@ -1,0 +1,104 @@
+# Shows 3D plots in Compose Multiplatform, turned with a finger, the mouse or the keyboard.
+# Every target that Compose Multiplatform ships for. It publishes no Intel Apple variants.
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - android
+    - js
+    - wasmJs
+    - iosArm64
+    - iosSimulatorArm64
+    - macosArm64
+
+apply:
+  - //library.module-template.yaml
+  - //compose.module-template.yaml
+
+dependencies:
+  - //kiteplot-compose: exported
+  - //kiteplot-3d: exported
+  - $libs.compose.foundation
+
+# A module file has no host condition, so all six Skiko native runtimes are listed.
+# Skiko loads the one that matches the host.
+test-dependencies@jvm:
+  - $libs.compose.ui.test
+  - $libs.skiko.awt.runtime.macos.arm64
+  - $libs.skiko.awt.runtime.macos.x64
+  - $libs.skiko.awt.runtime.linux.x64
+  - $libs.skiko.awt.runtime.linux.arm64
+  - $libs.skiko.awt.runtime.windows.x64
+  - $libs.skiko.awt.runtime.windows.arm64
+
+# Compose Multiplatform 1.13.0 needs minSdk 24.
+settings@android:
+  android:
+    minSdk: 24
+
+settings:
+  kotlin:
+    # The composable draws the scene, which is experimental.
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+  android:
+    namespace: io.github.yuroyami.kiteplot.compose.three
+  publishing:
+    pom:
+      name: KitePlot Compose 3D
+      description: >-
+        Shows 3D plots in Compose Multiplatform, turned with a finger, the mouse or the keyboard.
+
+# Pin the klib name to "io.github.yuroyami:kiteplot-compose-3d", the group and artifact name.
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-compose-3d ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-compose-3d ]
+
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-compose-3d, -Xshort-module-name=kiteplot-compose-3d ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-compose-3d, -Xshort-module-name=kiteplot-compose-3d ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-compose-3d, -Xshort-module-name=kiteplot-compose-3d ]
+
+# Tests compile into their own klib, which needs a different name.
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-compose-3d_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-compose-3d_test ]
+
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-compose-3d_test, -Xshort-module-name=kiteplot-compose-3d_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-compose-3d_test, -Xshort-module-name=kiteplot-compose-3d_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-compose-3d_test, -Xshort-module-name=kiteplot-compose-3d_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, macosArm64, js, wasmJs ]
+  dokka:
+    enabled: true
+    moduleName: kiteplot-compose-3d
+    includes: [ Module.md ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KitePlot is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KitePlot/blob/main/kiteplot-compose-3d/src

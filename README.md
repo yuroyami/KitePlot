@@ -96,6 +96,16 @@ val barb = markOf<Wind>("wind barb") {
 val spec = plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) }
 ```
 
+A 3D plot has its own builder. `Plot3D` shows it, and a drag turns it:
+
+```kotlin
+val hill = plot3D {
+    zAxis { title = "Height" }
+    surface(ValueGrid.of(60, 60) { c, r -> sin(c / 6.0) * cos(r / 6.0) })
+}
+Plot3D(hill, Modifier.fillMaxWidth().height(320.dp))
+```
+
 The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules
@@ -108,6 +118,7 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
 | `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |
 | `kiteplot-compose` | The `Plot` composable: drawing, zoom, pan, tooltips, legend toggles, keyboard input, animation and a screen reader summary. | 7: JVM, Android, iOS, macOS, JS, wasmJs |
+| `kiteplot-compose-3d` | The `Plot3D` composable: turn, zoom and move a 3D plot with fingers, a mouse or the keyboard. | the same 7 |
 | `kiteplot-compose-material3` | `MaterialPlotTheme`: plots take the colors of the Material3 color scheme. | the same 7 |
 
 ## Build

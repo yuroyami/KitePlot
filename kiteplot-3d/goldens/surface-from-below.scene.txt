@@ -24,4 +24,4 @@ layer labels version=0
   text "0.50" at=84.78,114.69 align=End width=26.4 size=11 color=#57606a
   text "0.75" at=88.52,95.15 align=End width=26.4 size=11 color=#57606a
   polylines lines=4 points=8 bounds=[79.38,93.45,95.39,157.33] stroke=#8c959f w=1
-  anchor role=plot label="3D plot with 1 layers" bounds=[0,0,400,300]
+  anchor role=plot label="3D plot with 1 surface. x from −7.4 to 7.4. y from −7.4 to 7.4. z from −0.217 to 0.979" bounds=[0,0,400,300]

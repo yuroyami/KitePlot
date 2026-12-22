@@ -1,0 +1,96 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.compose.three
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.ValueGrid
+import io.github.yuroyami.kiteplot.three.Projection3D
+import io.github.yuroyami.kiteplot.three.View3D
+import io.github.yuroyami.kiteplot.three.plot3D
+import kotlin.math.sin
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class Plot3DComposeTest {
+    private val spec = plot3D { title = "Hill"; surface(ValueGrid.of(20, 20) { c, r -> sin(c / 5.0) * sin(r / 5.0) }) }
+
+    @Test
+    fun aDragTurnsThePlotAndADoubleTapResetsIt() = runComposeUiTest {
+        val state = Plot3DState()
+        setContent { Plot3D(spec, Modifier.size(300.dp).testTag("plot"), state, dark = false) }
+        onNodeWithContentDescription("Hill", substring = true).assertExists()
+        val before = onNodeWithTag("plot").captureToImage().toPixelMap()
+        assertTrue((0 until before.width).map { before[it, before.height / 2] }.distinct().size > 10, "the surface is drawn")
+        onNodeWithTag("plot").performTouchInput { down(center); moveBy(Offset(width / 6f, 0f)); moveBy(Offset(0f, height / 12f)); up() }
+        runOnIdle {
+            assertEquals(-90.0, state.view.azimuth, 0.01, "a sixth of the width is 30 degrees")
+            assertEquals(45.0, state.view.elevation, 0.01)
+        }
+        val after = onNodeWithTag("plot").captureToImage().toPixelMap()
+        assertTrue((0 until after.width step 5).any { after[it, after.height / 2] != before[it, before.height / 2] }, "the picture follows")
+        onNodeWithTag("plot").performTouchInput { doubleClick() }
+        runOnIdle { assertEquals(state.home, state.view) }
+    }
+
+    @Test
+    fun theWheelZoomsAtThePointerAndAPinchZooms() = runComposeUiTest {
+        val state = Plot3DState()
+        setContent { Plot3D(spec, Modifier.size(300.dp).testTag("plot"), state) }
+        onNodeWithTag("plot").performMouseInput { moveTo(Offset(width * 0.75f, height * 0.5f)); scroll(-2f) }
+        runOnIdle {
+            assertTrue(state.view.zoom > 1.1, "${state.view}")
+            assertTrue(state.view.panX < 0, "the point under the mouse stays")
+            state.reset()
+        }
+        onNodeWithTag("plot").performTouchInput {
+            pinch(center - Offset(20f, 0f), center - Offset(80f, 0f), center + Offset(20f, 0f), center + Offset(80f, 0f))
+        }
+        runOnIdle {
+            assertTrue(state.view.zoom > 2, "${state.view}")
+            assertEquals(state.home.azimuth, state.view.azimuth, "two fingers do not turn the plot")
+        }
+    }
+
+    @Test
+    fun keysTurnMoveAndZoom() = runComposeUiTest {
+        val state = Plot3DState()
+        setContent { Plot3D(spec, Modifier.size(300.dp).testTag("plot"), state) }
+        onNodeWithTag("plot").requestFocus()
+        onNodeWithTag("plot").performKeyInput { pressKey(Key.DirectionLeft); pressKey(Key.DirectionDown) }
+        runOnIdle { assertEquals(View3D(azimuth = -55.0, elevation = 35.0), state.view) }
+        onNodeWithTag("plot").performKeyInput { keyDown(Key.ShiftLeft); pressKey(Key.DirectionRight); keyUp(Key.ShiftLeft); pressKey(Key.Equals) }
+        runOnIdle { assertTrue(state.view.panX > 0 && state.view.zoom == 1.25, "${state.view}") }
+        onNodeWithTag("plot").performKeyInput { pressKey(Key.Escape) }
+        runOnIdle { assertEquals(state.home, state.view) }
+    }
+
+    @Test
+    fun aSavedViewComesBack() {
+        val saver = Plot3DState.saver()
+        for (view in listOf(View3D(10.0, 20.0, 2.0, 0.1, -0.1), View3D(projection = Projection3D.Perspective(50.0)))) {
+            val saved = with(saver) { SaverScope { true }.save(Plot3DState().apply { this.view = view }) }!!
+            assertEquals(view, saver.restore(saved)!!.view)
+        }
+    }
+}

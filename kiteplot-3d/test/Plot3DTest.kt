@@ -114,4 +114,16 @@ class Plot3DTest {
         assertFailsWith<IllegalArgumentException> { plot3D { mesh(DoubleArray(9), intArrayOf(0, 1, 3)) } }
         assertFailsWith<IllegalArgumentException> { plot3D { surface(ValueGrid.of(1, 5) { _, _ -> 0 }) } }
     }
+
+    @Test
+    fun theSummaryNamesTheMarksAndTheRanges() {
+        val spec = plot3D {
+            title = "Path"
+            zAxis { title = "Height" }
+            line(listOf(0, 4), x = { it }, y = { it * 2 }, z = { it / 8.0 })
+            repeat(2) { point(listOf(1), x = { it }, y = { it }, z = { 0.25 }) }
+        }
+        assertEquals("Path. 3D plot with 1 line, 2 point layers. x from 0 to 4. y from 0 to 8. Height from 0 to 0.5", spec.summary)
+        assertEquals("Empty 3D plot", plot3D { }.summary)
+    }
 }

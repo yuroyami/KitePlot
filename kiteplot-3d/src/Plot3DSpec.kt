@@ -17,6 +17,25 @@ public class Plot3DSpec internal constructor(
     internal val size: DoubleArray,
     internal val layers: List<Layer3D>,
 ) {
+    /** The title, the marks and the range of each axis in words, for screen readers. */
+    public val summary: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val parts = ArrayList<String>()
+        title?.let { parts += it }
+        val marks = layers.groupingBy { if (it is Layer3D.Triangles) "surface" else if (it is Layer3D.Points) "point layer" else "line" }.eachCount()
+        parts += if (marks.isEmpty()) "Empty 3D plot" else "3D plot with " + marks.entries.joinToString { (name, n) -> if (n == 1) "1 $name" else "$n ${name}s" }
+        axes.forEachIndexed { axis, a ->
+            var low = Double.POSITIVE_INFINITY
+            var high = Double.NEGATIVE_INFINITY
+            for (layer in layers) for (i in axis until layer.points.size step 3) {
+                val v = layer.points[i]
+                if (v.isFinite()) { low = minOf(low, v); high = maxOf(high, v) }
+            }
+            val format = a.format ?: NumberFormat.significant(3)
+            if (low <= high) parts += "${a.title ?: "xyz"[axis]} from ${format.format(low)} to ${format.format(high)}"
+        }
+        parts.joinToString(". ")
+    }
+
     override fun toString(): String = "Plot3DSpec(${title ?: "untitled"}, ${layers.size} layers)"
 }
 

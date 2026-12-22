@@ -50,6 +50,20 @@ public fun Plot3DSpec.toScene(
     shaper: TextShaper = TextShaper.Monospace,
 ): Scene = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper).write()
 
+/** The room for tick labels around the panel. */
+private const val MARGIN = 36f
+
+/**
+ * The part of a plot of [width] by [height] that the axis box is fitted into, below the title. [View3D.panX] and [View3D.panY]
+ * are parts of its size. Give it the [theme] and the [shaper] of [toScene].
+ */
+@ExperimentalKitePlotApi
+public fun Plot3DSpec.panelIn(width: Float, height: Float, theme: Theme = Theme.KiteLight, shaper: TextShaper = TextShaper.Monospace): SceneRect {
+    val used = this.theme ?: theme
+    val top = used.spacing + if (title == null) 0f else shaper.measure(title, used.typography.title).height + used.spacing
+    return SceneRect(MARGIN, top, maxOf(MARGIN + 1f, width - MARGIN), maxOf(top + 1f, height - MARGIN))
+}
+
 private class SceneWriter3D(
     private val spec: Plot3DSpec,
     private val width: Float,
@@ -59,8 +73,7 @@ private class SceneWriter3D(
     private val shaper: TextShaper,
 ) {
     private val tickStyle = theme.typography.tickLabel
-    private val top = theme.spacing + if (spec.title == null) 0f else shaper.measure(spec.title, theme.typography.title).height + theme.spacing
-    private val panel = SceneRect(MARGIN, top, maxOf(MARGIN + 1f, width - MARGIN), maxOf(top + 1f, height - MARGIN))
+    private val panel = spec.panelIn(width, height, theme, shaper)
     private val size = spec.size
     private val projector = Projector(view, panel, size[0], size[1], size[2])
     private val toward = doubleArrayOf(projector.towardX, projector.towardY, projector.towardZ)
@@ -87,7 +100,7 @@ private class SceneWriter3D(
         for (axis in 0 until 3) wall(axis, places, box)
         for (axis in 0 until 3) labels(axis, places[axis], (spec.axes[axis].format ?: NumberFormat.fixed()).formatAll(ticks[axis]), text)
         val whole = SceneRect(0f, 0f, width, height)
-        text += SemanticAnchor(whole, "plot", listOfNotNull(spec.title, "3D plot with ${spec.layers.size} layers").joinToString(". "))
+        text += SemanticAnchor(whole, "plot", spec.summary)
         val ground = PathItem(rect(whole), theme.background)
         return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", marks()), Layer("labels", text)))
     }
@@ -293,9 +306,6 @@ private class SceneWriter3D(
     private fun rect(r: SceneRect) = ScenePath.build { moveTo(r.left, r.top); lineTo(r.right, r.top); lineTo(r.right, r.bottom); lineTo(r.left, r.bottom); close() }
 
     private companion object {
-        /** The room for tick labels around the panel. */
-        const val MARGIN = 36f
-
         /** How far each edge of a triangle moves out, in pixels. */
         const val OVERLAP = 0.35f
 

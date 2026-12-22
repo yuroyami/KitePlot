@@ -55,6 +55,9 @@ final class io.github.yuroyami.kiteplot.three/Plot3DScope { // io.github.yuroyam
 }
 
 final class io.github.yuroyami.kiteplot.three/Plot3DSpec { // io.github.yuroyami.kiteplot.three/Plot3DSpec|null[0]
+    final val summary // io.github.yuroyami.kiteplot.three/Plot3DSpec.summary|{}summary[0]
+        final fun <get-summary>(): kotlin/String // io.github.yuroyami.kiteplot.three/Plot3DSpec.summary.<get-summary>|<get-summary>(){}[0]
+
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/Plot3DSpec.toString|toString(){}[0]
 }
 
@@ -95,6 +98,7 @@ final class io.github.yuroyami.kiteplot.three/View3D { // io.github.yuroyami.kit
     final fun orbited(kotlin/Double, kotlin/Double): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.orbited|orbited(kotlin.Double;kotlin.Double){}[0]
     final fun snapped(kotlin/Double = ...): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.snapped|snapped(kotlin.Double){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/View3D.toString|toString(){}[0]
+    final fun zoomedAt(kotlin/Double, kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.zoomedAt|zoomedAt(kotlin.Double;kotlin.Double;kotlin.Double){}[0]
 
     final object Companion { // io.github.yuroyami.kiteplot.three/View3D.Companion|null[0]
         final val Front // io.github.yuroyami.kiteplot.three/View3D.Companion.Front|{}Front[0]
@@ -129,5 +133,6 @@ sealed class io.github.yuroyami.kiteplot.three/Projection3D { // io.github.yuroy
     }
 }
 
+final fun (io.github.yuroyami.kiteplot.three/Plot3DSpec).io.github.yuroyami.kiteplot.three/panelIn(kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.theme/Theme = ..., io.github.yuroyami.kiteplot.text/TextShaper = ...): io.github.yuroyami.kiteplot.scene/SceneRect // io.github.yuroyami.kiteplot.three/panelIn|panelIn@io.github.yuroyami.kiteplot.three.Plot3DSpec(kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme;io.github.yuroyami.kiteplot.text.TextShaper){}[0]
 final fun (io.github.yuroyami.kiteplot.three/Plot3DSpec).io.github.yuroyami.kiteplot.three/toScene(kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.three/View3D = ..., io.github.yuroyami.kiteplot.theme/Theme = ..., io.github.yuroyami.kiteplot.text/TextShaper = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.three/toScene|toScene@io.github.yuroyami.kiteplot.three.Plot3DSpec(kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.three.View3D;io.github.yuroyami.kiteplot.theme.Theme;io.github.yuroyami.kiteplot.text.TextShaper){}[0]
 final fun io.github.yuroyami.kiteplot.three/plot3D(kotlin/Function1<io.github.yuroyami.kiteplot.three/Plot3DScope, kotlin/Unit>): io.github.yuroyami.kiteplot.three/Plot3DSpec // io.github.yuroyami.kiteplot.three/plot3D|plot3D(kotlin.Function1<io.github.yuroyami.kiteplot.three.Plot3DScope,kotlin.Unit>){}[0]

@@ -7,6 +7,10 @@ public final class io/github/yuroyami/kiteplot/compose/BrushMode : java/lang/Enu
 	public static fun values ()[Lio/github/yuroyami/kiteplot/compose/BrushMode;
 }
 
+public final class io/github/yuroyami/kiteplot/compose/ComposeTextShaperKt {
+	public static final fun asTextShaper (Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;)Lio/github/yuroyami/kiteplot/text/TextShaper;
+}
+
 public final class io/github/yuroyami/kiteplot/compose/FigureKt {
 	public static final fun Figure (Lio/github/yuroyami/kiteplot/FigureSpec;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 }

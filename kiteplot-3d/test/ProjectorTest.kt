@@ -51,4 +51,18 @@ class ProjectorTest {
         assertEquals(View3D.Top, View3D(azimuth = -91.0, elevation = 88.0).snapped())
         assertEquals(View3D(), View3D().snapped())
     }
+
+    @Test
+    fun aZoomKeepsThePointUnderTheFinger() {
+        for (projection in listOf(Projection3D.Orthographic, Projection3D.Perspective())) {
+            val view = View3D(zoom = 1.5, panX = 0.1, panY = -0.2, projection = projection)
+            val before = DoubleArray(3).also { Projector(view, panel).project(0.2, 0.1, 0.3, it) }
+            val x = (before[0] - 160) / 300
+            val y = (before[1] - 120) / 200
+            val after = DoubleArray(3).also { Projector(view.zoomedAt(2.0, x, y), panel).project(0.2, 0.1, 0.3, it) }
+            assertEquals(before[0], after[0], 1e-3)
+            assertEquals(before[1], after[1], 1e-3)
+        }
+        assertEquals(100.0, View3D().zoomedAt(1e9).zoom)
+    }
 }

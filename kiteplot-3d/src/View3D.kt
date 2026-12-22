@@ -43,6 +43,16 @@ public data class View3D(
     public fun orbited(azimuthBy: Double, elevationBy: Double): View3D =
         copy(azimuth = wrap(azimuth + azimuthBy), elevation = (elevation + elevationBy).coerceIn(-90.0, 90.0))
 
+    /**
+     * The view after a zoom by [factor] that keeps one point of the picture in place. [x] and [y] are that point, from the
+     * center of the panel, as a part of the panel size. The zoom stays between 0.1 and 100.
+     */
+    public fun zoomedAt(factor: Double, x: Double = 0.0, y: Double = 0.0): View3D {
+        val next = (zoom * factor).coerceIn(0.1, 100.0)
+        val by = next / zoom
+        return copy(zoom = next, panX = x + (panX - x) * by, panY = y + (panY - y) * by)
+    }
+
     /** This view, or the view straight along an axis when it is within [tolerance] degrees of one. */
     public fun snapped(tolerance: Double = 3.0): View3D {
         val pole = if (elevation < 0) -90.0 else 90.0

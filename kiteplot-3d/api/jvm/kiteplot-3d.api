@@ -41,6 +41,7 @@ public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
 }
 
 public final class io/github/yuroyami/kiteplot/three/Plot3DSpec {
+	public final fun getSummary ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -79,6 +80,8 @@ public final class io/github/yuroyami/kiteplot/three/Projection3D$Perspective : 
 }
 
 public final class io/github/yuroyami/kiteplot/three/SceneWriter3DKt {
+	public static final fun panelIn (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public static synthetic fun panelIn$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public static final fun toScene (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }
@@ -108,6 +111,8 @@ public final class io/github/yuroyami/kiteplot/three/View3D {
 	public final fun snapped (D)Lio/github/yuroyami/kiteplot/three/View3D;
 	public static synthetic fun snapped$default (Lio/github/yuroyami/kiteplot/three/View3D;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/three/View3D;
 	public fun toString ()Ljava/lang/String;
+	public final fun zoomedAt (DDD)Lio/github/yuroyami/kiteplot/three/View3D;
+	public static synthetic fun zoomedAt$default (Lio/github/yuroyami/kiteplot/three/View3D;DDDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/three/View3D;
 }
 
 public final class io/github/yuroyami/kiteplot/three/View3D$Companion {

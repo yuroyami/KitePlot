@@ -3,6 +3,8 @@
 package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.unit.Density
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.text.TextMetrics
 import io.github.yuroyami.kiteplot.text.TextShaper
@@ -18,3 +20,10 @@ internal class ComposeTextShaper(private val measurer: TextMeasurer, private val
         return TextMetrics(r.size.width / density, baseline / density, (r.size.height - baseline) / density)
     }
 }
+
+/**
+ * Measures text for a scene that [drawScene] draws with this measurer at [density], so its labels get the right room.
+ * A higher font scale of the system gives larger labels.
+ */
+@ExperimentalKitePlotApi
+public fun TextMeasurer.asTextShaper(density: Density): TextShaper = ComposeTextShaper(this, density.density)

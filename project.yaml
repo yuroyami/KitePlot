@@ -7,6 +7,7 @@ modules:
   - kiteplot-render-svg
   - kiteplot-test
   - kiteplot-compose
+  - kiteplot-compose-3d
   - kiteplot-compose-material3
 
 plugins:

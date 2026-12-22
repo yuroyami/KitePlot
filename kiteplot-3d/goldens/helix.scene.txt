@@ -63,4 +63,4 @@ layer labels version=0
   text "10" at=82.19,153.9 align=End width=13.2 size=11 color=#a0a9b4
   text "15" at=82.19,129.19 align=End width=13.2 size=11 color=#a0a9b4
   polylines lines=4 points=8 bounds=[85.19,125.89,89.19,200.02] stroke=#6e7681 w=1
-  anchor role=plot label="3D plot with 2 layers" bounds=[0,0,400,300]
+  anchor role=plot label="3D plot with 1 line, 1 point layer. x from −1 to 1. y from −1 to 1. z from 0 to 19.9" bounds=[0,0,400,300]

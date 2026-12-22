@@ -9,4 +9,5 @@ First version. Nothing is published yet.
 - `kiteplot-3d` draws surfaces, meshes, points and lines into the same scene, seen from any side.
 - `kiteplot-render-raster` writes PNG files and `kiteplot-render-svg` writes SVG documents, both with no UI.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
+- `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
 - `kiteplot-test` compares scenes and images with stored ones.
