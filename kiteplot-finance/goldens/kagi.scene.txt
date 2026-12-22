@@ -1,0 +1,38 @@
+scene 400x260
+layer background version=0
+  rects count=1 bounds=[0,0,400,260] fills=#ffffff
+layer grid version=0
+  polylines lines=4 points=8 bounds=[35.8,62.5,384,213.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,252] version=0
+  path verbs=2 bounds=[79.33,168.38,79.33,241.16] stroke=#ef5350 w=1.4
+  path verbs=3 bounds=[79.33,125.33,108.34,241.16] stroke=#ef5350 w=1.4
+  path verbs=3 bounds=[108.34,125.33,137.36,188.55] stroke=#ef5350 w=1.4
+  path verbs=3 bounds=[137.36,125.33,166.38,188.55] stroke=#ef5350 w=1.4
+  path verbs=2 bounds=[253.43,178.54,253.43,202.12] stroke=#ef5350 w=1.4
+  path verbs=3 bounds=[253.43,104.83,282.44,202.12] stroke=#ef5350 w=1.4
+  path verbs=2 bounds=[369.49,100.22,369.49,119.27] stroke=#ef5350 w=1.4
+  path verbs=2 bounds=[50.31,116.44,50.31,168.38] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[50.31,116.44,79.33,168.38] stroke=#26a69a w=3.5
+  path verbs=2 bounds=[166.38,77.76,166.38,125.33] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[166.38,77.76,195.39,178.54] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[195.39,104.83,224.41,178.54] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[224.41,104.83,253.43,178.54] stroke=#26a69a w=3.5
+  path verbs=2 bounds=[282.44,24.34,282.44,104.83] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[282.44,24.34,311.46,100.22] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[311.46,24.71,340.48,100.22] stroke=#26a69a w=3.5
+  path verbs=3 bounds=[340.48,24.71,369.49,100.22] stroke=#26a69a w=3.5
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,252] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[31.8,62.5,35.8,213.5] stroke=#8c959f w=1
+layer text version=0
+  text "95" at=27.8,216.56 align=End width=13.2 size=11 color=#57606a
+  text "100" at=27.8,166.29 align=End width=19.8 size=11 color=#57606a
+  text "105" at=27.8,116.01 align=End width=19.8 size=11 color=#57606a
+  text "110" at=27.8,65.73 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=shape label="from 99.4634 to 92.226" bounds=[79.33,168.38,79.33,241.16]
+  anchor role=shape label="from 92.226 to 103.744" bounds=[79.33,125.33,108.34,241.16]
+  anchor role=shape label="from 103.744 to 97.4582" bounds=[108.34,125.33,137.36,188.55]
+  anchor role=shape label="from 97.4582 to 103.744" bounds=[137.36,125.33,166.38,188.55]
+  anchor role=shape label="from 98.4532 to 96.1083" bounds=[253.43,178.54,253.43,202.12]
+  anchors +12

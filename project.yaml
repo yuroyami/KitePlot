@@ -4,6 +4,7 @@ modules:
   - kiteplot-core
   - kiteplot-3d
   - kiteplot-geo
+  - kiteplot-finance
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test

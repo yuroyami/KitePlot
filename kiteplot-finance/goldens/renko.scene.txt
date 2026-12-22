@@ -1,0 +1,39 @@
+scene 400x260
+layer background version=0
+  rects count=1 bounds=[0,0,400,260] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[35.8,17.5,384,210.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,252] version=0
+  path verbs=5 bounds=[35.8,132.75,56.28,168.89] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[56.28,168.89,76.76,205.02] fill=#ef5350 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[76.76,205.02,97.25,241.16] fill=#ef5350 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[97.25,168.89,117.73,205.02] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[117.73,132.75,138.21,168.89] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[138.21,96.61,158.69,132.75] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[158.69,60.48,179.18,96.61] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[179.18,96.61,199.66,132.75] fill=#ef5350 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[199.66,132.75,220.14,168.89] fill=#ef5350 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[220.14,96.61,240.62,132.75] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[240.62,132.75,261.11,168.89] fill=#ef5350 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[261.11,168.89,281.59,205.02] fill=#ef5350 stroke=#ffffff w=0.6
+  path verbs=5 bounds=[281.59,132.75,302.07,168.89] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[302.07,96.61,322.55,132.75] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[322.55,60.48,343.04,96.61] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[343.04,24.34,363.52,60.48] fill=#26a69a stroke=#ffffff w=0.6
+  path verbs=5 bounds=[363.52,60.48,384,96.61] fill=#ef5350 stroke=#ffffff w=0.6
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,252] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[31.8,17.5,35.8,210.5] stroke=#8c959f w=1
+layer text version=0
+  text "96" at=27.8,213.9 align=End width=13.2 size=11 color=#57606a
+  text "100" at=27.8,165.72 align=End width=19.8 size=11 color=#57606a
+  text "104" at=27.8,117.54 align=End width=19.8 size=11 color=#57606a
+  text "108" at=27.8,69.36 align=End width=19.8 size=11 color=#57606a
+  text "112" at=27.8,21.18 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=shape label="up from 99.4634 to 102.463" bounds=[35.8,132.75,56.28,168.89]
+  anchor role=shape label="down from 99.4634 to 96.4634" bounds=[56.28,168.89,76.76,205.02]
+  anchor role=shape label="down from 96.4634 to 93.4634" bounds=[76.76,205.02,97.25,241.16]
+  anchor role=shape label="up from 96.4634 to 99.4634" bounds=[97.25,168.89,117.73,205.02]
+  anchor role=shape label="up from 99.4634 to 102.463" bounds=[117.73,132.75,138.21,168.89]
+  anchors +12

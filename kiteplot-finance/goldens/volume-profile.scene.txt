@@ -1,0 +1,53 @@
+scene 400x260
+layer background version=0
+  rects count=1 bounds=[0,0,400,260] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[35.5,13.5,332.5,233] stroke=#e6e8eb w=1
+  polylines lines=4 points=8 bounds=[35.8,58.5,384,197.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,233] version=0
+  path verbs=5 bounds=[35.8,214.71,57.4,223.02] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,206.39,74.85,214.71] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,198.08,77.46,206.39] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=3 bounds=[35.8,189.77,35.8,198.08] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,181.45,154.52,189.77] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,173.14,106.66,181.45] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,164.82,200.66,173.14] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,156.51,242.97,164.82] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,148.19,347.91,156.51] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,139.88,380.71,148.19] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,131.56,343.75,139.88] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,123.25,384,131.56] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,114.94,288.11,123.25] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,106.62,315.89,114.94] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,98.31,205.9,106.62] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,89.99,333.58,98.31] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,81.68,293.52,89.99] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,73.36,223.09,81.68] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,65.05,203.69,73.36] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,56.73,108.62,65.05] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,48.42,160.47,56.73] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,40.11,124.89,48.42] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,31.79,153.63,40.11] fill=#5b8def stroke=#ffffff w=0.6
+  path verbs=5 bounds=[35.8,23.48,117.92,31.79] fill=#5b8def stroke=#ffffff w=0.6
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,233.5,384,233.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[35.5,233,332.5,237] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,233] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[31.8,58.5,35.8,197.5] stroke=#8c959f w=1
+layer text version=0
+  text "0" at=35.8,248.8 align=Center width=6.6 size=11 color=#57606a
+  text "250" at=110.04,248.8 align=Center width=19.8 size=11 color=#57606a
+  text "500" at=184.27,248.8 align=Center width=19.8 size=11 color=#57606a
+  text "750" at=258.51,248.8 align=Center width=19.8 size=11 color=#57606a
+  text "1,000" at=332.75,248.8 align=Center width=33 size=11 color=#57606a
+  text "95" at=27.8,200.65 align=End width=13.2 size=11 color=#57606a
+  text "100" at=27.8,154.38 align=End width=19.8 size=11 color=#57606a
+  text "105" at=27.8,108.1 align=End width=19.8 size=11 color=#57606a
+  text "110" at=27.8,61.83 align=End width=19.8 size=11 color=#57606a
+layer semantics version=0
+  anchor role=shape label="92.226 to 93.1244: volume 72.7351" bounds=[35.8,214.71,57.4,223.02]
+  anchor role=shape label="93.1244 to 94.0228: volume 131.51" bounds=[35.8,206.39,74.85,214.71]
+  anchor role=shape label="94.0228 to 94.9212: volume 140.281" bounds=[35.8,198.08,77.46,206.39]
+  anchor role=shape label="94.9212 to 95.8196: volume 0" bounds=[35.8,189.77,35.8,198.08]
+  anchor role=shape label="95.8196 to 96.718: volume 399.796" bounds=[35.8,181.45,154.52,189.77]
+  anchors +19

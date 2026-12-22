@@ -1,0 +1,157 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-finance>
+final class io.github.yuroyami.kiteplot.finance/Candle { // io.github.yuroyami.kiteplot.finance/Candle|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.finance/Candle.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val close // io.github.yuroyami.kiteplot.finance/Candle.close|{}close[0]
+        final fun <get-close>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Candle.close.<get-close>|<get-close>(){}[0]
+    final val high // io.github.yuroyami.kiteplot.finance/Candle.high|{}high[0]
+        final fun <get-high>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Candle.high.<get-high>|<get-high>(){}[0]
+    final val low // io.github.yuroyami.kiteplot.finance/Candle.low|{}low[0]
+        final fun <get-low>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Candle.low.<get-low>|<get-low>(){}[0]
+    final val open // io.github.yuroyami.kiteplot.finance/Candle.open|{}open[0]
+        final fun <get-open>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Candle.open.<get-open>|<get-open>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.finance/Candle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.finance/Candle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.finance/Candle.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.finance/Depth { // io.github.yuroyami.kiteplot.finance/Depth|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.finance/Depth.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
+
+    final val price // io.github.yuroyami.kiteplot.finance/Depth.price|{}price[0]
+        final fun <get-price>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Depth.price.<get-price>|<get-price>(){}[0]
+    final val total // io.github.yuroyami.kiteplot.finance/Depth.total|{}total[0]
+        final fun <get-total>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Depth.total.<get-total>|<get-total>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.finance/KagiPart { // io.github.yuroyami.kiteplot.finance/KagiPart|null[0]
+    constructor <init>(kotlin/Int, kotlin/Double, kotlin/Double, kotlin/Boolean) // io.github.yuroyami.kiteplot.finance/KagiPart.<init>|<init>(kotlin.Int;kotlin.Double;kotlin.Double;kotlin.Boolean){}[0]
+
+    final val column // io.github.yuroyami.kiteplot.finance/KagiPart.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // io.github.yuroyami.kiteplot.finance/KagiPart.column.<get-column>|<get-column>(){}[0]
+    final val from // io.github.yuroyami.kiteplot.finance/KagiPart.from|{}from[0]
+        final fun <get-from>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/KagiPart.from.<get-from>|<get-from>(){}[0]
+    final val isThick // io.github.yuroyami.kiteplot.finance/KagiPart.isThick|{}isThick[0]
+        final fun <get-isThick>(): kotlin/Boolean // io.github.yuroyami.kiteplot.finance/KagiPart.isThick.<get-isThick>|<get-isThick>(){}[0]
+    final val to // io.github.yuroyami.kiteplot.finance/KagiPart.to|{}to[0]
+        final fun <get-to>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/KagiPart.to.<get-to>|<get-to>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.finance/KagiPart.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.finance/Order { // io.github.yuroyami.kiteplot.finance/Order|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.finance/Order.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
+
+    final val price // io.github.yuroyami.kiteplot.finance/Order.price|{}price[0]
+        final fun <get-price>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Order.price.<get-price>|<get-price>(){}[0]
+    final val size // io.github.yuroyami.kiteplot.finance/Order.size|{}size[0]
+        final fun <get-size>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/Order.size.<get-size>|<get-size>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.finance/PointAndFigureColumn { // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Int, kotlin/Int) // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.<init>|<init>(kotlin.Boolean;kotlin.Int;kotlin.Int){}[0]
+
+    final val high // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.high|{}high[0]
+        final fun <get-high>(): kotlin/Int // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.high.<get-high>|<get-high>(){}[0]
+    final val isRising // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.isRising|{}isRising[0]
+        final fun <get-isRising>(): kotlin/Boolean // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.isRising.<get-isRising>|<get-isRising>(){}[0]
+    final val low // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.low|{}low[0]
+        final fun <get-low>(): kotlin/Int // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.low.<get-low>|<get-low>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.finance/PointAndFigureColumn.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.finance/RenkoBrick { // io.github.yuroyami.kiteplot.finance/RenkoBrick|null[0]
+    constructor <init>(kotlin/Int, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.finance/RenkoBrick.<init>|<init>(kotlin.Int;kotlin.Double;kotlin.Double){}[0]
+
+    final val from // io.github.yuroyami.kiteplot.finance/RenkoBrick.from|{}from[0]
+        final fun <get-from>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/RenkoBrick.from.<get-from>|<get-from>(){}[0]
+    final val isRising // io.github.yuroyami.kiteplot.finance/RenkoBrick.isRising|{}isRising[0]
+        final fun <get-isRising>(): kotlin/Boolean // io.github.yuroyami.kiteplot.finance/RenkoBrick.isRising.<get-isRising>|<get-isRising>(){}[0]
+    final val row // io.github.yuroyami.kiteplot.finance/RenkoBrick.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // io.github.yuroyami.kiteplot.finance/RenkoBrick.row.<get-row>|<get-row>(){}[0]
+    final val to // io.github.yuroyami.kiteplot.finance/RenkoBrick.to|{}to[0]
+        final fun <get-to>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/RenkoBrick.to.<get-to>|<get-to>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.finance/VolumeLevel { // io.github.yuroyami.kiteplot.finance/VolumeLevel|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.finance/VolumeLevel.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val from // io.github.yuroyami.kiteplot.finance/VolumeLevel.from|{}from[0]
+        final fun <get-from>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/VolumeLevel.from.<get-from>|<get-from>(){}[0]
+    final val to // io.github.yuroyami.kiteplot.finance/VolumeLevel.to|{}to[0]
+        final fun <get-to>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/VolumeLevel.to.<get-to>|<get-to>(){}[0]
+    final val volume // io.github.yuroyami.kiteplot.finance/VolumeLevel.volume|{}volume[0]
+        final fun <get-volume>(): kotlin/Double // io.github.yuroyami.kiteplot.finance/VolumeLevel.volume.<get-volume>|<get-volume>(){}[0]
+}
+
+final object io.github.yuroyami.kiteplot.finance/Indicators { // io.github.yuroyami.kiteplot.finance/Indicators|null[0]
+    final fun atr(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray, kotlin/Int = ...): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.atr|atr(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray;kotlin.Int){}[0]
+    final fun bollinger(kotlin/DoubleArray, kotlin/Int = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.finance/Indicators.Bands // io.github.yuroyami.kiteplot.finance/Indicators.bollinger|bollinger(kotlin.DoubleArray;kotlin.Int;kotlin.Double){}[0]
+    final fun ema(kotlin/DoubleArray, kotlin/Int): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.ema|ema(kotlin.DoubleArray;kotlin.Int){}[0]
+    final fun ichimoku(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray, kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku // io.github.yuroyami.kiteplot.finance/Indicators.ichimoku|ichimoku(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun macd(kotlin/DoubleArray, kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.yuroyami.kiteplot.finance/Indicators.Macd // io.github.yuroyami.kiteplot.finance/Indicators.macd|macd(kotlin.DoubleArray;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun rsi(kotlin/DoubleArray, kotlin/Int = ...): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.rsi|rsi(kotlin.DoubleArray;kotlin.Int){}[0]
+    final fun sma(kotlin/DoubleArray, kotlin/Int): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.sma|sma(kotlin.DoubleArray;kotlin.Int){}[0]
+
+    final class Bands { // io.github.yuroyami.kiteplot.finance/Indicators.Bands|null[0]
+        constructor <init>(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray) // io.github.yuroyami.kiteplot.finance/Indicators.Bands.<init>|<init>(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray){}[0]
+
+        final val lower // io.github.yuroyami.kiteplot.finance/Indicators.Bands.lower|{}lower[0]
+            final fun <get-lower>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Bands.lower.<get-lower>|<get-lower>(){}[0]
+        final val middle // io.github.yuroyami.kiteplot.finance/Indicators.Bands.middle|{}middle[0]
+            final fun <get-middle>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Bands.middle.<get-middle>|<get-middle>(){}[0]
+        final val upper // io.github.yuroyami.kiteplot.finance/Indicators.Bands.upper|{}upper[0]
+            final fun <get-upper>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Bands.upper.<get-upper>|<get-upper>(){}[0]
+    }
+
+    final class Ichimoku { // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku|null[0]
+        constructor <init>(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray, kotlin/Int) // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.<init>|<init>(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray;kotlin.Int){}[0]
+
+        final val base // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.base|{}base[0]
+            final fun <get-base>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.base.<get-base>|<get-base>(){}[0]
+        final val conversion // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.conversion|{}conversion[0]
+            final fun <get-conversion>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.conversion.<get-conversion>|<get-conversion>(){}[0]
+        final val lagging // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.lagging|{}lagging[0]
+            final fun <get-lagging>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.lagging.<get-lagging>|<get-lagging>(){}[0]
+        final val leadingA // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.leadingA|{}leadingA[0]
+            final fun <get-leadingA>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.leadingA.<get-leadingA>|<get-leadingA>(){}[0]
+        final val leadingB // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.leadingB|{}leadingB[0]
+            final fun <get-leadingB>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.leadingB.<get-leadingB>|<get-leadingB>(){}[0]
+        final val shift // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.shift|{}shift[0]
+            final fun <get-shift>(): kotlin/Int // io.github.yuroyami.kiteplot.finance/Indicators.Ichimoku.shift.<get-shift>|<get-shift>(){}[0]
+    }
+
+    final class Macd { // io.github.yuroyami.kiteplot.finance/Indicators.Macd|null[0]
+        constructor <init>(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/DoubleArray) // io.github.yuroyami.kiteplot.finance/Indicators.Macd.<init>|<init>(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.DoubleArray){}[0]
+
+        final val histogram // io.github.yuroyami.kiteplot.finance/Indicators.Macd.histogram|{}histogram[0]
+            final fun <get-histogram>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Macd.histogram.<get-histogram>|<get-histogram>(){}[0]
+        final val line // io.github.yuroyami.kiteplot.finance/Indicators.Macd.line|{}line[0]
+            final fun <get-line>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Macd.line.<get-line>|<get-line>(){}[0]
+        final val signal // io.github.yuroyami.kiteplot.finance/Indicators.Macd.signal|{}signal[0]
+            final fun <get-signal>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.finance/Indicators.Macd.signal.<get-signal>|<get-signal>(){}[0]
+    }
+}
+
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.finance/depthChart(kotlin.collections/List<io.github.yuroyami.kiteplot.finance/Order>, kotlin.collections/List<io.github.yuroyami.kiteplot.finance/Order>, io.github.yuroyami.kiteplot.color/PlotColor = ..., io.github.yuroyami.kiteplot.color/PlotColor = ...) // io.github.yuroyami.kiteplot.finance/depthChart|depthChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<io.github.yuroyami.kiteplot.finance.Order>;kotlin.collections.List<io.github.yuroyami.kiteplot.finance.Order>;io.github.yuroyami.kiteplot.color.PlotColor;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.finance/kagiChart(kotlin/DoubleArray, kotlin/Double, io.github.yuroyami.kiteplot.color/PlotColor = ..., io.github.yuroyami.kiteplot.color/PlotColor = ...) // io.github.yuroyami.kiteplot.finance/kagiChart|kagiChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.DoubleArray;kotlin.Double;io.github.yuroyami.kiteplot.color.PlotColor;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.finance/pointAndFigureChart(kotlin/DoubleArray, kotlin/Double, kotlin/Int = ..., io.github.yuroyami.kiteplot.color/PlotColor = ..., io.github.yuroyami.kiteplot.color/PlotColor = ...) // io.github.yuroyami.kiteplot.finance/pointAndFigureChart|pointAndFigureChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.DoubleArray;kotlin.Double;kotlin.Int;io.github.yuroyami.kiteplot.color.PlotColor;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.finance/renkoChart(kotlin/DoubleArray, kotlin/Double, io.github.yuroyami.kiteplot.color/PlotColor = ..., io.github.yuroyami.kiteplot.color/PlotColor = ...) // io.github.yuroyami.kiteplot.finance/renkoChart|renkoChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.DoubleArray;kotlin.Double;io.github.yuroyami.kiteplot.color.PlotColor;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot.finance/volumeProfileChart(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/Int = ..., io.github.yuroyami.kiteplot.color/PlotColor = ...) // io.github.yuroyami.kiteplot.finance/volumeProfileChart|volumeProfileChart@io.github.yuroyami.kiteplot.CartesianScope(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.Int;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+final fun io.github.yuroyami.kiteplot.finance/depth(kotlin.collections/List<io.github.yuroyami.kiteplot.finance/Order>, kotlin/Boolean): kotlin.collections/List<io.github.yuroyami.kiteplot.finance/Depth> // io.github.yuroyami.kiteplot.finance/depth|depth(kotlin.collections.List<io.github.yuroyami.kiteplot.finance.Order>;kotlin.Boolean){}[0]
+final fun io.github.yuroyami.kiteplot.finance/heikinAshi(kotlin.collections/List<io.github.yuroyami.kiteplot.finance/Candle>): kotlin.collections/List<io.github.yuroyami.kiteplot.finance/Candle> // io.github.yuroyami.kiteplot.finance/heikinAshi|heikinAshi(kotlin.collections.List<io.github.yuroyami.kiteplot.finance.Candle>){}[0]
+final fun io.github.yuroyami.kiteplot.finance/kagi(kotlin/DoubleArray, kotlin/Double): kotlin.collections/List<io.github.yuroyami.kiteplot.finance/KagiPart> // io.github.yuroyami.kiteplot.finance/kagi|kagi(kotlin.DoubleArray;kotlin.Double){}[0]
+final fun io.github.yuroyami.kiteplot.finance/pointAndFigure(kotlin/DoubleArray, kotlin/Double, kotlin/Int = ...): kotlin.collections/List<io.github.yuroyami.kiteplot.finance/PointAndFigureColumn> // io.github.yuroyami.kiteplot.finance/pointAndFigure|pointAndFigure(kotlin.DoubleArray;kotlin.Double;kotlin.Int){}[0]
+final fun io.github.yuroyami.kiteplot.finance/renko(kotlin/DoubleArray, kotlin/Double): kotlin.collections/List<io.github.yuroyami.kiteplot.finance/RenkoBrick> // io.github.yuroyami.kiteplot.finance/renko|renko(kotlin.DoubleArray;kotlin.Double){}[0]
+final fun io.github.yuroyami.kiteplot.finance/volumeProfile(kotlin/DoubleArray, kotlin/DoubleArray, kotlin/Int = ...): kotlin.collections/List<io.github.yuroyami.kiteplot.finance/VolumeLevel> // io.github.yuroyami.kiteplot.finance/volumeProfile|volumeProfile(kotlin.DoubleArray;kotlin.DoubleArray;kotlin.Int){}[0]

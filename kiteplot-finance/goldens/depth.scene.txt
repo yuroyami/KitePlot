@@ -1,0 +1,39 @@
+scene 400x260
+layer background version=0
+  rects count=1 bounds=[0,0,400,260] fills=#ffffff
+layer grid version=0
+  polylines lines=5 points=10 bounds=[35.5,13.5,323.5,233] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[35.8,24.5,323.2,233.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,323.2,233] version=0
+  path verbs=159 bounds=[35.8,38.44,175.91,233] fill=#2626a69a
+  polylines lines=1 points=79 bounds=[35.8,38.44,175.91,231.68] stroke=#8026a69a w=1.5
+  path verbs=159 bounds=[183.09,23.95,323.2,233] fill=#26ef5350
+  polylines lines=1 points=79 bounds=[183.09,23.95,323.2,223.84] stroke=#80ef5350 w=1.5
+layer axes version=0
+  polylines lines=1 points=2 bounds=[35.8,233.5,323.2,233.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[35.5,233,323.5,237] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,233] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[31.8,24.5,35.8,233.5] stroke=#8c959f w=1
+layer text version=0
+  text "96" at=35.8,248.8 align=Center width=13.2 size=11 color=#57606a
+  text "98" at=107.65,248.8 align=Center width=13.2 size=11 color=#57606a
+  text "100" at=179.5,248.8 align=Center width=19.8 size=11 color=#57606a
+  text "102" at=251.35,248.8 align=Center width=19.8 size=11 color=#57606a
+  text "104" at=323.2,248.8 align=Center width=19.8 size=11 color=#57606a
+  text "0" at=27.8,236.3 align=End width=6.6 size=11 color=#57606a
+  text "50" at=27.8,184.27 align=End width=13.2 size=11 color=#57606a
+  text "100" at=27.8,132.23 align=End width=19.8 size=11 color=#57606a
+  text "150" at=27.8,80.2 align=End width=19.8 size=11 color=#57606a
+  text "200" at=27.8,28.16 align=End width=19.8 size=11 color=#57606a
+layer legend version=0
+  rects count=1 bounds=[341.2,11,355.2,23] fills=#8026a69a radii=2
+  text "Bids" at=363.2,20.6 align=Start width=28.8 size=12 color=#1f2328
+  rects count=1 bounds=[341.2,29,355.2,41] fills=#80ef5350 radii=2
+  text "Asks" at=363.2,38.6 align=Start width=28.8 size=12 color=#1f2328
+layer semantics version=0
+  anchor role=point label="Bids: 96, 187" bounds=[31.3,33.94,40.3,42.94]
+  anchor role=point label="Bids: 96.1, 179.8" bounds=[34.89,41.38,43.89,50.38]
+  anchor role=point label="Bids: 96.2, 175.7" bounds=[38.49,45.66,47.49,54.66]
+  anchor role=point label="Bids: 96.3, 169.9" bounds=[42.08,51.65,51.08,60.65]
+  anchor role=point label="Bids: 96.4, 163.4" bounds=[45.67,58.46,54.67,67.46]
+  anchors +77
