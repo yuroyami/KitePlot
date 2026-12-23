@@ -10,6 +10,12 @@ every target. PNG encoding comes from ImageKodec.
 val png: ByteArray = RasterRenderer.renderToPng(scene, pixelScale = 2f)
 ```
 
+`PlotAnimation` writes a moving plot as a GIF, APNG or WebP file. `between` changes one plot into the next:
+
+```kotlin
+val gif = PlotAnimation.between(listOf(before, after), width = 640f, height = 400f).toGif()
+```
+
 Text is not drawn yet. Headless text needs the shared Kite font library.
 
 # Package io.github.yuroyami.kiteplot.render.raster

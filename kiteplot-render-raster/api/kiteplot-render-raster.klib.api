@@ -6,6 +6,32 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.yuroyami:kiteplot-render-raster>
+final class io.github.yuroyami.kiteplot.render.raster/PlotAnimation { // io.github.yuroyami.kiteplot.render.raster/PlotAnimation|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ..., kotlin/Int = ..., kotlin/Function1<kotlin/Int, io.github.yuroyami.kiteplot.scene/Scene>) // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor?;kotlin.Int;kotlin.Function1<kotlin.Int,io.github.yuroyami.kiteplot.scene.Scene>){}[0]
+
+    final val background // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.background|{}background[0]
+        final fun <get-background>(): io.github.yuroyami.kiteplot.color/PlotColor? // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.background.<get-background>|<get-background>(){}[0]
+    final val durationMillis // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.durationMillis|{}durationMillis[0]
+        final fun <get-durationMillis>(): kotlin/Int // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.durationMillis.<get-durationMillis>|<get-durationMillis>(){}[0]
+    final val framesPerSecond // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.framesPerSecond|{}framesPerSecond[0]
+        final fun <get-framesPerSecond>(): kotlin/Int // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.framesPerSecond.<get-framesPerSecond>|<get-framesPerSecond>(){}[0]
+    final val loops // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.loops|{}loops[0]
+        final fun <get-loops>(): kotlin/Int // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.loops.<get-loops>|<get-loops>(){}[0]
+    final val pixelScale // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.pixelScale|{}pixelScale[0]
+        final fun <get-pixelScale>(): kotlin/Float // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.pixelScale.<get-pixelScale>|<get-pixelScale>(){}[0]
+    final val scene // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.scene|{}scene[0]
+        final fun <get-scene>(): kotlin/Function1<kotlin/Int, io.github.yuroyami.kiteplot.scene/Scene> // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.scene.<get-scene>|<get-scene>(){}[0]
+
+    final fun map(kotlin/Function1<io.github.yuroyami.kiteplot.scene/Scene, io.github.yuroyami.kiteplot.scene/Scene>): io.github.yuroyami.kiteplot.render.raster/PlotAnimation // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.map|map(kotlin.Function1<io.github.yuroyami.kiteplot.scene.Scene,io.github.yuroyami.kiteplot.scene.Scene>){}[0]
+    final fun toApng(): kotlin/ByteArray // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.toApng|toApng(){}[0]
+    final fun toGif(kotlin/Boolean = ...): kotlin/ByteArray // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.toGif|toGif(kotlin.Boolean){}[0]
+    final fun toWebp(kotlin/Int? = ...): kotlin/ByteArray // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.toWebp|toWebp(kotlin.Int?){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.Companion|null[0]
+        final fun between(kotlin.collections/List<io.github.yuroyami.kiteplot/PlotSpec>, kotlin/Float, kotlin/Float, kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Int = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ..., kotlin/Int = ...): io.github.yuroyami.kiteplot.render.raster/PlotAnimation // io.github.yuroyami.kiteplot.render.raster/PlotAnimation.Companion.between|between(kotlin.collections.List<io.github.yuroyami.kiteplot.PlotSpec>;kotlin.Float;kotlin.Float;kotlin.Int;kotlin.Int;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Int;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor?;kotlin.Int){}[0]
+    }
+}
+
 final class io.github.yuroyami.kiteplot.render.raster/RasterResult { // io.github.yuroyami.kiteplot.render.raster/RasterResult|null[0]
     constructor <init>(io.github.yuroyami.kitecanvas.pixels/PixelBuffer, kotlin.collections/Map<kotlin/String, kotlin/Int>) // io.github.yuroyami.kiteplot.render.raster/RasterResult.<init>|<init>(io.github.yuroyami.kitecanvas.pixels.PixelBuffer;kotlin.collections.Map<kotlin.String,kotlin.Int>){}[0]
 

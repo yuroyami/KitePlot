@@ -31,6 +31,7 @@ First version. Nothing is published yet.
 - `colorRange` sets the ends and the center of a color scale.
 - `pairPlot` and `correlationMatrix` give a first look at a table of numbers.
 - `kiteplot-render-raster` writes PNG files and `kiteplot-render-svg` writes SVG documents, both with no UI.
+- `PlotAnimation` writes a moving plot as a GIF, APNG or WebP file.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
 - `kiteplot-test` compares scenes and images with stored ones.

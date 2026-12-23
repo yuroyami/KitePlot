@@ -1,3 +1,26 @@
+public final class io/github/yuroyami/kiteplot/render/raster/PlotAnimation {
+	public static final field Companion Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation$Companion;
+	public synthetic fun <init> (IIFLio/github/yuroyami/kiteplot/color/PlotColor;ILkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIFLio/github/yuroyami/kiteplot/color/PlotColor;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBackground-3I5riB0 ()Lio/github/yuroyami/kiteplot/color/PlotColor;
+	public final fun getDurationMillis ()I
+	public final fun getFramesPerSecond ()I
+	public final fun getLoops ()I
+	public final fun getPixelScale ()F
+	public final fun getScene ()Lkotlin/jvm/functions/Function1;
+	public final fun map (Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
+	public final fun toApng ()[B
+	public final fun toGif (Z)[B
+	public static synthetic fun toGif$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;ZILjava/lang/Object;)[B
+	public final fun toWebp (Ljava/lang/Integer;)[B
+	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;Ljava/lang/Integer;ILjava/lang/Object;)[B
+}
+
+public final class io/github/yuroyami/kiteplot/render/raster/PlotAnimation$Companion {
+	public final fun between-4bXgd28 (Ljava/util/List;FFIIZLio/github/yuroyami/kiteplot/text/TextShaper;IFLio/github/yuroyami/kiteplot/color/PlotColor;I)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
+	public static synthetic fun between-4bXgd28$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation$Companion;Ljava/util/List;FFIIZLio/github/yuroyami/kiteplot/text/TextShaper;IFLio/github/yuroyami/kiteplot/color/PlotColor;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
+}
+
 public final class io/github/yuroyami/kiteplot/render/raster/RasterRenderer {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;
 	public final fun pixelScaleForPrint (FFF)F
