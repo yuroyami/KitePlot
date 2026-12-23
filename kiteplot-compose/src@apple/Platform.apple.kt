@@ -8,6 +8,7 @@ import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
 import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter
+import platform.Foundation.NSNumberFormatterCurrencyStyle
 import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.NSNumberFormatterPercentStyle
 
@@ -15,6 +16,7 @@ internal actual fun localeData(tag: String): LocaleData {
     val locale = NSLocale(localeIdentifier = tag)
     val numbers = NSNumberFormatter().apply { this.locale = locale; numberStyle = NSNumberFormatterDecimalStyle }
     val percent = NSNumberFormatter().apply { this.locale = locale; numberStyle = NSNumberFormatterPercentStyle }
+    val money = NSNumberFormatter().apply { this.locale = locale; numberStyle = NSNumberFormatterCurrencyStyle }
     val dates = NSDateFormatter().apply { calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian); this.locale = locale }
     fun pattern(parts: String) = NSDateFormatter.dateFormatFromTemplate(parts, 0u, locale)
     return LocaleData(
@@ -23,5 +25,6 @@ internal actual fun localeData(tag: String): LocaleData {
         (0..9).joinToString("") { numbers.stringFromNumber(NSNumber(int = it)).orEmpty() },
         dates.shortMonthSymbols.map { it.toString() },
         pattern("MMMd") ?: "MMM d", pattern("yMMM") ?: "MMM y", pattern("yMMMd") ?: "MMM d, y",
+        money.positiveFormat,
     )
 }

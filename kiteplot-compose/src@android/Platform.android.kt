@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.compose
 import androidx.compose.runtime.Composable
 import android.text.format.DateFormat
 import java.text.DateFormatSymbols
+import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.util.Locale
@@ -32,5 +33,6 @@ internal actual fun localeData(tag: String): LocaleData {
         DateFormat.getBestDateTimePattern(locale, "MMMd"),
         DateFormat.getBestDateTimePattern(locale, "yMMM"),
         DateFormat.getBestDateTimePattern(locale, "yMMMd"),
+        (NumberFormat.getCurrencyInstance(locale) as? DecimalFormat)?.toPattern().orEmpty(),
     )
 }

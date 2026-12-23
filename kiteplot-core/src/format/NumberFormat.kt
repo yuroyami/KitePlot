@@ -18,13 +18,19 @@ public class NumberSymbols(
     public val digits: String = "0123456789",
     /** What stands for a thousand, a million and so on: `1.5M`, or `1,5 Mio.` in German. With an empty list, numbers are written in full. */
     public val shortForms: List<ShortForm> = ShortForm.English,
+    /** Where the currency sign ¤ stands next to the number #: `¤#` writes $1.50, and `# ¤` writes 1.50 $. */
+    public val currency: String = "\u00a4#",
+    /** True to group by two digits above a thousand, as Hindi does: 1,23,45,678. */
+    public val groupsByTwo: Boolean = false,
 ) {
     init {
         require(digits.length == 10) { "digits must hold the 10 digits 0 to 9, got '$digits'" }
+        require('#' in currency && '\u00a4' in currency) { "currency must hold the sign \u00a4 and the number #, got '$currency'" }
     }
 
     override fun equals(other: Any?): Boolean = other is NumberSymbols && other.decimal == decimal && other.group == group &&
-        other.minus == minus && other.percent == percent && other.digits == digits && other.shortForms == shortForms
+        other.minus == minus && other.percent == percent && other.digits == digits && other.shortForms == shortForms &&
+        other.currency == currency && other.groupsByTwo == groupsByTwo
 
     override fun hashCode(): Int = listOf(decimal, group, minus, percent, digits).hashCode()
 
@@ -82,7 +88,7 @@ public abstract class NumberFormat {
         public fun percent(fractionDigits: Int? = null, symbols: NumberSymbols? = null): NumberFormat =
             PercentFormat(fractionDigits, symbols ?: NumberSymbols.English, symbols == null)
 
-        /** English currency labels: `$1.50`, `€1.50`, `CHF 1.50`. [code] is an ISO 4217 code. */
+        /** `$1.50`, `€1.50` and `CHF 1.50` in English, `1,50 €` in German. [code] is an ISO 4217 code. */
         public fun currency(code: String, symbols: NumberSymbols? = null): NumberFormat =
             CurrencyFormat(code, symbols ?: NumberSymbols.English, symbols == null)
 
@@ -233,7 +239,9 @@ internal data class CurrencyFormat(private val code: String, private val symbols
     private fun wrap(number: String): String {
         val negative = number.startsWith(symbols.minus)
         val body = if (negative) number.removePrefix(symbols.minus) else number
-        val text = if (sign != null) sign + body else "$upper\u00a0$body"
+        // Letters need a space next to the number, also where a sign has none.
+        val pattern = if (sign == null) symbols.currency.replace("\u00a4#", "\u00a4\u00a0#").replace("#\u00a4", "#\u00a0\u00a4") else symbols.currency
+        val text = buildString { for (c in pattern) append(when (c) { '#' -> body; '\u00a4' -> sign ?: upper; else -> c.toString() }) }
         return if (negative) symbols.minus + text else text
     }
 }
@@ -295,25 +303,20 @@ internal fun writeFixed(value: Decimal, fractionDigits: Int, symbols: NumberSymb
     }
     val whole = if (padded.length > fractionDigits) padded.substring(0, padded.length - fractionDigits) else "0"
     val fraction = if (fractionDigits == 0) "" else padded.takeLast(fractionDigits).padStart(fractionDigits, '0')
-    val grouped = group(whole.trimStart('0').ifEmpty { "0" }, symbols.group)
+    val grouped = group(whole.trimStart('0').ifEmpty { "0" }, symbols.group, if (symbols.groupsByTwo) 2 else 3)
     val body = if (fraction.isEmpty()) grouped else grouped + symbols.decimal + fraction
     val isZero = body.all { it == '0' || !it.isDigit() }
     val text = if (value.isNegative && !isZero) symbols.minus + body else body
     return if (symbols.digits == "0123456789") text else text.map { c -> if (c in '0'..'9') symbols.digits[c - '0'] else c }.joinToString("")
 }
 
-private fun group(whole: String, separator: String): String {
+/** Groups of [size] digits, after a last group of three. */
+private fun group(whole: String, separator: String, size: Int): String {
     if (separator.isEmpty() || whole.length <= 3) return whole
-    val sb = StringBuilder()
-    val first = whole.length % 3
-    if (first > 0) sb.append(whole, 0, first)
-    var i = first
-    while (i < whole.length) {
-        if (sb.isNotEmpty()) sb.append(separator)
-        sb.append(whole, i, i + 3)
-        i += 3
-    }
-    return sb.toString()
+    val head = whole.dropLast(3)
+    val first = head.length % size
+    val groups = listOf(head.take(first)).filter { it.isNotEmpty() } + head.drop(first).chunked(size) + whole.takeLast(3)
+    return groups.joinToString(separator)
 }
 
 private fun superscript(n: Int, symbols: NumberSymbols): String {

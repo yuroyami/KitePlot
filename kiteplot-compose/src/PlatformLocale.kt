@@ -41,15 +41,31 @@ public fun platformLocale(tag: String): PlotLocale {
             percent = data.percentSample.takeLastWhile { !it.isDigit() }.ifBlank { "%" },
             digits = data.digits.takeIf { it.length == 10 } ?: "0123456789",
             shortForms = ShortForm.of(tag),
+            currency = currencyPattern(data.currency),
+            groupsByTwo = tag.substringBefore('-').lowercase() in GROUPS_BY_TWO || tag.startsWith("en-IN", ignoreCase = true),
         ),
         if (months == null) CalendarNames.English else CalendarNames(months, data.monthDay, data.monthYear, data.date),
     )
 }
 
-/** The raw answers of a platform. The last three are date patterns. */
+// The languages of India and Nepal that write 1,23,45,678.
+private val GROUPS_BY_TWO = setOf("as", "bn", "gu", "hi", "kok", "ml", "mr", "ne", "or", "pa", "sa", "ta", "te")
+
+/** `#,##0.00 \u00a4` as `# \u00a4`: the sign, the number and the space between them. */
+internal fun currencyPattern(platform: String): String {
+    val positive = platform.substringBefore(';')
+    val sign = positive.indexOf('\u00a4')
+    val number = positive.indexOfFirst { it == '#' || it == '0' }
+    if (sign < 0 || number < 0) return "\u00a4#"
+    val space = if (positive.any { it.isWhitespace() || it == '\u00a0' || it == '\u202f' }) "\u00a0" else ""
+    return if (sign < number) "\u00a4$space#" else "#$space\u00a4"
+}
+
+/** The raw answers of a platform: marks and samples, three date patterns, and the pattern of an amount of money. */
 internal class LocaleData(
     val decimal: String, val group: String, val minus: String, val percentSample: String, val digits: String,
     val months: List<String>, val monthDay: String, val monthYear: String, val date: String,
+    val currency: String,
 )
 
 /** The locale of [LocalPlotLocale], or the one of the device. For a plot of your own. */
@@ -67,7 +83,7 @@ internal fun latinLocale(tag: String, ask: (String) -> PlotLocale = ::platformLo
     fun isLatin(text: String) = text.all { it < '\u0250' || it in '\u2000'..'\u206f' }
     val own = if (isLatin(full.numbers.digits)) full.numbers else ask(tag.substringBefore("-u-") + "-u-nu-latn").numbers
     val numbers = if (own.shortForms.all { isLatin(it.suffix) }) own
-    else NumberSymbols(own.decimal, own.group, own.minus, own.percent, own.digits, shortForms = emptyList())
+    else NumberSymbols(own.decimal, own.group, own.minus, own.percent, own.digits, emptyList(), own.currency, own.groupsByTwo)
     val c = full.calendar
     val hasLatinDates = c.shortMonths.all(::isLatin) && listOf(c.monthDay, c.monthYear, c.date).all(::isLatin)
     return PlotLocale(tag, numbers, if (hasLatinDates) c else CalendarNames.English)
@@ -76,5 +92,5 @@ internal fun latinLocale(tag: String, ask: (String) -> PlotLocale = ::platformLo
 /** The answer of the script that both web targets run, one part per line. */
 internal fun webLocaleData(answer: String): LocaleData {
     val p = answer.split('\n')
-    return LocaleData(p[0], p[1], p[2], p[3], p[4], p[5].split('|'), p[6], p[7], p[8])
+    return LocaleData(p[0], p[1], p[2], p[3], p[4], p[5].split('|'), p[6], p[7], p[8], p[9])
 }

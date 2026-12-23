@@ -16,6 +16,8 @@ class AppleLocaleTest {
         assertEquals("d. MMM", german.calendar.monthDay)
         assertEquals("MMM d, y", platformLocale("en-US").calendar.date)
         assertEquals("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", platformLocale("ar-EG").numbers.digits)
+        assertEquals("1,50\u00a0\u20ac", NumberFormat.currency("EUR", german.numbers).format(1.5))
+        assertEquals("$1.50", NumberFormat.currency("USD", platformLocale("en-US").numbers).format(1.5))
         assertEquals("4\u6708", platformLocale("ja").calendar.shortMonths[3])
     }
 }

@@ -1594,12 +1594,14 @@ public final class io/github/yuroyami/kiteplot/format/NumberFormat$Companion {
 public final class io/github/yuroyami/kiteplot/format/NumberSymbols {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/NumberSymbols$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrency ()Ljava/lang/String;
 	public final fun getDecimal ()Ljava/lang/String;
 	public final fun getDigits ()Ljava/lang/String;
 	public final fun getGroup ()Ljava/lang/String;
+	public final fun getGroupsByTwo ()Z
 	public final fun getMinus ()Ljava/lang/String;
 	public final fun getPercent ()Ljava/lang/String;
 	public final fun getShortForms ()Ljava/util/List;

@@ -1095,14 +1095,18 @@ final class io.github.yuroyami.kiteplot.format/Decimal : kotlin/Comparable<io.gi
 }
 
 final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuroyami.kiteplot.format/NumberSymbols|null[0]
-    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<io.github.yuroyami.kiteplot.format/ShortForm> = ...) // io.github.yuroyami.kiteplot.format/NumberSymbols.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<io.github.yuroyami.kiteplot.format.ShortForm>){}[0]
+    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<io.github.yuroyami.kiteplot.format/ShortForm> = ..., kotlin/String = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.format/NumberSymbols.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<io.github.yuroyami.kiteplot.format.ShortForm>;kotlin.String;kotlin.Boolean){}[0]
 
+    final val currency // io.github.yuroyami.kiteplot.format/NumberSymbols.currency|{}currency[0]
+        final fun <get-currency>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.currency.<get-currency>|<get-currency>(){}[0]
     final val decimal // io.github.yuroyami.kiteplot.format/NumberSymbols.decimal|{}decimal[0]
         final fun <get-decimal>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.decimal.<get-decimal>|<get-decimal>(){}[0]
     final val digits // io.github.yuroyami.kiteplot.format/NumberSymbols.digits|{}digits[0]
         final fun <get-digits>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.digits.<get-digits>|<get-digits>(){}[0]
     final val group // io.github.yuroyami.kiteplot.format/NumberSymbols.group|{}group[0]
         final fun <get-group>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.group.<get-group>|<get-group>(){}[0]
+    final val groupsByTwo // io.github.yuroyami.kiteplot.format/NumberSymbols.groupsByTwo|{}groupsByTwo[0]
+        final fun <get-groupsByTwo>(): kotlin/Boolean // io.github.yuroyami.kiteplot.format/NumberSymbols.groupsByTwo.<get-groupsByTwo>|<get-groupsByTwo>(){}[0]
     final val minus // io.github.yuroyami.kiteplot.format/NumberSymbols.minus|{}minus[0]
         final fun <get-minus>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.minus.<get-minus>|<get-minus>(){}[0]
     final val percent // io.github.yuroyami.kiteplot.format/NumberSymbols.percent|{}percent[0]

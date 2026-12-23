@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.runtime.Composable
 import java.text.DateFormatSymbols
+import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.chrono.Chronology
@@ -38,6 +39,7 @@ internal actual fun localeData(tag: String): LocaleData {
         pattern("MMMd", locale) ?: monthDay,
         pattern("yMMM", locale) ?: monthYear,
         pattern("yMMMd", locale) ?: if (yearFirst) "y $monthDay" else "$monthDay y",
+        (NumberFormat.getCurrencyInstance(locale) as? DecimalFormat)?.toPattern().orEmpty(),
     )
 }
 

@@ -61,6 +61,22 @@ class PlatformLocaleTest {
     }
 
     @Test
+    fun theCurrencySignStandsWhereTheLanguageWantsIt() {
+        fun euros(tag: String) = NumberFormat.currency("EUR", platformLocale(tag).numbers).format(1.5)
+        val wanted = mapOf(
+            "en-US" to "\u20ac1.50", "de" to "1,50\u00a0\u20ac", "fr" to "1,50\u00a0\u20ac", "nl" to "\u20ac\u00a01,50", "pt-BR" to "\u20ac\u00a01,50",
+        )
+        assertEquals(wanted, wanted.keys.associateWith { euros(it) })
+        assertEquals(listOf("#\u00a0\u00a4", "\u00a4#", "\u00a4\u00a0#", "\u00a4#"), listOf("#,##0.00\u00a0\u00a4", "\u00a4#,##0.00", "\u00a4\u00a0#,##0.00;\u00a4\u00a0-#,##0.00", "").map { currencyPattern(it) })
+    }
+
+    @Test
+    fun hindiGroupsByTwoDigits() {
+        fun text(tag: String) = NumberFormat.fixed(symbols = platformLocale(tag).numbers).format(12345678.0)
+        assertEquals(listOf("1,23,45,678", "1,23,45,678", "12,345,678"), listOf(text("hi-u-nu-latn"), text("en-IN"), text("en-GB")))
+    }
+
+    @Test
     fun theDatePartsStandInTheOrderOfTheLanguage() {
         assertEquals("MMM d", platformLocale("en-US").calendar.monthDay)
         assertEquals("d. MMM", platformLocale("de").calendar.monthDay)

@@ -36,9 +36,10 @@ A format such as `NumberFormat.percent()` follows the locale of the plot. With s
 
 On an axis, English shortens 1,500,000 to 1.5M. German writes 1,5 Mio., and Japanese counts in steps of ten thousand: 150万. `ShortForm.of("de")` gives these forms for about 50 languages, the same on every platform. Another language gets the whole number.
 
+`NumberFormat.currency("EUR")` puts the sign where the language wants it: €1.50, and 1,50 € in German. Hindi and Indian English group by two digits: 1,23,45,678.
+
 ## What stays in English
 
 - The words of the summary and of the actions for screen readers. Their numbers and dates follow the locale.
 - A date that is the name of a category, such as a bar of `countBar`. It is written as 2026-04-06.
-- `NumberFormat.currency`, which puts the sign before the number, and `NumberFormat.ordinal`.
-- Groups of three digits. The groups of two that Hindi uses are not there.
+- `NumberFormat.ordinal`.

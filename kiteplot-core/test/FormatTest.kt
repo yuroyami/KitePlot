@@ -11,6 +11,7 @@ import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -76,6 +77,18 @@ class FormatTest {
         assertEquals("1.234,5", NumberFormat.fixed(symbols = german).format(1234.5))
         val arabic = NumberSymbols(digits = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")
         assertEquals("\u0661\u0662", NumberFormat.fixed(symbols = arabic).format(12.0))
+    }
+
+    @Test
+    fun aLanguageMovesTheCurrencySignAndGroupsItsOwnWay() {
+        val after = NumberSymbols(decimal = ",", group = ".", currency = "#\u00a0\u00a4")
+        assertEquals("${minus}1.234,50\u00a0\u20ac", NumberFormat.currency("EUR", after).format(-1234.5))
+        assertEquals("2,00\u00a0CHF", NumberFormat.currency("CHF", after).format(2.0))
+        assertEquals("2.00\u00a0CHF", NumberFormat.currency("CHF", NumberSymbols(currency = "#\u00a4")).format(2.0))
+        assertFailsWith<IllegalArgumentException> { NumberSymbols(currency = "$") }
+        val pairs = NumberFormat.fixed(symbols = NumberSymbols(groupsByTwo = true))
+        assertEquals(listOf("999", "1,000", "99,999", "1,00,000", "12,34,567.5"), listOf(999.0, 1000.0, 99999.0, 100000.0, 1234567.5).map { pairs.format(it) })
+        assertEquals(listOf("999", "1,000", "999,999", "1,234,567"), listOf(999.0, 1000.0, 999999.0, 1234567.0).map { NumberFormat.fixed().format(it) })
     }
 
     @Test

@@ -35,6 +35,9 @@ private fun askIntl(tag: String): String = js(
                 return letters[p.type] || (p.type === 'literal' ? "'" + p.value.split("'").join("''") + "'" : '');
             }).join('');
         };
+        var money = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' }).formatToParts(1).map(function(p) {
+            return p.type === 'currency' ? '\u00a4' : p.type === 'integer' ? '#' : p.type === 'literal' ? p.value : '';
+        }).join('');
         var digits = '';
         for (var i = 0; i < 10; i++) digits += new Intl.NumberFormat(tag).format(i);
         var months = [];
@@ -44,7 +47,7 @@ private fun askIntl(tag: String): String = js(
             months.push(name && !/^[0-9]+$/.test(name.value) ? name.value : format({ month: 'short' }).format(day));
         }
         return [part('decimal'), part('group'), part('minusSign'), new Intl.NumberFormat(tag, { style: 'percent' }).format(0.25), digits, months.join('|'),
-            pattern({ month: 'short', day: 'numeric' }), pattern({ year: 'numeric', month: 'short' }), pattern({ year: 'numeric', month: 'short', day: 'numeric' })
+            pattern({ month: 'short', day: 'numeric' }), pattern({ year: 'numeric', month: 'short' }), pattern({ year: 'numeric', month: 'short', day: 'numeric' }), money
         ].join('\n');
     })(tag)
     """,
