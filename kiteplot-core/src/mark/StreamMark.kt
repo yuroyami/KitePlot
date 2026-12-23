@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.pipeline.HitTester
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
 import io.github.yuroyami.kiteplot.scene.Stroke
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -41,6 +42,7 @@ internal object StreamMark : Mark("live line") {
         var lines = 0
         var open = false
         var oldPart = true
+        var last = 0f
         fun add(u: Double, value: Float) {
             at(u, edge(value.toDouble()))
             out.points[used++] = buf[0]
@@ -60,9 +62,24 @@ internal object StreamMark : Mark("live line") {
             if (lo[b].isNaN()) { open = false; continue }
             val u = plot.x.positionOf(t)
             if (u < -0.01 || u > 1.01) { open = false; continue }
-            if (!open) { out.starts[lines++] = used / 2; open = true }
-            add(u, lo[b])
-            if (hi[b] != lo[b]) add(u, hi[b])
+            if (!open) {
+                out.starts[lines++] = used / 2
+                open = true
+                // A line that starts with a fall starts at the high end.
+                last = if (b + 1 < grid.count && lo[b + 1] + hi[b + 1] < lo[b] + hi[b]) hi[b] else lo[b]
+            }
+            if (hi[b] == lo[b]) {
+                add(u, lo[b])
+                last = lo[b]
+            } else {
+                // The end next to the line so far comes first, so a slope is one straight line and not a stair.
+                val up = abs(last - lo[b]) <= abs(last - hi[b])
+                // On a slope, the two ends are the first and the last sample of the bin.
+                val half = plot.x.positionOf(t + (grid.width - 1) / 2.0) - u
+                last = if (up) hi[b] else lo[b]
+                add(u - half, if (up) lo[b] else hi[b])
+                add(u + half, last)
+            }
         }
         if (lines == 0) return
         canvas.add(PolylineBatch(out.points, out.starts, out.strokeOf(layer.seriesColor, spec.lineWidth ?: plot.theme.lineWidth), used / 2, lines))

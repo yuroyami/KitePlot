@@ -19,6 +19,8 @@ import io.github.yuroyami.kiteplot.data.DateColumn
 import io.github.yuroyami.kiteplot.data.DoubleColumn
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.data.InstantColumn
+import io.github.yuroyami.kiteplot.data.LongColumn
+import io.github.yuroyami.kiteplot.data.IntColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
 import io.github.yuroyami.kiteplot.data.cellValue
 import io.github.yuroyami.kiteplot.levelKey
@@ -144,7 +146,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         is InstantColumn -> times { i -> if (column.isMissing(i)) missing(name) else TimeTickGenerator.toInstant(column.getEpoch(i), column.unit) }
         is DateColumn -> times { i -> if (column.isMissing(i)) missing(name) else LocalDate.fromEpochDays(column.getEpochDay(i)).atStartOfDayIn(zone) }
         is NumericColumn -> Values((column as? DoubleColumn)?.whole?.also { for (v in it) checked(v, name) }
-            ?: DoubleArray(n) { checked(column.getDouble(it), name) })
+            ?: DoubleArray(n) { checked(column.getDouble(it), name) }, column is IntColumn || column is LongColumn)
         else -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
     }
 
@@ -155,7 +157,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
                 is Number -> checked(v.toDouble(), name)
                 else -> Double.NaN.also { diag.add(spec.name, name, DropReason.WrongType) }
             }
-        })
+        }, values.all { it == null || it is Int || it is Long || it is Short || it is Byte })
         ScaleKind.Time -> times { i ->
             when (val v = values[i]) {
                 null -> missing(name)

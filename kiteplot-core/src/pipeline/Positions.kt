@@ -43,7 +43,7 @@ internal object Positions {
             upper[i] = base + v
             side[at] = base + v
         }
-        return rows.copy(y = Values(upper), yMin = lower)
+        return rows.copy(y = Values(upper, whole = rows.y?.whole == true && !stack.normalize), yMin = lower)
     }
 
     /** The number of places side by side at one x: 1 when no x holds two groups. */

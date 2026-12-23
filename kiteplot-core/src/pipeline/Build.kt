@@ -213,6 +213,12 @@ internal object Builder {
                     add(open.timeAt(ceil(at.max() + half).toLong()))
                 }
                 for (v in ruleValues(layers, isX)) add(timeOf(plainTime(v, axis.zone) ?: throw wrongRule(v, isX, "times"), unit))
+                // Room for whole markers at both ends, as on a number axis.
+                if (role == null && axis.calendar == null && hi > lo && layers.none { it.spec.shape.fillsPanel } && layers.any { it.spec.shape.padsX }) {
+                    val room = ((hi - lo) * 0.05).toLong()
+                    lo -= room
+                    hi += room
+                }
                 axis.min?.let { lo = timeOf(it, unit) }
                 axis.max?.let { hi = timeOf(it, unit) }
                 if (lo > hi) { lo = 0; hi = timeOf(86_400_000.0, unit) }
@@ -265,7 +271,9 @@ internal object Builder {
                     if (lowest >= 0.0) domain = Interval(0.0, domain.end)
                 }
                 domain = Interval(axis.min ?: domain.start, axis.max ?: domain.end)
-                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed, axis.format)
+                // A stack of shares holds fractions of whole numbers.
+                val whole = parts.all { (layer, r) -> r.whole && (isX || layer.yMax == null && r.numbers!!.all { !it.isFinite() || it == floor(it) }) }
+                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed, axis.format, whole)
             }
         }
     }

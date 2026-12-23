@@ -23,8 +23,10 @@ internal class Values private constructor(
     val categories: Array<String?>?,
     /** The order of category levels when it is not the order of first appearance, as for enums. */
     val order: List<String>?,
+    /** True for counts and for data of a whole number type, so an axis of them has no ticks between whole numbers. */
+    val whole: Boolean = false,
 ) {
-    constructor(numbers: DoubleArray) : this(ScaleKind.Continuous, numbers, null, EpochUnit.Milliseconds, null, null)
+    constructor(numbers: DoubleArray, whole: Boolean = false) : this(ScaleKind.Continuous, numbers, null, EpochUnit.Milliseconds, null, null, whole)
     constructor(times: LongArray, unit: EpochUnit) : this(ScaleKind.Time, null, times, unit, null, null)
     constructor(categories: Array<String?>, order: List<String>? = null) :
         this(ScaleKind.Category, null, null, EpochUnit.Milliseconds, categories, order)
@@ -63,7 +65,7 @@ internal class Values private constructor(
 
     /** The values of [rows], in that order. */
     fun pick(rows: IntArray): Values = when (kind) {
-        ScaleKind.Continuous -> Values(DoubleArray(rows.size) { numbers!![rows[it]] })
+        ScaleKind.Continuous -> Values(DoubleArray(rows.size) { numbers!![rows[it]] }, whole)
         ScaleKind.Time -> Values(LongArray(rows.size) { times!![rows[it]] }, unit)
         ScaleKind.Category -> Values(Array(rows.size) { categories!![rows[it]] }, order)
     }

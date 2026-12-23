@@ -396,7 +396,7 @@ internal object Stats {
         val first = IntArray(n) { rows.members(it / bins).firstOrNull() ?: 0 }
         return Rows(
             n = n,
-            x = Values(DoubleArray(n) { (edges[it % bins] + edges[it % bins + 1]) / 2 }), y = Values(ys),
+            x = Values(DoubleArray(n) { (edges[it % bins] + edges[it % bins + 1]) / 2 }), y = Values(ys, whole = spec.output == BinOutput.Count),
             xStart = DoubleArray(n) { edges[it % bins] }, xEnd = DoubleArray(n) { edges[it % bins + 1] },
             groups = IntArray(n) { it / bins }, groupCount = rows.groupCount,
             colorKeys = rows.colorKeys?.takeIf { it.kind == ScaleKind.Category && rows.n > 0 }?.pick(first), source = first, exact = false,

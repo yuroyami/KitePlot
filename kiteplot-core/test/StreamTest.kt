@@ -150,4 +150,19 @@ class StreamTest {
         // Negative times floor down, not toward zero.
         assertEquals(-20, io.github.yuroyami.kiteplot.mark.StreamBins.align(-13, 87, 10).from)
     }
+
+    @Test
+    fun aSlopeIsAStraightLineAndNotAStair() {
+        for (sign in listOf(1f, -1f)) {
+            val ring = TimeSeriesRing(4_000, 1)
+            for (t in 0L until 4_000L) ring.append(t, floatArrayOf(sign * t), 0)
+            val scene = PlotPipeline().scene(plot { stream(ring, window = 3_000) }, 400f, 200f)
+            val line = scene.layers.first { it.id == "marks" }.items.filterIsInstance<PolylineBatch>().single()
+            // Each step moves as far right and as far up as the one before.
+            val p = line.points
+            val slopes = (1 until line.pointCount - 2).map { (p[2 * it + 1] - p[2 * it - 1]) / (p[2 * it] - p[2 * it - 2]) }
+            assertTrue(slopes.all { it.isFinite() && it * sign < 0 }, "$slopes")
+            assertTrue(slopes.maxOf { kotlin.math.abs(it) } < 3 * slopes.minOf { kotlin.math.abs(it) }, "$slopes")
+        }
+    }
 }

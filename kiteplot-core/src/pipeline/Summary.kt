@@ -43,19 +43,20 @@ internal object Summary {
                 val values = series.flatMap { l -> (if (isX) l.x else l.y)?.numbers?.take(l.n).orEmpty() }.filter { it.isFinite() }
                 if (values.isEmpty()) null else "$title from ${scale.text(values.min())} to ${scale.text(values.max())}."
             }
-            is PositionScale.Time -> singleDay(scale, series, isX)?.let { "$title: $it." } ?: "$title from ${timeText(scale.scale.start, scale.scale.unit, scale.scale.zone)} to ${timeText(scale.scale.end, scale.scale.unit, scale.scale.zone)}."
+            is PositionScale.Time -> {
+                val values = series.flatMap { l -> listOfNotNull((if (isX) l.x else l.y)?.plainNumbers()?.copyOf(l.n), l.xStart.takeIf { isX }, l.xEnd.takeIf { isX }).flatMap { it.asIterable() } }.filter { it.isFinite() }
+                fun text(v: Double) = timeText(timeOf(v, scale.scale.unit), scale.scale.unit, scale.scale.zone)
+                when {
+                    values.isEmpty() -> null
+                    values.min() == values.max() -> "$title: ${text(values.min())}."
+                    else -> "$title from ${text(values.min())} to ${text(values.max())}."
+                }
+            }
             is PositionScale.Category -> {
                 val levels = scale.band.levels
                 if (levels.size <= 6) "$title: ${levels.joinToString(", ")}." else "$title: ${levels.size} categories, ${levels.first()} to ${levels.last()}."
             }
         }
-    }
-
-    // The only date in the data. The axis around it is wider.
-    private fun singleDay(scale: PositionScale.Time, series: List<BuiltLayer>, isX: Boolean): String? {
-        if (!scale.daily || series.any { it.xStart != null }) return null
-        val place = series.flatMap { l -> (if (isX) l.x else l.y)?.let { r -> List(l.n) { millisOf(r.times!![it], r.unit) }.filter { it.isFinite() } }.orEmpty() }.distinct().singleOrNull()
-        return place?.let { timeText(timeOf(it, scale.scale.unit), scale.scale.unit, scale.scale.zone) }
     }
 
     // Trend, extremes and last value of one series, for a continuous y.

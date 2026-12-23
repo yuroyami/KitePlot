@@ -179,7 +179,7 @@ class AxisLabelTest {
     fun timesThatDoNotFitNanosecondsUseACoarserUnit() {
         val fine = listOf(Instant.fromEpochSeconds(1_772_323_200L, 1) to 1.0)
         val far = listOf(Instant.parse("3000-01-01T00:00:00Z") to 1.0)
-        val built = Builder.build(plot { point(fine, x = { it.first }, y = { it.second }); point(far, x = { it.first }, y = { it.second }) }, Theme.KiteLight)
+        val built = Builder.build(plot { line(fine, x = { it.first }, y = { it.second }); line(far, x = { it.first }, y = { it.second }) }, Theme.KiteLight)
         val scale = built.x as PositionScale.Time
         assertEquals(EpochUnit.Microseconds, scale.scale.unit)
         assertEquals(1.0, scale.position(built.layers[1].x!!, 0), 1e-9)
@@ -261,5 +261,31 @@ class AxisLabelTest {
         val table = io.github.yuroyami.kiteplot.data.DataTable.of("day" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(1.0, 2.0)), "total" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(3.0, 4.0)))
         val summary = PlotPipeline().frame(plot { line(table, x = "day", y = "total") }, 300f, 200f).summary
         assertTrue("x (day) from 1 to 2. y (total) from 3 to 4." in summary, summary)
+    }
+
+    private fun yLabels(spec: PlotSpec): List<String> = Builder.build(spec, Theme.KiteLight).y.ticks(300f, horizontal = false).labels
+
+    @Test
+    fun countsAndWholeNumbersHaveWholeTicks() {
+        val ages = listOf(1.0, 1.5, 2.0, 7.0, 7.2, 7.4)
+        for (labels in listOf(yLabels(plot { histogram(ages, x = { it }, bins = 3) }), yLabels(plot { line(listOf(1, 2, 3), x = { it }, y = { it }) }))) {
+            assertTrue(labels.size >= 2 && labels.none { "." in it }, "$labels")
+        }
+        // A double is a measured value, so the axis keeps its fractions.
+        assertTrue(yLabels(plot { line(listOf(0.0, 1.0), x = { it }, y = { it }) }).any { "." in it })
+        // Between two whole numbers there is nothing else to show.
+        val zoomed = PositionScale.Continuous(ContinuousScale(ScaleTransform.Linear, Interval(1.1, 1.9)), false, null, whole = true).ticks(300f, horizontal = true)
+        assertTrue(zoomed.labels.size >= 2, "${zoomed.labels}")
+    }
+
+    @Test
+    fun pointsOnATimeAxisHaveRoomAtTheEnds() {
+        val days = List(5) { LocalDate(2026, 1, 5 + it) }
+        val points = Builder.build(plot { point(days, x = { it }, y = { 1.0 }) }, Theme.KiteLight).x
+        assertTrue(points.positionOfAny(days.first())!! > 0.03 && points.positionOfAny(days.last())!! < 0.97)
+        // A line reaches both ends, and the summary names the days of the data and not of the axis.
+        assertEquals(0.0, Builder.build(plot { line(days, x = { it }, y = { 1.0 }) }, Theme.KiteLight).x.positionOfAny(days.first()))
+        val summary = PlotPipeline().frame(plot { point(days, x = { it }, y = { 1.0 }) }, 300f, 200f).summary
+        assertTrue("x from 2026-01-05 to 2026-01-09." in summary, summary)
     }
 }

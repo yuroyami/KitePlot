@@ -97,7 +97,8 @@ internal sealed class PositionScale {
         minOf(maxCount, wanted ?: Ticks.targetCount(length.toDouble(), horizontal)).coerceAtLeast(2)
 
     /** A number scale. [format] writes its labels, or null for the format that fits the ticks. */
-    class Continuous(val scale: ContinuousScale, override val reversed: Boolean, val format: NumberFormat?) : PositionScale() {
+    /** A number scale. With [whole], every value is a whole number, and so is every tick. */
+    class Continuous(val scale: ContinuousScale, override val reversed: Boolean, val format: NumberFormat?, val whole: Boolean = false) : PositionScale() {
         override val kind: ScaleKind get() = ScaleKind.Continuous
         override val isEven: Boolean get() = scale.transform === ScaleTransform.Linear
         override fun place(value: Double): Double = scale.map(value)
@@ -119,7 +120,7 @@ internal sealed class PositionScale {
         override fun text(value: Double, digits: Int): String =
             if (format == null || !value.isFinite()) super.text(value, digits) else format.format(Decimal.significant(value, 12))
 
-        fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format)
+        fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format, whole)
 
         // The search for round ticks can find more than the axis has room for. Then every k-th one stays.
         private fun atMost(ticks: List<Decimal>, count: Int): List<Decimal> {
@@ -138,14 +139,18 @@ internal sealed class PositionScale {
         private fun shown(count: Int): List<Decimal> =
             scale.transform.ticks(scale.domain.low, scale.domain.high, count).filter { positionOf(it.toDouble()) in -EPS..1 + EPS }
 
+        private val Decimal.isWhole: Boolean get() = toDouble().let { it == floor(it) }
+
         override fun ticks(length: Float, horizontal: Boolean, maxCount: Int, wanted: Int?): AxisTicks {
             val d = scale.domain
             val target = target(length, horizontal, maxCount, wanted)
             // One tick gives no scale to read. A few more ticks than asked are better.
             val found = (target..target + 6).firstNotNullOfOrNull { count -> shown(count).takeIf { it.size >= 2 } } ?: shown(target)
-            val majors = atMost(found, maxOf(2, maxCount))
+            // A zoom between two whole numbers still needs ticks, so it gets fractions.
+            val all = if (whole) (target downTo 2).firstNotNullOfOrNull { count -> shown(count).takeIf { t -> t.size >= 2 && t.all { it.isWhole } } } else null
+            val majors = atMost(all ?: found, maxOf(2, maxCount))
             val named = majors.toSet()
-            val minors = scale.transform.minorTicks(majors, d.low, d.high).filter { it !in named }.map { positionOf(it.toDouble()) }.filter { it in 0.0..1.0 }
+            val minors = scale.transform.minorTicks(majors, d.low, d.high).filter { it !in named && (!whole || it.isWhole) }.map { positionOf(it.toDouble()) }.filter { it in 0.0..1.0 }
             return AxisTicks(
                 DoubleArray(majors.size) { positionOf(majors[it].toDouble()) },
                 format?.formatAll(majors) ?: TickLabels.of(majors),
