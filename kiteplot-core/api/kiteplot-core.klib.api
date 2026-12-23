@@ -244,6 +244,7 @@ final enum class io.github.yuroyami.kiteplot/LegendPosition : kotlin/Enum<io.git
     enum entry Auto // io.github.yuroyami.kiteplot/LegendPosition.Auto|null[0]
     enum entry Bottom // io.github.yuroyami.kiteplot/LegendPosition.Bottom|null[0]
     enum entry Inside // io.github.yuroyami.kiteplot/LegendPosition.Inside|null[0]
+    enum entry Left // io.github.yuroyami.kiteplot/LegendPosition.Left|null[0]
     enum entry None // io.github.yuroyami.kiteplot/LegendPosition.None|null[0]
     enum entry Right // io.github.yuroyami.kiteplot/LegendPosition.Right|null[0]
     enum entry Top // io.github.yuroyami.kiteplot/LegendPosition.Top|null[0]
@@ -1127,10 +1128,12 @@ final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuro
 }
 
 final class io.github.yuroyami.kiteplot.format/PlotLocale { // io.github.yuroyami.kiteplot.format/PlotLocale|null[0]
-    constructor <init>(kotlin/String, io.github.yuroyami.kiteplot.format/NumberSymbols = ..., io.github.yuroyami.kiteplot.format/CalendarNames = ..., io.github.yuroyami.kiteplot.format/PlotWords = ...) // io.github.yuroyami.kiteplot.format/PlotLocale.<init>|<init>(kotlin.String;io.github.yuroyami.kiteplot.format.NumberSymbols;io.github.yuroyami.kiteplot.format.CalendarNames;io.github.yuroyami.kiteplot.format.PlotWords){}[0]
+    constructor <init>(kotlin/String, io.github.yuroyami.kiteplot.format/NumberSymbols = ..., io.github.yuroyami.kiteplot.format/CalendarNames = ..., io.github.yuroyami.kiteplot.format/PlotWords = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.format/PlotLocale.<init>|<init>(kotlin.String;io.github.yuroyami.kiteplot.format.NumberSymbols;io.github.yuroyami.kiteplot.format.CalendarNames;io.github.yuroyami.kiteplot.format.PlotWords;kotlin.Boolean){}[0]
 
     final val calendar // io.github.yuroyami.kiteplot.format/PlotLocale.calendar|{}calendar[0]
         final fun <get-calendar>(): io.github.yuroyami.kiteplot.format/CalendarNames // io.github.yuroyami.kiteplot.format/PlotLocale.calendar.<get-calendar>|<get-calendar>(){}[0]
+    final val isRightToLeft // io.github.yuroyami.kiteplot.format/PlotLocale.isRightToLeft|{}isRightToLeft[0]
+        final fun <get-isRightToLeft>(): kotlin/Boolean // io.github.yuroyami.kiteplot.format/PlotLocale.isRightToLeft.<get-isRightToLeft>|<get-isRightToLeft>(){}[0]
     final val numbers // io.github.yuroyami.kiteplot.format/PlotLocale.numbers|{}numbers[0]
         final fun <get-numbers>(): io.github.yuroyami.kiteplot.format/NumberSymbols // io.github.yuroyami.kiteplot.format/PlotLocale.numbers.<get-numbers>|<get-numbers>(){}[0]
     final val tag // io.github.yuroyami.kiteplot.format/PlotLocale.tag|{}tag[0]
@@ -1141,6 +1144,7 @@ final class io.github.yuroyami.kiteplot.format/PlotLocale { // io.github.yuroyam
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/PlotLocale.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/PlotLocale.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.format/PlotLocale.toString|toString(){}[0]
+    final fun withDirection(kotlin/Boolean): io.github.yuroyami.kiteplot.format/PlotLocale // io.github.yuroyami.kiteplot.format/PlotLocale.withDirection|withDirection(kotlin.Boolean){}[0]
     final fun withWords(io.github.yuroyami.kiteplot.format/PlotWords): io.github.yuroyami.kiteplot.format/PlotLocale // io.github.yuroyami.kiteplot.format/PlotLocale.withWords|withWords(io.github.yuroyami.kiteplot.format.PlotWords){}[0]
 
     final object Companion { // io.github.yuroyami.kiteplot.format/PlotLocale.Companion|null[0]

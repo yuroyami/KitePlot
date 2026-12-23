@@ -70,6 +70,8 @@ First version. Nothing is published yet.
 - `PlotLocale` sets how a plot writes numbers and dates. In Compose, a plot follows the language of the device, and `LocalPlotLocale` changes it. `platformLocale("de")` gives the locale of one language.
 - Large numbers take the short form of the language: `1.5M`, `1,5 Mio.` in German. `ShortForm.of` knows about 50 languages.
 - The currency sign stands where the language puts it, and Hindi numbers have groups of two digits.
+- A locale that runs from right to left puts the title and the y axis at the right and the legend at the left. `LegendPosition.Left` is new.
+- In a right-to-left app, a negative number keeps its minus sign in front.
 - `unit("m", prefix = true)` on an axis, and `withUnit` on a column of a table, name the unit in titles, tooltips and summaries, and show the SI multiple that fits.
 - `sharesColor()` gives a layer the color of the layer before it, for a band and its line. The mirror line of `nyquist` uses it.
 - An area with `yMin { }` has a line on both of its edges, unless the lower edge is flat.

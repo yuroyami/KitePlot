@@ -48,6 +48,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -322,12 +323,12 @@ private fun Crosshair(host: PlotHost, measurer: TextMeasurer, modifier: Modifier
             val frame = host.frame ?: return@drawBehind
             val line = frame.lineAt(x) ?: return@drawBehind
             drawLine(ink.copy(alpha = 0.6f), Offset(line.left, line.top) * density, Offset(line.right, line.bottom) * density, 1.dp.toPx())
-            val label = measurer.measure(frame.xText(x), TextStyle(color = paper, fontSize = 11.sp), maxLines = 1)
+            val label = measurer.measure(frame.xText(x), TextStyle(color = paper, fontSize = 11.sp, textDirection = TextDirection.ContentOrLtr), maxLines = 1)
             val pad = 4.dp.toPx()
             val box = Size(label.size.width + 2 * pad, label.size.height + pad)
-            // Below an upright line, and left of a flat one on a flipped plot. It stays inside of the plot.
+            // Below an upright line, and next to a flat one on a flipped plot, on the side of its axis. It stays inside of the plot.
             val isUpright = line.left == line.right
-            val at = if (isUpright) Offset(line.left * density - box.width / 2, line.bottom * density) else Offset(line.left * density - box.width, line.top * density - box.height / 2)
+            val at = if (isUpright) Offset(line.left * density - box.width / 2, line.bottom * density) else Offset(if (host.isRightToLeft) line.right * density else line.left * density - box.width, line.top * density - box.height / 2)
             val corner = Offset(at.x.coerceIn(0f, maxOf(0f, size.width - box.width)), at.y.coerceIn(0f, maxOf(0f, size.height - box.height)))
             drawRoundRect(ink, corner, box, CornerRadius(3.dp.toPx()))
             drawText(label, topLeft = corner + Offset(pad, pad / 2))

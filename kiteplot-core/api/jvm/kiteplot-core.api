@@ -358,6 +358,7 @@ public final class io/github/yuroyami/kiteplot/LegendPosition : java/lang/Enum {
 	public static final field Auto Lio/github/yuroyami/kiteplot/LegendPosition;
 	public static final field Bottom Lio/github/yuroyami/kiteplot/LegendPosition;
 	public static final field Inside Lio/github/yuroyami/kiteplot/LegendPosition;
+	public static final field Left Lio/github/yuroyami/kiteplot/LegendPosition;
 	public static final field None Lio/github/yuroyami/kiteplot/LegendPosition;
 	public static final field Right Lio/github/yuroyami/kiteplot/LegendPosition;
 	public static final field Top Lio/github/yuroyami/kiteplot/LegendPosition;
@@ -1620,15 +1621,17 @@ public final class io/github/yuroyami/kiteplot/format/NumberSymbols$Companion {
 
 public final class io/github/yuroyami/kiteplot/format/PlotLocale {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/PlotLocale$Companion;
-	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;Lio/github/yuroyami/kiteplot/format/PlotWords;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;Lio/github/yuroyami/kiteplot/format/PlotWords;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;Lio/github/yuroyami/kiteplot/format/PlotWords;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;Lio/github/yuroyami/kiteplot/format/PlotWords;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCalendar ()Lio/github/yuroyami/kiteplot/format/CalendarNames;
 	public final fun getNumbers ()Lio/github/yuroyami/kiteplot/format/NumberSymbols;
 	public final fun getTag ()Ljava/lang/String;
 	public final fun getWords ()Lio/github/yuroyami/kiteplot/format/PlotWords;
 	public fun hashCode ()I
+	public final fun isRightToLeft ()Z
 	public fun toString ()Ljava/lang/String;
+	public final fun withDirection (Z)Lio/github/yuroyami/kiteplot/format/PlotLocale;
 	public final fun withWords (Lio/github/yuroyami/kiteplot/format/PlotWords;)Lio/github/yuroyami/kiteplot/format/PlotLocale;
 }
 

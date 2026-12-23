@@ -43,6 +43,8 @@ internal class Axis(
     private val width: Float,
     private val height: Float,
     private val hasGrid: Boolean,
+    /** True in a language that runs from right to left. Turned labels then lean the other way. */
+    private val mirrored: Boolean = false,
 ) {
     private val style = theme.typography.tickLabel
     private val titleStyle = theme.typography.axisTitle
@@ -118,7 +120,7 @@ internal class Axis(
     }
 
     /** The same axis in a frame of an animation, with [ticks] in place of its own. */
-    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, name, showLabels, text, theme, width, height, hasGrid).also {
+    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, name, showLabels, text, theme, width, height, hasGrid, mirrored).also {
         it.labelRoom = labelRoom
         it.isTurned = isTurned
         it.ticks = ticks ?: this.ticks
@@ -214,9 +216,9 @@ internal class Axis(
         val full = ticks.labels[i]
         out += when {
             isTurned -> {
-                // A turned label runs down to the left. It stops at the edge of the plot and at the end of its room.
-                val room = min(at - line / 2 * SLANT, labelRoom - line * SLANT) / SLANT
-                text.place(text.fit(full, style, max(room, line)), at, panel.bottom + reach, look, TextAnchor.MiddleEnd, -45f)
+                // A turned label runs down to the left, or mirrored to the right. It stops at the edge of the plot and at the end of its room.
+                val room = min((if (mirrored) width - at else at) - line / 2 * SLANT, labelRoom - line * SLANT) / SLANT
+                text.place(text.fit(full, style, max(room, line)), at, panel.bottom + reach, look, if (mirrored) TextAnchor.MiddleStart else TextAnchor.MiddleEnd, if (mirrored) 45f else -45f)
             }
             // A label at the end of an axis moves inward when it would leave the plot.
             side == Side.Bottom -> text.place(full, inside(at, text.w(full, style), width), panel.bottom + reach - 1f, look, TextAnchor.TopCenter)

@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalProvidableLocaleList
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -17,6 +18,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
@@ -153,5 +156,25 @@ class PlatformLocaleTest {
         val labels = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes().first().config[SemanticsActions.CustomActions].map { it.label }
         assertEquals(listOf("RESET", "HIDE A", "Show only A", "HIDE B", "Show only B"), labels)
         onNodeWithText("NOTHING").assertExists()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aMinusStaysInFrontInARightToLeftApp() = runComposeUiTest {
+        var isFirst = false
+        var isFirstOnItsOwn = true
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                val measurer = rememberTextMeasurer()
+                fun minusIsLeft(style: androidx.compose.ui.text.TextStyle) = measurer.measure("\u22125", style).let { it.getBoundingBox(0).left < it.getBoundingBox(1).left }
+                isFirst = minusIsLeft(io.github.yuroyami.kiteplot.theme.Theme.KiteLight.typography.tickLabel.toCompose())
+                isFirstOnItsOwn = minusIsLeft(androidx.compose.ui.text.TextStyle())
+                assertEquals(true, currentPlotLocale().isRightToLeft)
+            }
+            assertEquals(false, currentPlotLocale().isRightToLeft)
+        }
+        waitForIdle()
+        assertEquals(true, isFirst)
+        assertEquals(false, isFirstOnItsOwn, "without a direction the minus moves")
     }
 }

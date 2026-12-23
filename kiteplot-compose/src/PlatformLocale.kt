@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.format.CalendarNames
 import io.github.yuroyami.kiteplot.format.NumberSymbols
@@ -68,13 +70,14 @@ internal class LocaleData(
     val currency: String,
 )
 
-/** The locale of [LocalPlotLocale], or the one of the device. For a plot of your own. */
+/** The locale of [LocalPlotLocale], or the one of the device in the layout direction of the app. For a plot of your own. */
 @ExperimentalKitePlotApi
 @Composable
 public fun currentPlotLocale(): PlotLocale {
     val given = LocalPlotLocale.current
     val tag = LocalLocale.current.toLanguageTag()
-    return given ?: remember(tag) { if (hasSystemFonts) platformLocale(tag) else latinLocale(tag) }
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return given ?: remember(tag, isRightToLeft) { (if (hasSystemFonts) platformLocale(tag) else latinLocale(tag)).withDirection(isRightToLeft) }
 }
 
 /** The locale of [tag] without the digits and the names that a font with Latin letters has no signs for. */

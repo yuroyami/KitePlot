@@ -27,6 +27,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
@@ -325,6 +326,8 @@ private fun BlendMode.toCompose() = when (this) {
 internal fun SceneTextStyle.toCompose(): ComposeTextStyle = ComposeTextStyle(
     color = color.toColor(),
     fontSize = size.sp,
+    // A label with no letters, such as "\u22125", would follow a right-to-left app and put its minus at the end.
+    textDirection = TextDirection.ContentOrLtr,
     fontWeight = FontWeight(weight.value),
     fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
     fontFamily = when (family?.lowercase()) {

@@ -62,31 +62,39 @@ internal class PlacedLegend(
 
     /** Draws the legend with its corner at ([left], [top]), and gives each entry an anchor, so a host can toggle it. */
     fun draw(plot: BuiltPlot, coords: Coordinates, panel: SceneRect, left: Float, top: Float, out: MutableList<SceneItem>, anchors: MutableList<SceneItem>) {
-        model.colorbar?.let { return colorbar(it, left, top, out) }
+        // From right to left, a row starts at the right with its key.
+        val mirrored = plot.locale.isRightToLeft
+        model.colorbar?.let { return colorbar(it, left, top, mirrored, out) }
+        fun word(row: Row, x: Float, y: Float, style: TextStyle) =
+            text.place(row.text, x, y, style, if (mirrored) TextAnchor.MiddleEnd else TextAnchor.MiddleStart)
         for (row in rows) {
-            val x = left + row.x
+            val x = if (mirrored) left + width - row.x else left + row.x
             val y = top + row.y
             val e = row.entry
             if (e == null) {
-                out += text.place(row.text, x, y + lineHeight / 2, style, TextAnchor.MiddleStart)
+                out += word(row, x, y + lineHeight / 2, style)
                 continue
             }
             val share = if (e.hidden) 0.3f else 1f
-            out += key(plot, coords, panel, e, x, y + lineHeight / 2, e.color.faded(share))
-            val end = x + keyWidth + KEY_GAP + text.w(row.text, style)
-            if (e.size == null) anchors += SemanticAnchor(SceneRect(x, y, end, y + lineHeight), "legend", Label(e.text).toString() + if (e.hidden) ", hidden" else "", series = e.series)
-            out += text.place(row.text, x + keyWidth + KEY_GAP, y + lineHeight / 2, style.faded(share), TextAnchor.MiddleStart)
+            out += key(plot, coords, panel, e, if (mirrored) x - keyWidth else x, y + lineHeight / 2, e.color.faded(share))
+            val lead = keyWidth + KEY_GAP
+            val size = lead + text.w(row.text, style)
+            if (e.size == null) anchors += SemanticAnchor(SceneRect(if (mirrored) x - size else x, y, if (mirrored) x else x + size, y + lineHeight), "legend", Label(e.text).toString() + if (e.hidden) ", hidden" else "", series = e.series)
+            out += word(row, if (mirrored) x - lead else x + lead, y + lineHeight / 2, style.faded(share))
         }
     }
 
-    private fun colorbar(bar: ColorScales.Continuous, left: Float, top: Float, out: MutableList<SceneItem>) {
+    private fun colorbar(bar: ColorScales.Continuous, left: Float, top: Float, mirrored: Boolean, out: MutableList<SceneItem>) {
         val labels = colorbarLabels(bar, if (isVertical) height else width)
         // Labels sit where the norm puts them, so they match the colors of a log or histogram norm.
         fun share(value: Double) = bar.scale.norm.normalize(value).toFloat()
         if (isVertical) {
+            val x = if (mirrored) left + width - BAR else left
             val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map(1.0 - (it + 0.5) / BAR_STEPS).argb }
-            out += RasterImage(pixels, 1, BAR_STEPS, SceneRect(left, top, left + BAR, top + height), smooth = true)
-            for ((v, label) in labels) out += text.place(label, left + BAR + BAR_GAP, top + height - share(v) * height, style, TextAnchor.MiddleStart)
+            out += RasterImage(pixels, 1, BAR_STEPS, SceneRect(x, top, x + BAR, top + height), smooth = true)
+            for ((v, label) in labels) {
+                out += text.place(label, if (mirrored) x - BAR_GAP else x + BAR + BAR_GAP, top + height - share(v) * height, style, if (mirrored) TextAnchor.MiddleEnd else TextAnchor.MiddleStart)
+            }
             return
         }
         val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map((it + 0.5) / BAR_STEPS).argb }

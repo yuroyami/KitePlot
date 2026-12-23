@@ -195,7 +195,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         buildRuns++
         val grid = figure.panels.filter { !it.isInset }
         val gridIndex = figure.panels.indices.filter { !figure.panels[it].isInset }
-        val joined = shared(figure, grid, theme)
+        val joined = shared(figure, grid, theme, locale)
         val hasOneLegend = figure.legend == FigureLegend.Shared
         val withLegend = (if (hasOneLegend) joined.specs else emptyList()).filter { it.legend != LegendPosition.None }.map { spec ->
             spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme, locale = locale) }
@@ -228,26 +228,28 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         // and series names make a label the same color in every panel.
         var top = 0f
         val title = ArrayList<SceneItem>()
-        figure.title?.let { top = layoutEngine.title(it.markup, theme, width, title) + s / 2 }
+        figure.title?.let { top = layoutEngine.title(it.markup, theme, width, title, plan.locale.isRightToLeft) + s / 2 }
         val models = plan.models
         val entries = models.flatMap { it.entries }.distinctBy { it.label to it.size }
         val colorbar = models.firstNotNullOfOrNull { it.colorbar }
         val sourceIndex = models.indexOfFirst { !it.isEmpty }
         var legendLayer: Layer? = null
+        var left = 0f
         var right = width
+        val mirrored = plan.locale.isRightToLeft
         val hidden = figure.panels.indices.flatMapTo(HashSet()) { view[it].hidden }
         for (e in entries) e.hidden = e.size == null && e.series in hidden
         if (sourceIndex >= 0) {
             val legend = PlacedLegend.of(LegendModel(entries, colorbar), layoutEngine, theme.typography.legend, vertical = true, width / 3, height - top - 2 * s)
-            right = width - legend.width - 2 * s
+            if (mirrored) left = legend.width + 2 * s else right = width - legend.width - 2 * s
             val items = ArrayList<SceneItem>()
             val anchors = ArrayList<SceneItem>()
-            legend.draw(plan.withLegend[sourceIndex], Cartesian(), SceneRect(0f, 0f, right, height), right + s, top + s, items, anchors)
+            legend.draw(plan.withLegend[sourceIndex], Cartesian(), SceneRect(left, 0f, right, height), if (mirrored) s else right + s, top + s, items, anchors)
             legendLayer = Layer("legend", items + anchors)
         }
 
         // The cell edges of the grid area.
-        val area = SceneRect(0f, top, right, height)
+        val area = SceneRect(left, top, right, height)
         val xs = edges(area.left, area.right, figure.widths, figure.gap)
         val ys = edges(area.top, area.bottom, figure.heights, figure.gap)
         fun cell(p: FigurePanel): SceneRect = SceneRect(xs[p.column * 2], ys[p.row * 2], xs[(p.column + p.columnSpan - 1) * 2 + 1], ys[(p.row + p.rowSpan - 1) * 2 + 1])
@@ -345,7 +347,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     }
 
     // The specs of the grid panels with shared domains, shared category and color levels, and the inner labels hidden.
-    private fun shared(figure: FigureSpec, grid: List<FigurePanel>, theme: Theme): Joined {
+    private fun shared(figure: FigureSpec, grid: List<FigurePanel>, theme: Theme, locale: PlotLocale): Joined {
         if (grid.isEmpty()) return Joined(emptyList(), emptyList(), emptyList())
         val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
         val colorLevels = LinkedHashSet<String>()
@@ -364,9 +366,9 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val yGroups = groups(grid, figure.shareY)
         val xs = grid.indices.map { i -> union(xGroups[i]?.map { built[it].x }) }
         val ys = grid.indices.map { i -> union(yGroups[i]?.map { built[it].y }) }
-        // A panel hides the labels of a shared axis only when a panel below it, or to its left, shows them.
+        // A panel hides the labels of a shared axis only when a panel below it, or beside it, on the side of the axis, shows them.
         fun labelsBelow(p: FigurePanel) = grid.any { it.row >= p.row + p.rowSpan && p.column in it.column until it.column + it.columnSpan && it.spec.x.visible }
-        fun labelsLeft(p: FigurePanel) = grid.any { it.column + it.columnSpan <= p.column && p.row in it.row until it.row + it.rowSpan && it.spec.y.visible }
+        fun labelsBeside(p: FigurePanel) = grid.any { (if (locale.isRightToLeft) it.column >= p.column + p.columnSpan else it.column + it.columnSpan <= p.column) && p.row in it.row until it.row + it.rowSpan && it.spec.y.visible }
         val specs = grid.mapIndexed { i, p ->
             val spec = p.spec
             val flipped = (spec.coord as? io.github.yuroyami.kiteplot.CoordSpec.Cartesian)?.flip == true
@@ -376,7 +378,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 // A shared axis shows its labels once: x under the bottom row, y left of the first column.
                 // Only a scale that is really shared hides them: scales of different kinds stay apart.
                 if (xs[i] != null && figure.shareX in setOf(Share.Column, Share.All) && labelsBelow(p)) x = x.withLabelsHidden()
-                if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && labelsLeft(p)) y = y.withLabelsHidden()
+                if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && labelsBeside(p)) y = y.withLabelsHidden()
             }
             if (figure.legend == FigureLegend.PerPanel) spec.copy(x = x, y = y)
             else spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null }, seriesNames = seriesNames, markers = markers)

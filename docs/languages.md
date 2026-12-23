@@ -30,6 +30,15 @@ A server has no Compose. Write the locale yourself there:
 --8<-- "samples/src/Topics.kt:locale"
 ```
 
+## Right-to-left languages
+
+With a locale such as `ar`, `fa` or `he`, the title and the y axis go to the right and the legend goes to the left. In Compose, a plot without a locale of its own follows the layout direction of the app.
+
+- The data still runs from left to right, as is usual for charts of time. `xAxis { reverse() }` turns it too.
+- `PlotLocale.withDirection(false)` keeps the left-to-right layout.
+- `LegendPosition.Left` and `LegendPosition.Right` mean that side in every language.
+- The columns of a figure keep their order, and a 3D plot keeps its layout.
+
 ## Number formats
 
 A format such as `NumberFormat.percent()` follows the locale of the plot. With symbols of its own, `NumberFormat.percent(symbols = NumberSymbols.English)`, it stays the same in every language.

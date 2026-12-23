@@ -120,26 +120,28 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             is CoordSpec.Polar -> Polar(c.startDegrees, c.clockwise, c.innerRadius, c.thetaFromY)
         }
 
+        val mirrored = plot.locale.isRightToLeft
         val header = ArrayList<SceneItem>()
         var top = s
-        if (detail < Detail.NoTitle) plot.spec.title?.let { top = block(it.markup, s, top, width - 2 * s, t.title, header) + s / 2 }
-        if (detail < Detail.NoLegend) plot.spec.subtitle?.let { top = block(it.markup, s, top, width - 2 * s, t.subtitle, header) + s / 2 }
+        if (detail < Detail.NoTitle) plot.spec.title?.let { top = block(it.markup, s, top, width - 2 * s, t.title, header, mirrored) + s / 2 }
+        if (detail < Detail.NoLegend) plot.spec.subtitle?.let { top = block(it.markup, s, top, width - 2 * s, t.subtitle, header, mirrored) + s / 2 }
         var bottom = height - s
         if (detail < Detail.NoLegend) plot.spec.caption?.let {
             val room = h(it.markup, t.caption) * shaper.lines(it.markup, t.caption, width - 2 * s).size
-            block(it.markup, s, bottom - room, width - 2 * s, t.caption, header)
+            block(it.markup, s, bottom - room, width - 2 * s, t.caption, header, mirrored)
             bottom -= room + s / 2
         }
 
         val position = when {
             model.isEmpty || detail >= Detail.NoLegend -> LegendPosition.None
-            plot.spec.legend == LegendPosition.Auto -> if (detail > Detail.Full || width < 360f) LegendPosition.Bottom else LegendPosition.Right
+            plot.spec.legend == LegendPosition.Auto -> if (detail > Detail.Full || width < 360f) LegendPosition.Bottom else if (mirrored) LegendPosition.Left else LegendPosition.Right
             else -> plot.spec.legend
         }
-        val isBeside = position == LegendPosition.Right || position == LegendPosition.Inside
+        val isBeside = position == LegendPosition.Right || position == LegendPosition.Left || position == LegendPosition.Inside
         // The room of an inside legend is known only with the panel.
         var legend = PlacedLegend.of(if (position == LegendPosition.None) LegendModel(emptyList(), null) else model, this, t.legend, isBeside,
             if (isBeside) width / 3 else width - 2 * s, if (isBeside) bottom - top else (bottom - top) * LEGEND_SHARE)
+        var left = s
         var right = width - s
         var legendBox: SceneRect? = null
         when (position) {
@@ -147,12 +149,18 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 right -= legend.width + s
                 legendBox = SceneRect(right + s, top, right + s + legend.width, top + legend.height)
             }
+            LegendPosition.Left -> {
+                legendBox = SceneRect(s, top, s + legend.width, top + legend.height)
+                left += legend.width + s
+            }
             LegendPosition.Bottom -> {
                 bottom -= legend.height + s
-                legendBox = SceneRect(s, bottom + s, s + legend.width, bottom + s + legend.height)
+                val x = if (mirrored) width - s - legend.width else s
+                legendBox = SceneRect(x, bottom + s, x + legend.width, bottom + s + legend.height)
             }
             LegendPosition.Top -> {
-                legendBox = SceneRect(s, top, s + legend.width, top + legend.height)
+                val x = if (mirrored) width - s - legend.width else s
+                legendBox = SceneRect(x, top, x + legend.width, top + legend.height)
                 top += legend.height + s
             }
             else -> Unit
@@ -169,7 +177,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 .maxOfOrNull { w(it.second, t.tickLabel) }?.let { it + PIE_LEADER + 4f } ?: 0f
             val above = if (beside > 0f) h("0", t.tickLabel) else 0f
             val pad = if (coords.thetaFromV && !isBare) h("0", t.tickLabel) + s else 0f
-            panel = polar.panel(SceneRect(s + pad + beside, top + pad + above, right - pad - beside, bottom - pad - above))
+            panel = polar.panel(SceneRect(left + pad + beside, top + pad + above, right - pad - beside, bottom - pad - above))
         } else {
             axes = axes(plot, coords is Cartesian && coords.flip, detail, width, height)
             val bottomAxis = axes.firstOrNull { it.side == Side.Bottom }
@@ -177,7 +185,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             val halfLine = if (upright.isEmpty()) 0f else h("0", t.tickLabel) / 2
             fun inside(): SceneRect {
                 val r = SceneRect(
-                    s + (axes.firstOrNull { it.side == Side.Left }?.depth ?: 0f),
+                    left + (axes.firstOrNull { it.side == Side.Left }?.depth ?: 0f),
                     top + halfLine + (upright.maxOfOrNull { it.headRoom } ?: 0f),
                     // The last label of the bottom axis is centered on the edge of the panel, so it needs a little room too.
                     right - (if (isBare) 0f else s) - (axes.firstOrNull { it.side == Side.Right }?.depth ?: 0f),
@@ -206,18 +214,21 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         }
         if (position == LegendPosition.Inside) {
             legend = PlacedLegend.of(model, this, t.legend, true, panel.width / 2, panel.height - 2 * s)
-            legendBox = SceneRect(panel.right - legend.width - s, panel.top + s, panel.right - s, panel.top + s + legend.height)
+            val x = if (mirrored) panel.left + s else panel.right - legend.width - s
+            legendBox = SceneRect(x, panel.top + s, x + legend.width, panel.top + s + legend.height)
         }
         // The panel of a plot that is smaller than its margins still has a size, so nothing divides by zero.
         panel = SceneRect(panel.left, panel.top, max(panel.right, panel.left + 1f), max(panel.bottom, panel.top + 1f))
         return LayoutResult(width, height, panel, coords, axes, polarAxes, legend, legendBox, header, density)
     }
 
-    // The axes that show. A flipped plot has its x axis on the left.
+    // The axes that show. A flipped plot has its x axis on the left. From right to left, left and right change places.
     private fun axes(plot: BuiltPlot, flip: Boolean, detail: Detail, width: Float, height: Float): List<Axis> {
         val theme = plot.theme
         if (detail == Detail.MarksOnly) return emptyList()
-        fun axis(side: Side, scale: PositionScale, spec: AxisSpec, default: String?): Axis? {
+        val mirrored = plot.locale.isRightToLeft
+        val main = if (mirrored) Side.Right else Side.Left
+        fun axis(side: Side, scale: PositionScale, spec: AxisSpec, default: String?, isSecond: Boolean = false): Axis? {
             if (!spec.visible) return null
             val title = when {
                 detail > Detail.Full || spec.labelsHidden -> null
@@ -225,19 +236,20 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             }
             // Without a title, each label names the unit.
             val labeled = if (title != null && scale is PositionScale.Continuous) scale.titled() else scale
-            return Axis(side, labeled, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height, spec.hasGrid)
+            return Axis(side, labeled, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height, spec.hasGrid && !isSecond, mirrored)
         }
-        val x = axis(if (flip) Side.Left else Side.Bottom, plot.x, plot.spec.x, plot.defaultTitle(Aes.X))
-        val y = axis(if (flip) Side.Bottom else Side.Left, plot.y, plot.spec.y, plot.defaultTitle(Aes.Y))
-        val second = plot.y2?.takeIf { !flip }?.let { axis(Side.Right, it, plot.spec.y2 ?: AxisSpec.Default, null) }
+        val x = axis(if (flip) main else Side.Bottom, plot.x, plot.spec.x, plot.defaultTitle(Aes.X))
+        val y = axis(if (flip) Side.Bottom else main, plot.y, plot.spec.y, plot.defaultTitle(Aes.Y))
+        val second = plot.y2?.takeIf { !flip }?.let { axis(if (mirrored) Side.Left else Side.Right, it, plot.spec.y2 ?: AxisSpec.Default, null, isSecond = true) }
         return listOfNotNull(x, y, second)
     }
 
-    // Writes [markup] in lines from ([x], [y]) down, and returns the y under the last one.
-    private fun block(markup: String, x: Float, y: Float, width: Float, style: TextStyle, out: MutableList<SceneItem>): Float {
+    // Writes [markup] in lines from ([x], [y]) down, and returns the y under the last one. A [mirrored] text ends at the right.
+    private fun block(markup: String, x: Float, y: Float, width: Float, style: TextStyle, out: MutableList<SceneItem>, mirrored: Boolean): Float {
+        val anchor = TextAnchor(if (mirrored) TextAnchor.Horizontal.End else TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)
         val height = h(markup, style)
         val lines = shaper.lines(markup, style, width)
-        lines.forEachIndexed { i, line -> out += place(line, x, y + i * height, style, TextAnchor(TextAnchor.Horizontal.Start, TextAnchor.Vertical.Top)) }
+        lines.forEachIndexed { i, line -> out += place(line, if (mirrored) x + width else x, y + i * height, style, anchor) }
         return y + lines.size * height
     }
 
@@ -334,8 +346,8 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
     fun fit(markup: String, style: TextStyle, width: Float): String = shaper.fit(markup, style, width)
 
     /** Writes the title of a figure and returns the y under it. */
-    fun title(markup: String, theme: Theme, width: Float, out: MutableList<SceneItem>): Float =
-        block(markup, theme.spacing, theme.spacing, width - 2 * theme.spacing, theme.typography.title, out)
+    fun title(markup: String, theme: Theme, width: Float, out: MutableList<SceneItem>, mirrored: Boolean): Float =
+        block(markup, theme.spacing, theme.spacing, width - 2 * theme.spacing, theme.typography.title, out, mirrored)
 
     /** The height of one line of a legend: its text or its key, whichever is taller. */
     fun legendLine(style: TextStyle): Float = max(h("Ag", style), 14f) + 4f

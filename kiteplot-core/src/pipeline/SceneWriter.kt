@@ -32,7 +32,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         if (theme.panelBackground.alpha > 0) bg += RectBatch(floatArrayOf(panel.left, panel.top, panel.right, panel.bottom), intArrayOf(theme.panelBackground.argb))
         layers += Layer("background", bg)
 
-        layers += layer("grid") { out -> lay.polar?.grid(panel, out); lay.axes.forEach { if (it.side != Side.Right) it.grid(panel, out) } }
+        layers += layer("grid") { out -> lay.polar?.grid(panel, out); lay.axes.forEach { it.grid(panel, out) } }
         val clip = clipOf(lay, theme.pointSize)
         if (plot.spec.hooks.any { !it.above }) layers += Layer("behind", hooks(plot, lay, above = false), clip = clip)
         val anchors = ArrayList<SceneItem>()

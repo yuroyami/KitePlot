@@ -87,6 +87,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     var theme: Theme? by mutableStateOf(null)
     var locale: PlotLocale by mutableStateOf(PlotLocale.English)
     override val words: PlotWords get() = (spec?.locale ?: locale).words
+    val isRightToLeft: Boolean get() = (spec?.locale ?: locale).isRightToLeft
     var moves: Boolean by mutableStateOf(true)
     var audio: PlotAudio? = null
 

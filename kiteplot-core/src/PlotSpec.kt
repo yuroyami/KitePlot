@@ -458,8 +458,8 @@ public class AxisSpec internal constructor(
     }
 }
 
-/** Where the legend goes. */
-public enum class LegendPosition { Auto, Right, Bottom, Top, Inside, None }
+/** Where the legend goes. [Auto][LegendPosition.Auto] picks the side that the text ends on, or the bottom of a small plot. */
+public enum class LegendPosition { Auto, Right, Left, Bottom, Top, Inside, None }
 
 /** The coordinate system of a plot. */
 internal sealed class CoordSpec {
