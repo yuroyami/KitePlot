@@ -171,7 +171,7 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
                 if (i >= 0 && j >= 0 && a.isValid(i) && b.isValid(j)) timeOf(lerp(a.plain(i), b.plain(j), t), b.unit)
                 else if (j >= 0) b.times!![j] else timeIn(a.times!![i], a.unit, b.unit)
             }, b.unit)
-            ScaleKind.Category -> Values(Array(rows.size) { k -> rows.newest(k, { b.categories!![it] }, { a.categories!![it] }) }, b.order)
+            ScaleKind.Category -> Values(Array(rows.size) { k -> rows.newest(k, { b.categories!![it] }, { a.categories!![it] }) }, b.order, b.ranks)
         }
     }
 

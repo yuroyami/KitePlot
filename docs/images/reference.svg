@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kpgycc1a-desc">
+<desc id="kpgycc1a-desc">Plot plot. 2 series. x from 1.2 to 7.7. y from 1.5 to 8. Trials: lowest 1.5 at 1.2, highest 8 at 7.7. Text 3: rising, lowest 1.5 at 1.2, highest 8 at 7.7.</desc>
+<defs>
+<clipPath id="kpgycc1a-clip-0"><rect x="22.6" y="13.5" width="519" height="279.5"/></clipPath>
+<circle id="kpgycc1a-m-circle" r="0.5"/>
+</defs>
+<g id="kpgycc1a-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="320"/>
+</g>
+</g>
+<g id="kpgycc1a-grid">
+<path d="M31.5 13.5l 0 279.5M104.5 13.5l 0 279.5M176.5 13.5l 0 279.5M249.5 13.5l 0 279.5M322.5 13.5l 0 279.5M394.5 13.5l 0 279.5M467.5 13.5l 0 279.5M539.5 13.5l 0 279.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22.6 260.5l 519 0M22.6 221.5l 519 0M22.6 182.5l 519 0M22.6 143.5l 519 0M22.6 104.5l 519 0M22.6 65.5l 519 0M22.6 26.5l 519 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpgycc1a-marks" clip-path="url(#kpgycc1a-clip-0)">
+<path d="M44.38 293l 497.22-267.77" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<g>
+<use href="#kpgycc1a-m-circle" transform="translate(46.19 280.3)scale(7)" fill="#2c29e2"/>
+<use href="#kpgycc1a-m-circle" transform="translate(133.3 256.84)scale(7)" fill="#2c29e2"/>
+<use href="#kpgycc1a-m-circle" transform="translate(184.11 198.2)scale(7)" fill="#2c29e2"/>
+<use href="#kpgycc1a-m-circle" transform="translate(292.99 174.75)scale(7)" fill="#2c29e2"/>
+<use href="#kpgycc1a-m-circle" transform="translate(343.8 108.3)scale(7)" fill="#2c29e2"/>
+<use href="#kpgycc1a-m-circle" transform="translate(452.68 100.48)scale(7)" fill="#2c29e2"/>
+<use href="#kpgycc1a-m-circle" transform="translate(518.01 26.2)scale(7)" fill="#2c29e2"/>
+</g>
+<text x="46.19" y="273.6" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A1</text>
+<text x="133.3" y="250.14" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A2</text>
+<text x="184.11" y="191.5" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A3</text>
+<text x="292.99" y="168.05" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A4</text>
+<text x="343.8" y="101.6" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A5</text>
+<text x="452.68" y="93.78" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A6</text>
+<text x="518.01" y="22.3" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">A7</text>
+</g>
+<g id="kpgycc1a-axes">
+<path d="M22.6 293.5l 519 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M31.5 293l 0 4M104.5 293l 0 4M176.5 293l 0 4M249.5 293l 0 4M322.5 293l 0 4M394.5 293l 0 4M467.5 293l 0 4M539.5 293l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22.5 13.5l 0 279.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M18.6 260.5l 4 0M18.6 221.5l 4 0M18.6 182.5l 4 0M18.6 143.5l 4 0M18.6 104.5l 4 0M18.6 65.5l 4 0M18.6 26.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpgycc1a-text">
+<text x="31.67" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
+<text x="104.26" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
+<text x="176.85" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3</text>
+<text x="249.44" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4</text>
+<text x="322.02" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
+<text x="394.61" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">6</text>
+<text x="467.2" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">7</text>
+<text x="539.79" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">8</text>
+<text x="14.6" y="264.05" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2</text>
+<text x="14.6" y="224.96" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3</text>
+<text x="14.6" y="185.87" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4</text>
+<text x="14.6" y="146.78" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5</text>
+<text x="14.6" y="107.69" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6</text>
+<text x="14.6" y="68.6" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">7</text>
+<text x="14.6" y="29.5" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8</text>
+</g>
+<g id="kpgycc1a-legend">
+<path d="M557.6 17l 18 0" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<text x="581.6" y="20.6" font-size="12" font-family="sans-serif" fill="#1f2328">Perfect</text>
+<g>
+<use href="#kpgycc1a-m-circle" transform="translate(566.6 35)scale(7)" fill="#2c29e2"/>
+</g>
+<text x="581.6" y="38.6" font-size="12" font-family="sans-serif" fill="#1f2328">Trials</text>
+</g>
+<g id="kpgycc1a-semantics">
+</g>
+</svg>

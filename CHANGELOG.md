@@ -27,6 +27,12 @@ First version. Nothing is published yet.
 - The box of `BrushMode.Select` stays after the brush, with handles to move and resize it.
 - `BrushMode.Lasso` selects marks inside a free outline.
 - A long press on a legend entry shows only that series, and a mouse over it fades the others.
+- `abline` draws a reference line with a slope and an intercept.
+- `nudge` moves the texts of `text` away from their points, and `stack(centered = true)` makes a stream graph.
+- Fix: a text mark near the edge of the panel is no longer cut off.
+- `order` and `naturalOrder` on an axis set the order of its categories.
+- Enums, numbers and dates keep their order when each layer or panel holds only some of the categories. A `CategoryColumn` keeps the order of its levels.
+- A plot in Compose shows an `Instant` in the time zone of the device. `LocalPlotTimeZone` changes the zone for all plots inside it.
 - `calendar` on a time axis leaves out the hours when a market is closed.
 - `colorRange` sets the ends and the center of a color scale.
 - `pairPlot` and `correlationMatrix` give a first look at a table of numbers.

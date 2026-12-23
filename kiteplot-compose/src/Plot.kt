@@ -99,6 +99,7 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * when its first frame is ready, and it keeps showing the last frame while the next one is on its way.
  *
  * Numbers and dates follow the language of the device, unless the spec has a locale or [LocalPlotLocale] gives one.
+ * An `Instant` shows at the local time of the device, unless its axis has a zone or [LocalPlotTimeZone] gives one.
  *
  * @param state the zoom, the selection and the hidden series, to read them or to change them from outside.
  * @param readout what the plot shows now, for [PlotLegend], [PlotDataTable] or your own content.
@@ -134,6 +135,7 @@ public fun Plot(
     val density = LocalDensity.current
     val theme = LocalPlotTheme.current
     val locale = currentPlotLocale()
+    val zone = currentPlotTimeZone()
     val words = (spec.locale ?: locale).words
     val audio = LocalPlotAudio.current
     val moves = animate && !reducedMotion()
@@ -146,7 +148,7 @@ public fun Plot(
         host.moves = moves
         host.audio = audio
         host.hover = hover
-        host.show(spec)
+        host.show(spec.inTimeZone(zone))
         readout.host = host
     }
     LaunchedEffect(host) { launch { host.animate() }; launch { host.makeLargeFrames() } }

@@ -51,6 +51,32 @@ A column wraps its array and does not copy it, so do not change the array while 
 
 ![Points colored by height, with a color bar in kilometers](images/peaks.svg)
 
+## The order of categories
+
+- Enums keep the order of their declaration. Numbers and dates are sorted. Texts keep the order of their first rows.
+- `xAxis { naturalOrder() }` sorts texts with the numbers in them in order, so "item 9" comes before "item 10".
+- `xAxis { order(listOf("low", "mid", "high")) }` sets the order. Other categories come after these.
+
+## Reference lines
+
+`hline` and `vline` mark a value, and `hband` and `vband` mark a range. `abline` draws `y = slope * x + intercept` and does not change the axes. `nudge` moves a text away from its point:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:reference"
+```
+
+![Predicted against measured values with the line where both are equal](images/reference.svg)
+
+## Stacks
+
+`stack()` puts the groups of bars or areas on each other, and `stack(normalize = true)` shows shares. With `centered = true`, the middle of each stack is at zero, which makes a stream graph:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:streamgraph"
+```
+
+![A stream graph of the plays of four genres](images/streamgraph.svg)
+
 ## Missing values
 
 A `null` or a `NaN` is a missing value. A line has a gap there. The screen reader summary says how many values are missing.

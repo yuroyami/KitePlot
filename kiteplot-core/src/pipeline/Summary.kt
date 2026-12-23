@@ -22,7 +22,7 @@ internal object Summary {
             return words.livePlot + (plot.spec.title?.let { ": $it." } ?: ".") + " ${words.series(live.size, live.map { it.spec.name })}."
         }
         val parts = ArrayList<String>()
-        val series = plot.layers.filter { it.spec.shape.ruleAxis == null }
+        val series = plot.layers.filter { !it.spec.shape.isRule }
         val kinds = series.map { it.spec.custom?.name ?: if (it.spec.raster?.image != null) "image" else it.spec.shape.title }.distinct()
         parts += words.plotOf(kinds.singleOrNull()) + (plot.spec.title?.let { ": $it." } ?: ".")
         val count = series.sumOf { l -> l.colorKeys?.categories?.filterNotNull()?.distinct()?.size?.takeIf { it > 1 } ?: 1 }

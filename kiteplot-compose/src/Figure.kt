@@ -76,12 +76,14 @@ public fun Figure(
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val theme = LocalPlotTheme.current
     val locale = currentPlotLocale()
+    val zone = currentPlotTimeZone()
+    val zoned = remember(spec, zone) { spec.inTimeZone(zone) }
     val words = locale.words
     val density = LocalDensity.current
     val readout = remember { PlotReadout() }
     val host = remember(measurer, density) { FigureHost(measurer, density.density) }
     SideEffect {
-        host.spec = spec
+        host.spec = zoned
         host.state = state
         host.dark = dark
         host.theme = theme

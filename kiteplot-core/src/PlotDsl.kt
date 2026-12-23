@@ -263,7 +263,9 @@ public class AxisScope internal constructor() {
     private var reversed = false
     private var visible = true
     private var hasGrid = true
-    private var zone: TimeZone = TimeZone.UTC
+    private var zone: TimeZone? = null
+    private var levels: List<String>? = null
+    private var isNatural = false
     private var format: NumberFormat? = null
     private var unit: ValueUnit? = null
     private var ticks: TickRule? = null
@@ -290,7 +292,8 @@ public class AxisScope internal constructor() {
 
     /**
      * The time zone of a time axis: an `Instant` shows at its local time in [zone], and ticks sit on local hours
-     * and days. A `LocalDate` or a `LocalDateTime` keeps its own wall-clock time in every zone. The default is UTC.
+     * and days. A `LocalDate` or a `LocalDateTime` keeps its own wall-clock time in every zone. The
+     * default is the zone of the device for a plot in Compose, and UTC for a file.
      */
     public fun timeZone(zone: TimeZone) {
         this.zone = zone
@@ -340,6 +343,19 @@ public class AxisScope internal constructor() {
         ticks = TickRule(null, values.toList(), labels?.toList())
     }
 
+    /**
+     * Puts the categories in the order of [levels]. Others come after them. A level that no row has still gets a place. Without
+     * this, enums keep the order of their declaration, numbers are sorted, and texts keep the order of their first rows.
+     */
+    public fun order(levels: List<Any>) {
+        this.levels = levels.map { levelKey(it) }.distinct()
+    }
+
+    /** Sorts text categories with the numbers in them in order, so "item 9" comes before "item 10". */
+    public fun naturalOrder() {
+        isNatural = true
+    }
+
     /** Runs the axis from high to low. */
     public fun reverse() {
         reversed = true
@@ -355,7 +371,7 @@ public class AxisScope internal constructor() {
         hasGrid = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks, calendar = calendar, hasGrid = hasGrid, unit = unit)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, levels = levels, ownZone = zone, format = format, ticks = ticks, calendar = calendar, hasGrid = hasGrid, unit = unit, isNatural = isNatural)
 }
 
 @PublishedApi

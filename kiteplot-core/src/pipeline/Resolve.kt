@@ -14,6 +14,7 @@ import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.RasterSpec
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.TableRow
+import io.github.yuroyami.kiteplot.data.CategoryColumn
 import io.github.yuroyami.kiteplot.data.Column
 import io.github.yuroyami.kiteplot.data.DateColumn
 import io.github.yuroyami.kiteplot.data.DoubleColumn
@@ -127,7 +128,8 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             is ChannelSpec.Scaled -> when {
                 ch.column != null && data is LayerData.Table -> data.table[ch.column].let { column ->
                     // A mark that needs categories takes a column of any type.
-                    if (ch.kind == ScaleKind.Category) convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
+                    if (column is CategoryColumn) fromLevels(column, name)
+                    else if (ch.kind == ScaleKind.Category) convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
                     else fromColumn(column, name, zone)
                 }
                 ch.read != null -> convert(List(n) { read(ch.read, data, it) }, ch.kind ?: ScaleKind.Category, name, zone)
@@ -148,6 +150,14 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         is NumericColumn -> Values((column as? DoubleColumn)?.whole?.also { for (v in it) checked(v, name) }
             ?: DoubleArray(n) { checked(column.getDouble(it), name) }, column is IntColumn || column is LongColumn)
         else -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
+    }
+
+    // The column says the order of its levels. Only the levels that a row has get a place.
+    private fun fromLevels(column: CategoryColumn, name: String): Values {
+        val used = BooleanArray(column.levels.size)
+        val categories = Array(n) { i -> column.getLevel(i).also { if (it == null) diag.add(spec.name, name, DropReason.Missing) else used[column.getCode(i)] = true } }
+        val ranks = column.levels.withIndex().associate { it.value to it.index.toDouble() }
+        return Values(categories, column.levels.filterIndexed { i, _ -> used[i] }.distinct(), LevelRanks(column.levels, ranks))
     }
 
     private fun convert(values: List<Any?>, kind: ScaleKind, name: String, zone: TimeZone): Values = when (kind) {
@@ -171,21 +181,28 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         }
         ScaleKind.Category -> {
             for (v in values) if (v == null) diag.add(spec.name, name, DropReason.Missing)
-            Values(Array(values.size) { i -> values[i]?.let { levelKey(it) } }, orderOf(values))
+            val order = orderOf(values)
+            Values(Array(values.size) { i -> values[i]?.let { levelKey(it) } }, order?.first, order?.second)
         }
     }
 
     // Enums keep the order of their declaration, and numbers and times are sorted. Null: the order of first appearance.
-    @Suppress("UNCHECKED_CAST")
-    private fun orderOf(values: List<Any?>): List<String>? {
+    private fun orderOf(values: List<Any?>): Pair<List<String>, LevelRanks>? {
         val levels = values.filterNotNull().distinct()
-        return when {
-            levels.isEmpty() -> return null
-            levels.all { it is Enum<*> } -> levels.sortedBy { (it as Enum<*>).ordinal }
-            levels.all { it is Number } -> levels.sortedBy { (it as Number).toDouble() }
-            levels.all { it is Instant } || levels.all { it is LocalDate } || levels.all { it is LocalDateTime } -> (levels as List<Comparable<Any>>).sorted()
+        if (levels.isEmpty()) return null
+        val family: Any
+        val rank: (Any) -> Double
+        when {
+            levels.all { it is Enum<*> } -> { family = Enum::class; rank = { (it as Enum<*>).ordinal.toDouble() } }
+            levels.all { it is Number } -> { family = ScaleKind.Continuous; rank = { (it as Number).toDouble() } }
+            levels.all { it is Instant } -> { family = ScaleKind.Time; rank = { (it as Instant).let { t -> t.epochSeconds * 1000.0 + t.nanosecondsOfSecond / 1e6 } } }
+            levels.all { it is LocalDate } -> { family = LocalDate::class; rank = { (it as LocalDate).toEpochDays().toDouble() } }
+            levels.all { it is LocalDateTime } -> { family = LocalDateTime::class; rank = { (it as LocalDateTime).toInstant(TimeZone.UTC).let { t -> t.epochSeconds * 1000.0 + t.nanosecondsOfSecond / 1e6 } } }
             else -> return null
-        }.map { levelKey(it) }.distinct()
+        }
+        val ranks = LinkedHashMap<String, Double>()
+        for (level in levels.sortedBy(rank)) ranks.getOrPut(levelKey(level)) { rank(level) }
+        return ranks.keys.toList() to LevelRanks(family, ranks)
     }
 
     // Reports a number that the plot can not draw.

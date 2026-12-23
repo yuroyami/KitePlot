@@ -10,6 +10,7 @@ import io.github.yuroyami.kiteplot.ColorRange
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.LayerData
 import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.MarkKind
 import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
@@ -139,6 +140,10 @@ internal object Builder {
         checkTicks(spec.x, x, "x")
         checkTicks(spec.y, y, "y")
         if (y2 != null) checkTicks(spec.y2 ?: AxisSpec.Default, y2, "second y")
+        for (layer in layers) if (layer.spec.mark == MarkKind.SlopeRule) {
+            val wrong = if (x !is PositionScale.Continuous) "x" else if ((if (layer.spec.secondaryY) y2 else y) !is PositionScale.Continuous) "y" else continue
+            throw PlotSpecException("the line '${layer.spec.name}' has a slope, so the $wrong axis must hold numbers.")
+        }
         checkMath(spec, diag)
         return BuiltPlot(spec, theme, paint(layers, theme, color, markers, spec.seriesNames), x, y, color, diag.build(), y2 = y2, markers = markers, locale = locale)
     }
@@ -225,15 +230,8 @@ internal object Builder {
         val hasBars = layers.any { it.spec.shape === BarMark }
         return when (kind) {
             ScaleKind.Category -> {
-                val levels = LinkedHashSet<String>()
-                axis.levels?.let { levels += it }
-                for ((_, r) in parts) {
-                    val ordered = r.order
-                    if (ordered != null) levels += ordered else r.categories!!.forEach { c -> if (c != null) levels += c }
-                }
-                // Two layers of numbers can each hold some of the levels, so their union is sorted again.
-                val numbers = if (axis.levels == null && parts.all { it.second.order != null }) levels.map { it.toDoubleOrNull() } else emptyList()
-                val list = if (numbers.isNotEmpty() && null !in numbers) levels.sortedBy { it.toDouble() } else levels.toList()
+                // Two layers can each hold some of the levels, so their union is sorted again.
+                val list = LevelRanks.join(parts.map { it.second }, axis.levels, axis.isNatural)
                 val band = when {
                     // Around a circle the first and the last level are neighbors: equal slices, no padding at the ends.
                     role == PolarRole.Angle -> BandScale(list, paddingInner = if (hasBars) 0.1 else 0.0, paddingOuter = if (hasBars) 0.05 else 0.0)
@@ -363,10 +361,9 @@ internal object Builder {
 
     private fun trainMarkers(layers: List<BuiltLayer>, color: ColorScales, sizeUnit: ValueUnit?): MarkerScales {
         if (layers.none { it.rows.shapeKeys != null || it.rows.sizeValues != null }) return NO_MARKERS
-        val levels = LinkedHashSet<String>()
-        for (keys in layers.mapNotNull { it.rows.shapeKeys }) levels += keys.order ?: keys.categories!!.filterNotNull().distinct()
+        val levels = LevelRanks.join(layers.mapNotNull { it.rows.shapeKeys })
         // Colors and shapes of the same levels go in the same order, so one legend entry shows both.
-        val ordered = color.keyed?.levels?.takeIf { it.toSet() == levels } ?: levels.toList()
+        val ordered = color.keyed?.levels?.takeIf { it.toSet() == levels.toSet() } ?: levels
         val sized = layers.filter { it.spec.shape === PointMark && it.rows.sizeValues != null }
         val sizes = sized.flatMap { l -> l.rows.sizeValues!!.filter { it.isFinite() } }
         return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()), sizeUnit ?: columnUnit(sized, Aes.Size, "the size scale"))
@@ -376,13 +373,8 @@ internal object Builder {
         val byKey = layers.filter { it.colorKeys?.kind == ScaleKind.Category }
         val byNumber = layers.filter { it.colorKeys?.kind == ScaleKind.Continuous }
         val keyed = if (byKey.isEmpty()) null else {
-            val levels = LinkedHashSet<String>()
-            first?.let { levels += it }
-            for (l in byKey) {
-                val ordered = l.colorKeys!!.order
-                if (ordered != null) levels += ordered else l.colorKeys!!.categories!!.forEach { c -> if (c != null) levels += c }
-            }
-            ColorScales.Keyed(KeyedColors(theme.palette, levels.toList()), levels.toList())
+            val levels = LevelRanks.join(byKey.map { it.colorKeys!! }, first)
+            ColorScales.Keyed(KeyedColors(theme.palette, levels), levels)
         }
         val continuous = if (byNumber.isEmpty()) null else {
             var lo = Double.POSITIVE_INFINITY
@@ -418,7 +410,7 @@ internal object Builder {
         val offset = keyed?.levels?.size ?: 0
         var series = 0
         // A plot with one palette series and no color scale uses the accent of the theme.
-        fun takesPalette(l: BuiltLayer) = l.spec.channels[Aes.Color] == null && l.spec.shape.ruleAxis == null
+        fun takesPalette(l: BuiltLayer) = l.spec.channels[Aes.Color] == null && !l.spec.shape.isRule
         fun follows(l: BuiltLayer) = l.spec.sharesColor && l.spec.channels[Aes.Color] == null
         val single = offset == 0 && layers.count { takesPalette(it) && !follows(it) } == 1
         val out = ArrayList<BuiltLayer>(layers.size)
@@ -440,7 +432,7 @@ internal object Builder {
                 continue
             }
             val ch = layer.spec.channels[Aes.Color]
-            val default = if (layer.spec.shape.ruleAxis != null) theme.typography.axisTitle.color else theme.accent?.takeIf { single } ?: theme.palette[offset + (names?.indexOf(layer.spec.name)?.takeIf { it >= 0 } ?: series)]
+            val default = if (layer.spec.shape.isRule) theme.typography.axisTitle.color else theme.accent?.takeIf { single } ?: theme.palette[offset + (names?.indexOf(layer.spec.name)?.takeIf { it >= 0 } ?: series)]
             val seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
             before = seriesColor.withAlpha(1f)
             if (takesPalette(layer)) series++

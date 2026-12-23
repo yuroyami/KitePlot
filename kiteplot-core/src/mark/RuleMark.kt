@@ -40,6 +40,59 @@ internal abstract class RuleMark(override val ruleAxis: Aes) : Mark("rule") {
     override fun MarkFrame.hit(tester: HitTester, px: Float, py: Float, radius: Float): PlotHit? = null
 }
 
+/** The reference line y = slope * x + intercept, cut to the panel. */
+internal object SlopeRuleMark : Mark("rule") {
+    private const val STEPS = 256
+
+    override val dash get() = HRuleMark.dash
+    override val legendKey get() = LegendKey.Line
+    override val isRule get() = true
+    override val inSharedTooltip get() = false
+    override val hasRows get() = false
+
+    override fun MarkFrame.draw(canvas: MarkCanvas) {
+        val slope = spec.ruleValue as? Double ?: return
+        val intercept = spec.ruleEnd as? Double ?: return
+        // Two points make the line on even scales. On other scales it is a curve.
+        val steps = if (plot.x.isEven && plot.y.isEven) 1 else STEPS
+        val line = Lines()
+        var u0 = Double.NaN
+        var v0 = Double.NaN
+        var endU = Double.NaN
+        var endV = Double.NaN
+        for (k in 0..steps) {
+            val u1 = k.toDouble() / steps
+            val v1 = plot.x.valueAt(u1)?.let { plot.y.positionOf(slope * it + intercept) } ?: return
+            val part = if (k > 0) clipToUnit(u0, v0, u1, v1) else null
+            if (part != null) {
+                if (part[0] != endU || part[1] != endV) {
+                    line.start()
+                    at(part[0], part[1])
+                    line.points.add(buf[0], buf[1])
+                }
+                at(part[2], part[3])
+                line.points.add(buf[0], buf[1])
+                endU = part[2]; endV = part[3]
+            }
+            u0 = u1; v0 = v1
+        }
+        if (endU.isNaN()) return
+        canvas.add(line.build(stroke(layer.seriesColor, spec.lineWidth ?: 1f, spec.dash ?: dash)))
+    }
+
+    override fun MarkFrame.hit(tester: HitTester, px: Float, py: Float, radius: Float): PlotHit? = null
+
+    // The part of a segment with v from 0 to 1, or null when it has none.
+    private fun clipToUnit(u0: Double, v0: Double, u1: Double, v1: Double): DoubleArray? {
+        if (!v0.isFinite() || !v1.isFinite() || (v0 < 0 && v1 < 0) || (v0 > 1 && v1 > 1)) return null
+        fun cut(v: Double, atStart: Boolean): DoubleArray {
+            val edge = v.coerceIn(0.0, 1.0)
+            return if (edge == v) doubleArrayOf(if (atStart) u0 else u1, v) else doubleArrayOf(u0 + (u1 - u0) * (edge - v0) / (v1 - v0), edge)
+        }
+        return cut(v0, atStart = true) + cut(v1, atStart = false)
+    }
+}
+
 /** A shaded band across the panel between two y values. */
 internal object HBandMark : BandMark(Aes.Y)
 

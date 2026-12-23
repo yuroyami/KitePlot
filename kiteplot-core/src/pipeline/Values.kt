@@ -23,13 +23,15 @@ internal class Values private constructor(
     val categories: Array<String?>?,
     /** The order of category levels when it is not the order of first appearance, as for enums. */
     val order: List<String>?,
+    /** Where the levels stand, when the type of the data has an order. Null for texts. */
+    val ranks: LevelRanks? = null,
     /** True for counts and for data of a whole number type, so an axis of them has no ticks between whole numbers. */
     val whole: Boolean = false,
 ) {
-    constructor(numbers: DoubleArray, whole: Boolean = false) : this(ScaleKind.Continuous, numbers, null, EpochUnit.Milliseconds, null, null, whole)
+    constructor(numbers: DoubleArray, whole: Boolean = false) : this(ScaleKind.Continuous, numbers, null, EpochUnit.Milliseconds, null, null, whole = whole)
     constructor(times: LongArray, unit: EpochUnit) : this(ScaleKind.Time, null, times, unit, null, null)
-    constructor(categories: Array<String?>, order: List<String>? = null) :
-        this(ScaleKind.Category, null, null, EpochUnit.Milliseconds, categories, order)
+    constructor(categories: Array<String?>, order: List<String>? = null, ranks: LevelRanks? = null) :
+        this(ScaleKind.Category, null, null, EpochUnit.Milliseconds, categories, order, ranks)
 
     val size: Int get() = numbers?.size ?: times?.size ?: categories!!.size
 
@@ -56,18 +58,18 @@ internal class Values private constructor(
     /** The values as categories: numbers and times in their own order, and a time in [zone]. */
     fun asCategories(zone: TimeZone): Values {
         fun text(place: Any): String = if (kind == ScaleKind.Time) isoTime(place as Long, unit, zone) else levelKey(place)
-        return when (kind) {
-            ScaleKind.Category -> this
-            ScaleKind.Continuous -> Values(Array(size) { i -> place(i)?.let { text(it) } }, numbers!!.filter { it.isFinite() }.map { it + 0.0 }.distinct().sorted().map { text(it) })
-            ScaleKind.Time -> Values(Array(size) { i -> place(i)?.let { text(it) } }, times!!.filter { it != MISSING_TIME }.distinct().sorted().map { text(it) })
-        }
+        if (kind == ScaleKind.Category) return this
+        val ranks = LinkedHashMap<String, Double>()
+        if (kind == ScaleKind.Time) for (t in times!!.filter { it != MISSING_TIME }.distinct().sorted()) ranks[text(t)] = millisOf(t, unit)
+        else for (v in numbers!!.filter { it.isFinite() }.map { it + 0.0 }.distinct().sorted()) ranks[text(v)] = v
+        return Values(Array(size) { i -> place(i)?.let { text(it) } }, ranks.keys.toList(), LevelRanks(kind, ranks))
     }
 
     /** The values of [rows], in that order. */
     fun pick(rows: IntArray): Values = when (kind) {
         ScaleKind.Continuous -> Values(DoubleArray(rows.size) { numbers!![rows[it]] }, whole)
         ScaleKind.Time -> Values(LongArray(rows.size) { times!![rows[it]] }, unit)
-        ScaleKind.Category -> Values(Array(rows.size) { categories!![rows[it]] }, order)
+        ScaleKind.Category -> Values(Array(rows.size) { categories!![rows[it]] }, order, ranks)
     }
 }
 

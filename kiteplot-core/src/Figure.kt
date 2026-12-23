@@ -2,9 +2,10 @@
 
 package io.github.yuroyami.kiteplot
 
-import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.Decimal
+import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlinx.datetime.TimeZone
 
 /** Which panels of a figure share a position scale. */
 public enum class Share {
@@ -89,6 +90,13 @@ public class FigureSpec internal constructor(
     public val shareSelection: Boolean = false,
     public val legend: FigureLegend = FigureLegend.Shared,
 ) {
+    /** This figure with [zone] on each time axis that sets no zone of its own. See [PlotSpec.inTimeZone]. */
+    public fun inTimeZone(zone: TimeZone): FigureSpec = FigureSpec(
+        title, rows, columns, widths, heights,
+        panels.map { FigurePanel(it.spec.inTimeZone(zone), it.row, it.column, it.rowSpan, it.columnSpan, it.insetBox) },
+        shareX, shareY, theme, gap, shareSelection, legend,
+    )
+
     override fun equals(other: Any?): Boolean = other is FigureSpec && other.title == title && other.rows == rows && other.columns == columns &&
         other.widths.contentEquals(widths) && other.heights.contentEquals(heights) && other.panels == panels && other.shareX == shareX &&
         other.shareY == shareY && other.theme == theme && other.gap == gap && other.shareSelection == shareSelection &&

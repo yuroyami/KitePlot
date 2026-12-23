@@ -50,13 +50,14 @@ give the axis a format. The tooltip and the screen reader text use it too:
 ```kotlin
 plot {
     line(sales, x = { it.at }, y = { it.share })
-    xAxis { timeZone(TimeZone.of("Europe/Paris")) }
+    xAxis { timeZone(TimeZoneContext.System.get("Europe/Paris")) }
     yAxis { format(NumberFormat.percent()) }
 }
 ```
 
 `tickCount(4)` asks an axis for fewer or more ticks. `ticks(listOf(0, 50, 100), listOf("low", "mid", "high"))` puts
-them where you want, with your own labels. `hline`, `vline`, `hband` and `vband` mark a value or a range:
+them where you want, with your own labels. `hline`, `vline`, `hband` and `vband` mark a value or a range, and
+`abline(slope, intercept)` draws a sloped line:
 
 ```kotlin
 plot {

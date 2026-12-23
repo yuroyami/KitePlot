@@ -286,6 +286,7 @@ final enum class io.github.yuroyami.kiteplot/MarkKind : kotlin/Enum<io.github.yu
     enum entry Raster // io.github.yuroyami.kiteplot/MarkKind.Raster|null[0]
     enum entry Segment // io.github.yuroyami.kiteplot/MarkKind.Segment|null[0]
     enum entry Shape // io.github.yuroyami.kiteplot/MarkKind.Shape|null[0]
+    enum entry SlopeRule // io.github.yuroyami.kiteplot/MarkKind.SlopeRule|null[0]
     enum entry Stream // io.github.yuroyami.kiteplot/MarkKind.Stream|null[0]
     enum entry Text // io.github.yuroyami.kiteplot/MarkKind.Text|null[0]
     enum entry Tile // io.github.yuroyami.kiteplot/MarkKind.Tile|null[0]
@@ -543,7 +544,7 @@ final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/AreaScope : io.github.
 
     final fun curve(io.github.yuroyami.kiteplot/Curve) // io.github.yuroyami.kiteplot/AreaScope.curve|curve(io.github.yuroyami.kiteplot.Curve){}[0]
     final fun fade(kotlin/Float = ...) // io.github.yuroyami.kiteplot/AreaScope.fade|fade(kotlin.Float){}[0]
-    final fun stack(kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/AreaScope.stack|stack(kotlin.Boolean){}[0]
+    final fun stack(kotlin/Boolean = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/AreaScope.stack|stack(kotlin.Boolean;kotlin.Boolean){}[0]
     final fun stat(io.github.yuroyami.kiteplot/Stat) // io.github.yuroyami.kiteplot/AreaScope.stat|stat(io.github.yuroyami.kiteplot.Stat){}[0]
     final inline fun <#A1: reified kotlin/Any?> yMin(noinline kotlin/Function1<#A, #A1>) // io.github.yuroyami.kiteplot/AreaScope.yMin|yMin(kotlin.Function1<1:0,0:0>){0§<kotlin.Any?>}[0]
 }
@@ -627,6 +628,7 @@ final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/TextScope : io.github.
     constructor <init>(io.github.yuroyami.kiteplot.data/DataTable? = ...) // io.github.yuroyami.kiteplot/TextScope.<init>|<init>(io.github.yuroyami.kiteplot.data.DataTable?){}[0]
 
     final fun label(kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/TextScope.label|label(kotlin.Function1<1:0,kotlin.Any?>){}[0]
+    final fun nudge(kotlin/Float = ..., kotlin/Float = ...) // io.github.yuroyami.kiteplot/TextScope.nudge|nudge(kotlin.Float;kotlin.Float){}[0]
     final fun size(kotlin/Float) // io.github.yuroyami.kiteplot/TextScope.size|size(kotlin.Float){}[0]
 }
 
@@ -2363,6 +2365,8 @@ final class io.github.yuroyami.kiteplot/AxisScope { // io.github.yuroyami.kitepl
     final fun hideGrid() // io.github.yuroyami.kiteplot/AxisScope.hideGrid|hideGrid(){}[0]
     final fun limits(kotlin/Double?, kotlin/Double?) // io.github.yuroyami.kiteplot/AxisScope.limits|limits(kotlin.Double?;kotlin.Double?){}[0]
     final fun log(kotlin/Double = ...) // io.github.yuroyami.kiteplot/AxisScope.log|log(kotlin.Double){}[0]
+    final fun naturalOrder() // io.github.yuroyami.kiteplot/AxisScope.naturalOrder|naturalOrder(){}[0]
+    final fun order(kotlin.collections/List<kotlin/Any>) // io.github.yuroyami.kiteplot/AxisScope.order|order(kotlin.collections.List<kotlin.Any>){}[0]
     final fun reverse() // io.github.yuroyami.kiteplot/AxisScope.reverse|reverse(){}[0]
     final fun sqrt() // io.github.yuroyami.kiteplot/AxisScope.sqrt|sqrt(){}[0]
     final fun tickCount(kotlin/Int) // io.github.yuroyami.kiteplot/AxisScope.tickCount|tickCount(kotlin.Int){}[0]
@@ -2472,6 +2476,7 @@ final class io.github.yuroyami.kiteplot/FigureSpec { // io.github.yuroyami.kitep
 
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot/FigureSpec.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot/FigureSpec.hashCode|hashCode(){}[0]
+    final fun inTimeZone(kotlinx.datetime/TimeZone): io.github.yuroyami.kiteplot/FigureSpec // io.github.yuroyami.kiteplot/FigureSpec.inTimeZone|inTimeZone(kotlinx.datetime.TimeZone){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot/FigureSpec.toString|toString(){}[0]
 }
 
@@ -2577,6 +2582,7 @@ final class io.github.yuroyami.kiteplot/PlotSpec { // io.github.yuroyami.kiteplo
 
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot/PlotSpec.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot/PlotSpec.hashCode|hashCode(){}[0]
+    final fun inTimeZone(kotlinx.datetime/TimeZone): io.github.yuroyami.kiteplot/PlotSpec // io.github.yuroyami.kiteplot/PlotSpec.inTimeZone|inTimeZone(kotlinx.datetime.TimeZone){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot/PlotSpec.toString|toString(){}[0]
 }
 
@@ -2800,7 +2806,7 @@ open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/BinScope : io.github.yu
 
     final fun cornerRadius(kotlin/Float) // io.github.yuroyami.kiteplot/BinScope.cornerRadius|cornerRadius(kotlin.Float){}[0]
     final fun dodge(kotlin/Float = ...) // io.github.yuroyami.kiteplot/BinScope.dodge|dodge(kotlin.Float){}[0]
-    final fun stack(kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/BinScope.stack|stack(kotlin.Boolean){}[0]
+    final fun stack(kotlin/Boolean = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/BinScope.stack|stack(kotlin.Boolean;kotlin.Boolean){}[0]
 }
 
 open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/CurveScope : io.github.yuroyami.kiteplot/SegmentScope<#A> { // io.github.yuroyami.kiteplot/CurveScope|null[0]
@@ -3460,6 +3466,7 @@ final object io.github.yuroyami.kiteplot/Icons { // io.github.yuroyami.kiteplot/
 
 final fun (io.github.yuroyami.kiteplot/AreaScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/yMin(kotlin/String) // io.github.yuroyami.kiteplot/yMin|yMin@io.github.yuroyami.kiteplot.AreaScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
 final fun (io.github.yuroyami.kiteplot/BarScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/yMin(kotlin/String) // io.github.yuroyami.kiteplot/yMin|yMin@io.github.yuroyami.kiteplot.BarScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
+final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/abline(kotlin/Double, kotlin/Double = ..., kotlin/Function1<io.github.yuroyami.kiteplot/SegmentScope<kotlin/Nothing>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/abline|abline@io.github.yuroyami.kiteplot.CartesianScope(kotlin.Double;kotlin.Double;kotlin.Function1<io.github.yuroyami.kiteplot.SegmentScope<kotlin.Nothing>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/area(io.github.yuroyami.kiteplot.data/DataTable, kotlin/String, kotlin/String, kotlin/Function1<io.github.yuroyami.kiteplot/AreaScope<io.github.yuroyami.kiteplot/TableRow>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/area|area@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.data.DataTable;kotlin.String;kotlin.String;kotlin.Function1<io.github.yuroyami.kiteplot.AreaScope<io.github.yuroyami.kiteplot.TableRow>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/bar(io.github.yuroyami.kiteplot.data/DataTable, kotlin/String, kotlin/String, kotlin/Function1<io.github.yuroyami.kiteplot/BarScope<io.github.yuroyami.kiteplot/TableRow>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/bar|bar@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.data.DataTable;kotlin.String;kotlin.String;kotlin.Function1<io.github.yuroyami.kiteplot.BarScope<io.github.yuroyami.kiteplot.TableRow>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/bin2d(io.github.yuroyami.kiteplot.data/DataTable, kotlin/String, kotlin/String, kotlin/Int = ..., kotlin/Int = ..., kotlin/Function1<io.github.yuroyami.kiteplot/LayerScope<io.github.yuroyami.kiteplot/TableRow>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/bin2d|bin2d@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.data.DataTable;kotlin.String;kotlin.String;kotlin.Int;kotlin.Int;kotlin.Function1<io.github.yuroyami.kiteplot.LayerScope<io.github.yuroyami.kiteplot.TableRow>,kotlin.Unit>){}[0]

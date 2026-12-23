@@ -183,6 +183,15 @@ public class TextScope<T> @PublishedApi internal constructor(table: DataTable? =
         setLiteral(Aes.Label, read)
     }
 
+    /**
+     * Moves each text away from its place on the screen, in the unit of a text size: [right] to the right and [up] upward. A
+     * negative number goes the other way.
+     */
+    public fun nudge(right: Float = 0f, up: Float = 0f) {
+        require(right.isFinite() && up.isFinite()) { "a nudge needs finite numbers, got $right and $up" }
+        position = PositionSpec.Nudge(right, up)
+    }
+
     /** One text size for every row. */
     public fun size(size: Float) {
         channels[Aes.Size] = ChannelSpec.Constant(size)
@@ -274,9 +283,12 @@ public class AreaScope<T> @PublishedApi internal constructor(table: DataTable? =
         setScaled(Aes.YMin, read, scaleKindOf(K::class))
     }
 
-    /** Stacks groups on each other. [normalize] scales each stack to 1. */
-    public fun stack(normalize: Boolean = false) {
-        position = PositionSpec.Stack(normalize)
+    /**
+     * Stacks groups on each other. [normalize] scales each stack to 1. [centered] puts the middle of each stack at zero, as in a
+     * stream graph. The numbers on the axis then say nothing about a single group, so hide the axis.
+     */
+    public fun stack(normalize: Boolean = false, centered: Boolean = false) {
+        position = PositionSpec.Stack(normalize, centered)
     }
 
     /** Runs [stat] on the rows of each group before the layer draws. */
@@ -292,9 +304,12 @@ public open class BinScope<T> @PublishedApi internal constructor(table: DataTabl
         cornerRadius = radius
     }
 
-    /** Stacks groups on each other. [normalize] scales each stack to 1. */
-    public fun stack(normalize: Boolean = false) {
-        position = PositionSpec.Stack(normalize)
+    /**
+     * Stacks groups on each other. [normalize] scales each stack to 1. [centered] puts the middle of each stack at zero, as in a
+     * stream graph. The numbers on the axis then say nothing about a single group, so hide the axis.
+     */
+    public fun stack(normalize: Boolean = false, centered: Boolean = false) {
+        position = PositionSpec.Stack(normalize, centered)
     }
 
     /** Puts groups side by side in each band. */

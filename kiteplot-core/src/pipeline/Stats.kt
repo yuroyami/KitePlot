@@ -270,7 +270,7 @@ internal object Stats {
     private fun Rows.perCell(cells: List<Cell>, y: DoubleArray, yMin: DoubleArray? = null, yMax: DoubleArray? = null, shapes: Shapes? = null): Rows {
         val first = IntArray(cells.size) { cells[it].members[0] }
         return Rows(
-            n = cells.size, x = Values(Array(cells.size) { cells[it].place }, x?.order), y = Values(y), yMin = yMin, yMax = yMax,
+            n = cells.size, x = Values(Array(cells.size) { cells[it].place }, x?.order, x?.ranks), y = Values(y), yMin = yMin, yMax = yMax,
             groups = IntArray(cells.size) { cells[it].group }, groupCount = groupCount,
             colorKeys = colorKeys?.takeIf { it.kind == ScaleKind.Category }?.pick(first), source = first, exact = false, shapes = shapes,
             holders = Holders(this) { holderOf(n) { hold -> cells.forEachIndexed { k, cell -> cell.members.forEach { hold[it] = k } } } },

@@ -45,6 +45,10 @@ internal fun TextShaper.place(markup: String, x: Float, y: Float, style: TextSty
     return Group(items, t.then(Transform.translate(x, y)))
 }
 
+/** The size of [markup], with or without math parts. */
+internal fun TextShaper.metricsOf(markup: String, style: TextStyle): TextMetrics =
+    if (MathText.has(markup)) MathText.metrics(MathText.layout(markup, style, this), style, this) else measure(markup, style)
+
 /** [markup] cut to [width] with an ellipsis at its end. Text with math parts stays whole, because a cut could break it. */
 internal fun TextShaper.fit(markup: String, style: TextStyle, width: Float): String {
     if (MathText.has(markup) || measure(markup, style).width <= width) return markup

@@ -254,7 +254,7 @@ internal class BuiltLayer(
 
     /** This layer with the rows of every series but [series] at [alpha] of their opacity. */
     fun highlighting(series: String, alpha: Float): BuiltLayer {
-        if (n == 0 || spec.shape.ruleAxis != null || spec.raster?.grid != null) return this
+        if (n == 0 || spec.shape.isRule || spec.raster?.grid != null) return this
         highlighted?.let { (name, share, layer) -> if (name == series && share == alpha) return layer }
         val one = setOf(series)
         return faded(alpha) { isHidden(it, one) }.also { highlighted = Triple(series, alpha, it) }
@@ -271,7 +271,7 @@ internal class BuiltLayer(
      * and grids have no rows to select, and stay. So does a fitted curve when the selection is one that plots share.
      */
     fun dimmedOutside(selection: Set<MarkKey>, alpha: Float): BuiltLayer {
-        if (selection.isEmpty() || n == 0 || spec.shape.ruleAxis != null || spec.mark == MarkKind.Function || spec.raster?.grid != null) return this
+        if (selection.isEmpty() || n == 0 || spec.shape.isRule || spec.mark == MarkKind.Function || spec.raster?.grid != null) return this
         dimmed?.let { (keys, share, layer) -> if (keys == selection && share == alpha) return layer }
         // The row numbers of a stat are its own, so they do not name rows of other layers.
         val sharesRows = ids != null || rows.exact

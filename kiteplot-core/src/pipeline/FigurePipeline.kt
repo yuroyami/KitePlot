@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.pipeline
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigureLegend
 import io.github.yuroyami.kiteplot.FigurePanel
@@ -12,6 +13,7 @@ import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.Share
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.interact.FigureView
@@ -350,12 +352,13 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private fun shared(figure: FigureSpec, grid: List<FigurePanel>, theme: Theme, locale: PlotLocale): Joined {
         if (grid.isEmpty()) return Joined(emptyList(), emptyList(), emptyList())
         val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
-        val colorLevels = LinkedHashSet<String>()
-        for (b in built) b.color.keyed?.let { colorLevels += it.levels }
-        val shapeLevels = built.flatMap { it.markers.levels }.distinct()
+        val layers = built.flatMap { it.layers }
+        fun arranged(levels: List<String>, values: List<Values>) = LevelRanks.arrange(levels.distinct(), values, null, isNatural = false)
+        val colorLevels = arranged(built.flatMap { it.color.keyed?.levels.orEmpty() }, layers.mapNotNull { l -> l.colorKeys?.takeIf { it.kind == ScaleKind.Category } })
+        val shapeLevels = arranged(built.flatMap { it.markers.levels }, layers.mapNotNull { it.rows.shapeKeys })
         val sizes = built.mapNotNull { it.markers.sizes }
         val markers = MarkerScales(
-            colorLevels.toList().takeIf { it.toSet() == shapeLevels.toSet() } ?: shapeLevels,
+            colorLevels.takeIf { it.toSet() == shapeLevels.toSet() } ?: shapeLevels,
             if (sizes.isEmpty()) null else Interval(sizes.minOf { it.low }, sizes.maxOf { it.high }),
             built.mapNotNull { it.markers.sizeUnit }.distinct().singleOrNull(),
         )
@@ -373,8 +376,12 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val specs = grid.mapIndexed { i, p ->
             val spec = p.spec
             val flipped = (spec.coord as? io.github.yuroyami.kiteplot.CoordSpec.Cartesian)?.flip == true
-            var x = xs[i]?.let { spec.x.shared(it.min, it.max, it.levels) } ?: spec.x
-            var y = ys[i]?.let { spec.y.shared(it.min, it.max, it.levels) } ?: spec.y
+            // Each panel can hold some of the categories, so the levels of all panels are sorted again.
+            fun shared(axis: AxisSpec, domain: Domain, group: List<Int>, values: (BuiltLayer) -> Values?) = axis.shared(domain.min, domain.max, domain.levels?.let { levels ->
+                LevelRanks.arrange(levels, group.flatMap { built[it].layers.mapNotNull(values) }, axis.levels, axis.isNatural)
+            })
+            var x = xs[i]?.let { shared(spec.x, it, xGroups[i]!!) { l -> l.x } } ?: spec.x
+            var y = ys[i]?.let { shared(spec.y, it, yGroups[i]!!) { l -> l.y.takeIf { !l.spec.secondaryY } } } ?: spec.y
             if (!flipped) {
                 // A shared axis shows its labels once: x under the bottom row, y left of the first column.
                 // Only a scale that is really shared hides them: scales of different kinds stay apart.
@@ -382,7 +389,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && labelsBeside(p)) y = y.withLabelsHidden()
             }
             if (figure.legend == FigureLegend.PerPanel) spec.copy(x = x, y = y)
-            else spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null }, seriesNames = seriesNames, markers = markers)
+            else spec.copy(x = x, y = y, colorLevels = colorLevels.ifEmpty { null }, seriesNames = seriesNames, markers = markers)
         }
         return Joined(specs, xGroups.whereShared(xs), yGroups.whereShared(ys))
     }

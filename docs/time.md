@@ -2,7 +2,7 @@
 
 ## Time zones and formats
 
-An `Instant` shows at the local time of the axis zone. The default zone is UTC. Ticks sit on whole local hours and days, also across a change to daylight saving time.
+An `Instant` shows at the local time of the axis zone. Without a `timeZone` on the axis, a plot in Compose uses the zone of the device, and a file uses UTC. Ticks sit on whole local hours and days, also across a change to daylight saving time.
 
 ```kotlin
 --8<-- "samples/src/Guides.kt:time"
@@ -12,6 +12,10 @@ An `Instant` shows at the local time of the axis zone. The default zone is UTC. 
 
 !!! note "On the web"
     A browser gives Kotlin no named time zones, so `TimeZoneContext.System.get("Europe/Paris")` fails there. Add the artifact `org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo`, which holds the data, and use `TimeZoneContext.Bundled.get("Europe/Paris")`. It adds about 1 MB. UTC, fixed offsets and the zone of the browser work without it.
+
+- `LocalPlotTimeZone` sets one zone for all plots of a screen, for example in a screenshot test.
+- `spec.inTimeZone(zone)` does the same for a plot that goes into a file.
+- An axis with a trading calendar stays in UTC until you set its zone, because its hours are the ones of a market.
 
 A format changes the ticks, the tooltip and the screen reader text together.
 

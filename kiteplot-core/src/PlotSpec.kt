@@ -111,7 +111,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, SlopeRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -142,14 +142,16 @@ public enum class Curve {
 /** How bars or areas of different groups share space. */
 internal sealed class PositionSpec {
     object Identity : PositionSpec()
-    class Stack(val normalize: Boolean) : PositionSpec() {
-        override fun equals(other: Any?): Boolean = other is Stack && other.normalize == normalize
-        override fun hashCode(): Int = normalize.hashCode()
+    class Stack(val normalize: Boolean, val centered: Boolean = false) : PositionSpec() {
+        override fun equals(other: Any?): Boolean = other is Stack && other.normalize == normalize && other.centered == centered
+        override fun hashCode(): Int = normalize.hashCode() * 31 + centered.hashCode()
     }
     class Dodge(val padding: Float) : PositionSpec() {
         override fun equals(other: Any?): Boolean = other is Dodge && other.padding == padding
         override fun hashCode(): Int = padding.hashCode()
     }
+    /** Texts away from their places, in scene units. */
+    data class Nudge(val right: Float, val up: Float) : PositionSpec()
     class Swarm(val gap: Float) : PositionSpec() {
         override fun equals(other: Any?): Boolean = other is Swarm && other.gap == gap
         override fun hashCode(): Int = gap.hashCode()
@@ -420,8 +422,8 @@ public class AxisSpec internal constructor(
     internal val levels: List<String>? = null,
     /** True hides the tick labels and the title but keeps the ticks, as for an inner panel of a figure. */
     internal val labelsHidden: Boolean = false,
-    /** The time zone of a time axis. */
-    internal val zone: TimeZone = TimeZone.UTC,
+    /** The time zone that the user gave a time axis, or null. */
+    internal val ownZone: TimeZone? = null,
     /** Writes the labels of a number axis. Null picks the format that fits the ticks. */
     internal val format: NumberFormat? = null,
     /** The ticks that the user asks for. Null leaves them to the scale. */
@@ -432,22 +434,29 @@ public class AxisSpec internal constructor(
     internal val hasGrid: Boolean = true,
     /** The unit of the values. Null takes the one of the column, if it has one. */
     internal val unit: ValueUnit? = null,
+    /** True sorts the categories that [levels] does not name, with their numbers in order. */
+    internal val isNatural: Boolean = false,
 ) {
+    /** The time zone of a time axis. */
+    internal val zone: TimeZone get() = ownZone ?: TimeZone.UTC
+
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
-        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks && other.calendar == calendar &&
+        other.levels == levels && other.labelsHidden == labelsHidden && other.ownZone == ownZone && other.isNatural == isNatural && other.format == format && other.ticks == ticks && other.calendar == calendar &&
         other.hasGrid == hasGrid && other.unit == unit
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
-        reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid, unit)
+        reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden, zone: TimeZone? = this.ownZone,
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid, unit, isNatural)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)
     internal fun withTransform(t: ScaleTransform): AxisSpec = copy(transform = t)
+    // The hours of a trading calendar belong to a market, so they never follow the host.
+    internal fun inTimeZone(zone: TimeZone): AxisSpec = if (ownZone != null || calendar != null) this else copy(zone = zone)
     internal fun hidden(): AxisSpec = copy(visible = false)
     internal fun shared(min: Double?, max: Double?, levels: List<String>?): AxisSpec =
         copy(min = min ?: this.min, max = max ?: this.max, levels = levels ?: this.levels)
@@ -513,8 +522,14 @@ public class PlotSpec internal constructor(
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
-        markers: MarkerScales? = this.markers,
+        markers: MarkerScales? = this.markers, y2: AxisSpec? = this.y2,
     ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale, colorUnit, sizeUnit)
+
+    /**
+     * This spec with [zone] on each time axis that sets no zone of its own. A plot in Compose does this with the zone of the
+     * device. An axis with a trading calendar keeps UTC until it sets a zone, because its hours are the ones of a market.
+     */
+    public fun inTimeZone(zone: TimeZone): PlotSpec = copy(x = x.inTimeZone(zone), y = y.inTimeZone(zone), y2 = y2?.inTimeZone(zone))
 
     /** The number of rows in all layers, before any stat. */
     public val rowCount: Int get() = layers.sumOf { it.data.size }

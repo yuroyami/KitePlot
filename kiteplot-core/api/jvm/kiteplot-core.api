@@ -26,8 +26,8 @@ public final class io/github/yuroyami/kiteplot/AreaScope : io/github/yuroyami/ki
 	public final fun curve (Lio/github/yuroyami/kiteplot/Curve;)V
 	public final fun fade (F)V
 	public static synthetic fun fade$default (Lio/github/yuroyami/kiteplot/AreaScope;FILjava/lang/Object;)V
-	public final fun stack (Z)V
-	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/AreaScope;ZILjava/lang/Object;)V
+	public final fun stack (ZZ)V
+	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/AreaScope;ZZILjava/lang/Object;)V
 	public final fun stat (Lio/github/yuroyami/kiteplot/Stat;)V
 }
 
@@ -41,6 +41,8 @@ public final class io/github/yuroyami/kiteplot/AxisScope {
 	public final fun limits (Ljava/lang/Double;Ljava/lang/Double;)V
 	public final fun log (D)V
 	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/AxisScope;DILjava/lang/Object;)V
+	public final fun naturalOrder ()V
+	public final fun order (Ljava/util/List;)V
 	public final fun reverse ()V
 	public final fun setIncludeZero (Ljava/lang/Boolean;)V
 	public final fun setTitle (Ljava/lang/CharSequence;)V
@@ -92,8 +94,8 @@ public class io/github/yuroyami/kiteplot/BinScope : io/github/yuroyami/kiteplot/
 	public final fun cornerRadius (F)V
 	public final fun dodge (F)V
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/BinScope;FILjava/lang/Object;)V
-	public final fun stack (Z)V
-	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/BinScope;ZILjava/lang/Object;)V
+	public final fun stack (ZZ)V
+	public static synthetic fun stack$default (Lio/github/yuroyami/kiteplot/BinScope;ZZILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/BulletBand {
@@ -261,6 +263,7 @@ public final class io/github/yuroyami/kiteplot/FigureSpec {
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getTitle ()Lio/github/yuroyami/kiteplot/Label;
 	public fun hashCode ()I
+	public final fun inTimeZone (Lkotlinx/datetime/TimeZone;)Lio/github/yuroyami/kiteplot/FigureSpec;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -401,6 +404,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Raster Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Segment Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Shape Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field SlopeRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Tile Lio/github/yuroyami/kiteplot/MarkKind;
@@ -414,6 +418,8 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 }
 
 public final class io/github/yuroyami/kiteplot/MarksKt {
+	public static final fun abline (Lio/github/yuroyami/kiteplot/CartesianScope;DDLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun abline$default (Lio/github/yuroyami/kiteplot/CartesianScope;DDLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun bin2dStat (II)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun boxStat (DZ)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static synthetic fun boxStat$default (DZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/StatSpec;
@@ -584,6 +590,7 @@ public final class io/github/yuroyami/kiteplot/PlotSpec {
 	public final fun getY ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public final fun getY2 ()Lio/github/yuroyami/kiteplot/AxisSpec;
 	public fun hashCode ()I
+	public final fun inTimeZone (Lkotlinx/datetime/TimeZone;)Lio/github/yuroyami/kiteplot/PlotSpec;
 	public final fun isEmpty ()Z
 	public final fun isLive ()Z
 	public fun toString ()Ljava/lang/String;
@@ -1066,6 +1073,8 @@ public final class io/github/yuroyami/kiteplot/TextScope : io/github/yuroyami/ki
 	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun label (Lkotlin/jvm/functions/Function1;)V
+	public final fun nudge (FF)V
+	public static synthetic fun nudge$default (Lio/github/yuroyami/kiteplot/TextScope;FFILjava/lang/Object;)V
 	public final fun size (F)V
 }
 

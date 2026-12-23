@@ -55,6 +55,11 @@ public final class io/github/yuroyami/kiteplot/compose/PlatformLocaleKt {
 	public static final fun platformLocale (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/format/PlotLocale;
 }
 
+public final class io/github/yuroyami/kiteplot/compose/PlatformTimeZoneKt {
+	public static final fun currentPlotTimeZone (Landroidx/compose/runtime/Composer;I)Lkotlinx/datetime/TimeZone;
+	public static final fun getLocalPlotTimeZone ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public abstract interface class io/github/yuroyami/kiteplot/compose/PlotAudio {
 	public abstract fun isPlaying ()Z
 	public abstract fun play (Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;)V

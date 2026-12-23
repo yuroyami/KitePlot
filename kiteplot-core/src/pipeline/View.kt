@@ -61,7 +61,7 @@ internal object ViewStage {
             if (layer.spec.name in view.hidden) continue
             val xr = layer.x ?: continue
             val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: continue
-            if (layer.spec.shape.ruleAxis != null) continue
+            if (layer.spec.shape.isRule) continue
             fills = fills || layer.fromZero
             val inView = { i: Int -> x.position(xr, i).let { it >= 0.0 && it <= 1.0 } }
             if (layer.sortedX && !x.reversed && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {

@@ -67,6 +67,9 @@ internal abstract class Mark(
     /** For a reference line or band: the axis that holds its value. Such a layer has no rows. */
     open val ruleAxis: Aes? get() = null
 
+    /** True for a reference line or band. It has no rows, no palette color and no part in a selection. */
+    open val isRule: Boolean get() = ruleAxis != null
+
     /** True when a tooltip for a whole x position lists the rows of this mark. */
     open val inSharedTooltip: Boolean get() = true
 
@@ -154,6 +157,7 @@ internal val MarkKind.mark: Mark
         MarkKind.Bar -> BarMark
         MarkKind.HRule -> HRuleMark
         MarkKind.VRule -> VRuleMark
+        MarkKind.SlopeRule -> SlopeRuleMark
         MarkKind.HBand -> HBandMark
         MarkKind.VBand -> VBandMark
         MarkKind.Text -> TextMark

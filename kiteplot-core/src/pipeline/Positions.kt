@@ -19,6 +19,7 @@ internal object Positions {
     /**
      * Stacks the groups at each x in group order, so a group has the same place in every stack. Positive and
      * negative values stack apart, on opposite sides of zero. A row that [skip] names takes no room.
+     * A centered stack then moves so that its middle is at zero.
      */
     fun stack(rows: Rows, stack: PositionSpec.Stack, skip: (Int) -> Boolean = { false }): Rows {
         val x = rows.x ?: return rows
@@ -43,7 +44,13 @@ internal object Positions {
             upper[i] = base + v
             side[at] = base + v
         }
-        return rows.copy(y = Values(upper, whole = rows.y?.whole == true && !stack.normalize), yMin = lower)
+        if (stack.centered) for (i in 0 until rows.n) {
+            val at = x.place(i) ?: continue
+            val middle = ((up[at] ?: 0.0) + (down[at] ?: 0.0)) / 2
+            lower[i] -= middle
+            upper[i] -= middle
+        }
+        return rows.copy(y = Values(upper, whole = rows.y?.whole == true && !stack.normalize && !stack.centered), yMin = lower)
     }
 
     /** The number of places side by side at one x: 1 when no x holds two groups. */

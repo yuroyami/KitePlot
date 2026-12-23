@@ -21,6 +21,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.figure
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
@@ -31,6 +32,12 @@ import io.github.yuroyami.kiteplot.plot
 import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
 
 class PlatformLocaleTest {
     private fun number(tag: String) = NumberFormat.fixed(symbols = platformLocale(tag).numbers).format(-1234567.5)
@@ -133,6 +140,32 @@ class PlatformLocaleTest {
         tag = "de"
         waitForIdle()
         assertEquals("0,25", state.frame!!.xText(0.25))
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aPlotAndAFigureShowTheTimeOfTheDevice() = runComposeUiTest {
+        var zone by mutableStateOf<TimeZone?>(null)
+        val state = PlotState()
+        val start = Instant.parse("2026-01-01T03:30:00Z")
+        val spec = plot { line(listOf(start, start + 10.hours), x = { it }, y = { it.epochSeconds }) }
+        val figures = FigureState()
+        setContent {
+            CompositionLocalProvider(LocalPlotTimeZone provides zone) {
+                Column {
+                    Plot(spec, Modifier.size(500.dp, 200.dp), state, dark = false, animate = false)
+                    Figure(figure(1, 1) { panel(spec, 0, 0) }, Modifier.size(500.dp, 200.dp), figures, dark = false)
+                }
+            }
+        }
+        fun hour() = state.frame!!.marks.first().text to figures.frame!!.marks.first().mark.text
+        for (z in listOf(null, TimeZoneContext.System.get("Asia/Tokyo"), TimeZone.UTC)) {
+            zone = z
+            waitForIdle()
+            val local = start.toLocalDateTime(z ?: TimeZoneContext.System.currentTimeZone()).time.toString()
+            assertTrue(local in hour().first, "${hour().first} must show $local")
+            assertTrue(local in hour().second, "${hour().second} must show $local")
+        }
     }
 
     private object Loud : PlotWords() {

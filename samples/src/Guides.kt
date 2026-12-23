@@ -4,6 +4,8 @@ package io.github.yuroyami.kiteplot.samples
 
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.abline
+import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
@@ -16,11 +18,13 @@ import io.github.yuroyami.kiteplot.mark
 import io.github.yuroyami.kiteplot.markOf
 import io.github.yuroyami.kiteplot.math
 import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.render.raster.PlotAnimation
 import io.github.yuroyami.kiteplot.render.raster.toPng
 import io.github.yuroyami.kiteplot.render.raster.toWebp
 import io.github.yuroyami.kiteplot.render.svg.toSvg
 import io.github.yuroyami.kiteplot.stream
+import io.github.yuroyami.kiteplot.text
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Duration.Companion.minutes
@@ -74,6 +78,34 @@ fun distribution(): PlotSpec = plot {
     xAxis { title = "Flipper length (mm)" }
 }
 // --8<-- [end:histogram]
+
+class Trial(val measured: Double, val predicted: Double, val name: String)
+
+val trials = listOf(
+    Trial(1.2, 1.5, "A1"), Trial(2.4, 2.1, "A2"), Trial(3.1, 3.6, "A3"), Trial(4.6, 4.2, "A4"),
+    Trial(5.3, 5.9, "A5"), Trial(6.8, 6.1, "A6"), Trial(7.7, 8.0, "A7"),
+)
+
+// --8<-- [start:reference]
+fun predictions(): PlotSpec = plot {
+    abline(slope = 1.0) { name = "Perfect" }
+    point(trials, x = { it.measured }, y = { it.predicted }) { name = "Trials" }
+    text(trials, x = { it.measured }, y = { it.predicted }) { label { it.name }; nudge(up = 10f) }
+}
+// --8<-- [end:reference]
+
+class Plays(val week: Int, val genre: String, val count: Double)
+
+val plays = listOf("Jazz", "Rock", "Folk", "Soul").flatMapIndexed { g, genre ->
+    List(40) { w -> Plays(w, genre, 30 + 18 * sin(w / (4.0 + g) + g * 1.3) + 4 * g) }
+}
+
+// --8<-- [start:streamgraph]
+fun streamGraph(): PlotSpec = plot {
+    area(plays, x = { it.week }, y = { it.count }) { colorBy { it.genre }; stack(centered = true) }
+    yAxis { hide() }
+}
+// --8<-- [end:streamgraph]
 
 // --8<-- [start:math]
 fun mathLabels(): PlotSpec = plot {

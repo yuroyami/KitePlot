@@ -398,6 +398,15 @@ public fun CartesianScope.vline(x: LocalDate, style: SegmentScope<Nothing>.() ->
     rule(x, style)
 }
 
+/**
+ * A straight reference line, y = [slope] * x + [intercept], across the whole panel. The axes do not grow to hold it. On a log
+ * or another scale that is not linear, the line bends as the values ask. Both axes must hold numbers.
+ */
+public fun CartesianScope.abline(slope: Double, intercept: Double = 0.0, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    require(slope.isFinite() && intercept.isFinite()) { "a line needs a finite slope and intercept, got $slope and $intercept" }
+    addLayer(MarkKind.SlopeRule, null, null, null, null, SegmentScope<Nothing>().apply(style), ruleValue = slope, ruleEnd = intercept)
+}
+
 private fun CartesianScope.rule(x: Any, style: SegmentScope<Nothing>.() -> Unit) {
     addLayer(MarkKind.VRule, null, null, null, null, SegmentScope<Nothing>().apply(style), ruleValue = x)
 }
