@@ -118,12 +118,14 @@ The specification and the plan are in the [issues](https://github.com/yuroyami/K
 | `kiteplot-finance` | Finance indicators such as RSI and MACD, and Renko, Kagi, point and figure, volume profile and depth charts. | the same 17 |
 | `kiteplot-hierarchy` | Charts for trees: treemap, icicle, sunburst and circle packing. Clustering with a dendrogram. Venn and Euler diagrams for sets. | the same 17 |
 | `kiteplot-network` | Charts for links: Sankey, chord, arc diagram and force-directed graph. | the same 17 |
+| `kiteplot-sonify` | Turns a plot into tones and samples, for people who do not see it. It opens no audio device. | the same 17 |
 | `kiteplot-render-raster` | Draws a scene into pixels and PNG files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
 | `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |
 | `kiteplot-compose` | The `Plot` composable: drawing, zoom, pan, tooltips, legend toggles, keyboard input, animation and a screen reader summary. | 7: JVM, Android, iOS, macOS, JS, wasmJs |
 | `kiteplot-compose-3d` | The `Plot3D` composable: turn, zoom and move a 3D plot with fingers, a mouse or the keyboard. | the same 7 |
 | `kiteplot-compose-material3` | `MaterialPlotTheme`: plots take the colors of the Material3 color scheme. | the same 7 |
+| `kiteplot-compose-sound` | `PlotSounds`: plays a plot as sound from the keyboard or a screen reader, through KiteAudio. | the same 7 |
 
 ## Build
 

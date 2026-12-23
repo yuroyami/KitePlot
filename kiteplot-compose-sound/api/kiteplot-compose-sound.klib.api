@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-compose-sound>
+final fun io.github.yuroyami.kiteplot.compose.sound/PlotSounds(io.github.yuroyami.kiteplot.sonify/SoundOptions?, kotlin/Boolean, kotlin/Function1<kotlin/Throwable, kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.github.yuroyami.kiteplot.compose.sound/PlotSounds|PlotSounds(io.github.yuroyami.kiteplot.sonify.SoundOptions?;kotlin.Boolean;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

@@ -7,12 +7,14 @@ modules:
   - kiteplot-finance
   - kiteplot-hierarchy
   - kiteplot-network
+  - kiteplot-sonify
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test
   - kiteplot-compose
   - kiteplot-compose-3d
   - kiteplot-compose-material3
+  - kiteplot-compose-sound
 
 plugins:
   - //build-plugins/abi-check

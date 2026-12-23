@@ -89,6 +89,7 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * another series, Home and End go to the ends, and Page Up and Page Down jump a tenth of the marks. Each move is
  * announced to screen readers. Enter selects the mark, and Escape clears it, or resets the view when nothing is
  * focused. Shift with an arrow pans, plus and minus zoom, and 0 resets the view.
+ * With a [LocalPlotAudio], S plays the plot as sound or stops it, and each mark that an arrow reaches plays a tone.
  *
  * A new spec animates from the last one when [animate] is true and the system does not ask for reduced motion.
  * Screen readers read a summary of the data, or the description of the spec, and one item per visible mark.
@@ -129,6 +130,7 @@ public fun Plot(
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
     val theme = LocalPlotTheme.current
+    val audio = LocalPlotAudio.current
     val moves = animate && !reducedMotion()
     val host = remember(measurer, density) { PlotHost(measurer, density.density) }
     SideEffect {
@@ -136,6 +138,7 @@ public fun Plot(
         host.dark = dark
         host.theme = theme
         host.moves = moves
+        host.audio = audio
         host.hover = hover
         host.show(spec)
         readout.host = host
@@ -155,6 +158,7 @@ public fun Plot(
                     contentDescription = host.summary
                     if (interactive) customActions = buildList {
                         add(CustomAccessibilityAction("Reset view") { host.dispatch(PlotAction.Reset); true })
+                        if (audio != null) add(CustomAccessibilityAction(if (audio.isPlaying) "Stop sound" else "Play sound") { host.toggleSound() })
                         for (item in readout.legend) {
                             val verb = if (item.hidden) "Show" else "Hide"
                             add(CustomAccessibilityAction("$verb ${item.label}") { state.hide(item.series, !item.hidden); true })

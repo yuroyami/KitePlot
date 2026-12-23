@@ -42,6 +42,15 @@ final enum class io.github.yuroyami.kiteplot.compose/WheelZoom : kotlin/Enum<io.
     final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.compose/WheelZoom> // io.github.yuroyami.kiteplot.compose/WheelZoom.values|values#static(){}[0]
 }
 
+abstract interface io.github.yuroyami.kiteplot.compose/PlotAudio { // io.github.yuroyami.kiteplot.compose/PlotAudio|null[0]
+    abstract val isPlaying // io.github.yuroyami.kiteplot.compose/PlotAudio.isPlaying|{}isPlaying[0]
+        abstract fun <get-isPlaying>(): kotlin/Boolean // io.github.yuroyami.kiteplot.compose/PlotAudio.isPlaying.<get-isPlaying>|<get-isPlaying>(){}[0]
+
+    abstract fun play(io.github.yuroyami.kiteplot.pipeline/PlotFrame) // io.github.yuroyami.kiteplot.compose/PlotAudio.play|play(io.github.yuroyami.kiteplot.pipeline.PlotFrame){}[0]
+    abstract fun play(io.github.yuroyami.kiteplot.pipeline/PlotFrame, io.github.yuroyami.kiteplot.pipeline/PlotHit) // io.github.yuroyami.kiteplot.compose/PlotAudio.play|play(io.github.yuroyami.kiteplot.pipeline.PlotFrame;io.github.yuroyami.kiteplot.pipeline.PlotHit){}[0]
+    abstract fun stop() // io.github.yuroyami.kiteplot.compose/PlotAudio.stop|stop(){}[0]
+}
+
 final class io.github.yuroyami.kiteplot.compose/PlotLink { // io.github.yuroyami.kiteplot.compose/PlotLink|null[0]
     constructor <init>() // io.github.yuroyami.kiteplot.compose/PlotLink.<init>|<init>(){}[0]
 
@@ -96,6 +105,8 @@ final class io.github.yuroyami.kiteplot.compose/PlotState { // io.github.yuroyam
     }
 }
 
+final val io.github.yuroyami.kiteplot.compose/LocalPlotAudio // io.github.yuroyami.kiteplot.compose/LocalPlotAudio|{}LocalPlotAudio[0]
+    final fun <get-LocalPlotAudio>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.yuroyami.kiteplot.compose/PlotAudio?> // io.github.yuroyami.kiteplot.compose/LocalPlotAudio.<get-LocalPlotAudio>|<get-LocalPlotAudio>(){}[0]
 final val io.github.yuroyami.kiteplot.compose/LocalPlotTheme // io.github.yuroyami.kiteplot.compose/LocalPlotTheme|{}LocalPlotTheme[0]
     final fun <get-LocalPlotTheme>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.yuroyami.kiteplot.theme/Theme?> // io.github.yuroyami.kiteplot.compose/LocalPlotTheme.<get-LocalPlotTheme>|<get-LocalPlotTheme>(){}[0]
 final val io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotLink$stableprop // io.github.yuroyami.kiteplot.compose/io_github_yuroyami_kiteplot_compose_PlotLink$stableprop|#static{}io_github_yuroyami_kiteplot_compose_PlotLink$stableprop[0]

@@ -82,6 +82,7 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
     var dark: Boolean by mutableStateOf(false)
     var theme: Theme? by mutableStateOf(null)
     var moves: Boolean by mutableStateOf(true)
+    var audio: PlotAudio? = null
 
     /** The size of the plot in pixels. */
     var size: Size by mutableStateOf(Size.Zero)
@@ -198,6 +199,13 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
 
     /** Shows only [series], or all of them when it is the only one already. */
     fun isolate(series: String) = state.isolate(series, frame?.legend.orEmpty())
+
+    /** Plays the plot as sound, or ends the sound that plays. False when the plot has none. */
+    fun toggleSound(): Boolean {
+        val audio = audio ?: return false
+        if (audio.isPlaying) audio.stop() else audio.play(frame ?: return false)
+        return true
+    }
 
     /** The marks for a tooltip at ([x], [y]) in scene units. */
     fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {

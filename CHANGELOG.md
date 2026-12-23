@@ -16,6 +16,8 @@ First version. Nothing is published yet.
 - Shapes can show their label inside, with `showLabels`.
 - Fix: `showInLegend = false` now also hides the categories, shapes and sizes of the layer.
 - `kiteplot-network` draws links as Sankey, alluvial, chord, arc and force-directed graph charts.
+- `kiteplot-sonify` turns a plot into sound: a high value is a high tone, and short cues mark the lowest and the highest value.
+- `kiteplot-compose-sound` plays that sound: with the S key, with a screen reader action, and one tone for each mark that the arrow keys reach.
 - `hideGrid()` turns off the grid lines of one axis.
 - `waffle` shows shares of a whole as squares that people can count, and `pictogram` shows amounts as rows of icons.
 - `vennDiagram` and `eulerDiagram` in `kiteplot-hierarchy` show what sets have in common.

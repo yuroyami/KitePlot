@@ -24,6 +24,17 @@ public final class io/github/yuroyami/kiteplot/compose/HoverMode : java/lang/Enu
 	public static fun values ()[Lio/github/yuroyami/kiteplot/compose/HoverMode;
 }
 
+public abstract interface class io/github/yuroyami/kiteplot/compose/PlotAudio {
+	public abstract fun isPlaying ()Z
+	public abstract fun play (Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;)V
+	public abstract fun play (Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;Lio/github/yuroyami/kiteplot/pipeline/PlotHit;)V
+	public abstract fun stop ()V
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlotAudioKt {
+	public static final fun getLocalPlotAudio ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class io/github/yuroyami/kiteplot/compose/PlotKt {
 	public static final fun Plot (Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
 	public static final fun Plot (Lio/github/yuroyami/kiteplot/PlotSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V

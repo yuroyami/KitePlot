@@ -323,7 +323,10 @@ private fun onPlotKey(host: PlotHost, readout: PlotReadout, e: KeyEvent): Boolea
         Key.Plus, Key.Equals, Key.NumPadAdd -> host.dispatch(PlotAction.ZoomAt(KEY_ZOOM))
         Key.Minus, Key.NumPadSubtract -> host.dispatch(PlotAction.ZoomAt(1 / KEY_ZOOM))
         Key.Zero -> host.dispatch(PlotAction.Reset)
-        Key.Escape -> if (readout.focusedMark != null || host.state.view.selection.isNotEmpty()) {
+        Key.S -> return host.toggleSound()
+        Key.Escape -> if (host.audio?.isPlaying == true) {
+            host.toggleSound()
+        } else if (readout.focusedMark != null || host.state.view.selection.isNotEmpty()) {
             readout.clear()
             host.dispatch(PlotAction.ClearSelection)
         } else {
@@ -358,4 +361,5 @@ private fun moveFocus(host: PlotHost, readout: PlotReadout, series: Int = 0, to:
     readout.hitsFromTouch = false
     readout.hits = listOf(mark)
     readout.announcement = "${mark.text}, ${m + 1} of ${marks.size}"
+    host.audio?.play(host.frame ?: return, mark)
 }

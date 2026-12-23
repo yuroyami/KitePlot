@@ -1,0 +1,111 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-sonify>
+final enum class io.github.yuroyami.kiteplot.sonify/Cue : kotlin/Enum<io.github.yuroyami.kiteplot.sonify/Cue> { // io.github.yuroyami.kiteplot.sonify/Cue|null[0]
+    enum entry Gap // io.github.yuroyami.kiteplot.sonify/Cue.Gap|null[0]
+    enum entry Highest // io.github.yuroyami.kiteplot.sonify/Cue.Highest|null[0]
+    enum entry Lowest // io.github.yuroyami.kiteplot.sonify/Cue.Lowest|null[0]
+    enum entry ZeroCrossing // io.github.yuroyami.kiteplot.sonify/Cue.ZeroCrossing|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.sonify/Cue.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.sonify/Cue> // io.github.yuroyami.kiteplot.sonify/Cue.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.sonify/Cue // io.github.yuroyami.kiteplot.sonify/Cue.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.sonify/Cue> // io.github.yuroyami.kiteplot.sonify/Cue.values|values#static(){}[0]
+}
+
+final enum class io.github.yuroyami.kiteplot.sonify/Pitches : kotlin/Enum<io.github.yuroyami.kiteplot.sonify/Pitches> { // io.github.yuroyami.kiteplot.sonify/Pitches|null[0]
+    enum entry Continuous // io.github.yuroyami.kiteplot.sonify/Pitches.Continuous|null[0]
+    enum entry Pentatonic // io.github.yuroyami.kiteplot.sonify/Pitches.Pentatonic|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.sonify/Pitches.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.sonify/Pitches> // io.github.yuroyami.kiteplot.sonify/Pitches.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.sonify/Pitches // io.github.yuroyami.kiteplot.sonify/Pitches.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.sonify/Pitches> // io.github.yuroyami.kiteplot.sonify/Pitches.values|values#static(){}[0]
+}
+
+final enum class io.github.yuroyami.kiteplot.sonify/Timbre : kotlin/Enum<io.github.yuroyami.kiteplot.sonify/Timbre> { // io.github.yuroyami.kiteplot.sonify/Timbre|null[0]
+    enum entry Bright // io.github.yuroyami.kiteplot.sonify/Timbre.Bright|null[0]
+    enum entry Organ // io.github.yuroyami.kiteplot.sonify/Timbre.Organ|null[0]
+    enum entry Reed // io.github.yuroyami.kiteplot.sonify/Timbre.Reed|null[0]
+    enum entry Sine // io.github.yuroyami.kiteplot.sonify/Timbre.Sine|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.sonify/Timbre.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.sonify/Timbre> // io.github.yuroyami.kiteplot.sonify/Timbre.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.sonify/Timbre // io.github.yuroyami.kiteplot.sonify/Timbre.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.sonify/Timbre> // io.github.yuroyami.kiteplot.sonify/Timbre.values|values#static(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.sonify/PlotSound { // io.github.yuroyami.kiteplot.sonify/PlotSound|null[0]
+    final val duration // io.github.yuroyami.kiteplot.sonify/PlotSound.duration|{}duration[0]
+        final fun <get-duration>(): kotlin/Double // io.github.yuroyami.kiteplot.sonify/PlotSound.duration.<get-duration>|<get-duration>(){}[0]
+    final val tones // io.github.yuroyami.kiteplot.sonify/PlotSound.tones|{}tones[0]
+        final fun <get-tones>(): kotlin.collections/List<io.github.yuroyami.kiteplot.sonify/Tone> // io.github.yuroyami.kiteplot.sonify/PlotSound.tones.<get-tones>|<get-tones>(){}[0]
+
+    final fun render(kotlin/Int = ...): kotlin/FloatArray // io.github.yuroyami.kiteplot.sonify/PlotSound.render|render(kotlin.Int){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.sonify/SoundOptions { // io.github.yuroyami.kiteplot.sonify/SoundOptions|null[0]
+    constructor <init>(kotlin/Double = ..., kotlin/Int = ..., kotlin/Int = ..., io.github.yuroyami.kiteplot.sonify/Pitches = ..., kotlin.collections/Set<io.github.yuroyami.kiteplot.sonify/Cue> = ...) // io.github.yuroyami.kiteplot.sonify/SoundOptions.<init>|<init>(kotlin.Double;kotlin.Int;kotlin.Int;io.github.yuroyami.kiteplot.sonify.Pitches;kotlin.collections.Set<io.github.yuroyami.kiteplot.sonify.Cue>){}[0]
+
+    final val cues // io.github.yuroyami.kiteplot.sonify/SoundOptions.cues|{}cues[0]
+        final fun <get-cues>(): kotlin.collections/Set<io.github.yuroyami.kiteplot.sonify/Cue> // io.github.yuroyami.kiteplot.sonify/SoundOptions.cues.<get-cues>|<get-cues>(){}[0]
+    final val high // io.github.yuroyami.kiteplot.sonify/SoundOptions.high|{}high[0]
+        final fun <get-high>(): kotlin/Int // io.github.yuroyami.kiteplot.sonify/SoundOptions.high.<get-high>|<get-high>(){}[0]
+    final val low // io.github.yuroyami.kiteplot.sonify/SoundOptions.low|{}low[0]
+        final fun <get-low>(): kotlin/Int // io.github.yuroyami.kiteplot.sonify/SoundOptions.low.<get-low>|<get-low>(){}[0]
+    final val pitches // io.github.yuroyami.kiteplot.sonify/SoundOptions.pitches|{}pitches[0]
+        final fun <get-pitches>(): io.github.yuroyami.kiteplot.sonify/Pitches // io.github.yuroyami.kiteplot.sonify/SoundOptions.pitches.<get-pitches>|<get-pitches>(){}[0]
+    final val secondsPerSeries // io.github.yuroyami.kiteplot.sonify/SoundOptions.secondsPerSeries|{}secondsPerSeries[0]
+        final fun <get-secondsPerSeries>(): kotlin/Double // io.github.yuroyami.kiteplot.sonify/SoundOptions.secondsPerSeries.<get-secondsPerSeries>|<get-secondsPerSeries>(){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.sonify/SoundOptions.Companion|null[0]
+        final val Default // io.github.yuroyami.kiteplot.sonify/SoundOptions.Companion.Default|{}Default[0]
+            final fun <get-Default>(): io.github.yuroyami.kiteplot.sonify/SoundOptions // io.github.yuroyami.kiteplot.sonify/SoundOptions.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class io.github.yuroyami.kiteplot.sonify/SoundSeries { // io.github.yuroyami.kiteplot.sonify/SoundSeries|null[0]
+    constructor <init>(kotlin/String, kotlin/DoubleArray, kotlin/DoubleArray) // io.github.yuroyami.kiteplot.sonify/SoundSeries.<init>|<init>(kotlin.String;kotlin.DoubleArray;kotlin.DoubleArray){}[0]
+
+    final val name // io.github.yuroyami.kiteplot.sonify/SoundSeries.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot.sonify/SoundSeries.name.<get-name>|<get-name>(){}[0]
+    final val x // io.github.yuroyami.kiteplot.sonify/SoundSeries.x|{}x[0]
+        final fun <get-x>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.sonify/SoundSeries.x.<get-x>|<get-x>(){}[0]
+    final val y // io.github.yuroyami.kiteplot.sonify/SoundSeries.y|{}y[0]
+        final fun <get-y>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.sonify/SoundSeries.y.<get-y>|<get-y>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.sonify/Tone { // io.github.yuroyami.kiteplot.sonify/Tone|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.sonify/Timbre, kotlin/String, io.github.yuroyami.kiteplot.sonify/Cue? = ...) // io.github.yuroyami.kiteplot.sonify/Tone.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.sonify.Timbre;kotlin.String;io.github.yuroyami.kiteplot.sonify.Cue?){}[0]
+
+    final val cue // io.github.yuroyami.kiteplot.sonify/Tone.cue|{}cue[0]
+        final fun <get-cue>(): io.github.yuroyami.kiteplot.sonify/Cue? // io.github.yuroyami.kiteplot.sonify/Tone.cue.<get-cue>|<get-cue>(){}[0]
+    final val duration // io.github.yuroyami.kiteplot.sonify/Tone.duration|{}duration[0]
+        final fun <get-duration>(): kotlin/Double // io.github.yuroyami.kiteplot.sonify/Tone.duration.<get-duration>|<get-duration>(){}[0]
+    final val frequency // io.github.yuroyami.kiteplot.sonify/Tone.frequency|{}frequency[0]
+        final fun <get-frequency>(): kotlin/Double // io.github.yuroyami.kiteplot.sonify/Tone.frequency.<get-frequency>|<get-frequency>(){}[0]
+    final val gain // io.github.yuroyami.kiteplot.sonify/Tone.gain|{}gain[0]
+        final fun <get-gain>(): kotlin/Float // io.github.yuroyami.kiteplot.sonify/Tone.gain.<get-gain>|<get-gain>(){}[0]
+    final val pan // io.github.yuroyami.kiteplot.sonify/Tone.pan|{}pan[0]
+        final fun <get-pan>(): kotlin/Float // io.github.yuroyami.kiteplot.sonify/Tone.pan.<get-pan>|<get-pan>(){}[0]
+    final val series // io.github.yuroyami.kiteplot.sonify/Tone.series|{}series[0]
+        final fun <get-series>(): kotlin/String // io.github.yuroyami.kiteplot.sonify/Tone.series.<get-series>|<get-series>(){}[0]
+    final val start // io.github.yuroyami.kiteplot.sonify/Tone.start|{}start[0]
+        final fun <get-start>(): kotlin/Double // io.github.yuroyami.kiteplot.sonify/Tone.start.<get-start>|<get-start>(){}[0]
+    final val timbre // io.github.yuroyami.kiteplot.sonify/Tone.timbre|{}timbre[0]
+        final fun <get-timbre>(): io.github.yuroyami.kiteplot.sonify/Timbre // io.github.yuroyami.kiteplot.sonify/Tone.timbre.<get-timbre>|<get-timbre>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.sonify/Tone.toString|toString(){}[0]
+}
+
+final fun io.github.yuroyami.kiteplot.sonify/sonify(io.github.yuroyami.kiteplot.pipeline/PlotFrame, io.github.yuroyami.kiteplot.pipeline/PlotHit, io.github.yuroyami.kiteplot.sonify/SoundOptions = ...): io.github.yuroyami.kiteplot.sonify/PlotSound // io.github.yuroyami.kiteplot.sonify/sonify|sonify(io.github.yuroyami.kiteplot.pipeline.PlotFrame;io.github.yuroyami.kiteplot.pipeline.PlotHit;io.github.yuroyami.kiteplot.sonify.SoundOptions){}[0]
+final fun io.github.yuroyami.kiteplot.sonify/sonify(io.github.yuroyami.kiteplot.pipeline/PlotFrame, io.github.yuroyami.kiteplot.sonify/SoundOptions = ...): io.github.yuroyami.kiteplot.sonify/PlotSound // io.github.yuroyami.kiteplot.sonify/sonify|sonify(io.github.yuroyami.kiteplot.pipeline.PlotFrame;io.github.yuroyami.kiteplot.sonify.SoundOptions){}[0]
+final fun io.github.yuroyami.kiteplot.sonify/sonify(kotlin.collections/List<io.github.yuroyami.kiteplot.sonify/SoundSeries>, io.github.yuroyami.kiteplot.sonify/SoundOptions = ...): io.github.yuroyami.kiteplot.sonify/PlotSound // io.github.yuroyami.kiteplot.sonify/sonify|sonify(kotlin.collections.List<io.github.yuroyami.kiteplot.sonify.SoundSeries>;io.github.yuroyami.kiteplot.sonify.SoundOptions){}[0]

@@ -1,0 +1,4 @@
+public final class io/github/yuroyami/kiteplot/compose/sound/PlotSoundsKt {
+	public static final fun PlotSounds (Lio/github/yuroyami/kiteplot/sonify/SoundOptions;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
