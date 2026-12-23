@@ -2,13 +2,11 @@
 
 package io.github.yuroyami.kiteplot.render.raster
 
-import io.github.yuroyami.kiteplot.text.TextShaper
-import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
-import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
-import io.github.yuroyami.kiteplot.PlotSpec
-import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.imagekodec.ImageKodec
+import io.github.yuroyami.imagekodec.JpegEncodeOptions
+import io.github.yuroyami.imagekodec.JpegSubsampling
 import io.github.yuroyami.imagekodec.KiteBitmap
+import io.github.yuroyami.imagekodec.WebpEncodeOptions
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
 import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
 import io.github.yuroyami.kitecanvas.vector.Cap
@@ -20,7 +18,11 @@ import io.github.yuroyami.kitecanvas.vector.KitePath
 import io.github.yuroyami.kitecanvas.vector.Paint
 import io.github.yuroyami.kitecanvas.vector.RasterSurface
 import io.github.yuroyami.kitecanvas.vector.StrokeStyle
+import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.BlendMode
 import io.github.yuroyami.kiteplot.scene.Clip
 import io.github.yuroyami.kiteplot.scene.Fill
@@ -43,6 +45,7 @@ import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
+import io.github.yuroyami.kiteplot.text.TextShaper
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -90,9 +93,26 @@ public object RasterRenderer {
         render(scene, pixelScale, background).pixels
 
     /** [scene] as PNG file bytes. */
-    public fun renderToPng(scene: Scene, pixelScale: Float = 1f, background: PlotColor? = PlotColor.White): ByteArray {
-        val pixels = renderToPixelBuffer(scene, pixelScale, background)
-        return ImageKodec.encodePng(KiteBitmap(pixels.width, pixels.height, pixels.ints.copyOfRange(pixels.offset, pixels.offset + pixels.width * pixels.height)))
+    public fun renderToPng(scene: Scene, pixelScale: Float = 1f, background: PlotColor? = PlotColor.White): ByteArray =
+        ImageKodec.encodePng(bitmap(scene, pixelScale, background))
+
+    /** [scene] as WebP file bytes. The file is lossless, or smaller and lossy with a [quality] from 0 to 100. */
+    public fun renderToWebp(scene: Scene, quality: Int? = null, pixelScale: Float = 1f, background: PlotColor? = PlotColor.White): ByteArray =
+        ImageKodec.encodeWebp(bitmap(scene, pixelScale, background), WebpEncodeOptions(lossless = quality == null, quality = quality ?: 75))
+
+    /**
+     * [scene] as JPEG file bytes, with a [quality] from 0 to 100. A JPEG is lossy and leaves faint marks around thin lines, so
+     * use PNG or WebP where you can. It has no transparent pixels, so [background] must be opaque.
+     */
+    public fun renderToJpeg(scene: Scene, quality: Int = 90, pixelScale: Float = 1f, background: PlotColor = PlotColor.White): ByteArray {
+        require(background.alpha == 255) { "a JPEG has no transparent pixels, so its background must be opaque, got $background" }
+        // Colors at half the size would blur thin colored lines.
+        return ImageKodec.encodeJpeg(bitmap(scene, pixelScale, background), JpegEncodeOptions(quality, JpegSubsampling.S444, optimizeHuffman = true))
+    }
+
+    private fun bitmap(scene: Scene, pixelScale: Float, background: PlotColor?): KiteBitmap {
+        val p = renderToPixelBuffer(scene, pixelScale, background)
+        return KiteBitmap(p.width, p.height, p.ints.copyOfRange(p.offset, p.offset + p.width * p.height))
     }
 
     /** The pixel scale that prints a scene [sceneWidth] units wide at [widthMillimetres] and [dpi]. */
@@ -284,22 +304,66 @@ private fun mixN(colors: IntArray): Int {
     return ((aa / n).roundToInt() shl 24) or ((r / n).roundToInt() shl 16) or ((g / n).roundToInt() shl 8) or (b / n).roundToInt()
 }
 
-/** This spec as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. */
+/**
+ * This spec as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. The theme paints the
+ * background, so a theme with a transparent one gives a file with transparent pixels.
+ */
 public fun PlotSpec.toPng(
     width: Float,
     height: Float,
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-    background: PlotColor? = PlotColor.White,
-): ByteArray = RasterRenderer.renderToPng(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background)
+): ByteArray = RasterRenderer.renderToPng(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background = null)
 
-/** This figure as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. */
+/**
+ * This figure as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. The theme paints the
+ * background, so a theme with a transparent one gives a file with transparent pixels.
+ */
 public fun FigureSpec.toPng(
     width: Float,
     height: Float,
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-    background: PlotColor? = PlotColor.White,
-): ByteArray = RasterRenderer.renderToPng(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background)
+): ByteArray = RasterRenderer.renderToPng(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background = null)
+
+/** This spec as a WebP file. It is lossless, or smaller and lossy with a [quality] from 0 to 100. The other values are the ones of [toPng]. */
+public fun PlotSpec.toWebp(
+    width: Float,
+    height: Float,
+    quality: Int? = null,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+): ByteArray = RasterRenderer.renderToWebp(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale, background = null)
+
+/** This spec as a JPEG file with a [quality] from 0 to 100. A transparent theme background turns white. The other values are the ones of [toPng]. */
+public fun PlotSpec.toJpeg(
+    width: Float,
+    height: Float,
+    quality: Int = 90,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+): ByteArray = RasterRenderer.renderToJpeg(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale)
+
+/** This figure as a WebP file. It is lossless, or smaller and lossy with a [quality] from 0 to 100. The other values are the ones of [toPng]. */
+public fun FigureSpec.toWebp(
+    width: Float,
+    height: Float,
+    quality: Int? = null,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+): ByteArray = RasterRenderer.renderToWebp(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale, background = null)
+
+/** This figure as a JPEG file with a [quality] from 0 to 100. A transparent theme background turns white. The other values are the ones of [toPng]. */
+public fun FigureSpec.toJpeg(
+    width: Float,
+    height: Float,
+    quality: Int = 90,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+): ByteArray = RasterRenderer.renderToJpeg(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale)

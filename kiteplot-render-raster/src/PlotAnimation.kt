@@ -27,7 +27,7 @@ import io.github.yuroyami.kiteplot.text.TextShaper
  *
  * @param framesPerSecond from 1 to 50, because many viewers slow down a GIF with more.
  * @param pixelScale the number of pixels per scene unit.
- * @param background the color behind the plot, or null for transparent pixels.
+ * @param background the color behind each scene, or null for none. A scene of a plot has the background of its theme on top.
  * @param loops how often the animation plays, or 0 to repeat it with no end.
  */
 public class PlotAnimation(
@@ -97,7 +97,7 @@ public class PlotAnimation(
          * Shows [plots] one after the other. Each one stands still for [holdMillis], then changes into the next one
          * in [moveMillis], as a plot on screen does when its data changes. Rows match by key or by x value.
          *
-         * [shaper] measures the labels. The other parameters are those of [PlotAnimation].
+         * [shaper] measures the labels, and the themes of the plots paint the background. The other parameters are those of [PlotAnimation].
          */
         public fun between(
             plots: List<PlotSpec>,
@@ -109,7 +109,6 @@ public class PlotAnimation(
             shaper: TextShaper = TextShaper.Monospace,
             framesPerSecond: Int = 25,
             pixelScale: Float = 1f,
-            background: PlotColor? = PlotColor.White,
             loops: Int = 0,
         ): PlotAnimation {
             require(plots.isNotEmpty()) { "an animation needs at least one plot" }
@@ -118,7 +117,7 @@ public class PlotAnimation(
             val duration = step.toLong() * (plots.size - 1) + holdMillis
             require(duration <= Int.MAX_VALUE) { "the animation is too long: $duration ms" }
             val pipeline = PlotPipeline(shaper)
-            return PlotAnimation(duration.toInt(), framesPerSecond, pixelScale, background, loops) { millis ->
+            return PlotAnimation(duration.toInt(), framesPerSecond, pixelScale, background = null, loops) { millis ->
                 val k = (millis / step).coerceAtMost(plots.lastIndex)
                 val moved = millis - k * step - holdMillis
                 if (moved <= 0 || k == plots.lastIndex) {

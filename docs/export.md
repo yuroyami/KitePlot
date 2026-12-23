@@ -5,7 +5,11 @@
 ```
 
 - **SVG** comes from `kiteplot-render-svg`. It holds the plot title and a summary for screen readers.
-- **PNG** comes from `kiteplot-render-raster`. `pixelScale = 2f` gives two pixels for each unit. PNG output has no text yet.
+- **PNG, WebP and JPEG** come from `kiteplot-render-raster`. `pixelScale = 2f` gives two pixels for each unit. These files have no text yet.
+    - A WebP file is lossless, and smaller and lossy with a `quality` from 0 to 100.
+    - A JPEG file is lossy and leaves faint marks around thin lines. Use it only where nothing else works.
 - **GIF, APNG and WebP** come from `PlotAnimation`. `between` changes one plot into the next. `PlotAnimation(durationMillis) { millis -> scene }` draws anything that depends on time.
+
+The theme paints the background. For a file with transparent pixels, use a theme with a transparent one: `Theme.KiteLight.copy(background = PlotColor.Transparent)`.
 
 The same plot gives the same bytes on every run, so a file works as a test snapshot.

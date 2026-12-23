@@ -1,10 +1,10 @@
 # Module kiteplot-render-raster
 
-Draws a KitePlot scene into pixels and PNG files with no UI. A server, a test or a report can make plot
+Draws a KitePlot scene into pixels and into PNG, WebP and JPEG files with no UI. A server, a test or a report can make plot
 images with nothing outside Kotlin.
 
 The drawing comes from KiteCanvas, which fills and strokes paths in plain Kotlin, so the pixels are the same on
-every target. PNG encoding comes from ImageKodec.
+every target. The encoders come from ImageKodec.
 
 ```kotlin
 val png: ByteArray = RasterRenderer.renderToPng(scene, pixelScale = 2f)

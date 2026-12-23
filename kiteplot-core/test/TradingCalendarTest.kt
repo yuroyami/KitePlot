@@ -20,12 +20,14 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.zoneinfo.Bundled
 
 @OptIn(ExperimentalTime::class, ExperimentalKitePlotApi::class)
 class TradingCalendarTest {
-    private val newYork = TimeZone.of("America/New_York")
+    private val newYork = TimeZoneContext.Bundled.get("America/New_York")
     private val stocks = TradingCalendar(open = LocalTime(9, 30), close = LocalTime(16, 0), holidays = setOf(LocalDate(2026, 7, 3)))
 
     private fun ms(text: String, zone: TimeZone = newYork) = LocalDateTime.parse(text).toInstant(zone).toEpochMilliseconds()

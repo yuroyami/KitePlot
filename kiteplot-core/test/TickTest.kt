@@ -4,10 +4,10 @@ package io.github.yuroyami.kiteplot
 
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.format.Decimal
+import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scale.TimeUnit
-import io.github.yuroyami.kiteplot.scale.Ticks
 import kotlin.math.pow
 import kotlin.random.Random
 import kotlin.test.Test
@@ -17,6 +17,7 @@ import kotlin.time.Instant
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.zoneinfo.Bundled
 
 class TickTest {
     private fun strings(ticks: List<Decimal>) = ticks.map { it.toString() }
@@ -66,7 +67,7 @@ class TickTest {
     @Test
     fun hourTicksFollowTheWallClockAcrossDst() {
         // 2026-03-08 in New York: clocks jump from 02:00 to 03:00.
-        val zone = TimeZoneContext.System.get("America/New_York")
+        val zone = TimeZoneContext.Bundled.get("America/New_York")
         val start = 1_772_946_000_000L // 2026-03-08T00:00-05:00
         val scale = TimeScale(start, start + 6 * 3_600_000L, EpochUnit.Milliseconds, zone)
         val ticks = TimeTickGenerator.ticks(scale, maxCount = 8)
@@ -88,7 +89,7 @@ class TickTest {
         )
         assertEquals(30, zones.distinct().size)
         for (id in zones) {
-            val zone = TimeZoneContext.System.get(id)
+            val zone = TimeZoneContext.Bundled.get(id)
             for (week in 0 until 52) {
                 val start = 1_767_225_600_000L + week * 7 * 86_400_000L
                 val ticks = TimeTickGenerator.ticks(TimeScale(start, start + 7 * 86_400_000L, EpochUnit.Milliseconds, zone), maxCount = 8)

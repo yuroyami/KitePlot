@@ -9,9 +9,9 @@ import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.guide.AxisTicks
 import io.github.yuroyami.kiteplot.pipeline.Builder
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
-import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
 import io.github.yuroyami.kiteplot.pipeline.millisOf
+import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.scale.AxisBreaks
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.Interval
@@ -35,6 +35,7 @@ import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.zoneinfo.Bundled
 
 @OptIn(ExperimentalTime::class, ExperimentalKitePlotApi::class)
 class AxisLabelTest {
@@ -75,7 +76,7 @@ class AxisLabelTest {
     @Test
     fun aRepeatedTimeLabelHasALargerPartInBetween() {
         val rnd = Random(8)
-        val zones = listOf(TimeZone.UTC, TimeZoneContext.System.get("America/New_York"), TimeZoneContext.System.get("Asia/Kathmandu"))
+        val zones = listOf(TimeZone.UTC, TimeZoneContext.Bundled.get("America/New_York"), TimeZoneContext.Bundled.get("Asia/Kathmandu"))
         repeat(1500) {
             val unit = listOf(EpochUnit.Seconds, EpochUnit.Milliseconds, EpochUnit.Microseconds).random(rnd)
             val perSecond = 1_000_000_000L / unit.nanos

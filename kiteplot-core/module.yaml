@@ -28,6 +28,10 @@ dependencies:
   # Time zones and civil dates for time scales and time labels.
   - $libs.kotlinx.datetime: exported
 
+test-dependencies:
+  # Named time zones for the tests. A browser has none of its own.
+  - $libs.kotlinx.datetime.zoneinfo
+
 settings:
   kotlin:
     # The module itself uses its own experimental API, such as the scene.

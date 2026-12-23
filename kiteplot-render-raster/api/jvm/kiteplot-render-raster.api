@@ -17,8 +17,8 @@ public final class io/github/yuroyami/kiteplot/render/raster/PlotAnimation {
 }
 
 public final class io/github/yuroyami/kiteplot/render/raster/PlotAnimation$Companion {
-	public final fun between-4bXgd28 (Ljava/util/List;FFIIZLio/github/yuroyami/kiteplot/text/TextShaper;IFLio/github/yuroyami/kiteplot/color/PlotColor;I)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
-	public static synthetic fun between-4bXgd28$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation$Companion;Ljava/util/List;FFIIZLio/github/yuroyami/kiteplot/text/TextShaper;IFLio/github/yuroyami/kiteplot/color/PlotColor;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
+	public final fun between (Ljava/util/List;FFIIZLio/github/yuroyami/kiteplot/text/TextShaper;IFI)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
+	public static synthetic fun between$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation$Companion;Ljava/util/List;FFIIZLio/github/yuroyami/kiteplot/text/TextShaper;IFIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;
 }
 
 public final class io/github/yuroyami/kiteplot/render/raster/RasterRenderer {
@@ -26,17 +26,29 @@ public final class io/github/yuroyami/kiteplot/render/raster/RasterRenderer {
 	public final fun pixelScaleForPrint (FFF)F
 	public final fun render-H0Dmd9Y (Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;)Lio/github/yuroyami/kiteplot/render/raster/RasterResult;
 	public static synthetic fun render-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/render/raster/RasterResult;
+	public final fun renderToJpeg-KszALlw (Lio/github/yuroyami/kiteplot/scene/Scene;IFI)[B
+	public static synthetic fun renderToJpeg-KszALlw$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;IFIILjava/lang/Object;)[B
 	public final fun renderToPixelBuffer-H0Dmd9Y (Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;)Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;
 	public static synthetic fun renderToPixelBuffer-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;
 	public final fun renderToPng-H0Dmd9Y (Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
 	public static synthetic fun renderToPng-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
+	public final fun renderToWebp-Kn-thNs (Lio/github/yuroyami/kiteplot/scene/Scene;Ljava/lang/Integer;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
+	public static synthetic fun renderToWebp-Kn-thNs$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;Ljava/lang/Integer;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
 }
 
 public final class io/github/yuroyami/kiteplot/render/raster/RasterRendererKt {
-	public static final fun toPng-CIXjngY (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
-	public static final fun toPng-CIXjngY (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
-	public static synthetic fun toPng-CIXjngY$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
-	public static synthetic fun toPng-CIXjngY$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
+	public static final fun toJpeg (Lio/github/yuroyami/kiteplot/FigureSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
+	public static final fun toJpeg (Lio/github/yuroyami/kiteplot/PlotSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
+	public static synthetic fun toJpeg$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
+	public static synthetic fun toJpeg$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
+	public static final fun toPng (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
+	public static final fun toPng (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
+	public static synthetic fun toPng$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
+	public static synthetic fun toPng$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
+	public static final fun toWebp (Lio/github/yuroyami/kiteplot/FigureSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
+	public static final fun toWebp (Lio/github/yuroyami/kiteplot/PlotSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
+	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
+	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
 }
 
 public final class io/github/yuroyami/kiteplot/render/raster/RasterResult {

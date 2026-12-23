@@ -18,13 +18,14 @@ import io.github.yuroyami.kiteplot.math
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.render.raster.PlotAnimation
 import io.github.yuroyami.kiteplot.render.raster.toPng
+import io.github.yuroyami.kiteplot.render.raster.toWebp
 import io.github.yuroyami.kiteplot.render.svg.toSvg
 import io.github.yuroyami.kiteplot.stream
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 class Load(val at: Instant, val share: Double)
 
@@ -36,7 +37,7 @@ val load = List(24 * 12) { i ->
 fun timeSeries(): PlotSpec = plot {
     title = "Server load"
     line(load, x = { it.at }, y = { it.share })
-    xAxis { timeZone(TimeZone.of("Europe/Paris")) }
+    xAxis { timeZone(TimeZoneContext.System.get("Europe/Paris")) }
     yAxis { format(NumberFormat.percent()) }
 }
 // --8<-- [end:time]
@@ -99,6 +100,8 @@ fun windMap(): PlotSpec = plot { mark(barb, winds, x = { it.lon }, y = { it.lat 
 fun asSvg(): String = firstPlot().toSvg(width = 640f, height = 400f)
 
 fun asPng(): ByteArray = firstPlot().toPng(width = 640f, height = 400f, pixelScale = 2f)
+
+fun asWebp(): ByteArray = firstPlot().toWebp(width = 640f, height = 400f)   // or toJpeg
 
 fun asGif(before: PlotSpec, after: PlotSpec): ByteArray =
     PlotAnimation.between(listOf(before, after), width = 640f, height = 400f).toGif()

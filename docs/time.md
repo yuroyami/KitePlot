@@ -10,6 +10,9 @@ An `Instant` shows at the local time of the axis zone. The default zone is UTC. 
 
 ![Server load over two days, in percent](images/time.svg)
 
+!!! note "On the web"
+    A browser gives Kotlin no named time zones, so `TimeZoneContext.System.get("Europe/Paris")` fails there. Add the artifact `org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo`, which holds the data, and use `TimeZoneContext.Bundled.get("Europe/Paris")`. It adds about 1 MB. UTC, fixed offsets and the zone of the browser work without it.
+
 A format changes the ticks, the tooltip and the screen reader text together.
 
 ## Live data

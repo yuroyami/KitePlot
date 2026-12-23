@@ -9,7 +9,7 @@ Facts that are easy to get wrong:
 - The type of a value picks the scale: numbers, `Instant`, `LocalDate` and `LocalDateTime`, or categories.
 - `color(...)` in a mark block sets a color as it is, with no legend. `colorBy { }` maps a value and adds a legend.
 - Two layers of one plot can not have the same `name`.
-- `Plot(spec)` is the composable in `kiteplot-compose`. `spec.toSvg(width, height)` and `spec.toPng(width, height)` make files.
+- `Plot(spec)` is the composable in `kiteplot-compose`. `spec.toSvg(width, height)` and `spec.toPng(width, height)` make files, as do `toWebp` and `toJpeg`.
 - Nothing is published to Maven Central yet.
 
 ## Pages

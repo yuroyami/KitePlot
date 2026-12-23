@@ -2,17 +2,17 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.interact.PlotView
-import io.github.yuroyami.kiteplot.pipeline.BuiltLayer
 import io.github.yuroyami.kiteplot.pipeline.Builder
+import io.github.yuroyami.kiteplot.pipeline.BuiltLayer
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
 import io.github.yuroyami.kiteplot.pipeline.Rows
 import io.github.yuroyami.kiteplot.pipeline.Values
 import io.github.yuroyami.kiteplot.pipeline.millisOf
 import io.github.yuroyami.kiteplot.pipeline.timeOf
-import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.stat.Resample
@@ -32,6 +32,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.zoneinfo.Bundled
 
 @OptIn(ExperimentalTime::class, ExperimentalKitePlotApi::class)
 class RowsTest {
@@ -191,7 +192,7 @@ class RowsTest {
 
     @Test
     fun aTimeZoneMovesInstantsButNotDates() {
-        val zone = TimeZoneContext.System.get("America/New_York")
+        val zone = TimeZoneContext.Bundled.get("America/New_York")
         val noon = Instant.parse("2026-01-15T12:00:00Z")
         fun text(spec: PlotSpec) = PlotPipeline().scene(spec, 400f, 300f).anchors("point").first().label
         val instants = listOf(noon to 1.0, noon + 1.hours to 2.0)
@@ -205,7 +206,7 @@ class RowsTest {
 
     @Test
     fun bucketsStartAtLocalMidnightAlsoOnTheDayTheClockChanges() {
-        val zone = TimeZoneContext.System.get("America/New_York")
+        val zone = TimeZoneContext.Bundled.get("America/New_York")
         // The clock moves forward on 2026-03-08, so that day has 23 hours.
         val late = Instant.parse("2026-03-09T03:30:00Z").toEpochMilliseconds()
         assertEquals(Instant.parse("2026-03-08T05:00:00Z").toEpochMilliseconds(), Resample.bucketStart(late, TimeStep.of(1.days), zone))

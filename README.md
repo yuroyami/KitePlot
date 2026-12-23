@@ -123,7 +123,7 @@ The [gallery](docs/gallery.md) shows every chart with its code. `./kotlin run -m
 | `kiteplot-network` | Charts for links: Sankey, chord, arc diagram and force-directed graph. | the same 17 |
 | `kiteplot-sonify` | Turns a plot into tones and samples, for people who do not see it. It opens no audio device. | the same 17 |
 | `kiteplot-locale-cldr` | Number marks, month names and date orders of 76 languages, the same on every platform. | the same 17 |
-| `kiteplot-render-raster` | Draws a scene into pixels, PNG files and animated GIF, APNG and WebP files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
+| `kiteplot-render-raster` | Draws a scene into pixels, PNG, WebP and JPEG files and animated GIF, APNG and WebP files with no UI, through KiteCanvas and ImageKodec. | the same 17 |
 | `kiteplot-render-svg` | Writes a scene as an SVG document, with escaped text and a summary for screen readers. | the same 17 |
 | `kiteplot-test` | Test tools: scene snapshots, golden images with diff images, and a scene inspector. | the same 17 |
 | `kiteplot-dataframe` | Reads the columns of a Kotlin DataFrame as plot data. | JVM |

@@ -38,7 +38,7 @@ First version. Nothing is published yet.
 - Points on a time axis have room at both ends.
 - A live line draws a slope as a straight line.
 - A pan and an animation between two plots take much less memory and time. The text of a mark is written when somebody reads it.
-- `toPng` writes a plot or a figure as a PNG file in one call.
+- `toPng`, `toWebp` and `toJpeg` write a plot or a figure as a file in one call.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
 - `kiteplot-test` compares scenes and images with stored ones.
