@@ -32,6 +32,7 @@ import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
 import io.github.yuroyami.kiteplot.compose.PlotPopup
 import io.github.yuroyami.kiteplot.compose.PlotTooltip
 import io.github.yuroyami.kiteplot.compose.WheelZoom
+import io.github.yuroyami.kiteplot.compose.isMotionReduced
 import io.github.yuroyami.kiteplot.compose.asTextShaper
 import io.github.yuroyami.kiteplot.compose.drawScene
 import io.github.yuroyami.kiteplot.compose.toColor
@@ -54,6 +55,7 @@ import io.github.yuroyami.kiteplot.three.toScene
  * @param state the view, to read it or to change it from outside.
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param wheelZoom when the mouse wheel zooms. Use [WheelZoom.WithModifier] for a plot in a scrolling page.
+ * @param animate true keeps the plot turning for a moment after a quick drag. The system setting for less motion turns this off too.
  * @param tooltip the content of the tooltip, or null for none. A tap or the mouse shows it for the mark at that place.
  */
 @Composable
@@ -64,6 +66,7 @@ public fun Plot3D(
     dark: Boolean = isSystemInDarkTheme(),
     interactive: Boolean = true,
     wheelZoom: WheelZoom = WheelZoom.Always,
+    animate: Boolean = true,
     tooltip: (@Composable (hit: PlotHit) -> Unit)? = { PlotTooltip(listOf(it), dark) },
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 64)
@@ -91,7 +94,7 @@ public fun Plot3D(
                     )
                 }
                 .then(
-                    if (interactive) Modifier.orbitInput(state, wheelZoom, onFocus = { isFocused = it }, onPoint = onPoint) { w, h ->
+                    if (interactive) Modifier.orbitInput(state, wheelZoom, animate && !isMotionReduced(), onFocus = { isFocused = it }, onPoint = onPoint) { w, h ->
                         spec.panelIn(w / density.density, h / density.density, theme, shaper)
                     } else Modifier,
                 )

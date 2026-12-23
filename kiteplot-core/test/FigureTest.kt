@@ -48,6 +48,39 @@ class FigureTest {
         assertNotEquals(xLabels(own, 2), xLabels(own, 3), "without sharing, the columns differ")
     }
 
+    // Two panels side by side, and an inset that the spec names first.
+    private fun withInset() = figure(1, 2) {
+        inset(plot { point(listOf(7.0), x = { it }, y = { it }) { name = "small" } }, 0.05f, 0.05f, 0.45f, 0.95f)
+        panel(0, 0) { point(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) { name = "left" } }
+        panel(0, 1) { point(listOf(4.0, 5.0, 6.0), x = { it }, y = { it }) { name = "right" } }
+    }
+
+    @Test
+    fun thePanelsKeepTheOrderOfTheSpec() {
+        val frame = FigurePipeline().frame(withInset(), 800f, 400f)
+        assertTrue(frame.panels[0].width < frame.panels[1].width, "the inset is first and smaller")
+        assertTrue(frame.panels[1].right <= frame.panels[2].left)
+        assertEquals(frame.scene.layers.size, frame.scene.layers.map { it.id }.toSet().size, "every layer has its own id")
+        assertTrue("4 to 6" in frame.summary && "3 panels" in frame.summary, frame.summary)
+    }
+
+    @Test
+    fun aHitNamesThePanelUnderThePointer() {
+        val frame = FigurePipeline().frame(withInset(), 800f, 400f)
+        fun middle(i: Int) = frame.panels[i].let { (it.left + it.right) / 2 to (it.top + it.bottom) / 2 }
+        val (x, y) = middle(2)
+        val right = frame.nearest(x, y)!!
+        assertEquals(2, right.panel)
+        assertEquals("right: 5, 5", right.mark.text)
+        assertEquals(x, right.mark.x, 1f); assertEquals(y, right.mark.y, 1f)
+        // The inset covers the left panel.
+        val (ix, iy) = middle(0)
+        assertEquals("small: 7, 7", frame.nearest(ix, iy)!!.mark.text)
+        assertEquals(null, frame.nearest(x + 40f, y, radius = 5f))
+        assertEquals(null, frame.nearest(-5f, y))
+        assertEquals("right: 5, 5", frame.nearest(x + 3f, y, previous = right)!!.mark.text)
+    }
+
     @Test
     fun thePlotAreasOfARowAndAColumnLineUp() {
         val pipeline = FigurePipeline()

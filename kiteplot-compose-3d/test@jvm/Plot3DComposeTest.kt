@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose.three
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.three.Projection3D
@@ -47,7 +49,7 @@ class Plot3DComposeTest {
         onNodeWithContentDescription("Hill", substring = true).assertExists()
         val before = onNodeWithTag("plot").captureToImage().toPixelMap()
         assertTrue((0 until before.width).map { before[it, before.height / 2] }.distinct().size > 10, "the surface is drawn")
-        onNodeWithTag("plot").performTouchInput { down(center); moveBy(Offset(width / 6f, 0f)); moveBy(Offset(0f, height / 12f)); up() }
+        onNodeWithTag("plot").performTouchInput { down(center); moveBy(Offset(width / 6f, 0f)); moveBy(Offset(0f, height / 12f)); advanceEventTime(200); up() }
         runOnIdle {
             assertEquals(-90.0, state.view.azimuth, 0.01, "a sixth of the width is 30 degrees")
             assertEquals(45.0, state.view.elevation, 0.01)
@@ -56,6 +58,39 @@ class Plot3DComposeTest {
         assertTrue((0 until after.width step 5).any { after[it, after.height / 2] != before[it, before.height / 2] }, "the picture follows")
         onNodeWithTag("plot").performTouchInput { doubleClick() }
         runOnIdle { assertEquals(state.home, state.view) }
+    }
+
+    @Test
+    fun aQuickDragKeepsTurningAndAPressStopsIt() = runComposeUiTest {
+        val state = Plot3DState()
+        val still = Plot3DState()
+        setContent {
+            Column {
+                Plot3D(spec, Modifier.size(300.dp).testTag("plot"), state, dark = false)
+                Plot3D(spec, Modifier.size(300.dp).testTag("still"), still, dark = false, animate = false)
+            }
+        }
+        fun drag(tag: String) = onNodeWithTag(tag).performTouchInput { swipe(center, center + Offset(width / 6f, 0f), durationMillis = 100) }
+        drag("still")
+        runOnIdle { assertEquals(-90.0, still.view.azimuth, 0.01) }
+        mainClock.autoAdvance = false
+        drag("plot")
+        assertEquals(-90.0, state.view.azimuth, 0.5)
+        mainClock.advanceTimeBy(100)
+        val moving = state.view.azimuth
+        assertTrue(moving < -95, "the turn goes on: $moving")
+        onNodeWithTag("plot").performTouchInput { down(center) }
+        val held = state.view
+        mainClock.advanceTimeBy(1_000)
+        assertEquals(held, state.view)
+        onNodeWithTag("plot").performTouchInput { up() }
+        drag("plot")
+        mainClock.advanceTimeBy(5_000)
+        val rest = state.view
+        // 300 degrees per second that slow down over 0.3 seconds come to 90 degrees.
+        assertEquals(120.0, (held.azimuth - rest.azimuth).mod(360.0), 15.0)
+        mainClock.advanceTimeBy(1_000)
+        assertEquals(rest, state.view)
     }
 
     @Test

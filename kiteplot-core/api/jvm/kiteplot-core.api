@@ -1792,6 +1792,14 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigureFrame {
 	public final fun getPanels ()Ljava/util/List;
 	public final fun getScene ()Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun getSummary ()Ljava/lang/String;
+	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/FigureHit;F)Lio/github/yuroyami/kiteplot/pipeline/FigureHit;
+	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;FFFLio/github/yuroyami/kiteplot/pipeline/FigureHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureHit;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/FigureHit {
+	public final fun getMark ()Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public final fun getPanel ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/FigurePipeline {

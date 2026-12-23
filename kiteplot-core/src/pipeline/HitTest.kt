@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.mark.PointMark
+import io.github.yuroyami.kiteplot.mark.ShapeMark
 import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scene.SceneRect
@@ -53,6 +54,9 @@ public class PlotHit internal constructor(
     /** The name of the layer of the mark. */
     public val series: String get() = key.series
 
+    /** The same hit in a scene that moved by ([dx], [dy]). */
+    internal fun moved(dx: Float, dy: Float): PlotHit = PlotHit(reader, row, x + dx, y + dy, distance)
+
     override fun toString(): String = "PlotHit($key at $x, $y: $text)"
 }
 
@@ -64,6 +68,17 @@ internal class HitTester(private val frames: List<MarkFrame>) {
 
     fun countRow() {
         rowsRead++
+    }
+
+    /** [nearest] that keeps [previous] unless another mark is [hysteresis] units closer. */
+    fun nearest(x: Float, y: Float, radius: Float, previous: PlotHit?, hysteresis: Float): PlotHit? {
+        val hit = nearest(x, y, radius) ?: return null
+        if (previous == null || previous.key == hit.key) return hit
+        // A shape has a clear border, so it lets go as soon as the pointer leaves it.
+        if (frames.any { it.spec.name == previous.key.series && it.spec.shape === ShapeMark }) return hit
+        val kept = nearest(previous.x, previous.y, 0.5f)?.takeIf { it.key == previous.key } ?: return hit
+        val distance = hypot(kept.x - x, kept.y - y)
+        return if (distance <= radius && hit.distance > distance - hysteresis) PlotHit(kept.key, kept.row, kept.x, kept.y, distance, kept.text) else hit
     }
 
     /** The nearest row of any shown layer within [radius], or a box under the pointer. */

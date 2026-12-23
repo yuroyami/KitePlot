@@ -1240,13 +1240,24 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureFrame { // io.github.yuro
         final fun <get-scene>(): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigureFrame.scene.<get-scene>|<get-scene>(){}[0]
     final val summary // io.github.yuroyami.kiteplot.pipeline/FigureFrame.summary|{}summary[0]
         final fun <get-summary>(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/FigureFrame.summary.<get-summary>|<get-summary>(){}[0]
+
+    final fun nearest(kotlin/Float, kotlin/Float, kotlin/Float = ..., io.github.yuroyami.kiteplot.pipeline/FigureHit? = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/FigureHit? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.nearest|nearest(kotlin.Float;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.pipeline.FigureHit?;kotlin.Float){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.pipeline/FigureHit { // io.github.yuroyami.kiteplot.pipeline/FigureHit|null[0]
+    final val mark // io.github.yuroyami.kiteplot.pipeline/FigureHit.mark|{}mark[0]
+        final fun <get-mark>(): io.github.yuroyami.kiteplot.pipeline/PlotHit // io.github.yuroyami.kiteplot.pipeline/FigureHit.mark.<get-mark>|<get-mark>(){}[0]
+    final val panel // io.github.yuroyami.kiteplot.pipeline/FigureHit.panel|{}panel[0]
+        final fun <get-panel>(): kotlin/Int // io.github.yuroyami.kiteplot.pipeline/FigureHit.panel.<get-panel>|<get-panel>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/FigureHit.toString|toString(){}[0]
 }
 
 final class io.github.yuroyami.kiteplot.pipeline/FigurePipeline { // io.github.yuroyami.kiteplot.pipeline/FigurePipeline|null[0]
     constructor <init>(io.github.yuroyami.kiteplot.text/TextShaper = ...) // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.<init>|<init>(io.github.yuroyami.kiteplot.text.TextShaper){}[0]
 
-    final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float){}[0]
-    final fun scene(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.scene|scene(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float){}[0]
+    final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?){}[0]
+    final fun scene(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.scene|scene(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?){}[0]
 }
 
 final class io.github.yuroyami.kiteplot.pipeline/LegendItem { // io.github.yuroyami.kiteplot.pipeline/LegendItem|null[0]

@@ -13,6 +13,7 @@ import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.Share
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.lod.M4
+import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.scene.Layer
 import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.scene.Scene
@@ -33,7 +34,37 @@ public class FigureFrame internal constructor(
     public val panels: List<SceneRect>,
     /** A text for screen readers: the figure title, then a summary of each panel, led by its title or subtitle. */
     public val summary: String,
-)
+    // The panels in drawing order, so the last one that holds a point is the one on top.
+    private val placed: List<PlacedPanel>,
+) {
+    /**
+     * The mark nearest to the scene point ([x], [y]), within [radius] scene units. Only the panel under the point
+     * counts, and an inset covers the panel below it. When [previous] is a mark of the same panel, it stays the
+     * result unless another mark is [hysteresis] units closer.
+     */
+    public fun nearest(x: Float, y: Float, radius: Float = 24f, previous: FigureHit? = null, hysteresis: Float = 2f): FigureHit? {
+        val panel = placed.lastOrNull { it.cell.contains(x, y) } ?: return null
+        val dx = panel.cell.left
+        val dy = panel.cell.top
+        val before = previous?.takeIf { it.panel == panel.index }?.mark?.moved(-dx, -dy)
+        return panel.tester.nearest(x - dx, y - dy, radius, before, hysteresis)?.let { FigureHit(panel.index, it.moved(dx, dy)) }
+    }
+}
+
+/**
+ * A mark of a figure under or near the pointer.
+ *
+ * @property panel the index of the panel in [FigureSpec.panels].
+ * @property mark the mark, with its position in figure units.
+ */
+public class FigureHit internal constructor(public val panel: Int, public val mark: PlotHit) {
+    override fun toString(): String = "FigureHit(panel $panel, $mark)"
+}
+
+/** One drawn panel: its index in the spec, its cell in the figure and its marks. */
+internal class PlacedPanel(val index: Int, val cell: SceneRect, marks: List<MarkFrame>) {
+    val tester by lazy(LazyThreadSafetyMode.PUBLICATION) { HitTester(marks) }
+}
 
 /**
  * Turns a [FigureSpec] into one scene. It builds every panel, shares the scales that the figure asks for, lines
@@ -59,6 +90,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         require(width > 0f && height > 0f) { "a figure needs a positive size, got $width by $height" }
         val s = theme.spacing
         val grid = figure.panels.filter { !it.isInset }
+        val gridIndex = figure.panels.indices.filter { !figure.panels[it].isInset }
         val specs = shared(figure, grid, theme)
 
         // One legend stands for the whole figure: the entries of every panel, each label once. Shared color levels
@@ -118,39 +150,46 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         }
         val layers = ArrayList<Layer>()
         if (theme.background.alpha > 0) layers += Layer("figure-background", listOf(RectBatch(floatArrayOf(0f, 0f, width, height), intArrayOf(theme.background.argb))))
-        val areas = ArrayList<SceneRect>()
+        val areas = arrayOfNulls<SceneRect>(figure.panels.size)
+        val plots = arrayOfNulls<BuiltPlot>(figure.panels.size)
+        val placed = ArrayList<PlacedPanel>()
+        fun add(index: Int, built: BuiltPlot, lay: LayoutResult, c: SceneRect) {
+            val marks = MarkFrame.all(built, lay)
+            areas[index] = SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
+            plots[index] = built
+            placed += PlacedPanel(index, c, marks)
+            layers += moved(write(built, lay, pixelScale, marks), index, c)
+        }
         for ((i, p) in grid.withIndex()) {
             val c = cell(p)
             val insets = floatArrayOf(leftOf[p.column], topOf[p.row], rightOf[p.column + p.columnSpan - 1], bottomOf[p.row + p.rowSpan - 1])
             val lay = layoutEngine.layout(builts[i], c.width, c.height, insets, spans[i])
-            areas += SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
-            layers += placed(write(builts[i], lay, pixelScale), i, c)
+            add(gridIndex[i], builts[i], lay, c)
         }
         for ((k, p) in figure.panels.withIndex()) {
             val box = p.insetBox ?: continue
             val c = SceneRect(area.left + box[0] * area.width, area.top + box[1] * area.height, area.left + box[2] * area.width, area.top + box[3] * area.height)
             val built = Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme)
-            val lay = layoutEngine.layout(built, c.width, c.height)
-            areas += SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
-            layers += placed(write(built, lay, pixelScale), k, c)
+            add(k, built, layoutEngine.layout(built, c.width, c.height), c)
         }
         if (title.isNotEmpty()) layers += Layer("figure-title", title)
         legendLayer?.let { layers += it }
         val summary = buildString {
             append((figure.title ?: "Figure").toString()).append(", ").append(figure.panels.size).append(if (figure.panels.size == 1) " panel." else " panels.")
-            for ((i, b) in builts.withIndex()) {
+            for ((i, b) in plots.filterNotNull().withIndex()) {
                 val name = (b.spec.title ?: b.spec.subtitle ?: "Panel ${i + 1}").toString()
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }
-        return FigureFrame(Scene(width, height, layers), areas, summary)
+        return FigureFrame(Scene(width, height, layers), areas.filterNotNull(), summary, placed)
     }
 
     // Each panel has a writer of its own, so the live layers of two panels never share a buffer.
-    private fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float): Scene = SceneWriter(layoutEngine, M4.THRESHOLD).write(plot, lay, pixelScale)
+    private fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float, marks: List<MarkFrame>): Scene =
+        SceneWriter(layoutEngine, M4.THRESHOLD).write(plot, lay, pixelScale, marks)
 
     // The layers of one panel, moved to its cell. Each id gets the panel index, so ids stay unique.
-    private fun placed(scene: Scene, index: Int, cell: SceneRect): List<Layer> {
+    private fun moved(scene: Scene, index: Int, cell: SceneRect): List<Layer> {
         val move = Transform.translate(cell.left, cell.top)
         return scene.layers.map { l ->
             Layer("panel-$index/${l.id}", l.items, l.clip, if (l.transform.isIdentity) move else l.transform.then(move), l.opacity, l.blend, l.volatile, l.version)

@@ -3,21 +3,29 @@
 package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.facetWrap
 import io.github.yuroyami.kiteplot.math
+import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.theme.Theme
@@ -25,7 +33,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalKitePlotApi::class)
 class FigureComposeTest {
     @Test
     fun aFigureDrawsItsPanelsAndReadsTheirSummaries() = runComposeUiTest {
@@ -50,6 +58,32 @@ class FigureComposeTest {
         val fig = facetWrap(listOf(1.0, 2.0), by = { it > 1 }) { part -> point(part, x = { it }, y = { it }) }
         setContent { CompositionLocalProvider(LocalPlotTheme provides paper) { Figure(fig, Modifier.size(300.dp, 200.dp).testTag("figure"), dark = false) } }
         assertEquals(Color(0xFF204060), onNodeWithTag("figure", useUnmergedTree = true).captureToImage().toPixelMap()[1, 1])
+    }
+
+    @Test
+    fun theMouseAndATapShowTheMarkOfTheirPanel() = runComposeUiTest {
+        val fig = facetWrap(listOf(1.0, 2.0), by = { it > 1 }) { part -> point(part, x = { it }, y = { it }) { name = "level" } }
+        setContent {
+            Figure(fig, Modifier.size(400.dp, 200.dp).testTag("figure"), dark = false, tooltip = { hits ->
+                BasicText(hits.joinToString { it.text }, Modifier.testTag("tip"))
+            })
+        }
+        val frame = FigurePipeline().frame(fig, 400f, 200f)
+        val node = onNodeWithTag("figure")
+        onNodeWithTag("tip").assertDoesNotExist()
+        // Both panels hold one mark. The mouse goes to a corner of the right one, where no mark is near.
+        val area = frame.panels[1]
+        node.performMouseInput { moveTo(Offset(area.right - 2, area.bottom - 2)) }
+        onNodeWithTag("tip").assertDoesNotExist()
+        val spot = generateSequence(area.left) { it + 5 }.takeWhile { it < area.right }.flatMap { x ->
+            generateSequence(area.top) { it + 5 }.takeWhile { it < area.bottom }.map { Offset(x, it) }
+        }.first { frame.nearest(it.x, it.y, 4f) != null }
+        node.performMouseInput { moveTo(spot) }
+        onNodeWithTag("tip").assertTextEquals("level: 2, 2")
+        node.performMouseInput { exit() }
+        onNodeWithTag("tip").assertDoesNotExist()
+        node.performTouchInput { click(spot) }
+        onNodeWithTag("tip").assertTextEquals("level: 2, 2")
     }
 
     @Test

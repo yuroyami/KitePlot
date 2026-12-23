@@ -13,7 +13,7 @@ public final class io/github/yuroyami/kiteplot/compose/ComposeTextShaperKt {
 }
 
 public final class io/github/yuroyami/kiteplot/compose/FigureKt {
-	public static final fun Figure (Lio/github/yuroyami/kiteplot/FigureSpec;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun Figure (Lio/github/yuroyami/kiteplot/FigureSpec;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/github/yuroyami/kiteplot/compose/HoverMode : java/lang/Enum {
@@ -22,6 +22,10 @@ public final class io/github/yuroyami/kiteplot/compose/HoverMode : java/lang/Enu
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/compose/HoverMode;
 	public static fun values ()[Lio/github/yuroyami/kiteplot/compose/HoverMode;
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlatformKt {
+	public static final fun isMotionReduced (Landroidx/compose/runtime/Composer;I)Z
 }
 
 public abstract interface class io/github/yuroyami/kiteplot/compose/PlotAudio {

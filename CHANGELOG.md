@@ -52,3 +52,8 @@ First version. Nothing is published yet.
 - The `Figure` composable takes the theme in `LocalPlotTheme`, so it follows `MaterialPlotTheme`.
 - A plot can animate into a plot with other kinds of axes, such as from dates to numbers. Before, this stopped the app.
 - A tooltip shows the name of a layer only when you gave it one. Before, a line without a name read "line 1: ...".
+- A `Figure` shows a tooltip for the mark under the mouse or under a tap. `FigureFrame.nearest` finds the mark in your own code.
+- The panels of a figure frame keep the order of the spec, also when an inset comes first. The summary covers insets too.
+- One named layer has a legend when it stands next to a layer of another color, such as a mean over candles.
+- The legend has no entry for a layer without a name. Before, a line with a color of its own showed as "line 2".
+- A 3D plot keeps turning for a moment after a quick drag. A press stops it, and `animate = false` turns it off.

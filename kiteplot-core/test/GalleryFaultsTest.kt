@@ -22,6 +22,21 @@ import kotlin.test.assertTrue
 /** Ranges, room and labels that only show in a picture. */
 @OptIn(ExperimentalKitePlotApi::class)
 class GalleryFaultsTest {
+    @Test
+    fun oneNamedLayerHasALegendNextToALayerOfAnotherColor() {
+        val xs = listOf(1.0, 2.0, 3.0)
+        fun legend(vararg layers: CartesianScope.() -> Unit): List<String> {
+            val pipeline = io.github.yuroyami.kiteplot.pipeline.PlotPipeline()
+            val scene = pipeline.scene(plot { layers.forEach { it() } }, 400f, 300f)
+            return scene.layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.SemanticAnchor>().filter { it.role == "legend" }.mapNotNull { it.series }
+        }
+        val mean: CartesianScope.() -> Unit = { line(xs, x = { it }, y = { it }) { name = "Mean"; color(io.github.yuroyami.kiteplot.color.PlotColor.Black) } }
+        assertEquals(emptyList(), legend(mean), "one line alone")
+        assertEquals(emptyList(), legend(mean, { hline(2.0) }), "a line and a rule")
+        assertEquals(emptyList(), legend(mean, { point(xs, x = { it }, y = { it }) { color(io.github.yuroyami.kiteplot.color.PlotColor.Black) } }), "points of the same color")
+        assertEquals(listOf("Mean"), legend(mean, { candlestick(xs, x = { it }, open = { it }, high = { it + 1 }, low = { it - 1 }, close = { it + 0.5 }) }))
+    }
+
     private fun x(spec: PlotSpec) = (Builder.build(spec, Theme.KiteLight).x as PositionScale.Continuous).scale.domain
 
     @Test

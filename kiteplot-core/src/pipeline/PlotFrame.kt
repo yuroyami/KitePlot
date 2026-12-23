@@ -11,12 +11,10 @@ import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.mark.MarkFrame
-import io.github.yuroyami.kiteplot.mark.ShapeMark
 import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
-import kotlin.math.hypot
 
 /**
  * One finished picture of a plot: the [scene] to draw, and the answers about what it shows, such as the mark under
@@ -101,15 +99,8 @@ public class PlotFrame internal constructor(
      * When [previous] is still within [radius], it stays the result unless another mark is [hysteresis] units
      * closer. So the target does not flicker between two marks at almost the same distance.
      */
-    public fun nearest(x: Float, y: Float, radius: Float = 24f, previous: PlotHit? = null, hysteresis: Float = 2f): PlotHit? {
-        val hit = tester.nearest(x, y, radius) ?: return null
-        if (previous == null || previous.key == hit.key) return hit
-        // A shape has a clear border, so it lets go as soon as the pointer leaves it.
-        if (frames.any { it.spec.name == previous.key.series && it.spec.shape === ShapeMark }) return hit
-        val kept = tester.nearest(previous.x, previous.y, 0.5f)?.takeIf { it.key == previous.key } ?: return hit
-        val distance = hypot(kept.x - x, kept.y - y)
-        return if (distance <= radius && hit.distance > distance - hysteresis) PlotHit(kept.key, kept.row, kept.x, kept.y, distance, kept.text) else hit
-    }
+    public fun nearest(x: Float, y: Float, radius: Float = 24f, previous: PlotHit? = null, hysteresis: Float = 2f): PlotHit? =
+        tester.nearest(x, y, radius, previous, hysteresis)
 
     // A line at one x crosses the panel only on straight axes, and a category has no value between two others.
     private val hasCrosshair: Boolean get() = layout.coords is Cartesian && viewed.x !is PositionScale.Category

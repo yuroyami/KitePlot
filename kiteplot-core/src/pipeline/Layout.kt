@@ -306,8 +306,13 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         }
         for (e in entries) e.hidden = e.size == null && e.series in plot.hidden
         val bar = plot.color.continuous
-        // One unnamed series needs no legend, unless the legend must say that it shows density.
-        val show = bar != null || keyed != null || sized != null || markers.levels.isNotEmpty() || entries.size >= 2 || density.isNotEmpty()
+        // One series alone needs no legend, unless the legend must say that it shows density. Next to a layer of another
+        // color, such as a mean over candles, the reader needs its name.
+        val only = entries.singleOrNull()
+        val stands = only != null && plot.layers.any {
+            it.n > 0 && it.spec.name != only.series && it.spec.shape.ruleAxis == null && (it.colors.firstOrNull() ?: it.seriesColor.argb) != only.color.argb
+        }
+        val show = bar != null || keyed != null || sized != null || markers.levels.isNotEmpty() || entries.size >= 2 || stands || density.isNotEmpty()
         return LegendModel(if (show) entries else emptyList(), bar)
     }
 

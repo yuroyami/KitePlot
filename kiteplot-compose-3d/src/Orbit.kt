@@ -8,6 +8,8 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -28,20 +30,25 @@ import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.unit.Velocity
 import io.github.yuroyami.kiteplot.compose.WheelZoom
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import kotlin.math.pow
 
-/** The pointer and keyboard input of a 3D plot. [panel] gives the panel in dp for a plot size in pixels. */
+/** The pointer and keyboard input of a 3D plot. With [glides], a quick drag keeps turning for a moment. [panel] gives the panel in dp for a plot size in pixels. */
 @Composable
 internal fun Modifier.orbitInput(
-    state: Plot3DState, wheelZoom: WheelZoom, onFocus: (Boolean) -> Unit, onPoint: (at: Offset?, isTouch: Boolean) -> Unit,
+    state: Plot3DState, wheelZoom: WheelZoom, glides: Boolean, onFocus: (Boolean) -> Unit, onPoint: (at: Offset?, isTouch: Boolean) -> Unit,
     panel: (width: Float, height: Float) -> SceneRect,
 ): Modifier {
     val latest by rememberUpdatedState(panel)
     val point by rememberUpdatedState(onPoint)
-    return pointerInput(state, wheelZoom) {
-        val gestures = OrbitGestures(state, wheelZoom, density, viewConfiguration.touchSlop, viewConfiguration.doubleTapTimeoutMillis, { at, touch -> point(at, touch) }) {
+    val scope = rememberCoroutineScope()
+    val glide = remember(state, scope, glides) { if (glides) Glide(state, scope) else null }
+    return pointerInput(state, wheelZoom, glide) {
+        val gestures = OrbitGestures(state, wheelZoom, glide, density, viewConfiguration.touchSlop, viewConfiguration.doubleTapTimeoutMillis, { at, touch -> point(at, touch) }) {
             latest(size.width.toFloat(), size.height.toFloat())
         }
         awaitPointerEventScope { with(gestures) { handleAll() } }
@@ -51,6 +58,7 @@ internal fun Modifier.orbitInput(
 private class OrbitGestures(
     private val state: Plot3DState,
     private val wheelZoom: WheelZoom,
+    private val glide: Glide?,
     private val density: Float,
     private val slop: Float,
     private val doubleTapMillis: Long,
@@ -94,8 +102,14 @@ private class OrbitGestures(
 
     // A drag across the whole plot turns it by half a circle, and the near side follows the finger.
     private fun AwaitPointerEventScope.turn(by: Offset) {
-        val degrees = 180.0 / minOf(size.width, size.height).coerceAtLeast(1)
-        state.view = state.view.orbited(-by.x * degrees, by.y * degrees)
+        state.view = state.view.orbited(-by.x * degreesPerPixel(), by.y * degreesPerPixel())
+    }
+
+    private fun AwaitPointerEventScope.degreesPerPixel(): Double = 180.0 / minOf(size.width, size.height).coerceAtLeast(1)
+
+    // The end of a turn: it goes on at the speed of the finger, or rests here.
+    private fun AwaitPointerEventScope.letGo(speed: Velocity) {
+        if (glide == null) state.view = state.view.snapped() else glide.start(-speed.x * degreesPerPixel(), speed.y * degreesPerPixel())
     }
 
     // Follows the fingers from the first one down to the last one up.
@@ -103,11 +117,17 @@ private class OrbitGestures(
         var moved = Offset.Zero
         var isDrag = false
         var turned = false
+        val speed = VelocityTracker()
+        speed.addPointerInputChange(down)
+        glide?.stop()
         while (true) {
             val event = awaitPointerEvent()
             val fingers = event.changes.count { it.pressed }
             if (fingers == 0) {
-                if (turned) state.view = state.view.snapped()
+                if (turned) {
+                    if (event.changes.size == 1) speed.addPointerInputChange(event.changes.first())
+                    letGo(speed.calculateVelocity())
+                }
                 if (!isDrag && event.changes.none { it.isConsumed }) tap(event.changes.first())
                 return
             }
@@ -116,6 +136,7 @@ private class OrbitGestures(
                 do { val next = awaitPointerEvent() } while (next.changes.any { it.pressed })
                 return
             }
+            if (fingers == 1 && !event.keyboardModifiers.isShiftPressed) event.changes.first { it.pressed }.let(speed::addPointerInputChange) else speed.resetTracking()
             var pan = event.calculatePan()
             if (!isDrag) {
                 moved += pan
