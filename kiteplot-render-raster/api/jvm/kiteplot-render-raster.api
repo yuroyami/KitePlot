@@ -32,6 +32,13 @@ public final class io/github/yuroyami/kiteplot/render/raster/RasterRenderer {
 	public static synthetic fun renderToPng-H0Dmd9Y$default (Lio/github/yuroyami/kiteplot/render/raster/RasterRenderer;Lio/github/yuroyami/kiteplot/scene/Scene;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
 }
 
+public final class io/github/yuroyami/kiteplot/render/raster/RasterRendererKt {
+	public static final fun toPng-CIXjngY (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
+	public static final fun toPng-CIXjngY (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;)[B
+	public static synthetic fun toPng-CIXjngY$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
+	public static synthetic fun toPng-CIXjngY$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)[B
+}
+
 public final class io/github/yuroyami/kiteplot/render/raster/RasterResult {
 	public fun <init> (Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;Ljava/util/Map;)V
 	public final fun getPixels ()Lio/github/yuroyami/kitecanvas/pixels/PixelBuffer;

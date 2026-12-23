@@ -2,6 +2,11 @@
 
 package io.github.yuroyami.kiteplot.render.raster
 
+import io.github.yuroyami.kiteplot.text.TextShaper
+import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.imagekodec.ImageKodec
 import io.github.yuroyami.imagekodec.KiteBitmap
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
@@ -278,3 +283,23 @@ private fun mixN(colors: IntArray): Int {
     val n = colors.size.toFloat()
     return ((aa / n).roundToInt() shl 24) or ((r / n).roundToInt() shl 16) or ((g / n).roundToInt() shl 8) or (b / n).roundToInt()
 }
+
+/** This spec as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. */
+public fun PlotSpec.toPng(
+    width: Float,
+    height: Float,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+    background: PlotColor? = PlotColor.White,
+): ByteArray = RasterRenderer.renderToPng(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background)
+
+/** This figure as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. */
+public fun FigureSpec.toPng(
+    width: Float,
+    height: Float,
+    dark: Boolean = false,
+    shaper: TextShaper = TextShaper.Monospace,
+    pixelScale: Float = 1f,
+    background: PlotColor? = PlotColor.White,
+): ByteArray = RasterRenderer.renderToPng(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background)

@@ -62,6 +62,12 @@ class PlotAnimationTest {
     }
 
     @Test
+    fun aSpecGivesAPngOfItsScene() {
+        val scene = plots[0].toScene(120f, 80f, pixelScale = 2f)
+        assertContentEquals(RasterRenderer.renderToPng(scene, 2f), plots[0].toPng(120f, 80f, pixelScale = 2f))
+    }
+
+    @Test
     fun aStillPlotIsOneFrame() {
         val still = PlotAnimation.between(plots.take(1), 120f, 80f)
         assertEquals(1, ImageKodec.decodeAnimation(still.toApng()).frames.size)
