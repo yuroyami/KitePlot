@@ -15,6 +15,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 private val DefaultColors: (String, Int) -> PlotColor = { _, i -> Palette.Kite10[i] }
 
@@ -190,6 +191,13 @@ public fun CartesianScope.networkGraph(
         showInLegend = false
     }
     if (showNames) drawAbovePanel {
-        for (n in places) at(n.x, n.y)?.let { text(n.name, it.x, it.y - 8f, theme.typography.dataLabel, Above) }
+        val least = places.minOfOrNull { it.value } ?: 0.0
+        val most = places.maxOfOrNull { it.value } ?: 0.0
+        for (n in places) at(n.x, n.y)?.let {
+            // The size of a node goes from 0.6 to 3 times the point size, and its area follows the value.
+            val share = if (most > least) (n.value - least) / (most - least) else 0.5
+            val radius = theme.pointSize * sqrt(0.36 + 8.64 * share).toFloat() / 2
+            text(n.name, it.x, it.y - radius - 3f, theme.typography.dataLabel, Above)
+        }
     }
 }

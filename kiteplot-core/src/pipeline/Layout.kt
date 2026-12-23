@@ -87,11 +87,16 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
      * [minInsets] holds the smallest left, top, right and bottom margins around the panel. A figure passes the
      * widest margins of a row or a column, so the plot areas of its panels line up. [tickSpans] holds the lengths
      * along x and y of the screen that pick the number of ticks, so panels that share an axis get the same ticks.
+     *
+     * A small plot has no axis titles. With [keepsTitles] it has them while the panel has room, because in a grid of
+     * plots they can be the only names of the data.
      */
-    fun layout(plot: BuiltPlot, width: Float, height: Float, minInsets: FloatArray? = null, tickSpans: FloatArray? = null): LayoutResult {
+    fun layout(
+        plot: BuiltPlot, width: Float, height: Float, minInsets: FloatArray? = null, tickSpans: FloatArray? = null, keepsTitles: Boolean = false,
+    ): LayoutResult {
         val density = densityLayers(plot)
         val model = legendModel(plot, density)
-        val first = if (width < 200f || height < 120f) Detail.NoAxisTitles else Detail.Full
+        val first = if (!keepsTitles && (width < 200f || height < 120f)) Detail.NoAxisTitles else Detail.Full
         var best = attempt(plot, width, height, minInsets, tickSpans, first, model, density)
         for (detail in Detail.entries) {
             if (best.panel.width >= MIN_WIDTH && best.panel.height >= MIN_HEIGHT) break

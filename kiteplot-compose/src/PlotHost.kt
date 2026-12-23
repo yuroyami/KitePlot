@@ -72,7 +72,7 @@ private fun PlotPipeline.frame(i: FrameInputs): PlotFrame {
  * [BACKGROUND_ROWS] rows makes it on a background thread and shows the last frame until the next one is ready.
  */
 @Stable
-internal class PlotHost(private val measurer: TextMeasurer, val density: Float) {
+internal class PlotHost(private val measurer: TextMeasurer, override val density: Float) : InputTarget {
     var spec: PlotSpec? by mutableStateOf(null)
         private set
     private var from: PlotSpec? by mutableStateOf(null)
@@ -91,23 +91,20 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
     val clock = mutableLongStateOf(0L)
 
     /** The stream time that a press holds, or null. */
-    var pressPause: Long? by mutableStateOf(null)
+    override var pressPause: Long? by mutableStateOf(null)
 
-    /** The box of a brush in progress, in pixels. */
-    var brushBox: Rect? by mutableStateOf(null)
+    override var brushBox: Rect? by mutableStateOf(null)
 
     private var kept: KeptBox? by mutableStateOf(null)
 
-    /** The box that made the current selection, in pixels, while the plot still shows the same place. */
-    val selectionBox: Rect?
+    override val selectionBox: Rect?
         get() {
             val k = kept ?: return null
             val view = state.view
             return k.box.takeIf { frame?.panel == k.panel && view.x == k.x && view.y == k.y && view.selection == k.selection }
         }
 
-    /** Selects the marks in [box], and keeps the box for its handles when it holds any. */
-    fun selectBox(box: Rect) {
+    override fun selectBox(box: Rect) {
         val f = frame ?: return
         val keys = f.marksIn(SceneRect(box.left / density, box.top / density, box.right / density, box.bottom / density))
         state.select(keys)
@@ -115,12 +112,11 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
         kept = if (keys.isEmpty()) null else KeptBox(box, f.panel, view.x, view.y, view.selection)
     }
 
-    /** The points of a lasso in progress, in pixels. */
-    var lasso: List<Offset> by mutableStateOf(emptyList())
+    override var lasso: List<Offset> by mutableStateOf(emptyList())
     var isFocused: Boolean by mutableStateOf(false)
 
     /** Where the mouse is, or where the last tap was, in scene units. The tooltip belongs to this point. */
-    var pointer: Pair<Float, Float>? = null
+    override var pointer: Pair<Float, Float>? = null
         set(value) {
             field = value
             val linked = state.linked ?: return
@@ -195,10 +191,18 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
     val nodeKeys: List<MarkKey> by derivedStateOf { frame?.marks.orEmpty().take(MAX_MARK_NODES).map { it.key } }
 
     /** Applies [action] with the axes of this plot, since other plots can share the state. */
-    fun dispatch(action: PlotAction): Unit = state.dispatch(action, frame?.axes)
+    override fun dispatch(action: PlotAction): Unit = state.dispatch(action, frame?.axes)
+
+    override val panel: SceneRect? get() = frame?.panel
+    override val view: PlotView get() = state.view
+    override fun legendAt(x: Float, y: Float): String? = frame?.legendAt(x, y)
+    override fun marksInside(outline: FloatArray): Set<MarkKey> = frame?.marksInside(outline).orEmpty()
+    override val streamNewest: Long? get() = frame?.streamNewest
+    override val streamOldest: Long? get() = frame?.streamOldest
+    override val streamWindow: Long? get() = frame?.streamWindow
 
     /** Shows only [series], or all of them when it is the only one already. */
-    fun isolate(series: String) = state.isolate(series, frame?.legend.orEmpty())
+    override fun isolate(series: String) = state.isolate(series, frame?.legend.orEmpty())
 
     /** Plays the plot as sound, or ends the sound that plays. False when the plot has none. */
     fun toggleSound(): Boolean {
@@ -208,7 +212,7 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
     }
 
     /** The marks for a tooltip at ([x], [y]) in scene units. */
-    fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {
+    override fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {
         val f = frame ?: return emptyList()
         return when (hover) {
             HoverMode.Nearest -> listOfNotNull(f.nearest(x, y, previous = previous))

@@ -11,3 +11,5 @@
 - `facetGrid` makes one panel for each pair of two values.
 - `figure(rows, columns) { panel(row, column) { ... } }` builds a grid by hand, with spans, relative sizes and insets.
 - In Compose, `Figure(spec)` draws the result. A tooltip shows the mark under the mouse or under a tap.
+- Zoom and pan work in each panel as in a `Plot`. Panels that share an axis zoom along on that axis, and a double tap
+  resets the panel. `rememberFigureState()` gives you the zoom and the selection of each panel.

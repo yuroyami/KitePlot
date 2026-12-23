@@ -57,3 +57,9 @@ First version. Nothing is published yet.
 - One named layer has a legend when it stands next to a layer of another color, such as a mean over candles.
 - The legend has no entry for a layer without a name. Before, a line with a color of its own showed as "line 2".
 - A 3D plot keeps turning for a moment after a quick drag. A press stops it, and `animate = false` turns it off.
+- A `Figure` has zoom, pan and a brush in each panel. The panels that share an axis zoom together. `FigureState` holds the zoom and the selection.
+- `FigurePipeline` keeps what it read from the data, so a new size or a zoom does not read the data again.
+- The names in `networkGraph` stay above their nodes, also when a node is large.
+- The gallery also shows price charts, trees, networks, maps and 3D plots.
+- A figure keeps the axis titles of small panels while there is room. Before, `pairPlot` did not name its variables at common sizes.
+- After a deep zoom, the tooltip of a large mark stays at the pointer. Before, it moved to the edge of the window.

@@ -2,9 +2,11 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -16,19 +18,29 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.CartesianScope
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.facetWrap
+import io.github.yuroyami.kiteplot.figure
+import io.github.yuroyami.kiteplot.interact.FigureView
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.interact.ViewRange
+import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.interact.ZoomAxes
 import io.github.yuroyami.kiteplot.math
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.theme.Theme
+import io.github.yuroyami.kiteplot.tile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -84,6 +96,75 @@ class FigureComposeTest {
         onNodeWithTag("tip").assertDoesNotExist()
         node.performTouchInput { click(spot) }
         onNodeWithTag("tip").assertTextEquals("level: 2, 2")
+    }
+
+    @Test
+    fun theWheelZoomsThePanelsOfOneAxisAndADoubleClickEndsIt() = runComposeUiTest {
+        val rows = listOf(1.0 to "a", 5.0 to "a", 2.0 to "b", 6.0 to "b")
+        val fig = facetWrap(rows, by = { it.second }) { part -> point(part, x = { it.first }, y = { it.first }) }
+        val state = FigureState(rules = ViewRules(axes = ZoomAxes.X))
+        setContent { Figure(fig, Modifier.size(400.dp, 200.dp).testTag("figure"), state, dark = false) }
+        val area = FigurePipeline().frame(fig, 400f, 200f).panels[1]
+        val middle = Offset((area.left + area.right) / 2, (area.top + area.bottom) / 2)
+        val node = onNodeWithTag("figure")
+        node.performMouseInput { moveTo(middle); scroll(-3f) }
+        waitForIdle()
+        assertTrue(state.view[1].isZoomed)
+        assertEquals(state.view[1].x, state.view[0].x, "both panels share x")
+        node.performMouseInput { doubleClick(middle) }
+        waitForIdle()
+        assertEquals(FigureView.Initial, state.view)
+    }
+
+    @Test
+    fun aBrushSelectsInThePanelWhereItStarts() = runComposeUiTest {
+        val fig = facetWrap(listOf(1.0, 2.0), by = { it > 1 }) { part -> point(part, x = { it }, y = { it }) { name = "level" } }
+        val state = FigureState()
+        setContent { Figure(fig, Modifier.size(400.dp, 200.dp).testTag("figure"), state, dark = false, brush = BrushMode.Select) }
+        val area = FigurePipeline().frame(fig, 400f, 200f).panels[1]
+        onNodeWithTag("figure").performTouchInput {
+            down(Offset(area.left + 3, area.top + 3))
+            advanceEventTime(1000)
+            moveTo(Offset(area.right - 20, area.bottom - 20))
+            moveTo(Offset(area.right - 3, area.bottom - 3))
+            up()
+        }
+        waitForIdle()
+        assertEquals(1, state.view[1].selection.size)
+        assertEquals(setOf(1), state.view.panels)
+    }
+
+    @Test
+    fun theTooltipOfALargeMarkStaysAtThePointer() = runComposeUiTest {
+        class Cell(val x: Int, val y: Int)
+        val cells = List(4) { Cell(it % 2, it / 2) }
+        // Each view shows a corner of the first cell, so its middle is far out of view.
+        val view = PlotView(ViewRange(0.40, 0.45), ViewRange(0.40, 0.45))
+        fun CartesianScope.cells() = tile(cells, x = { it.x }, y = { it.y }, value = { it.x + it.y })
+        setContent {
+            Column {
+                Plot(plot { cells() }, Modifier.size(400.dp, 200.dp).testTag("plot"), PlotState(view), dark = false, animate = false, tooltip = {
+                    BasicText("tip", Modifier.testTag("tip"))
+                })
+                Figure(figure(1, 1) { panel(0, 0) { cells() } }, Modifier.size(400.dp, 200.dp).testTag("figure"), FigureState(FigureView.Initial.with(0, view)), dark = false, tooltip = {
+                    BasicText("tip", Modifier.testTag("tip"))
+                })
+            }
+        }
+        for ((name, top) in listOf("plot" to 0f, "figure" to 200f)) {
+            onNodeWithTag(name).performMouseInput { moveTo(Offset(200f, 100f)) }
+            val tip = onNodeWithTag("tip").fetchSemanticsNode().positionInWindow
+            assertTrue((tip - Offset(200f, top + 100f)).getDistance() < 40f, "$name: the tooltip is at $tip")
+            onNodeWithTag(name).performMouseInput { exit() }
+        }
+    }
+
+    @Test
+    fun theStateOfAFigureSurvivesASave() {
+        val view = FigureView.Initial.with(1, PlotView(ViewRange(1.0, 2.0), null, setOf(MarkKey("a", "3")))).with(4, PlotView(y = ViewRange(0.0, 5.0)))
+        val saver = FigureState.saver()
+        val saved = with(saver) { SaverScope { true }.save(FigureState(view)) }!!
+        assertEquals(view, saver.restore(saved)!!.view)
     }
 
     @Test

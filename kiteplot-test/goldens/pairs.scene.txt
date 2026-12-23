@@ -4,24 +4,25 @@ layer figure-background version=0
 layer panel-0/background version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-0/grid version=0
-  polylines lines=2 points=4 bounds=[38.5,13.5,95.5,118] stroke=#e6e8eb w=1
-  polylines lines=2 points=4 bounds=[35.8,65.5,107.2,118.5] stroke=#e6e8eb w=1
-layer panel-0/marks clip=[35.8,13.5,107.2,118] version=0
-  rects count=12 bounds=[39.05,18.48,103.95,118] fills=#2c29e2,#eb6c0e,#8a0700
+  polylines lines=2 points=4 bounds=[53.5,13.5,98.5,118] stroke=#e6e8eb w=1
+  polylines lines=2 points=4 bounds=[51.8,65.5,107.2,118.5] stroke=#e6e8eb w=1
+layer panel-0/marks clip=[51.8,13.5,107.2,118] version=0
+  rects count=12 bounds=[54.32,18.48,104.68,118] fills=#2c29e2,#eb6c0e,#8a0700
 layer panel-0/axes version=0
-  polylines lines=1 points=2 bounds=[35.8,118.5,107.2,118.5] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[38.5,118,95.5,122] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,118] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[31.8,65.5,35.8,118.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.8,118.5,107.2,118.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[53.5,118,98.5,122] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.5,13.5,51.5,118] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[47.8,65.5,51.8,118.5] stroke=#8c959f w=1
 layer panel-0/text version=0
-  text "0" at=27.8,121.3 align=End width=6.6 size=11 color=#57606a
-  text "10" at=27.8,68.92 align=End width=13.2 size=11 color=#57606a
+  text "0" at=43.8,121.3 align=End width=6.6 size=11 color=#57606a
+  text "10" at=43.8,68.92 align=End width=13.2 size=11 color=#57606a
+  text "length" at=17.6,65.75 align=Center width=43.2 size=12 color=#57606a rotation=-90
 layer panel-0/semantics version=0
-  anchor role=bar label="Rows: kind A, 0.772, 17" bounds=[39.05,28.95,55.27,118]
-  anchor role=bar label="Rows: kind A, 2.188, 3" bounds=[55.27,102.29,71.5,118]
-  anchor role=bar label="Rows: kind A, 3.603, 0" bounds=[71.5,118,87.73,118]
-  anchor role=bar label="Rows: kind A, 5.019, 0" bounds=[87.73,118,103.95,118]
-  anchor role=bar label="Rows: kind B, 0.772, 0" bounds=[39.05,28.95,55.27,28.95]
+  anchor role=bar label="Rows: kind A, 0.772, 17" bounds=[54.32,28.95,66.91,118]
+  anchor role=bar label="Rows: kind A, 2.188, 3" bounds=[66.91,102.29,79.5,118]
+  anchor role=bar label="Rows: kind A, 3.603, 0" bounds=[79.5,118,92.09,118]
+  anchor role=bar label="Rows: kind A, 5.019, 0" bounds=[92.09,118,104.68,118]
+  anchor role=bar label="Rows: kind B, 0.772, 0" bounds=[54.32,28.95,66.91,28.95]
   anchors +7
 layer panel-1/background transform=(1,0,0,1,131.2,0) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
@@ -95,25 +96,26 @@ layer panel-3/semantics transform=(1,0,0,1,393.6,0) version=0
 layer panel-4/background transform=(1,0,0,1,0,142) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-4/grid transform=(1,0,0,1,0,142) version=0
-  polylines lines=2 points=4 bounds=[38.5,13.5,95.5,118] stroke=#e6e8eb w=1
-  polylines lines=3 points=6 bounds=[35.8,15.5,107.2,93.5] stroke=#e6e8eb w=1
-layer panel-4/marks clip=[35.8,13.5,107.2,118] transform=(1,0,0,1,0,142) version=0
-  points shape=circle count=60 bounds=[39.05,18.25,103.95,113.25] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
+  polylines lines=2 points=4 bounds=[53.5,13.5,98.5,118] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[51.8,15.5,107.2,93.5] stroke=#e6e8eb w=1
+layer panel-4/marks clip=[51.8,13.5,107.2,118] transform=(1,0,0,1,0,142) version=0
+  points shape=circle count=60 bounds=[54.32,18.25,104.68,113.25] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
 layer panel-4/axes transform=(1,0,0,1,0,142) version=0
-  polylines lines=1 points=2 bounds=[35.8,118.5,107.2,118.5] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[38.5,118,95.5,122] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,118] stroke=#8c959f w=1
-  polylines lines=3 points=6 bounds=[31.8,15.5,35.8,93.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.8,118.5,107.2,118.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[53.5,118,98.5,122] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.5,13.5,51.5,118] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[47.8,15.5,51.8,93.5] stroke=#8c959f w=1
 layer panel-4/text transform=(1,0,0,1,0,142) version=0
-  text "4" at=27.8,96.69 align=End width=6.6 size=11 color=#57606a
-  text "8" at=27.8,57.51 align=End width=6.6 size=11 color=#57606a
-  text "12" at=27.8,18.34 align=End width=13.2 size=11 color=#57606a
+  text "4" at=43.8,96.69 align=End width=6.6 size=11 color=#57606a
+  text "8" at=43.8,57.51 align=End width=6.6 size=11 color=#57606a
+  text "12" at=43.8,18.34 align=End width=13.2 size=11 color=#57606a
+  text "width" at=17.6,65.75 align=Center width=36 size=12 color=#57606a rotation=-90
 layer panel-4/semantics transform=(1,0,0,1,0,142) version=0
-  anchor role=point label="kind A, 0.06427, 11.67" bounds=[37.05,16.25,41.05,20.25]
-  anchor role=point label="kind B, 2.672, 6.627" bounds=[66.94,65.66,70.94,69.66]
-  anchor role=point label="kind C, 5.124, 4.106" bounds=[95.05,90.35,99.05,94.35]
-  anchor role=point label="kind A, 0.3336, 10.23" bounds=[40.13,30.37,44.13,34.37]
-  anchor role=point label="kind B, 3.454, 4.879" bounds=[75.91,82.78,79.91,86.78]
+  anchor role=point label="kind A, 0.06427, 11.67" bounds=[52.32,16.25,56.32,20.25]
+  anchor role=point label="kind B, 2.672, 6.627" bounds=[75.51,65.66,79.51,69.66]
+  anchor role=point label="kind C, 5.124, 4.106" bounds=[97.32,90.35,101.32,94.35]
+  anchor role=point label="kind A, 0.3336, 10.23" bounds=[54.71,30.37,58.71,34.37]
+  anchor role=point label="kind B, 3.454, 4.879" bounds=[82.47,82.78,86.47,86.78]
   anchors +55
 layer panel-5/background transform=(1,0,0,1,131.2,142) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
@@ -186,25 +188,26 @@ layer panel-7/semantics transform=(1,0,0,1,393.6,142) version=0
 layer panel-8/background transform=(1,0,0,1,0,284) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-8/grid transform=(1,0,0,1,0,284) version=0
-  polylines lines=2 points=4 bounds=[38.5,13.5,95.5,118] stroke=#e6e8eb w=1
-  polylines lines=3 points=6 bounds=[35.8,17.5,107.2,116.5] stroke=#e6e8eb w=1
-layer panel-8/marks clip=[35.8,13.5,107.2,118] transform=(1,0,0,1,0,284) version=0
-  points shape=circle count=60 bounds=[39.05,18.25,103.95,113.25] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
+  polylines lines=2 points=4 bounds=[53.5,13.5,98.5,118] stroke=#e6e8eb w=1
+  polylines lines=3 points=6 bounds=[51.8,17.5,107.2,116.5] stroke=#e6e8eb w=1
+layer panel-8/marks clip=[51.8,13.5,107.2,118] transform=(1,0,0,1,0,284) version=0
+  points shape=circle count=60 bounds=[54.32,18.25,104.68,113.25] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
 layer panel-8/axes transform=(1,0,0,1,0,284) version=0
-  polylines lines=1 points=2 bounds=[35.8,118.5,107.2,118.5] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[38.5,118,95.5,122] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,118] stroke=#8c959f w=1
-  polylines lines=3 points=6 bounds=[31.8,17.5,35.8,116.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.8,118.5,107.2,118.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[53.5,118,98.5,122] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.5,13.5,51.5,118] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[47.8,17.5,51.8,116.5] stroke=#8c959f w=1
 layer panel-8/text transform=(1,0,0,1,0,284) version=0
-  text "0.0" at=27.8,120.14 align=End width=19.8 size=11 color=#57606a
-  text "2.5" at=27.8,70.62 align=End width=19.8 size=11 color=#57606a
-  text "5.0" at=27.8,21.1 align=End width=19.8 size=11 color=#57606a
+  text "0.0" at=43.8,120.14 align=End width=19.8 size=11 color=#57606a
+  text "2.5" at=43.8,70.62 align=End width=19.8 size=11 color=#57606a
+  text "5.0" at=43.8,21.1 align=End width=19.8 size=11 color=#57606a
+  text "age" at=17.6,65.75 align=Center width=21.6 size=12 color=#57606a rotation=-90
 layer panel-8/semantics transform=(1,0,0,1,0,284) version=0
-  anchor role=point label="kind A, 0.06427, 3.77" bounds=[37.05,40.16,41.05,44.16]
-  anchor role=point label="kind B, 2.672, 3.75" bounds=[66.94,40.55,70.94,44.55]
-  anchor role=point label="kind C, 5.124, 3.657" bounds=[95.05,42.41,99.05,46.41]
-  anchor role=point label="kind A, 0.3336, 1.328" bounds=[40.13,88.54,44.13,92.54]
-  anchor role=point label="kind B, 3.454, 1.448" bounds=[75.91,86.15,79.91,90.15]
+  anchor role=point label="kind A, 0.06427, 3.77" bounds=[52.32,40.16,56.32,44.16]
+  anchor role=point label="kind B, 2.672, 3.75" bounds=[75.51,40.55,79.51,44.55]
+  anchor role=point label="kind C, 5.124, 3.657" bounds=[97.32,42.41,101.32,46.41]
+  anchor role=point label="kind A, 0.3336, 1.328" bounds=[54.71,88.54,58.71,92.54]
+  anchor role=point label="kind B, 3.454, 1.448" bounds=[82.47,86.15,86.47,90.15]
   anchors +55
 layer panel-9/background transform=(1,0,0,1,131.2,284) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
@@ -277,99 +280,104 @@ layer panel-11/semantics transform=(1,0,0,1,393.6,284) version=0
 layer panel-12/background transform=(1,0,0,1,0,426) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-12/grid transform=(1,0,0,1,0,426) version=0
-  polylines lines=2 points=4 bounds=[38.5,13.5,95.5,107] stroke=#e6e8eb w=1
-  polylines lines=2 points=4 bounds=[35.8,19.5,107.2,63.5] stroke=#e6e8eb w=1
-layer panel-12/marks clip=[35.8,13.5,107.2,107] transform=(1,0,0,1,0,426) version=0
-  points shape=circle count=60 bounds=[39.05,17.75,103.95,102.75] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
+  polylines lines=2 points=4 bounds=[53.5,13.5,98.5,91] stroke=#e6e8eb w=1
+  polylines lines=2 points=4 bounds=[51.8,18.5,107.2,55.5] stroke=#e6e8eb w=1
+layer panel-12/marks clip=[51.8,13.5,107.2,91] transform=(1,0,0,1,0,426) version=0
+  points shape=circle count=60 bounds=[54.32,17.02,104.68,87.48] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
 layer panel-12/axes transform=(1,0,0,1,0,426) version=0
-  polylines lines=1 points=2 bounds=[35.8,107.5,107.2,107.5] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[38.5,107,95.5,111] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,107] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[31.8,19.5,35.8,63.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.8,91.5,107.2,91.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[53.5,91,98.5,95] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[51.5,13.5,51.5,91] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[47.8,18.5,51.8,55.5] stroke=#8c959f w=1
 layer panel-12/text transform=(1,0,0,1,0,426) version=0
-  text "0" at=38.31,122.8 align=Center width=6.6 size=11 color=#57606a
-  text "5" at=95.63,122.8 align=Center width=6.6 size=11 color=#57606a
-  text "300" at=27.8,66.91 align=End width=19.8 size=11 color=#57606a
-  text "600" at=27.8,23.09 align=End width=19.8 size=11 color=#57606a
+  text "0" at=53.75,106.8 align=Center width=6.6 size=11 color=#57606a
+  text "5" at=98.22,106.8 align=Center width=6.6 size=11 color=#57606a
+  text "length" at=79.5,123.6 align=Center width=43.2 size=12 color=#57606a
+  text "300" at=43.8,58.34 align=End width=19.8 size=11 color=#57606a
+  text "600" at=43.8,22.01 align=End width=19.8 size=11 color=#57606a
+  text "mass" at=17.6,52.25 align=Center width=28.8 size=12 color=#57606a rotation=-90
 layer panel-12/semantics transform=(1,0,0,1,0,426) version=0
-  anchor role=point label="kind A, 0.06427, 32.08" bounds=[37.05,100.75,41.05,104.75]
-  anchor role=point label="kind B, 2.672, 267.5" bounds=[66.94,66.37,70.94,70.37]
-  anchor role=point label="kind C, 5.124, 557.3" bounds=[95.05,24.03,99.05,28.03]
-  anchor role=point label="kind A, 0.3336, 103.4" bounds=[40.13,90.33,44.13,94.33]
-  anchor role=point label="kind B, 3.454, 418.8" bounds=[75.91,44.26,79.91,48.26]
+  anchor role=point label="kind A, 0.06427, 32.08" bounds=[52.32,85.48,56.32,89.48]
+  anchor role=point label="kind B, 2.672, 267.5" bounds=[75.51,56.98,79.51,60.98]
+  anchor role=point label="kind C, 5.124, 557.3" bounds=[97.32,21.89,101.32,25.89]
+  anchor role=point label="kind A, 0.3336, 103.4" bounds=[54.71,76.84,58.71,80.84]
+  anchor role=point label="kind B, 3.454, 418.8" bounds=[82.47,38.65,86.47,42.65]
   anchors +55
 layer panel-13/background transform=(1,0,0,1,131.2,426) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-13/grid transform=(1,0,0,1,131.2,426) version=0
-  polylines lines=3 points=6 bounds=[52.5,13.5,106.5,107] stroke=#e6e8eb w=1
-  polylines lines=2 points=4 bounds=[35.8,19.5,107.2,63.5] stroke=#e6e8eb w=1
-layer panel-13/marks clip=[35.8,13.5,107.2,107] transform=(1,0,0,1,131.2,426) version=0
-  points shape=circle count=60 bounds=[39.05,17.75,103.95,102.75] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
+  polylines lines=3 points=6 bounds=[52.5,13.5,106.5,91] stroke=#e6e8eb w=1
+  polylines lines=2 points=4 bounds=[35.8,18.5,107.2,55.5] stroke=#e6e8eb w=1
+layer panel-13/marks clip=[35.8,13.5,107.2,91] transform=(1,0,0,1,131.2,426) version=0
+  points shape=circle count=60 bounds=[39.05,17.02,103.95,87.48] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
 layer panel-13/axes transform=(1,0,0,1,131.2,426) version=0
-  polylines lines=1 points=2 bounds=[35.8,107.5,107.2,107.5] stroke=#8c959f w=1
-  polylines lines=3 points=6 bounds=[52.5,107,106.5,111] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,107] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[31.8,19.5,35.8,63.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.8,91.5,107.2,91.5] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[52.5,91,106.5,95] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,91] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[31.8,18.5,35.8,55.5] stroke=#8c959f w=1
 layer panel-13/text transform=(1,0,0,1,131.2,426) version=0
-  text "4" at=52.62,122.8 align=Center width=6.6 size=11 color=#57606a
-  text "8" at=79.38,122.8 align=Center width=6.6 size=11 color=#57606a
-  text "12" at=106.15,122.8 align=Center width=13.2 size=11 color=#57606a
-  text "300" at=27.8,66.91 align=End width=19.8 size=11 color=#57606a
-  text "600" at=27.8,23.09 align=End width=19.8 size=11 color=#57606a
+  text "4" at=52.62,106.8 align=Center width=6.6 size=11 color=#57606a
+  text "8" at=79.38,106.8 align=Center width=6.6 size=11 color=#57606a
+  text "12" at=106.15,106.8 align=Center width=13.2 size=11 color=#57606a
+  text "width" at=71.5,123.6 align=Center width=36 size=12 color=#57606a
+  text "300" at=27.8,58.34 align=End width=19.8 size=11 color=#57606a
+  text "600" at=27.8,22.01 align=End width=19.8 size=11 color=#57606a
 layer panel-13/semantics transform=(1,0,0,1,131.2,426) version=0
-  anchor role=point label="kind A, 11.67, 32.08" bounds=[101.95,100.75,105.95,104.75]
-  anchor role=point label="kind B, 6.627, 267.5" bounds=[68.2,66.37,72.2,70.37]
-  anchor role=point label="kind C, 4.106, 557.3" bounds=[51.33,24.03,55.33,28.03]
-  anchor role=point label="kind A, 10.23, 103.4" bounds=[92.31,90.33,96.31,94.33]
-  anchor role=point label="kind B, 4.879, 418.8" bounds=[56.5,44.26,60.5,48.26]
+  anchor role=point label="kind A, 11.67, 32.08" bounds=[101.95,85.48,105.95,89.48]
+  anchor role=point label="kind B, 6.627, 267.5" bounds=[68.2,56.98,72.2,60.98]
+  anchor role=point label="kind C, 4.106, 557.3" bounds=[51.33,21.89,55.33,25.89]
+  anchor role=point label="kind A, 10.23, 103.4" bounds=[92.31,76.84,96.31,80.84]
+  anchor role=point label="kind B, 4.879, 418.8" bounds=[56.5,38.65,60.5,42.65]
   anchors +55
 layer panel-14/background transform=(1,0,0,1,262.4,426) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-14/grid transform=(1,0,0,1,262.4,426) version=0
-  polylines lines=2 points=4 bounds=[36.5,13.5,104.5,107] stroke=#e6e8eb w=1
-  polylines lines=2 points=4 bounds=[35.8,19.5,107.2,63.5] stroke=#e6e8eb w=1
-layer panel-14/marks clip=[35.8,13.5,107.2,107] transform=(1,0,0,1,262.4,426) version=0
-  points shape=circle count=60 bounds=[39.05,17.75,103.95,102.75] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
+  polylines lines=2 points=4 bounds=[36.5,13.5,104.5,91] stroke=#e6e8eb w=1
+  polylines lines=2 points=4 bounds=[35.8,18.5,107.2,55.5] stroke=#e6e8eb w=1
+layer panel-14/marks clip=[35.8,13.5,107.2,91] transform=(1,0,0,1,262.4,426) version=0
+  points shape=circle count=60 bounds=[39.05,17.02,103.95,87.48] sizes=4 fills=#b32c29e2,#b3eb6c0e,#b38a0700
 layer panel-14/axes transform=(1,0,0,1,262.4,426) version=0
-  polylines lines=1 points=2 bounds=[35.8,107.5,107.2,107.5] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[36.5,107,104.5,111] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,107] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[31.8,19.5,35.8,63.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.8,91.5,107.2,91.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[36.5,91,104.5,95] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,91] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[31.8,18.5,35.8,55.5] stroke=#8c959f w=1
 layer panel-14/text transform=(1,0,0,1,262.4,426) version=0
-  text "0" at=36.59,122.8 align=Center width=6.6 size=11 color=#57606a
-  text "5" at=104.26,122.8 align=Center width=6.6 size=11 color=#57606a
-  text "300" at=27.8,66.91 align=End width=19.8 size=11 color=#57606a
-  text "600" at=27.8,23.09 align=End width=19.8 size=11 color=#57606a
+  text "0" at=36.59,106.8 align=Center width=6.6 size=11 color=#57606a
+  text "5" at=104.26,106.8 align=Center width=6.6 size=11 color=#57606a
+  text "age" at=71.5,123.6 align=Center width=21.6 size=12 color=#57606a
+  text "300" at=27.8,58.34 align=End width=19.8 size=11 color=#57606a
+  text "600" at=27.8,22.01 align=End width=19.8 size=11 color=#57606a
 layer panel-14/semantics transform=(1,0,0,1,262.4,426) version=0
-  anchor role=point label="kind A, 3.77, 32.08" bounds=[85.62,100.75,89.62,104.75]
-  anchor role=point label="kind B, 3.75, 267.5" bounds=[85.35,66.37,89.35,70.37]
-  anchor role=point label="kind C, 3.657, 557.3" bounds=[84.08,24.03,88.08,28.03]
-  anchor role=point label="kind A, 1.328, 103.4" bounds=[52.56,90.33,56.56,94.33]
-  anchor role=point label="kind B, 1.448, 418.8" bounds=[54.19,44.26,58.19,48.26]
+  anchor role=point label="kind A, 3.77, 32.08" bounds=[85.62,85.48,89.62,89.48]
+  anchor role=point label="kind B, 3.75, 267.5" bounds=[85.35,56.98,89.35,60.98]
+  anchor role=point label="kind C, 3.657, 557.3" bounds=[84.08,21.89,88.08,25.89]
+  anchor role=point label="kind A, 1.328, 103.4" bounds=[52.56,76.84,56.56,80.84]
+  anchor role=point label="kind B, 1.448, 418.8" bounds=[54.19,38.65,58.19,42.65]
   anchors +55
 layer panel-15/background transform=(1,0,0,1,393.6,426) version=0
   rects count=1 bounds=[0,0,123.2,134] fills=#ffffff
 layer panel-15/grid transform=(1,0,0,1,393.6,426) version=0
-  polylines lines=2 points=4 bounds=[68.5,13.5,102.5,107] stroke=#e6e8eb w=1
-  polylines lines=2 points=4 bounds=[35.8,57.5,107.2,107.5] stroke=#e6e8eb w=1
-layer panel-15/marks clip=[35.8,13.5,107.2,107] transform=(1,0,0,1,393.6,426) version=0
-  rects count=12 bounds=[39.05,17.95,103.95,107] fills=#2c29e2,#eb6c0e,#8a0700
+  polylines lines=2 points=4 bounds=[68.5,13.5,102.5,91] stroke=#e6e8eb w=1
+  polylines lines=2 points=4 bounds=[35.8,49.5,107.2,91.5] stroke=#e6e8eb w=1
+layer panel-15/marks clip=[35.8,13.5,107.2,91] transform=(1,0,0,1,393.6,426) version=0
+  rects count=12 bounds=[39.05,17.19,103.95,91] fills=#2c29e2,#eb6c0e,#8a0700
 layer panel-15/axes transform=(1,0,0,1,393.6,426) version=0
-  polylines lines=1 points=2 bounds=[35.8,107.5,107.2,107.5] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[68.5,107,102.5,111] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,107] stroke=#8c959f w=1
-  polylines lines=2 points=4 bounds=[31.8,57.5,35.8,107.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.8,91.5,107.2,91.5] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[68.5,91,102.5,95] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,91] stroke=#8c959f w=1
+  polylines lines=2 points=4 bounds=[31.8,49.5,35.8,91.5] stroke=#8c959f w=1
 layer panel-15/text transform=(1,0,0,1,393.6,426) version=0
-  text "300" at=68.93,122.8 align=Center width=19.8 size=11 color=#57606a
-  text "600" at=102.4,122.8 align=Center width=19.8 size=11 color=#57606a
-  text "0" at=27.8,110.3 align=End width=6.6 size=11 color=#57606a
-  text "10" at=27.8,60.83 align=End width=13.2 size=11 color=#57606a
+  text "300" at=68.93,106.8 align=Center width=19.8 size=11 color=#57606a
+  text "600" at=102.4,106.8 align=Center width=19.8 size=11 color=#57606a
+  text "mass" at=71.5,123.6 align=Center width=28.8 size=12 color=#57606a
+  text "0" at=27.8,94.3 align=End width=6.6 size=11 color=#57606a
+  text "10" at=27.8,53.29 align=End width=13.2 size=11 color=#57606a
 layer panel-15/semantics transform=(1,0,0,1,393.6,426) version=0
-  anchor role=bar label="Rows: kind A, 104.8, 16" bounds=[39.05,27.85,55.27,107]
-  anchor role=bar label="Rows: kind A, 250.3, 4" bounds=[55.27,87.21,71.5,107]
-  anchor role=bar label="Rows: kind A, 395.8, 0" bounds=[71.5,107,87.73,107]
-  anchor role=bar label="Rows: kind A, 541.2, 0" bounds=[87.73,107,103.95,107]
-  anchor role=bar label="Rows: kind B, 104.8, 0" bounds=[39.05,27.85,55.27,27.85]
+  anchor role=bar label="Rows: kind A, 104.8, 16" bounds=[39.05,25.39,55.27,91]
+  anchor role=bar label="Rows: kind A, 250.3, 4" bounds=[55.27,74.6,71.5,91]
+  anchor role=bar label="Rows: kind A, 395.8, 0" bounds=[71.5,91,87.73,91]
+  anchor role=bar label="Rows: kind A, 541.2, 0" bounds=[87.73,91,103.95,91]
+  anchor role=bar label="Rows: kind B, 104.8, 0" bounds=[39.05,25.39,55.27,25.39]
   anchors +7
 layer legend version=0
   rects count=1 bounds=[526.8,11,540.8,23] fills=#2c29e2 radii=2

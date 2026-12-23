@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.figure
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.Share
 import io.github.yuroyami.kiteplot.tile
 
 /**
@@ -43,6 +44,9 @@ public fun clusteredHeatmap(
     return figure(1 + top, 2) {
         this.title = title
         gap = 4f
+        // The trees move with the matrix when it zooms.
+        shareX = Share.Column
+        shareY = Share.Row
         widths(1f, 4f)
         if (columnTree != null) {
             heights(1f, 4f)

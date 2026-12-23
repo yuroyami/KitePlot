@@ -13,7 +13,28 @@ public final class io/github/yuroyami/kiteplot/compose/ComposeTextShaperKt {
 }
 
 public final class io/github/yuroyami/kiteplot/compose/FigureKt {
-	public static final fun Figure (Lio/github/yuroyami/kiteplot/FigureSpec;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Figure (Lio/github/yuroyami/kiteplot/FigureSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/FigureState;ZZLkotlin/jvm/functions/Function3;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/yuroyami/kiteplot/compose/FigureState {
+	public static final field $stable I
+	public static final field Companion Lio/github/yuroyami/kiteplot/compose/FigureState$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun dispatch (ILio/github/yuroyami/kiteplot/interact/PlotAction;)V
+	public final fun getRules ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
+	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/FigureView;
+	public final fun reset ()V
+}
+
+public final class io/github/yuroyami/kiteplot/compose/FigureState$Companion {
+	public final fun saver (Lio/github/yuroyami/kiteplot/interact/ViewRules;)Landroidx/compose/runtime/saveable/Saver;
+	public static synthetic fun saver$default (Lio/github/yuroyami/kiteplot/compose/FigureState$Companion;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class io/github/yuroyami/kiteplot/compose/FigureStateKt {
+	public static final fun rememberFigureState (Lio/github/yuroyami/kiteplot/interact/ViewRules;Landroidx/compose/runtime/Composer;II)Lio/github/yuroyami/kiteplot/compose/FigureState;
 }
 
 public final class io/github/yuroyami/kiteplot/compose/HoverMode : java/lang/Enum {

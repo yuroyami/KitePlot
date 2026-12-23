@@ -39,13 +39,20 @@ import kotlin.math.pow
 internal fun Modifier.plotInput(
     host: PlotHost, readout: PlotReadout, brush: BrushMode, wheelZoom: WheelZoom, interactive: Boolean, isLive: Boolean,
 ): Modifier {
-    if (!interactive && !isLive) return this
-    val pointer = pointerInput(host, readout, brush, wheelZoom, interactive, isLive) {
-        val gestures = PlotGestures(this, host, readout, brush, wheelZoom, interactive, isLive)
-        awaitPointerEventScope { with(gestures) { handleAll() } }
-    }
+    val pointer = pointerGestures(host, readout, brush, wheelZoom, interactive, isLive)
     if (!interactive) return pointer
     return pointer.onKeyEvent { onPlotKey(host, readout, it) }.onFocusChanged { host.isFocused = it.isFocused }.focusable()
+}
+
+/** The pointer input of a plot or a figure. */
+internal fun Modifier.pointerGestures(
+    target: InputTarget, readout: PlotReadout, brush: BrushMode, wheelZoom: WheelZoom, interactive: Boolean, isLive: Boolean = false,
+): Modifier {
+    if (!interactive && !isLive) return this
+    return pointerInput(target, readout, brush, wheelZoom, interactive, isLive) {
+        val gestures = PlotGestures(this, target, readout, brush, wheelZoom, interactive, isLive)
+        awaitPointerEventScope { with(gestures) { handleAll() } }
+    }
 }
 
 /** What the fingers on the plot do. A press starts [Undecided] and takes one of the others. */
@@ -77,7 +84,7 @@ private enum class Drag {
 /** One detector for all pointer input, so two gestures never act on the same event. */
 private class PlotGestures(
     private val scope: PointerInputScope,
-    private val host: PlotHost,
+    private val target: InputTarget,
     private val readout: PlotReadout,
     private val brush: BrushMode,
     private val wheelZoom: WheelZoom,
@@ -104,7 +111,7 @@ private class PlotGestures(
                     if (!isResting) point(change.position, isTouch = false)
                 }
                 PointerEventType.Exit -> if (interactive && change.type == PointerType.Mouse) {
-                    host.pointer = null
+                    target.pointer = null
                     highlight(null)
                     if (readout.focusedMark == null) readout.hits = emptyList()
                 }
@@ -112,49 +119,52 @@ private class PlotGestures(
         }
     }
 
-    private fun legendAt(at: Offset): String? = host.frame?.legendAt(at.x / host.density, at.y / host.density)
+    private fun legendAt(at: Offset): String? = target.legendAt(at.x / target.density, at.y / target.density)
 
     private fun highlight(series: String?) {
-        if (host.state.view.highlighted != series) host.dispatch(PlotAction.Highlight(series))
+        if (target.view.highlighted != series) target.dispatch(PlotAction.Highlight(series))
     }
 
     // Shows the tooltip for a point of the plot.
     private fun point(at: Offset, isTouch: Boolean) {
-        val x = at.x / host.density
-        val y = at.y / host.density
-        if (!isTouch) highlight(legendAt(at)?.takeIf { it !in host.state.view.hidden })
-        host.pointer = x to y
-        val hits = host.hitsAt(x, y, readout.hits.firstOrNull())
-        if (hits.map { it.key } == readout.hits.map { it.key }) return
+        val x = at.x / target.density
+        val y = at.y / target.density
+        if (!isTouch) highlight(legendAt(at)?.takeIf { it !in target.view.hidden })
+        target.pointer = x to y
+        val hits = target.hitsAt(x, y, readout.hits.firstOrNull())
+        // Two panels of a figure can hold the same key, so the place counts too.
+        if (hits.map { Triple(it.key, it.x, it.y) } == readout.hits.map { Triple(it.key, it.x, it.y) }) return
         readout.hitsFromTouch = isTouch
         readout.focusedMark = null
         readout.hits = hits
     }
 
-    private fun shareX(x: Float, panel: SceneRect): Double = ((x / host.density - panel.left) / panel.width).toDouble().coerceIn(0.0, 1.0)
-    private fun shareY(y: Float, panel: SceneRect): Double = ((y / host.density - panel.top) / panel.height).toDouble().coerceIn(0.0, 1.0)
+    private fun shareX(x: Float, panel: SceneRect): Double = ((x / target.density - panel.left) / panel.width).toDouble().coerceIn(0.0, 1.0)
+    private fun shareY(y: Float, panel: SceneRect): Double = ((y / target.density - panel.top) / panel.height).toDouble().coerceIn(0.0, 1.0)
 
     private fun wheel(event: PointerEvent, change: PointerInputChange) {
         val keys = event.keyboardModifiers
         if (wheelZoom == WheelZoom.Never || (wheelZoom == WheelZoom.WithModifier && !keys.isCtrlPressed && !keys.isMetaPressed)) return
-        val panel = host.frame?.panel ?: return
-        host.dispatch(PlotAction.ZoomAt(1.1.pow(-change.scrollDelta.y.toDouble()), shareX(change.position.x, panel), shareY(change.position.y, panel)))
+        target.aim(change.position)
+        val panel = target.panel ?: return
+        target.dispatch(PlotAction.ZoomAt(1.1.pow(-change.scrollDelta.y.toDouble()), shareX(change.position.x, panel), shareY(change.position.y, panel)))
         change.consume()
     }
 
     // Follows the fingers from the first one down to the last one up.
     private suspend fun AwaitPointerEventScope.press(first: PointerEvent, down: PointerInputChange) {
         val isMouse = down.type == PointerType.Mouse
-        val heldAt = if (isLive) host.frame?.streamNewest else null
-        host.pressPause = heldAt
+        target.aim(down.position)
+        val heldAt = if (isLive) target.streamNewest else null
+        target.pressPause = heldAt
         var drag = Drag.Undecided
         if (interactive && isMouse && brush != BrushMode.None && first.keyboardModifiers.isShiftPressed) drag = Drag.Brush
         val entry = if (interactive) legendAt(down.position) else null
         if (entry != null && isMouse && first.keyboardModifiers.isShiftPressed) {
-            host.isolate(entry)
+            target.isolate(entry)
             drag = Drag.Done
         }
-        val box = if (interactive && brush == BrushMode.Select && entry == null && drag == Drag.Undecided) host.selectionBox else null
+        val box = if (interactive && brush == BrushMode.Select && entry == null && drag == Drag.Undecided) target.gripBox else null
         val grip = box?.gripAt(down.position, with(scope) { (if (isMouse) 6.dp else 16.dp).toPx() })
         var now = down
         try {
@@ -166,7 +176,7 @@ private class PlotGestures(
                     awaitPointerEvent()
                 }
                 if (event == null && entry != null) {
-                    host.isolate(entry)
+                    target.isolate(entry)
                     drag = Drag.Done
                     continue
                 }
@@ -198,13 +208,13 @@ private class PlotGestures(
                     Drag.Transform -> transform(event, if (isStart && fingers == 1) total else event.calculatePan())
                     Drag.Scrub -> scrub(heldAt!!, total.x)
                     Drag.Brush -> if (brush == BrushMode.Lasso) {
-                        host.lasso = (host.lasso.ifEmpty { listOf(down.position) }) + now.position
-                    } else host.brushBox = Rect(
+                        target.lasso = (target.lasso.ifEmpty { listOf(down.position) }) + now.position
+                    } else target.brushBox = Rect(
                         minOf(down.position.x, now.position.x), minOf(down.position.y, now.position.y),
                         maxOf(down.position.x, now.position.x), maxOf(down.position.y, now.position.y),
                     )
-                    Drag.Resize -> host.brushBox = box!!.dragged(grip!!, total, host.frame!!.panel.let { p ->
-                        val d = host.density
+                    Drag.Resize -> target.brushBox = box!!.dragged(grip!!, total, target.panel!!.let { p ->
+                        val d = target.density
                         Rect(p.left * d, p.top * d, p.right * d, p.bottom * d)
                     })
                     Drag.Inspect -> point(now.position, isTouch = true)
@@ -212,9 +222,9 @@ private class PlotGestures(
                 event.changes.forEach { if (it.positionChanged()) it.consume() }
             }
         } finally {
-            host.pressPause = null
-            host.brushBox = null
-            host.lasso = emptyList()
+            target.pressPause = null
+            target.brushBox = null
+            target.lasso = emptyList()
         }
     }
 
@@ -223,37 +233,37 @@ private class PlotGestures(
         total.getDistance() < slop -> Drag.Undecided
         heldAt != null && abs(total.x) > abs(total.y) -> Drag.Scrub
         // In the full view a drag belongs to the page around the plot.
-        interactive && host.state.view.isZoomed -> Drag.Transform
+        interactive && target.view.isZoomed -> Drag.Transform
         else -> Drag.Foreign
     }
 
     private fun transform(event: PointerEvent, pan: Offset) {
-        val panel = host.frame?.panel ?: return
+        val panel = target.panel ?: return
         val zoom = event.calculateZoom()
         val center = event.calculateCentroid(useCurrent = false)
-        if (zoom != 1f && center != Offset.Unspecified) host.dispatch(PlotAction.ZoomAt(zoom.toDouble(), shareX(center.x, panel), shareY(center.y, panel)))
+        if (zoom != 1f && center != Offset.Unspecified) target.dispatch(PlotAction.ZoomAt(zoom.toDouble(), shareX(center.x, panel), shareY(center.y, panel)))
         if (pan != Offset.Zero) {
-            host.dispatch(PlotAction.PanBy((pan.x / host.density / panel.width).toDouble(), (pan.y / host.density / panel.height).toDouble()))
+            target.dispatch(PlotAction.PanBy((pan.x / target.density / panel.width).toDouble(), (pan.y / target.density / panel.height).toDouble()))
         }
     }
 
     // The trace follows the finger: a drag to the right shows older samples.
     private fun scrub(heldAt: Long, dx: Float) {
-        val f = host.frame ?: return
-        val window = f.streamWindow ?: return
-        val earliest = minOf(heldAt, (f.streamOldest ?: heldAt) + window)
-        host.pressPause = (heldAt - (dx / host.density / f.panel.width * window).toLong()).coerceIn(earliest, heldAt)
+        val panel = target.panel ?: return
+        val window = target.streamWindow ?: return
+        val earliest = minOf(heldAt, (target.streamOldest ?: heldAt) + window)
+        target.pressPause = (heldAt - (dx / target.density / panel.width * window).toLong()).coerceIn(earliest, heldAt)
     }
 
     private fun tap(up: PointerInputChange) {
         up.consume()
         if (up.type == PointerType.Mouse) lastMouse = up.position
-        val series = host.frame?.legendAt(up.position.x / host.density, up.position.y / host.density)
+        val series = target.legendAt(up.position.x / target.density, up.position.y / target.density)
         if (series != null) {
             lastTap = null
-            host.dispatch(PlotAction.ToggleSeries(series))
+            target.dispatch(PlotAction.ToggleSeries(series))
             // A hidden series can not stand out.
-            if (up.type == PointerType.Mouse) highlight(series.takeIf { it !in host.state.view.hidden })
+            if (up.type == PointerType.Mouse) highlight(series.takeIf { it !in target.view.hidden })
             return
         }
         val before = lastTap
@@ -262,9 +272,9 @@ private class PlotGestures(
         // The first tap shows the tooltip at once. It does not wait to see whether a second one follows.
         if (isDouble) {
             lastTap = null
-            host.pointer = null
+            target.pointer = null
             readout.clear()
-            host.dispatch(PlotAction.Reset)
+            target.dispatch(PlotAction.Reset)
         } else {
             lastTap = up
             point(up.position, isTouch = up.type != PointerType.Mouse)
@@ -273,20 +283,20 @@ private class PlotGestures(
 
     private fun brushed() {
         if (brush == BrushMode.Lasso) {
-            val points = host.lasso
+            val points = target.lasso
             if (points.size < 3) return
-            val outline = FloatArray(points.size * 2) { i -> points[i / 2].let { if (i % 2 == 0) it.x else it.y } / host.density }
-            return host.state.select(host.frame?.marksInside(outline).orEmpty())
+            val outline = FloatArray(points.size * 2) { i -> points[i / 2].let { if (i % 2 == 0) it.x else it.y } / target.density }
+            return target.dispatch(PlotAction.Select(target.marksInside(outline)))
         }
-        val box = host.brushBox ?: return
-        val panel = host.frame?.panel ?: return
+        val box = target.brushBox ?: return
+        val panel = target.panel ?: return
         val least = with(scope) { 4.dp.toPx() }
         if (box.width < least || box.height < least) return
         when (brush) {
-            BrushMode.Zoom -> host.dispatch(
+            BrushMode.Zoom -> target.dispatch(
                 PlotAction.ZoomToBox(shareX(box.left, panel), shareY(box.top, panel), shareX(box.right, panel), shareY(box.bottom, panel)),
             )
-            BrushMode.Select -> host.selectBox(box)
+            BrushMode.Select -> target.selectBox(box)
             BrushMode.None, BrushMode.Lasso -> Unit
         }
     }

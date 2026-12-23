@@ -98,24 +98,22 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
         public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = saver(rules, null)
 
         internal fun saver(rules: ViewRules, linked: LinkedParts?): Saver<PlotState, List<Any>> = Saver(
-            save = {
-                val v = it.view
-                listOf(ends(v.x), ends(v.y), ArrayList(v.selection.flatMap { k -> listOf(k.series, k.id) }), ArrayList(v.hidden))
-            },
-            restore = { saved ->
-                @Suppress("UNCHECKED_CAST")
-                PlotState(
-                    PlotView(
-                        range(saved[0] as List<Double>), range(saved[1] as List<Double>),
-                        (saved[2] as List<String>).chunked(2) { (series, id) -> MarkKey(series, id) }.toSet(),
-                        (saved[3] as List<String>).toSet(),
-                    ),
-                    rules, linked,
-                )
-            },
+            save = { it.view.saved() },
+            restore = { PlotState(viewOf(it), rules, linked) },
         )
     }
 }
+
+/** This view as lists of simple values, which a [Saver] can keep. */
+internal fun PlotView.saved(): List<Any> = listOf(ends(x), ends(y), ArrayList(selection.flatMap { k -> listOf(k.series, k.id) }), ArrayList(hidden))
+
+/** The view that [saved] came from. */
+@Suppress("UNCHECKED_CAST")
+internal fun viewOf(saved: List<Any>): PlotView = PlotView(
+    range(saved[0] as List<Double>), range(saved[1] as List<Double>),
+    (saved[2] as List<String>).chunked(2) { (series, id) -> MarkKey(series, id) }.toSet(),
+    (saved[3] as List<String>).toSet(),
+)
 
 /** A [PlotState] that survives recreation, such as a screen rotation. */
 @Composable

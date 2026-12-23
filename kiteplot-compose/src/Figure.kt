@@ -3,89 +3,170 @@
 package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.interact.PlotAction
+import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.pipeline.FigureFrame
 import io.github.yuroyami.kiteplot.pipeline.FigureHit
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
  * Draws a [FigureSpec]: several plots on one grid with aligned plot areas and one legend. Screen readers hear the
  * figure title and a summary of each panel.
  *
- * The [tooltip] shows the mark under the mouse, or the mark that a finger taps. A figure has no zoom and no
- * selection.
+ * With [interactive], the panel under the fingers or the mouse zooms, pans and shows a [tooltip] like a [Plot]. The
+ * panels that share an axis with it zoom along on that axis. A double tap shows the panel and its shared axes in full
+ * again. A figure takes no keys, and its legend has no gestures.
  *
+ * @param state the zoom and the selection of each panel, to read them or to change them from outside.
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param tooltip the content of the tooltip, or null for none.
+ * @param brush what a brush does. A brush is a drag with Shift held on a mouse, or a drag after a long press on a
+ *   touch screen.
+ * @param wheelZoom when the mouse wheel zooms. Use [WheelZoom.WithModifier] for a figure in a scrolling page.
  */
 @OptIn(ExperimentalKitePlotApi::class)
 @Composable
 public fun Figure(
     spec: FigureSpec,
     modifier: Modifier = Modifier,
+    state: FigureState = rememberFigureState(),
     dark: Boolean = isSystemInDarkTheme(),
+    interactive: Boolean = true,
     tooltip: (@Composable (hits: List<PlotHit>) -> Unit)? = { PlotTooltip(it, dark) },
+    brush: BrushMode = BrushMode.Zoom,
+    wheelZoom: WheelZoom = WheelZoom.Always,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val theme = LocalPlotTheme.current
     val density = LocalDensity.current
-    val pipeline = remember(measurer, density) { FigurePipeline(ComposeTextShaper(measurer, density.density)) }
-    var size by remember { mutableStateOf(IntSize.Zero) }
-    val frame by remember(pipeline, spec, dark, theme) {
-        derivedStateOf { if (size.width > 0 && size.height > 0) pipeline.frame(spec, size.width / density.density, size.height / density.density, dark, density.density, theme) else null }
+    val readout = remember { PlotReadout() }
+    val host = remember(measurer, density) { FigureHost(measurer, density.density) }
+    SideEffect {
+        host.spec = spec
+        host.state = state
+        host.dark = dark
+        host.theme = theme
     }
     // A new frame puts the marks at new places, so the tooltip of the old frame goes away with it.
-    var hit by remember(frame) { mutableStateOf<FigureHit?>(null) }
-    var fromTouch by remember { mutableStateOf(false) }
-    val input = if (tooltip == null) Modifier else Modifier.pointerInput(frame) {
-        fun show(at: Offset, touch: Boolean) {
-            fromTouch = touch
-            hit = frame?.nearest(at.x / density.density, at.y / density.density, previous = hit)
+    LaunchedEffect(host) { snapshotFlow { host.frame }.collect { readout.clear() } }
+    val ink = theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328)
+    Box(
+        modifier.onSizeChanged { host.size = it }.semantics {
+            contentDescription = host.frame?.summary.orEmpty()
+            if (interactive) customActions = listOf(CustomAccessibilityAction("Reset view") { state.reset(); true })
+        },
+    ) {
+        Canvas(Modifier.matchParentSize().pointerGestures(host, readout, brush, wheelZoom, interactive)) {
+            val frame = host.frame ?: return@Canvas
+            state.frame = frame
+            drawScene(frame.scene, measurer)
+            drawBrush(host, brush == BrushMode.Select, ink)
         }
-        awaitPointerEventScope {
-            var down: Offset? = null
-            while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.first()
-                val mouse = change.type == PointerType.Mouse
-                when (event.type) {
-                    PointerEventType.Move, PointerEventType.Enter -> if (mouse && !change.pressed) show(change.position, touch = false)
-                    PointerEventType.Exit -> if (mouse) hit = null
-                    PointerEventType.Press -> down = change.position.takeIf { !mouse && event.changes.size == 1 }
-                    PointerEventType.Release -> {
-                        val start = down
-                        down = null
-                        if (start != null && !change.isConsumed && (change.position - start).getDistance() < viewConfiguration.touchSlop) show(change.position, touch = true)
-                    }
-                }
-            }
+        val mark = readout.hits.firstOrNull()
+        if (tooltip != null && mark != null) {
+            PlotPopup(host.anchorOf(mark), readout.hitsFromTouch) { tooltip(listOf(mark)) }
         }
     }
-    Box(modifier.onSizeChanged { size = it }.semantics { contentDescription = frame?.summary.orEmpty() }) {
-        Canvas(Modifier.matchParentSize().then(input)) {
-            frame?.let { drawScene(it.scene, measurer) }
+}
+
+/** What one [Figure] keeps between compositions. A gesture belongs to the panel where it starts. */
+@Stable
+private class FigureHost(measurer: TextMeasurer, override val density: Float) : InputTarget {
+    var spec: FigureSpec? by mutableStateOf(null)
+    var state: FigureState by mutableStateOf(FigureState())
+    var dark: Boolean by mutableStateOf(false)
+    var theme: Theme? by mutableStateOf(null)
+    var size: IntSize by mutableStateOf(IntSize.Zero)
+
+    private val pipeline = FigurePipeline(ComposeTextShaper(measurer, density))
+    val frame: FigureFrame? by derivedStateOf {
+        val spec = spec
+        if (spec == null || size.width <= 0 || size.height <= 0) null
+        else pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules)
+    }
+
+    private var aimed = -1
+    private var lastHit: FigureHit? = null
+
+    override fun aim(at: Offset) {
+        aimed = frame?.panelAt(at.x / density, at.y / density) ?: -1
+    }
+
+    override val panel: SceneRect? get() = frame?.panels?.getOrNull(aimed)
+    override val view: PlotView get() = state.view[aimed]
+
+    override fun dispatch(action: PlotAction) {
+        // A gesture can send several actions before the next frame. All of them use the axes in full, which stay the same.
+        val now = frame ?: return
+        state.frame = now
+        if (aimed >= 0) state.dispatch(aimed, action)
+    }
+
+    override fun legendAt(x: Float, y: Float): String? = null
+    override fun isolate(series: String) = Unit
+    override var pointer: Pair<Float, Float>? = null
+
+    override fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {
+        lastHit = frame?.nearest(x, y, previous = lastHit.takeIf { previous != null })
+        return listOfNotNull(lastHit?.mark)
+    }
+
+    override val hitPanel: SceneRect? get() = lastHit?.let { frame?.panels?.getOrNull(it.panel) }
+
+    override fun marksInside(outline: FloatArray): Set<MarkKey> = frame?.marksInside(aimed, outline).orEmpty()
+
+    override var brushBox: Rect? by mutableStateOf(null)
+    override var lasso: List<Offset> by mutableStateOf(emptyList())
+    override var pressPause: Long? = null
+
+    private var kept: KeptBox? by mutableStateOf(null)
+    private var keptIn = -1
+
+    override val selectionBox: Rect?
+        get() {
+            val k = kept ?: return null
+            val view = state.view[keptIn]
+            return k.box.takeIf { frame?.panels?.getOrNull(keptIn) == k.panel && view.x == k.x && view.y == k.y && view.selection == k.selection }
         }
-        val mark = hit?.mark
-        if (tooltip != null && mark != null) PlotPopup(Offset(mark.x * density.density, mark.y * density.density), fromTouch) { tooltip(listOf(mark)) }
+
+    override val gripBox: Rect? get() = selectionBox.takeIf { keptIn == aimed }
+
+    override fun selectBox(box: Rect) {
+        val area = panel ?: return
+        val keys = frame!!.marksIn(aimed, SceneRect(box.left / density, box.top / density, box.right / density, box.bottom / density))
+        dispatch(PlotAction.Select(keys))
+        keptIn = aimed
+        kept = if (keys.isEmpty()) null else state.view[aimed].let { KeptBox(box, area, it.x, it.y, it.selection) }
     }
 }

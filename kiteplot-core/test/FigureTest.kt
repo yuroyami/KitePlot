@@ -2,6 +2,10 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.interact.FigureView
+import io.github.yuroyami.kiteplot.interact.PlotAction
+import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.interact.ZoomAxes
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.TextAnchor
@@ -179,5 +183,69 @@ class FigureTest {
         val right = lineColors(scene, 1)
         assertEquals(3, (left + right).distinct().size, "three names, three colors")
         assertEquals(left[0], right[1], "Revenue keeps its color in both panels")
+    }
+
+    @Test
+    fun aZoomMovesThePanelsThatShareTheAxis() {
+        val pipeline = FigurePipeline()
+        val fig = quad(Share.Column)
+        val full = pipeline.frame(fig, 800f, 600f)
+        val zoomed = full.reduce(FigureView.Initial, 0, PlotAction.ZoomAt(4.0))
+        assertEquals(setOf(0, 2), zoomed.panels, "only the panels of the first column zoom")
+        assertEquals(zoomed[0].x, zoomed[2].x)
+        assertEquals(null, zoomed[2].y, "y is not shared")
+        val near = pipeline.frame(fig, 800f, 600f, view = zoomed)
+        assertEquals(1, pipeline.buildRuns, "a zoom does not read the data again")
+        assertNotEquals(xLabels(full.scene, 2), xLabels(near.scene, 2))
+        assertEquals(xLabels(full.scene, 3), xLabels(near.scene, 3), "the other column stays")
+        assertEquals(zoomed, near.view)
+        val reset = near.reduce(zoomed, 2, PlotAction.Reset)
+        assertEquals(null, reset[0].x, "a reset ends the zoom of the shared axis")
+        assertEquals(zoomed[0].y, reset[0].y, "the other panel keeps the zoom of its own axis")
+        assertEquals(FigureView.Initial, zoomed.unzoomed())
+        assertEquals(zoomed, full.reduce(zoomed, 9, PlotAction.Reset), "an unknown panel changes nothing")
+    }
+
+    @Test
+    fun sharedYAxesStayTheSameInAZoomOfX() {
+        val pipeline = FigurePipeline()
+        val fig = facetWrap(listOf(1.0 to 1.0, 2.0 to 9.0, 3.0 to 2.0, 4.0 to 40.0), by = { it.second > 5 }) { part -> point(part, x = { it.first }, y = { it.second }) }
+        fun yLabels(scene: Scene) = scene.layers.filter { it.id == "panel-0/axes" || it.id == "panel-0/text" }.flatMap { it.items }
+            .filterIsInstance<TextRun>().filter { it.align == TextAnchor.Horizontal.End }.map { it.text }
+        val full = pipeline.frame(fig, 800f, 300f)
+        val near = pipeline.frame(fig, 800f, 300f, view = full.reduce(FigureView.Initial, 0, PlotAction.ZoomAt(3.0, 0.0), ViewRules(axes = ZoomAxes.X)))
+        assertTrue(yLabels(full.scene).size > 1)
+        assertEquals(yLabels(full.scene), yLabels(near.scene), "the first panel keeps the y axis of the second one")
+    }
+
+    @Test
+    fun panelsWithDifferentKindsOfXZoomAlone() {
+        val fig = figure(2, 1) {
+            shareX = Share.Column
+            panel(0, 0) { bar(listOf("a" to 1.0, "b" to 2.0), x = { it.first }, y = { it.second }) }
+            panel(1, 0) { point(listOf(1.0, 2.0), x = { it }, y = { it }) }
+        }
+        assertEquals(setOf(0), FigurePipeline().frame(fig, 400f, 400f).reduce(FigureView.Initial, 0, PlotAction.ZoomAt(2.0)).panels)
+    }
+
+    @Test
+    fun aBrushFindsTheMarksOfItsPanelOnly() {
+        val frame = FigurePipeline().frame(withInset(), 800f, 400f)
+        val right = frame.panels[2]
+        assertEquals(2, frame.panelAt(right.left + 5, right.top + 5))
+        assertEquals(null, frame.panelAt(-1f, 5f))
+        assertEquals(setOf("right"), frame.marksIn(2, right).map { it.series }.toSet())
+        assertEquals(3, frame.marksIn(2, right).size)
+        val outline = floatArrayOf(right.left, right.top, right.right, right.top, right.right, right.bottom, right.left, right.bottom)
+        assertEquals(frame.marksIn(2, right), frame.marksInside(2, outline))
+        assertEquals(emptySet(), frame.marksIn(1, right))
+    }
+
+    @Test
+    fun aPairPlotNamesItsVariables() {
+        val rows = List(30) { doubleArrayOf(it.toDouble(), (it * 7 % 30).toDouble(), 100.0 * it) }
+        val fig = pairPlot(rows, listOf("Bill", "Wing", "Mass").mapIndexed { i, name -> Variable(name) { it[i] } })
+        val texts = FigurePipeline().scene(fig, 640f, 400f).layers.flatMap { it.items }.filterIsInstance<TextRun>().map { it.text }
+        for (name in listOf("Bill", "Wing", "Mass")) assertEquals(2, texts.count { it == name }, "$name stands under its column and beside its row")
     }
 }

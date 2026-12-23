@@ -186,7 +186,7 @@ public fun Plot(
         val hits = readout.hits
         if (tooltip != null && hits.isNotEmpty()) {
             val first = hits.first()
-            PlotPopup(Offset(first.x * density.density, first.y * density.density), readout.hitsFromTouch) { tooltip(hits) }
+            PlotPopup(host.anchorOf(first), readout.hitsFromTouch) { tooltip(hits) }
         }
     }
 }
@@ -361,18 +361,7 @@ private fun BoxScope.FocusOverlay(host: PlotHost, readout: PlotReadout, keepsBox
                 }
             }
             .drawBehind {
-                val selected = if (keepsBox && host.brushBox == null) host.selectionBox else null
-                (host.brushBox ?: selected)?.let { box ->
-                    drawRect(ink.copy(alpha = 0.12f), box.topLeft, box.size)
-                    drawRect(ink.copy(alpha = 0.6f), box.topLeft, box.size, style = ComposeStroke(1.dp.toPx()))
-                }
-                selected?.handles()?.forEach { drawCircle(ink, 3.5.dp.toPx(), it) }
-                val lasso = host.lasso
-                if (lasso.size > 1) {
-                    val outline = Path().apply { moveTo(lasso[0].x, lasso[0].y); for (k in 1 until lasso.size) lineTo(lasso[k].x, lasso[k].y); close() }
-                    drawPath(outline, ink.copy(alpha = 0.12f))
-                    drawPath(outline, ink.copy(alpha = 0.6f), style = ComposeStroke(1.dp.toPx()))
-                }
+                drawBrush(host, keepsBox, ink)
                 if (!host.isFocused) return@drawBehind
                 val w = 2.dp.toPx()
                 drawRoundRect(ink, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(4.dp.toPx()), style = ComposeStroke(w))

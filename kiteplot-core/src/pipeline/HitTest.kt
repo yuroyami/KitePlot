@@ -115,6 +115,24 @@ internal class HitTester(private val frames: List<MarkFrame>) {
         return out
     }
 
+    /** The marks whose middle lies inside of [outline], a closed line of x, y pairs. */
+    fun inside(outline: FloatArray): Set<MarkKey> {
+        require(outline.size % 2 == 0) { "an outline must hold x, y pairs, got ${outline.size} values" }
+        if (outline.size < 6) return emptySet()
+        val xs = outline.filterIndexed { i, _ -> i % 2 == 0 }
+        val ys = outline.filterIndexed { i, _ -> i % 2 == 1 }
+        return within(SceneRect(xs.min(), ys.min(), xs.max(), ys.max())) { x, y ->
+            // A line to the right crosses the outline an odd number of times from inside.
+            var isInside = false
+            var j = xs.lastIndex
+            for (i in xs.indices) {
+                if ((ys[i] > y) != (ys[j] > y) && x < (xs[j] - xs[i]) * (y - ys[i]) / (ys[j] - ys[i]) + xs[i]) isInside = !isInside
+                j = i
+            }
+            isInside
+        }
+    }
+
     /** The row of [frame] nearest to the pointer, of [group] only when it is not -1. With [py] null, only the x distance counts. */
     fun nearestRow(frame: MarkFrame, px: Float, py: Float?, radius: Float, group: Int = -1): PlotHit? {
         val layer = frame.layer

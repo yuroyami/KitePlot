@@ -1598,6 +1598,23 @@ public final class io/github/yuroyami/kiteplot/format/TimeLabels {
 	public final fun getLabels ()Ljava/util/List;
 }
 
+public final class io/github/yuroyami/kiteplot/interact/FigureView {
+	public static final field Companion Lio/github/yuroyami/kiteplot/interact/FigureView$Companion;
+	public fun <init> ()V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun get (I)Lio/github/yuroyami/kiteplot/interact/PlotView;
+	public final fun getPanels ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isZoomed ()Z
+	public fun toString ()Ljava/lang/String;
+	public final fun unzoomed ()Lio/github/yuroyami/kiteplot/interact/FigureView;
+	public final fun with (ILio/github/yuroyami/kiteplot/interact/PlotView;)Lio/github/yuroyami/kiteplot/interact/FigureView;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/FigureView$Companion {
+	public final fun getInitial ()Lio/github/yuroyami/kiteplot/interact/FigureView;
+}
+
 public final class io/github/yuroyami/kiteplot/interact/MarkKey {
 	public static final field ANY_SERIES Ljava/lang/String;
 	public static final field Companion Lio/github/yuroyami/kiteplot/interact/MarkKey$Companion;
@@ -1792,8 +1809,14 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigureFrame {
 	public final fun getPanels ()Ljava/util/List;
 	public final fun getScene ()Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun getSummary ()Ljava/lang/String;
+	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/FigureView;
+	public final fun marksIn (ILio/github/yuroyami/kiteplot/scene/SceneRect;)Ljava/util/Set;
+	public final fun marksInside (I[F)Ljava/util/Set;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/FigureHit;F)Lio/github/yuroyami/kiteplot/pipeline/FigureHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;FFFLio/github/yuroyami/kiteplot/pipeline/FigureHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureHit;
+	public final fun panelAt (FF)Ljava/lang/Integer;
+	public final fun reduce (Lio/github/yuroyami/kiteplot/interact/FigureView;ILio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/interact/FigureView;
+	public static synthetic fun reduce$default (Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;Lio/github/yuroyami/kiteplot/interact/FigureView;ILio/github/yuroyami/kiteplot/interact/PlotAction;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/interact/FigureView;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/FigureHit {
@@ -1806,8 +1829,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigurePipeline {
 	public fun <init> ()V
 	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun frame (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
-	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
+	public final fun frame (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
+	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
 	public final fun scene (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }

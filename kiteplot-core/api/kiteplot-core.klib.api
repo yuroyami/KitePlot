@@ -1104,6 +1104,27 @@ final class io.github.yuroyami.kiteplot.format/TimeLabels { // io.github.yuroyam
         final fun <get-labels>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.format/TimeLabels.labels.<get-labels>|<get-labels>(){}[0]
 }
 
+final class io.github.yuroyami.kiteplot.interact/FigureView { // io.github.yuroyami.kiteplot.interact/FigureView|null[0]
+    constructor <init>() // io.github.yuroyami.kiteplot.interact/FigureView.<init>|<init>(){}[0]
+
+    final val isZoomed // io.github.yuroyami.kiteplot.interact/FigureView.isZoomed|{}isZoomed[0]
+        final fun <get-isZoomed>(): kotlin/Boolean // io.github.yuroyami.kiteplot.interact/FigureView.isZoomed.<get-isZoomed>|<get-isZoomed>(){}[0]
+    final val panels // io.github.yuroyami.kiteplot.interact/FigureView.panels|{}panels[0]
+        final fun <get-panels>(): kotlin.collections/Set<kotlin/Int> // io.github.yuroyami.kiteplot.interact/FigureView.panels.<get-panels>|<get-panels>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.interact/FigureView.equals|equals(kotlin.Any?){}[0]
+    final fun get(kotlin/Int): io.github.yuroyami.kiteplot.interact/PlotView // io.github.yuroyami.kiteplot.interact/FigureView.get|get(kotlin.Int){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.interact/FigureView.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.interact/FigureView.toString|toString(){}[0]
+    final fun unzoomed(): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.interact/FigureView.unzoomed|unzoomed(){}[0]
+    final fun with(kotlin/Int, io.github.yuroyami.kiteplot.interact/PlotView): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.interact/FigureView.with|with(kotlin.Int;io.github.yuroyami.kiteplot.interact.PlotView){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.interact/FigureView.Companion|null[0]
+        final val Initial // io.github.yuroyami.kiteplot.interact/FigureView.Companion.Initial|{}Initial[0]
+            final fun <get-Initial>(): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.interact/FigureView.Companion.Initial.<get-Initial>|<get-Initial>(){}[0]
+    }
+}
+
 final class io.github.yuroyami.kiteplot.interact/MarkKey { // io.github.yuroyami.kiteplot.interact/MarkKey|null[0]
     constructor <init>(kotlin/String, kotlin/Int) // io.github.yuroyami.kiteplot.interact/MarkKey.<init>|<init>(kotlin.String;kotlin.Int){}[0]
     constructor <init>(kotlin/String, kotlin/String) // io.github.yuroyami.kiteplot.interact/MarkKey.<init>|<init>(kotlin.String;kotlin.String){}[0]
@@ -1240,8 +1261,14 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureFrame { // io.github.yuro
         final fun <get-scene>(): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigureFrame.scene.<get-scene>|<get-scene>(){}[0]
     final val summary // io.github.yuroyami.kiteplot.pipeline/FigureFrame.summary|{}summary[0]
         final fun <get-summary>(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/FigureFrame.summary.<get-summary>|<get-summary>(){}[0]
+    final val view // io.github.yuroyami.kiteplot.pipeline/FigureFrame.view|{}view[0]
+        final fun <get-view>(): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.pipeline/FigureFrame.view.<get-view>|<get-view>(){}[0]
 
+    final fun marksIn(kotlin/Int, io.github.yuroyami.kiteplot.scene/SceneRect): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marksIn|marksIn(kotlin.Int;io.github.yuroyami.kiteplot.scene.SceneRect){}[0]
+    final fun marksInside(kotlin/Int, kotlin/FloatArray): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marksInside|marksInside(kotlin.Int;kotlin.FloatArray){}[0]
     final fun nearest(kotlin/Float, kotlin/Float, kotlin/Float = ..., io.github.yuroyami.kiteplot.pipeline/FigureHit? = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/FigureHit? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.nearest|nearest(kotlin.Float;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.pipeline.FigureHit?;kotlin.Float){}[0]
+    final fun panelAt(kotlin/Float, kotlin/Float): kotlin/Int? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.panelAt|panelAt(kotlin.Float;kotlin.Float){}[0]
+    final fun reduce(io.github.yuroyami.kiteplot.interact/FigureView, kotlin/Int, io.github.yuroyami.kiteplot.interact/PlotAction, io.github.yuroyami.kiteplot.interact/ViewRules = ...): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.pipeline/FigureFrame.reduce|reduce(io.github.yuroyami.kiteplot.interact.FigureView;kotlin.Int;io.github.yuroyami.kiteplot.interact.PlotAction;io.github.yuroyami.kiteplot.interact.ViewRules){}[0]
 }
 
 final class io.github.yuroyami.kiteplot.pipeline/FigureHit { // io.github.yuroyami.kiteplot.pipeline/FigureHit|null[0]
@@ -1256,7 +1283,7 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureHit { // io.github.yuroya
 final class io.github.yuroyami.kiteplot.pipeline/FigurePipeline { // io.github.yuroyami.kiteplot.pipeline/FigurePipeline|null[0]
     constructor <init>(io.github.yuroyami.kiteplot.text/TextShaper = ...) // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.<init>|<init>(io.github.yuroyami.kiteplot.text.TextShaper){}[0]
 
-    final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?){}[0]
+    final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ..., io.github.yuroyami.kiteplot.interact/FigureView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?;io.github.yuroyami.kiteplot.interact.FigureView;io.github.yuroyami.kiteplot.interact.ViewRules){}[0]
     final fun scene(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.scene|scene(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?){}[0]
 }
 

@@ -39,7 +39,8 @@ val svg = byRegion.toSvg(800f, 600f)
 ```
 
 `figure(rows, columns) { panel(row, column) { ... } }` builds a grid by hand, with spans, relative widths and
-heights, and insets. `facetGrid` makes one panel per pair of two levels. In Compose, `Figure(spec)` draws one.
+heights, and insets. `facetGrid` makes one panel per pair of two levels. In Compose, `Figure(spec)` draws one. The
+panels that share an axis zoom together.
 
 `secondaryY { ... }` draws its layers against a second y scale, with its axis on the right.
 

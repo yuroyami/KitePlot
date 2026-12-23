@@ -31,19 +31,19 @@ layer marks clip=[8,12,284,288] version=0
   path verbs=2 bounds=[100.89,233.44,161.97,246.16] stroke=#96808691 w=1.2
   points shape=circle count=13 bounds=[22.79,83.08,250.69,264.86] sizes=4.2..21 fills=#2c29e2
 layer above clip=[8,12,284,288] version=0
-  text "P7" at=109.14,189.6 align=Center width=13.2 size=11 color=#1f2328
-  text "P13" at=162.85,126.42 align=Center width=19.8 size=11 color=#1f2328
-  text "P8" at=207.02,128.3 align=Center width=13.2 size=11 color=#1f2328
-  text "P11" at=229.4,192.16 align=Center width=19.8 size=11 color=#1f2328
-  text "P12" at=100.89,223.24 align=Center width=19.8 size=11 color=#1f2328
-  text "P0" at=161.97,235.96 align=Center width=13.2 size=11 color=#1f2328
-  text "P10" at=250.69,137.44 align=Center width=19.8 size=11 color=#1f2328
-  text "P1" at=112.48,133.46 align=Center width=13.2 size=11 color=#1f2328
-  text "P2" at=117.29,72.88 align=Center width=13.2 size=11 color=#1f2328
-  text "P6" at=22.79,190.55 align=Center width=13.2 size=11 color=#1f2328
-  text "P9" at=185.07,185.68 align=Center width=13.2 size=11 color=#1f2328
-  text "P3" at=159.74,74.31 align=Center width=13.2 size=11 color=#1f2328
-  text "P4" at=64.45,254.66 align=Center width=13.2 size=11 color=#1f2328
+  text "P7" at=109.14,184.1 align=Center width=13.2 size=11 color=#1f2328
+  text "P13" at=162.85,121.41 align=Center width=19.8 size=11 color=#1f2328
+  text "P8" at=207.02,124.54 align=Center width=13.2 size=11 color=#1f2328
+  text "P11" at=229.4,190.15 align=Center width=19.8 size=11 color=#1f2328
+  text "P12" at=100.89,219.97 align=Center width=19.8 size=11 color=#1f2328
+  text "P0" at=161.97,233.51 align=Center width=13.2 size=11 color=#1f2328
+  text "P10" at=250.69,137.64 align=Center width=19.8 size=11 color=#1f2328
+  text "P1" at=112.48,128.95 align=Center width=13.2 size=11 color=#1f2328
+  text "P2" at=117.29,69.21 align=Center width=13.2 size=11 color=#1f2328
+  text "P6" at=22.79,193.45 align=Center width=13.2 size=11 color=#1f2328
+  text "P9" at=185.07,183.25 align=Center width=13.2 size=11 color=#1f2328
+  text "P3" at=159.74,71.76 align=Center width=13.2 size=11 color=#1f2328
+  text "P4" at=64.45,251.87 align=Center width=13.2 size=11 color=#1f2328
 layer axes version=0
 layer text version=0
 layer semantics version=0

@@ -3,6 +3,9 @@
 package io.github.yuroyami.kiteplot.hierarchy
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.interact.FigureView
+import io.github.yuroyami.kiteplot.interact.PlotAction
+import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.scene.TextRun
@@ -45,6 +48,17 @@ class ClusteredHeatmapTest {
         assertTrue(names().containsAll(rows + columns))
         assertTrue(names(clusterColumns = false).containsAll(rows + columns))
         assertEquals(listOf(3, 2), listOf(true, false).map { clusteredHeatmap(values, rows, columns, clusterColumns = it).panels.size })
+    }
+
+    @Test
+    fun theTreesZoomWithTheMatrix() {
+        val frame = FigurePipeline().frame(clusteredHeatmap(values, rows, columns), 600f, 500f)
+        val view = frame.reduce(FigureView.Initial, 2, PlotAction.ZoomAt(2.0))
+        assertTrue(view[2].x != null && view[2].y != null)
+        assertEquals(view[2].x, view[0].x, "the tree above follows x")
+        assertEquals(view[2].y, view[1].y, "the tree on the left follows y")
+        assertEquals(null, view[0].y)
+        assertEquals(null, view[1].x)
     }
 
     @Test

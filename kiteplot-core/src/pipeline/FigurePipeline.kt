@@ -12,6 +12,12 @@ import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.Share
 import io.github.yuroyami.kiteplot.coord.Cartesian
+import io.github.yuroyami.kiteplot.interact.FigureView
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.interact.PlotAction
+import io.github.yuroyami.kiteplot.interact.PlotAxes
+import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.scene.Layer
@@ -34,9 +40,40 @@ public class FigureFrame internal constructor(
     public val panels: List<SceneRect>,
     /** A text for screen readers: the figure title, then a summary of each panel, led by its title or subtitle. */
     public val summary: String,
+    /** The zoom and the selection of each panel that this frame shows. */
+    public val view: FigureView,
     // The panels in drawing order, so the last one that holds a point is the one on top.
     private val placed: List<PlacedPanel>,
 ) {
+    /** The index of the panel whose cell holds the scene point ([x], [y]), or null. An inset covers the panel below it. */
+    public fun panelAt(x: Float, y: Float): Int? = placed.lastOrNull { it.cell.contains(x, y) }?.index
+
+    /**
+     * The view after [action] on the panel with the index [panel], kept inside [rules]. The panels that share an axis with it
+     * take the same zoom on that axis. Pass the [ViewRules] that the frame was made with.
+     */
+    public fun reduce(view: FigureView, panel: Int, action: PlotAction, rules: ViewRules = ViewRules.Default): FigureView {
+        val on = placed.firstOrNull { it.index == panel } ?: return view
+        val was = view[panel]
+        val now = was.reduce(action, on.axes, rules)
+        var out = view.with(panel, now)
+        if (now.x != was.x) for (k in on.sharesX) out = out.with(k, out[k].let { it.zoomedTo(now.x, it.y) })
+        if (now.y != was.y) for (k in on.sharesY) out = out.with(k, out[k].let { it.zoomedTo(it.x, now.y) })
+        return out
+    }
+
+    /** The marks of the panel with the index [panel] whose middle lies in [area], for a brush. */
+    public fun marksIn(panel: Int, area: SceneRect): Set<MarkKey> {
+        val on = placed.firstOrNull { it.index == panel } ?: return emptySet()
+        return on.tester.within(area.moved(-on.cell.left, -on.cell.top))
+    }
+
+    /** The marks of the panel with the index [panel] whose middle lies inside of [outline], for a lasso. See [PlotFrame.marksInside]. */
+    public fun marksInside(panel: Int, outline: FloatArray): Set<MarkKey> {
+        val on = placed.firstOrNull { it.index == panel } ?: return emptySet()
+        return on.tester.inside(FloatArray(outline.size) { outline[it] - if (it % 2 == 0) on.cell.left else on.cell.top })
+    }
+
     /**
      * The mark nearest to the scene point ([x], [y]), within [radius] scene units. Only the panel under the point
      * counts, and an inset covers the panel below it. When [previous] is a mark of the same panel, it stays the
@@ -61,14 +98,20 @@ public class FigureHit internal constructor(public val panel: Int, public val ma
     override fun toString(): String = "FigureHit(panel $panel, $mark)"
 }
 
-/** One drawn panel: its index in the spec, its cell in the figure and its marks. */
-internal class PlacedPanel(val index: Int, val cell: SceneRect, marks: List<MarkFrame>) {
+private fun SceneRect.moved(dx: Float, dy: Float) = SceneRect(left + dx, top + dy, right + dx, bottom + dy)
+
+/** One drawn panel: its index in the spec, its cell in the figure, its marks, and the other panels that share an axis with it. */
+internal class PlacedPanel(
+    val index: Int, val cell: SceneRect, marks: List<MarkFrame>, full: BuiltPlot, val sharesX: List<Int>, val sharesY: List<Int>,
+) {
+    val axes by lazy(LazyThreadSafetyMode.PUBLICATION) { PlotAxes(full) }
     val tester by lazy(LazyThreadSafetyMode.PUBLICATION) { HitTester(marks) }
 }
 
 /**
  * Turns a [FigureSpec] into one scene. It builds every panel, shares the scales that the figure asks for, lines
- * up the plot areas of each row and each column, and draws one legend for the whole figure.
+ * up the plot areas of each row and each column, and draws one legend for the whole figure. A new size or a new
+ * [FigureView] does not read the data again.
  *
  * A pipeline is not thread-safe.
  */
@@ -76,6 +119,11 @@ internal class PlacedPanel(val index: Int, val cell: SceneRect, marks: List<Mark
 public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private val text = CachingTextShaper(io.github.yuroyami.kiteplot.text.math.MathAwareShaper(shaper))
     private val layoutEngine = LayoutEngine(text)
+    private var prepared: Prepared? = null
+
+    /** How many times the figure was built from its data. A test reads it to check the caching. */
+    internal var buildRuns: Int = 0
+        private set
 
     /** The scene of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. */
     @ExperimentalKitePlotApi
@@ -83,25 +131,59 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         frame(figure, width, height, dark, pixelScale, theme).scene
 
     /** The frame of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. */
-    public fun frame(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f, theme: Theme? = null): FigureFrame =
-        draw(figure, width, height, pixelScale, figure.theme ?: theme ?: Theme.default(dark))
-
-    private fun draw(figure: FigureSpec, width: Float, height: Float, pixelScale: Float, theme: Theme): FigureFrame {
+    public fun frame(
+        figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f, theme: Theme? = null,
+        view: FigureView = FigureView.Initial, rules: ViewRules = ViewRules.Default,
+    ): FigureFrame {
         require(width > 0f && height > 0f) { "a figure needs a positive size, got $width by $height" }
-        val s = theme.spacing
+        return draw(prepare(figure, figure.theme ?: theme ?: Theme.default(dark)), width, height, pixelScale, view, rules)
+    }
+
+    /** What a figure needs from its data, the same for every size and every view. The lists follow the grid panels. */
+    private class Prepared(
+        val figure: FigureSpec, val theme: Theme, val grid: List<FigurePanel>, val gridIndex: List<Int>, val builts: List<BuiltPlot>,
+        val insets: Map<Int, BuiltPlot>, val withLegend: List<BuiltPlot>, val models: List<LegendModel>, val sharesX: List<List<Int>>, val sharesY: List<List<Int>>,
+    )
+
+    private fun prepare(figure: FigureSpec, theme: Theme): Prepared {
+        prepared?.let { if (it.figure === figure && it.theme == theme) return it }
+        buildRuns++
         val grid = figure.panels.filter { !it.isInset }
         val gridIndex = figure.panels.indices.filter { !figure.panels[it].isInset }
-        val specs = shared(figure, grid, theme)
+        val joined = shared(figure, grid, theme)
+        val withLegend = joined.specs.filter { it.legend != LegendPosition.None }.map { spec ->
+            spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
+        }
+        val insets = figure.panels.withIndex().filter { it.value.isInset }
+            .associate { (k, p) -> k to Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme) }
+        fun others(groups: List<List<Int>?>) = groups.mapIndexed { i, group -> group.orEmpty().filter { it != i }.map { gridIndex[it] } }
+        val made = Prepared(
+            figure, theme, grid, gridIndex, joined.specs.map { spec -> spec.copy(legend = LegendPosition.None).let { Builder.build(it, it.theme ?: theme) } },
+            insets, withLegend, withLegend.map { layoutEngine.legendOf(it) }, others(joined.xGroups), others(joined.yGroups),
+        )
+        // The rows of a stream change while its spec stays the same.
+        prepared = made.takeIf { figure.panels.none { p -> p.spec.layers.any { it.stream != null } } }
+        return made
+    }
+
+    private fun draw(plan: Prepared, width: Float, height: Float, pixelScale: Float, view: FigureView, rules: ViewRules): FigureFrame {
+        val figure = plan.figure
+        val theme = plan.theme
+        val grid = plan.grid
+        val s = theme.spacing
+        fun seen(built: BuiltPlot, own: PlotView, sharesY: Boolean): BuiltPlot = when {
+            own == PlotView.Initial -> built
+            // A y axis that fits the data of one panel would not be the same axis as in the other panels.
+            sharesY -> ViewStage.apply(built, own, ViewRules(rules.axes, rules.minSpan, rules.bounded, fitY = false))
+            else -> ViewStage.apply(built, own, rules)
+        }
 
         // One legend stands for the whole figure: the entries of every panel, each label once. Shared color levels
         // and series names make a label the same color in every panel.
         var top = 0f
         val title = ArrayList<SceneItem>()
         figure.title?.let { top = layoutEngine.title(it.markup, theme, width, title) + s / 2 }
-        val withLegend = specs.filter { it.legend != LegendPosition.None }.map { spec ->
-            spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
-        }
-        val models = withLegend.map { layoutEngine.legendOf(it) }
+        val models = plan.models
         val entries = models.flatMap { it.entries }.distinctBy { it.label to it.size }
         val colorbar = models.firstNotNullOfOrNull { it.colorbar }
         val sourceIndex = models.indexOfFirst { !it.isEmpty }
@@ -112,7 +194,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             right = width - legend.width - 2 * s
             val items = ArrayList<SceneItem>()
             val anchors = ArrayList<SceneItem>()
-            legend.draw(withLegend[sourceIndex], Cartesian(), SceneRect(0f, 0f, right, height), right + s, top + s, items, anchors)
+            legend.draw(plan.withLegend[sourceIndex], Cartesian(), SceneRect(0f, 0f, right, height), right + s, top + s, items, anchors)
             legendLayer = Layer("legend", items + anchors)
         }
 
@@ -123,8 +205,8 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         fun cell(p: FigurePanel): SceneRect = SceneRect(xs[p.column * 2], ys[p.row * 2], xs[(p.column + p.columnSpan - 1) * 2 + 1], ys[(p.row + p.rowSpan - 1) * 2 + 1])
 
         // First pass: each panel alone. Second pass: the widest margins of each row and column, so plot areas line up.
-        val builts = grid.indices.map { i -> specs[i].copy(legend = LegendPosition.None).let { Builder.build(it, it.theme ?: theme) } }
-        val first = grid.indices.map { i -> val c = cell(grid[i]); layoutEngine.layout(builts[i], c.width, c.height) }
+        val builts = grid.indices.map { i -> seen(plan.builts[i], view[plan.gridIndex[i]], plan.sharesY[i].isNotEmpty()) }
+        val first = grid.indices.map { i -> val c = cell(grid[i]); layoutEngine.layout(builts[i], c.width, c.height, keepsTitles = true) }
         val leftOf = FloatArray(figure.columns); val rightOf = FloatArray(figure.columns)
         val topOf = FloatArray(figure.rows); val bottomOf = FloatArray(figure.rows)
         for ((i, p) in grid.withIndex()) {
@@ -137,7 +219,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         // Panels that share an axis take their ticks from the shortest panel of the group, so the ticks match.
         val second = grid.indices.map { i ->
             val p = grid[i]; val c = cell(p)
-            layoutEngine.layout(builts[i], c.width, c.height, floatArrayOf(leftOf[p.column], topOf[p.row], rightOf[p.column + p.columnSpan - 1], bottomOf[p.row + p.rowSpan - 1]))
+            layoutEngine.layout(builts[i], c.width, c.height, floatArrayOf(leftOf[p.column], topOf[p.row], rightOf[p.column + p.columnSpan - 1], bottomOf[p.row + p.rowSpan - 1]), keepsTitles = true)
         }
         val xGroups = groups(grid, figure.shareX)
         val yGroups = groups(grid, figure.shareY)
@@ -153,24 +235,25 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val areas = arrayOfNulls<SceneRect>(figure.panels.size)
         val plots = arrayOfNulls<BuiltPlot>(figure.panels.size)
         val placed = ArrayList<PlacedPanel>()
-        fun add(index: Int, built: BuiltPlot, lay: LayoutResult, c: SceneRect) {
+        fun add(index: Int, full: BuiltPlot, built: BuiltPlot, lay: LayoutResult, c: SceneRect, sharesX: List<Int> = emptyList(), sharesY: List<Int> = emptyList()) {
             val marks = MarkFrame.all(built, lay)
             areas[index] = SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
             plots[index] = built
-            placed += PlacedPanel(index, c, marks)
+            placed += PlacedPanel(index, c, marks, full, sharesX, sharesY)
             layers += moved(write(built, lay, pixelScale, marks), index, c)
         }
         for ((i, p) in grid.withIndex()) {
             val c = cell(p)
             val insets = floatArrayOf(leftOf[p.column], topOf[p.row], rightOf[p.column + p.columnSpan - 1], bottomOf[p.row + p.rowSpan - 1])
-            val lay = layoutEngine.layout(builts[i], c.width, c.height, insets, spans[i])
-            add(gridIndex[i], builts[i], lay, c)
+            val lay = layoutEngine.layout(builts[i], c.width, c.height, insets, spans[i], keepsTitles = true)
+            add(plan.gridIndex[i], plan.builts[i], builts[i], lay, c, plan.sharesX[i], plan.sharesY[i])
         }
         for ((k, p) in figure.panels.withIndex()) {
             val box = p.insetBox ?: continue
             val c = SceneRect(area.left + box[0] * area.width, area.top + box[1] * area.height, area.left + box[2] * area.width, area.top + box[3] * area.height)
-            val built = Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme)
-            add(k, built, layoutEngine.layout(built, c.width, c.height), c)
+            val full = plan.insets.getValue(k)
+            val built = seen(full, view[k], sharesY = false)
+            add(k, full, built, layoutEngine.layout(built, c.width, c.height), c)
         }
         if (title.isNotEmpty()) layers += Layer("figure-title", title)
         legendLayer?.let { layers += it }
@@ -181,7 +264,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }
-        return FigureFrame(Scene(width, height, layers), areas.filterNotNull(), summary, placed)
+        return FigureFrame(Scene(width, height, layers), areas.filterNotNull(), summary, view, placed)
     }
 
     // Each panel has a writer of its own, so the live layers of two panels never share a buffer.
@@ -212,8 +295,8 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     }
 
     // The specs of the grid panels with shared domains, shared category and color levels, and the inner labels hidden.
-    private fun shared(figure: FigureSpec, grid: List<FigurePanel>, theme: Theme): List<PlotSpec> {
-        if (grid.isEmpty()) return emptyList()
+    private fun shared(figure: FigureSpec, grid: List<FigurePanel>, theme: Theme): Joined {
+        if (grid.isEmpty()) return Joined(emptyList(), emptyList(), emptyList())
         val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
         val colorLevels = LinkedHashSet<String>()
         for (b in built) b.color.keyed?.let { colorLevels += it.levels }
@@ -231,9 +314,10 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val yGroups = groups(grid, figure.shareY)
         val xs = grid.indices.map { i -> union(xGroups[i]?.map { built[it].x }) }
         val ys = grid.indices.map { i -> union(yGroups[i]?.map { built[it].y }) }
-        val bottomRow = IntArray(figure.columns) { -1 }
-        for (p in grid) for (c in p.column until p.column + p.columnSpan) bottomRow[c] = max(bottomRow[c], p.row + p.rowSpan - 1)
-        return grid.mapIndexed { i, p ->
+        // A panel hides the labels of a shared axis only when a panel below it, or to its left, shows them.
+        fun labelsBelow(p: FigurePanel) = grid.any { it.row >= p.row + p.rowSpan && p.column in it.column until it.column + it.columnSpan && it.spec.x.visible }
+        fun labelsLeft(p: FigurePanel) = grid.any { it.column + it.columnSpan <= p.column && p.row in it.row until it.row + it.rowSpan && it.spec.y.visible }
+        val specs = grid.mapIndexed { i, p ->
             val spec = p.spec
             val flipped = (spec.coord as? io.github.yuroyami.kiteplot.CoordSpec.Cartesian)?.flip == true
             var x = xs[i]?.let { spec.x.shared(it.min, it.max, it.levels) } ?: spec.x
@@ -241,12 +325,19 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             if (!flipped) {
                 // A shared axis shows its labels once: x under the bottom row, y left of the first column.
                 // Only a scale that is really shared hides them: scales of different kinds stay apart.
-                if (xs[i] != null && figure.shareX in setOf(Share.Column, Share.All) && p.row + p.rowSpan - 1 < bottomRow[p.column]) x = x.withLabelsHidden()
-                if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && p.column > 0) y = y.withLabelsHidden()
+                if (xs[i] != null && figure.shareX in setOf(Share.Column, Share.All) && labelsBelow(p)) x = x.withLabelsHidden()
+                if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && labelsLeft(p)) y = y.withLabelsHidden()
             }
             spec.copy(x = x, y = y, colorLevels = colorLevels.toList().ifEmpty { null }, seriesNames = seriesNames, markers = markers)
         }
+        return Joined(specs, xGroups.whereShared(xs), yGroups.whereShared(ys))
     }
+
+    /** The specs of the grid panels, and for each one the panels whose x or y scale is the same as its own. */
+    private class Joined(val specs: List<PlotSpec>, val xGroups: List<List<Int>?>, val yGroups: List<List<Int>?>)
+
+    // A group whose scales are of different kinds has no domain, and shares nothing.
+    private fun List<List<Int>?>.whereShared(domains: List<Domain?>): List<List<Int>?> = mapIndexed { i, group -> group.takeIf { domains[i] != null } }
 
     // For each panel, the indices of the panels it shares a scale with, or null for its own scale.
     private fun groups(grid: List<FigurePanel>, share: Share): List<List<Int>?> = grid.mapIndexed { i, p ->
