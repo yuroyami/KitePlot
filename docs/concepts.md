@@ -29,6 +29,21 @@ Each mark also reads a `DataTable` by column name. The names become the axis tit
 
 A column wraps its array and does not copy it, so do not change the array while a plot uses it.
 
+## Units
+
+`unit` names the unit of an axis. With `prefix = true`, the axis also picks the SI multiple that fits the values, so your data stays in meters while the axis counts in kilometers:
+
+```kotlin
+--8<-- "samples/src/Topics.kt:units"
+```
+
+![A line of the distance in kilometers over the time in hours](images/units.svg)
+
+- Tooltips and screen readers name the unit too: `6.2 km`.
+- An axis with no title shows the unit in its place. A plot that is too small for axis titles puts the unit after each number.
+- A column can bring its unit: `table.withUnit("distance", "m", prefix = true)`.
+- Units with a power or a quotient, such as `m²` and `km/h`, and `kg` take no prefix.
+
 ## Missing values
 
 A `null` or a `NaN` is a missing value. A line has a gap there. The screen reader summary says how many values are missing.

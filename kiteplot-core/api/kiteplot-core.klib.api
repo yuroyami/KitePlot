@@ -936,6 +936,7 @@ final class io.github.yuroyami.kiteplot.data/DataTable { // io.github.yuroyami.k
     final fun get(kotlin/String): io.github.yuroyami.kiteplot.data/Column // io.github.yuroyami.kiteplot.data/DataTable.get|get(kotlin.String){}[0]
     final fun getOrNull(kotlin/String): io.github.yuroyami.kiteplot.data/Column? // io.github.yuroyami.kiteplot.data/DataTable.getOrNull|getOrNull(kotlin.String){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.data/DataTable.toString|toString(){}[0]
+    final fun withUnit(kotlin/String, kotlin/String, kotlin/Boolean = ...): io.github.yuroyami.kiteplot.data/DataTable // io.github.yuroyami.kiteplot.data/DataTable.withUnit|withUnit(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
 
     final object Companion { // io.github.yuroyami.kiteplot.data/DataTable.Companion|null[0]
         final fun of(kotlin/Array<out kotlin/Pair<kotlin/String, io.github.yuroyami.kiteplot.data/Column>>...): io.github.yuroyami.kiteplot.data/DataTable // io.github.yuroyami.kiteplot.data/DataTable.Companion.of|of(kotlin.Array<out|kotlin.Pair<kotlin.String,io.github.yuroyami.kiteplot.data.Column>>...){}[0]
@@ -2360,6 +2361,7 @@ final class io.github.yuroyami.kiteplot/AxisScope { // io.github.yuroyami.kitepl
     final fun ticks(kotlin.collections/List<kotlin/Any>, kotlin.collections/List<kotlin/String>? = ...) // io.github.yuroyami.kiteplot/AxisScope.ticks|ticks(kotlin.collections.List<kotlin.Any>;kotlin.collections.List<kotlin.String>?){}[0]
     final fun timeZone(kotlinx.datetime/TimeZone) // io.github.yuroyami.kiteplot/AxisScope.timeZone|timeZone(kotlinx.datetime.TimeZone){}[0]
     final fun transform(io.github.yuroyami.kiteplot.scale/ScaleTransform) // io.github.yuroyami.kiteplot/AxisScope.transform|transform(io.github.yuroyami.kiteplot.scale.ScaleTransform){}[0]
+    final fun unit(kotlin/String, kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/AxisScope.unit|unit(kotlin.String;kotlin.Boolean){}[0]
 }
 
 final class io.github.yuroyami.kiteplot/AxisSpec { // io.github.yuroyami.kiteplot/AxisSpec|null[0]

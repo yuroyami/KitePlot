@@ -70,6 +70,7 @@ First version. Nothing is published yet.
 - `PlotLocale` sets how a plot writes numbers and dates. In Compose, a plot follows the language of the device, and `LocalPlotLocale` changes it. `platformLocale("de")` gives the locale of one language.
 - Large numbers take the short form of the language: `1.5M`, `1,5 Mio.` in German. `ShortForm.of` knows about 50 languages.
 - The currency sign stands where the language puts it, and Hindi numbers have groups of two digits.
+- `unit("m", prefix = true)` on an axis, and `withUnit` on a column of a table, name the unit in titles, tooltips and summaries, and show the SI multiple that fits.
 - `sharesColor()` gives a layer the color of the layer before it, for a band and its line. The mirror line of `nyquist` uses it.
 - An area with `yMin { }` has a line on both of its edges, unless the lower edge is flat.
 - The four prices in the tooltip of a candle have the same number of decimals.

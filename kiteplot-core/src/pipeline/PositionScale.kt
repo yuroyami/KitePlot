@@ -9,6 +9,7 @@ import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.format.TimeFormat
+import io.github.yuroyami.kiteplot.format.UnitFormat
 import io.github.yuroyami.kiteplot.guide.AxisTicks
 import io.github.yuroyami.kiteplot.levelKey
 import io.github.yuroyami.kiteplot.scale.BandScale
@@ -21,6 +22,7 @@ import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scale.TimeUnit
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.log10
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.ExperimentalTransitionHandlerApi
@@ -32,7 +34,6 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlin.math.log10
 
 /**
  * A trained position scale. It places values on an axis, and it makes the ticks and the labels of that axis.
@@ -105,7 +106,7 @@ internal sealed class PositionScale {
         val decimals = rounded.maxOf { it?.fractionDigits ?: 0 }
         val plain = NumberFormat.fixed(decimals, locale.numbers)
         val own = (this as? Continuous)?.format
-        val labels = (own?.formatAll(rounded.filterNotNull()) ?: rounded.filterNotNull().map { plain.format(it) }).iterator()
+        val labels = ((own as? UnitFormat)?.aligned(rounded.filterNotNull(), decimals) ?: own?.formatAll(rounded.filterNotNull()) ?: rounded.filterNotNull().map { plain.format(it) }).iterator()
         return rounded.map { if (it == null) "" else labels.next() }
     }
 
@@ -147,7 +148,13 @@ internal sealed class PositionScale {
 
         // The format of the axis gets the value without the noise of float math, such as 0.30000000000000004.
         override fun text(value: Double, digits: Int): String =
-            if (format == null || !value.isFinite()) super.text(value, digits) else format.format(Decimal.significant(value, 12))
+            if (format == null || !value.isFinite()) super.text(value, digits) else if (format is UnitFormat) format.text(Decimal.significant(value, 12), digits) else format.format(Decimal.significant(value, 12))
+
+        /** The unit, when the axis has one. */
+        val unit: UnitFormat? get() = format as? UnitFormat
+
+        /** This scale with labels that leave the unit to the title of the axis. */
+        fun titled(): Continuous = unit?.let { Continuous(scale, reversed, it.copy(titled = true), whole, locale) } ?: this
 
         fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format, whole, locale)
 

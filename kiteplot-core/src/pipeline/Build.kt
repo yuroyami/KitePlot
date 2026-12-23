@@ -27,6 +27,7 @@ import io.github.yuroyami.kiteplot.data.cellValue
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.UnitFormat
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.levelKey
 import io.github.yuroyami.kiteplot.mark.BarMark
@@ -193,6 +194,21 @@ internal object Builder {
         else -> PolarRole.Radius
     }
 
+    // The format of a number axis with the unit of the axis, or else of the columns that it shows.
+    private fun formatOf(axis: AxisSpec, layers: List<BuiltLayer>, isX: Boolean, transform: ScaleTransform): NumberFormat? {
+        val unit = axis.unit ?: run {
+            val units = layers.mapNotNull { l ->
+                val column = (l.spec.channels[if (isX) Aes.X else Aes.Y] as? ChannelSpec.Scaled)?.column
+                column?.let { (l.spec.data as? LayerData.Table)?.table?.unitOf(it) }
+            }.distinct()
+            if (units.size > 1) {
+                throw PlotSpecException("the ${if (isX) "x" else "y"} axis shows columns in ${units.joinToString(" and ") { it.symbol }}. Convert one of them, or use a second axis")
+            }
+            units.firstOrNull()
+        }
+        return if (unit == null) axis.format else UnitFormat(unit, even = transform == ScaleTransform.Linear, inner = axis.format)
+    }
+
     private fun trainPosition(axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
         val parts = layers.mapNotNull { l -> (if (isX) l.x else l.y)?.let { l to it } }
         val kind = parts.firstOrNull()?.second?.kind ?: ScaleKind.Continuous
@@ -303,7 +319,7 @@ internal object Builder {
                 domain = Interval(axis.min ?: domain.start, axis.max ?: domain.end)
                 // A stack of shares holds fractions of whole numbers.
                 val whole = parts.all { (layer, r) -> r.whole && (isX || layer.yMax == null && r.numbers!!.all { !it.isFinite() || it == floor(it) }) }
-                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed, axis.format, whole)
+                PositionScale.Continuous(ContinuousScale(transform, domain), axis.reversed, formatOf(axis, layers, isX, transform), whole)
             }
         }
     }

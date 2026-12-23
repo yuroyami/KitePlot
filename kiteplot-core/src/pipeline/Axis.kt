@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.guide.AxisTicks
 import io.github.yuroyami.kiteplot.mark.Lines
+import io.github.yuroyami.kiteplot.markupOf
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.Stroke
@@ -34,7 +35,7 @@ internal class Axis(
     val side: Side,
     val scale: PositionScale,
     private val rule: TickRule?,
-    private val title: String?,
+    private val name: String?,
     private val showLabels: Boolean,
     private val text: LayoutEngine,
     private val theme: Theme,
@@ -46,7 +47,7 @@ internal class Axis(
     private val style = theme.typography.tickLabel
     private val titleStyle = theme.typography.axisTitle
     private val line = text.h("0", style)
-    private val titleRoom = if (title == null) 0f else text.h(title, titleStyle) + theme.spacing / 2
+    private val titleRoom = if (name == null) 0f else text.h(name.ifEmpty { "0" }, titleStyle) + theme.spacing / 2
     private val gap = if (showLabels || theme.tickLength > 0f) GAP else 0f
     private var labelRoom = if (showLabels && side == Side.Bottom) line else 0f
     private var most = Int.MAX_VALUE
@@ -58,6 +59,17 @@ internal class Axis(
     /** The ticks of the last [fit], or of an animation frame. */
     var ticks: AxisTicks = AxisTicks(DoubleArray(0), emptyList(), DoubleArray(0), null)
         private set
+
+    /** The unit that the ticks count in, such as `km`, or null without one. Labels that the caller wrote do not follow a prefix. */
+    val countsIn: String? get() = (scale as? PositionScale.Continuous)?.unit?.let { if (rule?.labels != null) it.unit.symbol else it.inTitle(ticks.values) }
+
+    // The name with the unit that the ticks count in, as in "Distance (km)".
+    private val title: String? get() {
+        val unit = (scale as? PositionScale.Continuous)?.unit ?: return name
+        if (name == null) return null
+        val symbol = markupOf(countsIn ?: unit.unit.symbol)
+        return if (name.isEmpty()) symbol else "$name ($symbol)"
+    }
 
     /** The room the axis needs beside the panel. */
     val depth: Float get() = theme.tickLength + gap + labelRoom + titleRoom
@@ -106,7 +118,7 @@ internal class Axis(
     }
 
     /** The same axis in a frame of an animation, with [ticks] in place of its own. */
-    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, title, showLabels, text, theme, width, height, hasGrid).also {
+    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, name, showLabels, text, theme, width, height, hasGrid).also {
         it.labelRoom = labelRoom
         it.isTurned = isTurned
         it.ticks = ticks ?: this.ticks

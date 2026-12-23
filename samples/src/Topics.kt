@@ -110,6 +110,18 @@ fun germanPrices(): PlotSpec = plot {
 }
 // --8<-- [end:locale]
 
+// --8<-- [start:units]
+class Hike(val hour: Double, val meters: Double)
+
+val hike = listOf(Hike(0.0, 0.0), Hike(1.5, 6_200.0), Hike(4.0, 17_800.0))
+
+val hikePlot = plot {
+    line(hike, x = { it.hour }, y = { it.meters })
+    xAxis { title = "Time"; unit("h") }                      // Time (h)
+    yAxis { title = "Distance"; unit("m", prefix = true) }   // Distance (km), with ticks 0, 3, 6 and so on
+}
+// --8<-- [end:units]
+
 // --8<-- [start:words]
 object GermanWords : PlotWords() {
     override fun plotOf(mark: String?) = if (mark == "line") "Liniendiagramm" else "Diagramm"

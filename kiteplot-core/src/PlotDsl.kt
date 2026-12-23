@@ -2,17 +2,18 @@
 
 package io.github.yuroyami.kiteplot
 
-import io.github.yuroyami.kiteplot.format.NumberFormat
-import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DateColumn
 import io.github.yuroyami.kiteplot.data.InstantColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.ValueUnit
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TradingCalendar
-import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlinx.datetime.TimeZone
 
 /**
  * Builds a plot in cartesian coordinates.
@@ -248,6 +249,7 @@ public class AxisScope internal constructor() {
     private var hasGrid = true
     private var zone: TimeZone = TimeZone.UTC
     private var format: NumberFormat? = null
+    private var unit: ValueUnit? = null
     private var ticks: TickRule? = null
     private var calendar: TradingCalendar? = null
 
@@ -258,6 +260,16 @@ public class AxisScope internal constructor() {
      */
     public fun format(format: NumberFormat) {
         this.format = format
+    }
+
+    /**
+     * The unit of the values, such as `"km/h"`. The title names it, as in "Speed (km/h)", and so do tooltips and screen readers.
+     *
+     * With [prefix], large and small values show in the SI multiple that fits: an axis in `"m"` that ends at 40,000 counts
+     * from 0 to 40 and its title says "km". A `format` then gets the smaller number. It has an effect only on a number axis.
+     */
+    public fun unit(symbol: String, prefix: Boolean = false) {
+        unit = ValueUnit(symbol, prefix)
     }
 
     /**
@@ -327,7 +339,7 @@ public class AxisScope internal constructor() {
         hasGrid = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks, calendar = calendar, hasGrid = hasGrid)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks, calendar = calendar, hasGrid = hasGrid, unit = unit)
 }
 
 @PublishedApi

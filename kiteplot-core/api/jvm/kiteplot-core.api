@@ -50,6 +50,8 @@ public final class io/github/yuroyami/kiteplot/AxisScope {
 	public static synthetic fun ticks$default (Lio/github/yuroyami/kiteplot/AxisScope;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun timeZone (Lkotlinx/datetime/TimeZone;)V
 	public final fun transform (Lio/github/yuroyami/kiteplot/scale/ScaleTransform;)V
+	public final fun unit (Ljava/lang/String;Z)V
+	public static synthetic fun unit$default (Lio/github/yuroyami/kiteplot/AxisScope;Ljava/lang/String;ZILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/AxisSpec {
@@ -1387,6 +1389,8 @@ public final class io/github/yuroyami/kiteplot/data/DataTable {
 	public final fun getOrNull (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/data/Column;
 	public final fun getRowCount ()I
 	public fun toString ()Ljava/lang/String;
+	public final fun withUnit (Ljava/lang/String;Ljava/lang/String;Z)Lio/github/yuroyami/kiteplot/data/DataTable;
+	public static synthetic fun withUnit$default (Lio/github/yuroyami/kiteplot/data/DataTable;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/data/DataTable;
 }
 
 public final class io/github/yuroyami/kiteplot/data/DataTable$Companion {

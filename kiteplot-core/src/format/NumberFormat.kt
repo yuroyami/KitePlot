@@ -200,19 +200,23 @@ internal data class ScientificFormat(private val symbols: NumberSymbols, private
     }
 }
 
+/** The SI prefixes by their power of ten. */
+internal val SI_PREFIXES: Map<Int, String> = mapOf(
+    -24 to "y", -21 to "z", -18 to "a", -15 to "f", -12 to "p", -9 to "n", -6 to "\u00b5", -3 to "m",
+    0 to "", 3 to "k", 6 to "M", 9 to "G", 12 to "T", 15 to "P", 18 to "E", 21 to "Z", 24 to "Y",
+)
+
+/** The power of the prefix that leaves one to three digits before the decimal point of [value], which is not zero. */
+internal fun siPower(value: Decimal): Int = (DecimalMath.floorDivInt(value.exponent + value.digits.length - 1, 3) * 3).coerceIn(-24, 24)
+
 internal data class SiFormat(private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
-    private val prefixes = mapOf(
-        -24 to "y", -21 to "z", -18 to "a", -15 to "f", -12 to "p", -9 to "n", -6 to "\u00b5", -3 to "m",
-        0 to "", 3 to "k", 6 to "M", 9 to "G", 12 to "T", 15 to "P", 18 to "E", 21 to "Z", 24 to "Y",
-    )
 
     override fun format(value: Decimal): String {
         if (value.mantissa == 0L) return symbols.digits[0].toString()
-        val e = value.exponent + value.digits.length - 1
-        val p = (DecimalMath.floorDivInt(e, 3) * 3).coerceIn(-24, 24)
+        val p = siPower(value)
         val text = writeFixed(shift(value, -p), shift(value, -p).fractionDigits, symbols)
-        val prefix = prefixes.getValue(p)
+        val prefix = SI_PREFIXES.getValue(p)
         return if (prefix.isEmpty()) text else "$text\u2009$prefix"
     }
 }

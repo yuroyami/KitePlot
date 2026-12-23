@@ -2,17 +2,17 @@
 
 package io.github.yuroyami.kiteplot
 
-import io.github.yuroyami.kiteplot.format.NumberFormat
-import kotlinx.datetime.TimeZone
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.ValueUnit
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TradingCalendar
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.stat.BinRule
-import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.sqrt
 import kotlin.reflect.KClass
@@ -20,6 +20,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 
 /** The trained scales of point markers: the levels that get a shape each, and the range of the values that set sizes. */
 internal data class MarkerScales(val levels: List<String> = emptyList(), val sizes: Interval? = null) {
@@ -429,18 +430,20 @@ public class AxisSpec internal constructor(
     internal val calendar: TradingCalendar? = null,
     /** False draws no grid lines at the ticks of this axis. */
     internal val hasGrid: Boolean = true,
+    /** The unit of the values. Null takes the one of the column, if it has one. */
+    internal val unit: ValueUnit? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
         other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks && other.calendar == calendar &&
-        other.hasGrid == hasGrid
+        other.hasGrid == hasGrid && other.unit == unit
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
         reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid)
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid, unit)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)

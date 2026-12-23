@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kpwter58-desc">
+<desc id="kpwter58-desc">Line plot. 1 series. x (Time) from 0 h to 4 h. y (Distance) from 0 m to 17.8 km. Line 1: rising, lowest 0 m at 0 h, highest 17.8 km at 4 h, last 17.8 km.</desc>
+<defs>
+<clipPath id="kpwter58-clip-0"><rect x="45.2" y="13.5" width="578.8" height="263.5"/></clipPath>
+</defs>
+<g id="kpwter58-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="320"/>
+</g>
+</g>
+<g id="kpwter58-grid">
+<path d="M45.5 13.5l 0 263.5M117.5 13.5l 0 263.5M189.5 13.5l 0 263.5M262.5 13.5l 0 263.5M334.5 13.5l 0 263.5M406.5 13.5l 0 263.5M479.5 13.5l 0 263.5M551.5 13.5l 0 263.5M624.5 13.5l 0 263.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.2 265.5l 578.8 0M45.2 224.5l 578.8 0M45.2 184.5l 578.8 0M45.2 143.5l 578.8 0M45.2 103.5l 578.8 0M45.2 63.5l 578.8 0M45.2 22.5l 578.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpwter58-marks" clip-path="url(#kpwter58-clip-0)">
+<path d="M45.2 265.02l 217.05-83.43 361.75-156.11" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="kpwter58-axes">
+<path d="M45.2 277.5l 578.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.5 277l 0 4M117.5 277l 0 4M189.5 277l 0 4M262.5 277l 0 4M334.5 277l 0 4M406.5 277l 0 4M479.5 277l 0 4M551.5 277l 0 4M624.5 277l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.5 13.5l 0 263.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M41.2 265.5l 4 0M41.2 224.5l 4 0M41.2 184.5l 4 0M41.2 143.5l 4 0M41.2 103.5l 4 0M41.2 63.5l 4 0M41.2 22.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpwter58-text">
+<text x="45.2" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0.0</text>
+<text x="117.55" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0.5</text>
+<text x="189.9" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1.0</text>
+<text x="262.25" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1.5</text>
+<text x="334.6" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2.0</text>
+<text x="406.95" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2.5</text>
+<text x="479.3" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3.0</text>
+<text x="551.65" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3.5</text>
+<text x="624" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4.0</text>
+<text x="334.6" y="309.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Time (h)</text>
+<text x="37.2" y="268.32" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="37.2" y="227.95" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3</text>
+<text x="37.2" y="187.58" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6</text>
+<text x="37.2" y="147.2" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">9</text>
+<text x="37.2" y="106.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12</text>
+<text x="37.2" y="66.46" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">15</text>
+<text x="37.2" y="26.09" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">18</text>
+<text x="17.6" y="145.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 145.25)" fill="#57606a">Distance (km)</text>
+</g>
+<g id="kpwter58-semantics">
+</g>
+</svg>

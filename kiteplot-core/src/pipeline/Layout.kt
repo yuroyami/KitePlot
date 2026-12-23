@@ -221,9 +221,11 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             if (!spec.visible) return null
             val title = when {
                 detail > Detail.Full || spec.labelsHidden -> null
-                else -> spec.title?.markup ?: default.takeIf { theme.axisLabels }
+                else -> spec.title?.markup ?: default.takeIf { theme.axisLabels } ?: "".takeIf { theme.axisLabels && (scale as? PositionScale.Continuous)?.unit != null }
             }
-            return Axis(side, scale, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height, spec.hasGrid)
+            // Without a title, each label names the unit.
+            val labeled = if (title != null && scale is PositionScale.Continuous) scale.titled() else scale
+            return Axis(side, labeled, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height, spec.hasGrid)
         }
         val x = axis(if (flip) Side.Left else Side.Bottom, plot.x, plot.spec.x, plot.defaultTitle(Aes.X))
         val y = axis(if (flip) Side.Bottom else Side.Left, plot.y, plot.spec.y, plot.defaultTitle(Aes.Y))
