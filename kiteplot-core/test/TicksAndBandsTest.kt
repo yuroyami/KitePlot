@@ -83,7 +83,7 @@ class TicksAndBandsTest {
     fun datesAndCategoriesTakeTicks() {
         val days = (1..28).map { LocalDate(2026, 2, it) }
         val dates = plot { line(days, x = { it }, y = { it.day }); xAxis { ticks(listOf(LocalDate(2026, 2, 1), LocalDate(2026, 2, 14))) } }
-        assertEquals(listOf("2026-02-01", "2026-02-14"), Builder.build(dates, Theme.KiteLight).x.ticks(dates.x.ticks, 600f, true).labels)
+        assertEquals(listOf("Feb 1, 2026", "Feb 14, 2026"), Builder.build(dates, Theme.KiteLight).x.ticks(dates.x.ticks, 600f, true).labels)
         val names = plot { bar(listOf("a", "b", "c"), x = { it }, y = { 1.0 }); xAxis { ticks(listOf("c", "a", "z")) } }
         assertEquals(listOf("c", "a"), Builder.build(names, Theme.KiteLight).x.ticks(names.x.ticks, 600f, true).labels)
     }

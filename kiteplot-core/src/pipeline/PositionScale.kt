@@ -19,16 +19,19 @@ import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scale.TimeUnit
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.ExperimentalTransitionHandlerApi
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * A trained position scale. It places values on an axis, and it makes the ticks and the labels of that axis.
@@ -195,7 +198,24 @@ internal sealed class PositionScale {
         }
 
         override fun plainOf(value: Any): Double? = plainTime(value, scale.zone)
-        override fun labelsOf(values: List<Double>): List<String> = values.map { timeText(timeOf(it, scale.unit), scale.unit, scale.zone) }
+        override fun labelsOf(values: List<Double>): List<String> = values.map { timeText(timeOf(it, scale.unit), scale.unit, scale.zone, locale) }
+
+        /** A time under the pointer, with no more detail than one step of the pointer has. */
+        @OptIn(ExperimentalTime::class)
+        override fun text(value: Double, digits: Int): String {
+            if (!value.isFinite()) return super.text(value, digits)
+            val step = abs(millisOf(scale.end, scale.unit) - millisOf(scale.start, scale.unit)) / POINTER_STEPS
+            // Whole days stand at midnight, so the nearest one is half a day away at most.
+            val millis = if (daily) value + DAY_MILLIS / 2 else value
+            val t = TimeTickGenerator.toInstant(timeOf(millis, scale.unit), scale.unit).toLocalDateTime(scale.zone)
+            val shown = when {
+                daily || step >= DAY_MILLIS / 4 -> LocalDateTime(t.date, LocalTime(0, 0))
+                step >= 5_000 -> LocalDateTime(t.date, LocalTime(t.hour, t.minute))
+                step >= 10 -> LocalDateTime(t.date, LocalTime(t.hour, t.minute, t.second))
+                else -> t
+            }
+            return TimeFormat.dateTime(shown, locale)
+        }
 
         override fun valueAt(position: Double): Double = millisOf(scale.invert(turned(position)), scale.unit)
 
@@ -265,3 +285,7 @@ internal fun instantOf(value: Any?, zone: TimeZone): Instant? = when (value) {
 @OptIn(ExperimentalTime::class)
 internal fun plainTime(value: Any, zone: TimeZone): Double? =
     if (value is Number) value.toDouble() else instantOf(value, zone)?.let { it.epochSeconds * 1000.0 + it.nanosecondsOfSecond / 1e6 }
+
+// About the width of a plot in pixels, so one step of the pointer is the span of the axis over this.
+private const val POINTER_STEPS = 1000
+private const val DAY_MILLIS = 86_400_000.0

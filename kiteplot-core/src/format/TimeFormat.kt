@@ -107,6 +107,15 @@ public object TimeFormat {
         )
     }
 
+    /** One time on its own, as a tooltip shows it: `Apr 6, 2026`, with the clock time after it when [t] is not midnight. */
+    internal fun dateTime(t: LocalDateTime, locale: PlotLocale): String {
+        val date = locale.calendar.write(locale.calendar.date, t)
+        if (t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0) return inDigits(date, locale.numbers)
+        val fraction = if (t.nanosecond == 0) "" else locale.numbers.decimal + t.nanosecond.toString().padStart(9, '0').trimEnd('0')
+        val seconds = if (t.second == 0 && t.nanosecond == 0) "" else ":" + two(t.second) + fraction
+        return inDigits("$date ${hm(t)}$seconds", locale.numbers)
+    }
+
     private fun inDigits(text: String, symbols: NumberSymbols): String =
         if (symbols.digits == "0123456789") text else buildString { for (c in text) append(if (c in '0'..'9') symbols.digits[c - '0'] else c) }
 

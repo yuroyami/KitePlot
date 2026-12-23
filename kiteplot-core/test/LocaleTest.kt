@@ -14,9 +14,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
+@OptIn(ExperimentalTime::class)
 class LocaleTest {
     private val german = PlotLocale(
         "de", NumberSymbols(decimal = ",", group = ".", percent = "\u00a0%", shortens = false),
@@ -53,6 +60,35 @@ class LocaleTest {
         assertTrue("Apr." in x(0..80, german).labels)
         val localDigits = x(0..80, arabic)
         assertTrue((localDigits.labels + listOfNotNull(localDigits.context)).none { t -> t.any { it in '0'..'9' } })
+    }
+
+    @Test
+    fun tooltipsAndSummariesWriteDatesOfTheLocale() {
+        fun frame(locale: PlotLocale) = PlotPipeline().frame(plot {
+            this.locale = locale
+            point(listOf(5, 9), x = { LocalDate(2026, 3, it) }, y = { it })
+        }, 400f, 300f)
+        assertTrue("9. M\u00e4rz 2026" in frame(german).marks.last().text, frame(german).marks.last().text)
+        assertTrue("x from 5. M\u00e4rz 2026 to 9. M\u00e4rz 2026." in frame(german).summary, frame(german).summary)
+        assertTrue("Mar \u0669, \u0662\u0660\u0662\u0666" in frame(arabic).marks.last().text)
+        // The name of a category is a key, so it is the same in every language.
+        val bars = plot { locale = german; countBar(listOf(LocalDate(2026, 1, 9)), x = { it }) }
+        assertEquals(listOf("2026-01-09"), Builder.build(bars, Theme.KiteLight).x.ticks(500f, true).labels)
+    }
+
+    @Test
+    fun theTimeUnderThePointerIsADateAndNotANumber() {
+        val start = Instant.parse("2026-03-05T00:00:00Z")
+        fun frame(span: Duration) = PlotPipeline().frame(plot { line(listOf(start, start + 1.seconds, start + span), x = { it }, y = { 1.0 }) }, 400f, 300f)
+        val at = start.toEpochMilliseconds() + 3_723_456.0
+        assertEquals("Mar 5, 2026", frame(900.days).xText(at))
+        assertEquals("Mar 5, 2026 01:02", frame(1.days).xText(at))
+        assertEquals("Mar 5, 2026 01:02:03", frame(1.hours).xText(at))
+        assertEquals("Mar 5, 2026 01:02:03.456", frame(5.seconds).xText(at))
+        // Between two whole days, the nearest one.
+        val days = PlotPipeline().frame(plot { locale = german; line(listOf(5, 9), x = { LocalDate(2026, 3, it) }, y = { it }) }, 400f, 300f)
+        assertEquals("5. M\u00e4rz 2026", days.xText(start.toEpochMilliseconds() + 3_600_000.0))
+        assertEquals("6. M\u00e4rz 2026", days.xText(start.toEpochMilliseconds() + 20 * 3_600_000.0))
     }
 
     @Test

@@ -253,7 +253,7 @@ class AxisLabelTest {
     fun oneDateStandsBetweenItsNeighbors() {
         val (texts, summary) = dayTicks(listOf(LocalDate(2026, 1, 6)))
         assertTrue(texts.containsAll(listOf("5", "6", "7", "Jan 2026")), "$texts")
-        assertTrue("x: 2026-01-06." in summary, summary)
+        assertTrue("x: Jan 6, 2026." in summary, summary)
     }
 
     @Test
@@ -286,6 +286,6 @@ class AxisLabelTest {
         // A line reaches both ends, and the summary names the days of the data and not of the axis.
         assertEquals(0.0, Builder.build(plot { line(days, x = { it }, y = { 1.0 }) }, Theme.KiteLight).x.positionOfAny(days.first()))
         val summary = PlotPipeline().frame(plot { point(days, x = { it }, y = { 1.0 }) }, 300f, 200f).summary
-        assertTrue("x from 2026-01-05 to 2026-01-09." in summary, summary)
+        assertTrue("x from Jan 5, 2026 to Jan 9, 2026." in summary, summary)
     }
 }

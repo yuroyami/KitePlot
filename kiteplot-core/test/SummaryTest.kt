@@ -20,8 +20,8 @@ class SummaryTest {
             line(days, x = { it.first }, y = { it.second }) { name = "steps" }
         })
         assertEquals(
-            "Line plot: Steps per day. 1 series. x from 2026-03-01 to 2026-03-10. y from 1,100 to 2,000. " +
-                "Steps: rising, lowest 1,100 at 2026-03-01, highest 2,000 at 2026-03-10, last 2,000.",
+            "Line plot: Steps per day. 1 series. x from Mar 1, 2026 to Mar 10, 2026. y from 1,100 to 2,000. " +
+                "Steps: rising, lowest 1,100 at Mar 1, 2026, highest 2,000 at Mar 10, 2026, last 2,000.",
             text,
         )
     }

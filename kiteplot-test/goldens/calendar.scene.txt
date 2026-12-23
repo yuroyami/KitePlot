@@ -31,9 +31,9 @@ layer legend version=0
   text "4" at=384.8,120.47 align=Start width=7.2 size=12 color=#1f2328
   text "8" at=384.8,65.87 align=Start width=7.2 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="2026-03-02, Mon, 9.485" bounds=[35.8,13.5,47.92,48.71]
-  anchor role=bar label="2026-03-02, Tue, 9.883" bounds=[35.8,48.71,47.92,83.93]
-  anchor role=bar label="2026-03-02, Wed, 11.65" bounds=[35.8,83.93,47.92,119.14]
-  anchor role=bar label="2026-03-02, Thu, 10.96" bounds=[35.8,119.14,47.92,154.36]
-  anchor role=bar label="2026-03-02, Fri, 9.667" bounds=[35.8,154.36,47.92,189.57]
+  anchor role=bar label="Mar 2, 2026, Mon, 9.485" bounds=[35.8,13.5,47.92,48.71]
+  anchor role=bar label="Mar 2, 2026, Tue, 9.883" bounds=[35.8,48.71,47.92,83.93]
+  anchor role=bar label="Mar 2, 2026, Wed, 11.65" bounds=[35.8,83.93,47.92,119.14]
+  anchor role=bar label="Mar 2, 2026, Thu, 10.96" bounds=[35.8,119.14,47.92,154.36]
+  anchor role=bar label="Mar 2, 2026, Fri, 9.667" bounds=[35.8,154.36,47.92,189.57]
   anchors +177

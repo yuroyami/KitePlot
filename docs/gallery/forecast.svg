@@ -1,31 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp167grxf-title kp167grxf-desc">
-<title id="kp167grxf-title">Demand and its forecast</title>
-<desc id="kp167grxf-desc">Plot plot: Demand and its forecast. 2 series. x from 2026-01-05 to 2026-04-14. y from 50 to 85.35. Likely range: rising, lowest 70.99 at 2026-03-06, highest 85.35 at 2026-04-14, last 85.35. Demand: rising, lowest 50 at 2026-01-05, highest 79.66 at 2026-03-20, last 71.7.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1gxa7q1-title kp1gxa7q1-desc">
+<title id="kp1gxa7q1-title">Demand and its forecast</title>
+<desc id="kp1gxa7q1-desc">Plot plot: Demand and its forecast. 2 series. x from Jan 5, 2026 to Apr 14, 2026. y from 50 to 85.35. Likely range: rising, lowest 70.99 at Mar 6, 2026, highest 85.35 at Apr 14, 2026, last 85.35. Demand: rising, lowest 50 at Jan 5, 2026, highest 79.66 at Mar 20, 2026, last 71.7.</desc>
 <defs>
-<clipPath id="kp167grxf-clip-0"><rect x="29.2" y="33.5" width="476.4" height="326.5"/></clipPath>
+<clipPath id="kp1gxa7q1-clip-0"><rect x="29.2" y="33.5" width="476.4" height="326.5"/></clipPath>
 </defs>
-<g id="kp167grxf-background">
+<g id="kp1gxa7q1-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp167grxf-grid">
+<g id="kp1gxa7q1-grid">
 <path d="M159.5 33.5l 0 326.5M293.5 33.5l 0 326.5M443.5 33.5l 0 326.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M29.2 345.5l 476.4 0M29.2 303.5l 476.4 0M29.2 261.5l 476.4 0M29.2 219.5l 476.4 0M29.2 177.5l 476.4 0M29.2 135.5l 476.4 0M29.2 93.5l 476.4 0M29.2 51.5l 476.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp167grxf-marks" clip-path="url(#kp167grxf-clip-0)">
+<g id="kp1gxa7q1-marks" clip-path="url(#kp1gxa7q1-clip-0)">
 <path d="M317.93 168.89l4.81-12.21l4.81-11.82l4.81-11.34l4.82-10.8l4.81-10.19l4.81-9.53l4.81-8.8l4.81-8.04l4.82-7.26l4.81-6.43l4.81-5.62l4.81-4.78l4.81-3.96l4.82-3.17l4.81-2.39l4.81-1.65l4.81-0.97l4.82-0.33l4.81 0.23l4.81 0.74l4.81 1.16l4.81 1.5l4.82 1.75l4.81 1.92l4.81 2l4.81 1.98l4.81 1.87l4.82 1.68l4.81 1.38l4.81 1.02l4.81 0.57l4.82 0.04l4.81-0.55l4.81-1.21l4.81-1.91l4.81-2.66l4.82-3.44l4.81-4.25l4.81-5.08l0 229.23l-4.81-0.8l-4.81-1.63l-4.82-2.43l-4.81-3.22l-4.81-3.97l-4.81-4.67l-4.81-5.33l-4.82-5.92l-4.81-6.44l-4.81-6.9l-4.81-7.26l-4.82-7.55l-4.81-7.75l-4.81-7.86l-4.81-7.88l-4.81-7.8l-4.82-7.63l-4.81-7.38l-4.81-7.03l-4.81-6.61l-4.81-6.12l-4.82-5.54l-4.81-4.91l-4.81-4.22l-4.81-3.49l-4.82-2.71l-4.81-1.92l-4.81-1.09l-4.81-0.27l-4.81 0.56l-4.82 1.38l-4.81 2.16l-4.81 2.93l-4.81 3.64l-4.81 4.32l-4.82 4.92l-4.81 5.47l-4.81 5.94l-4.81 6.33z" fill="#2c29e2" fill-opacity="0.15"/>
 <path d="M317.93 168.89l 4.81-12.21 4.81-11.82 4.81-11.34 4.82-10.8 4.81-10.19 4.81-9.53 4.81-8.8 4.81-8.04 4.82-7.26 4.81-6.43 4.81-5.62 4.81-4.78 4.81-3.96 4.82-3.17 4.81-2.39 4.81-1.65 4.81-0.97 4.82-0.33 4.81 0.23 4.81 0.74 4.81 1.16 4.81 1.5 4.82 1.75 4.81 1.92 4.81 2 4.81 1.98 4.81 1.87 4.82 1.68 4.81 1.38 4.81 1.02 4.81 0.57 4.82 0.04 4.81-0.55 4.81-1.21 4.81-1.91 4.81-2.66 4.82-3.44 4.81-4.25 4.81-5.08" fill="none" stroke="#2c29e2" stroke-opacity="0.5" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M29.2 345.16l 4.81-9.97 4.81-9.87 4.82-9.7 4.81-9.42 4.81-9.06 4.81-8.63 4.81-8.12 4.82-7.53 4.81-6.9 4.81-6.19 4.81-5.45 4.82-4.68 4.81-3.86 4.81-3.05 4.81-2.22 4.81-1.39 4.82-0.59 4.81 0.21 4.81 0.96 4.81 1.66 4.81 2.33 4.82 2.93 4.81 3.45 4.81 3.92 4.81 4.29 4.82 4.59 4.81 4.8 4.81 4.91 4.81 4.94 4.81 4.87 4.82 4.72 4.81 4.46 4.81 4.14 4.81 3.71 4.81 3.23 4.82 2.66 4.81 2.04 4.81 1.35 4.81 0.62 4.81-0.14 4.82-0.95 4.81-1.77 4.81-2.59 4.81-3.42 4.82-4.23 4.81-5.03 4.81-5.79 4.81-6.52 4.81-7.19 4.82-7.8 4.81-8.36 4.81-8.83 4.81-9.24 4.81-9.56 4.82-9.78 4.81-9.93 4.81-9.98 4.81-9.94 4.82-9.8 4.81-9.58 4.81-9.27 4.81-8.88 4.81-8.41 4.82-7.86 4.81-7.25 4.81-6.58 4.81-5.87 4.81-5.1 4.82-4.32 4.81-3.5 4.81-2.67 4.81-1.84 4.81-1.03 4.82-0.22 4.81 0.55 4.81 1.28 4.81 1.97 4.82 2.61 4.81 3.17 4.81 3.67 4.81 4.1 4.81 4.44 4.82 4.69 4.81 4.86 4.81 4.94 4.81 4.92 4.81 4.81 4.82 4.61 4.81 4.33 4.81 3.96 4.81 3.5 4.82 2.98 4.81 2.39 4.81 1.73 4.81 1.03 4.81 0.28 4.82-0.5 4.81-1.32 4.81-2.14" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M317.93 360l 0-326.5" fill="none" stroke="#57606a" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
 </g>
-<g id="kp167grxf-axes">
+<g id="kp1gxa7q1-axes">
 <path d="M29.2 360.5l 476.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M159.5 360l 0 4M293.5 360l 0 4M443.5 360l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M29.5 33.5l 0 326.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M25.2 345.5l 4 0M25.2 303.5l 4 0M25.2 261.5l 4 0M25.2 219.5l 4 0M25.2 177.5l 4 0M25.2 135.5l 4 0M25.2 93.5l 4 0M25.2 51.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp167grxf-text">
+<g id="kp1gxa7q1-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Demand and its forecast</text>
 <text x="159.13" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Feb</text>
 <text x="293.87" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Mar</text>
@@ -40,7 +40,7 @@
 <text x="21.2" y="96.56" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">80</text>
 <text x="21.2" y="54.58" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">85</text>
 </g>
-<g id="kp167grxf-legend">
+<g id="kp1gxa7q1-legend">
 <g fill="#2c29e2" fill-opacity="0.5">
 <rect x="523.6" y="31" width="14" height="12" rx="2"/>
 </g>
@@ -50,6 +50,6 @@
 <path d="M521.6 73l 18 0" fill="none" stroke="#57606a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <text x="545.6" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">Today</text>
 </g>
-<g id="kp167grxf-semantics">
+<g id="kp1gxa7q1-semantics">
 </g>
 </svg>

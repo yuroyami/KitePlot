@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpp3kny8-title kpp3kny8-desc">
-<title id="kpp3kny8-title">Price per day</title>
-<desc id="kpp3kny8-desc">Plot plot: Price per day. 2 series. x from 2026-01-05 to 2026-02-18. y from 93.14 to 116.5. Candle 1: rising, lowest 93.14 at 2026-01-16, highest 116.5 at 2026-02-05. Mean of 9 days: rising, lowest 96.17 at 2026-01-21, highest 111.9 at 2026-02-08, last 105.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kphww20h-title kphww20h-desc">
+<title id="kphww20h-title">Price per day</title>
+<desc id="kphww20h-desc">Plot plot: Price per day. 2 series. x from Jan 5, 2026 to Feb 18, 2026. y from 93.14 to 116.5. Candle 1: rising, lowest 93.14 at Jan 16, 2026, highest 116.5 at Feb 5, 2026. Mean of 9 days: rising, lowest 96.17 at Jan 21, 2026, highest 111.9 at Feb 8, 2026, last 105.</desc>
 <defs>
-<clipPath id="kpp3kny8-clip-0"><rect x="35.8" y="33.5" width="455.4" height="326.5"/></clipPath>
+<clipPath id="kphww20h-clip-0"><rect x="35.8" y="33.5" width="455.4" height="326.5"/></clipPath>
 </defs>
-<g id="kpp3kny8-background">
+<g id="kphww20h-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kpp3kny8-grid">
+<g id="kphww20h-grid">
 <path d="M40.5 33.5l 0 326.5M111.5 33.5l 0 326.5M182.5 33.5l 0 326.5M253.5 33.5l 0 326.5M324.5 33.5l 0 326.5M395.5 33.5l 0 326.5M465.5 33.5l 0 326.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.8 315.5l 455.4 0M35.8 256.5l 455.4 0M35.8 196.5l 455.4 0M35.8 137.5l 455.4 0M35.8 78.5l 455.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpp3kny8-marks" clip-path="url(#kpp3kny8-clip-0)">
+<g id="kphww20h-marks" clip-path="url(#kphww20h-clip-0)">
 <path d="M40.86 270.88l 0-36.99M50.98 250.97l 0-26.59M61.1 240.23l 0-19.72M101.58 270.17l 0-47.87M111.7 240.89l 0-25.35M162.3 342.54l 0-29.84M172.42 331.19l 0-32.25M182.54 316.23l 0-35.99M192.66 301.73l 0-50.38M212.9 290.17l 0-34.62M223.02 286.69l 0-31.11M233.14 263.81l 0-59.61M243.26 221.11l 0-26.09M253.38 219.17l 0-29.37M263.5 217.05l 0-68.19M273.62 164.11l 0-32.04M293.86 168.47l 0-36.43M314.1 166.97l 0-39.24M324.22 150.82l 0-28.48M334.34 138.83l 0-18.92M344.46 133.88l 0-23.35M354.58 130.88l 0-82.54M374.82 96.42l 0-8.53M425.42 217.96l 0-46.96M465.9 239.36l 0-52.46M476.02 212.07l 0-59.96" fill="none" stroke="#26a69a" stroke-width="1" stroke-linejoin="round"/>
 <path d="M71.22 238.65l 0-18.63M81.34 237.79l 0-5.82M91.46 266.09l 0-46.85M121.82 279.02l 0-60.36M131.94 305.68l 0-35.11M142.06 345.16l 0-50.06M152.18 340.68l 0-13.63M202.78 290.56l 0-40.1M283.74 163.75l 0-29.6M303.98 159.39l 0-29.88M364.7 108.61l 0-52.46M384.94 131.55l 0-47.1M395.06 181.25l 0-66.73M405.18 203.68l 0-52.52M415.3 214.13l 0-40.49M435.54 212.86l 0-44.05M445.66 225.7l 0-32.22M455.78 242.33l 0-27.38M486.14 204.44l 0-60.75" fill="none" stroke="#ef5350" stroke-width="1" stroke-linejoin="round"/>
 <g>
@@ -65,13 +65,13 @@
 </g>
 <path d="M121.82 242.77l 10.12 6.07 10.12 10.62 10.12 11.66 10.12 10.18 10.12 7.43 10.12 3.49 10.12 2.84 10.12 6.48 10.12-0.57 10.12-4.68 10.12-13.26 10.12-14.29 10.12-13.89 10.12-15.64 10.12-15.92 10.12-12.28 10.12-15.85 10.12-13.23 10.12-13.6 10.12-8.84 10.12-9.06 10.12-9.37 10.12-11.22 10.12-5.76 10.12-6.73 10.12-3.02 10.12 1.68 10.12 5.73 10.12 8.58 10.12 5.45 10.12 9.37 10.12 17.65 10.12 15.04 10.12 11.63 10.12 4.43 10.12 2.87" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g id="kpp3kny8-axes">
+<g id="kphww20h-axes">
 <path d="M35.8 360.5l 455.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M40.5 360l 0 4M111.5 360l 0 4M182.5 360l 0 4M253.5 360l 0 4M324.5 360l 0 4M395.5 360l 0 4M465.5 360l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.5 33.5l 0 326.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M31.8 315.5l 4 0M31.8 256.5l 4 0M31.8 196.5l 4 0M31.8 137.5l 4 0M31.8 78.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpp3kny8-text">
+<g id="kphww20h-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Price per day</text>
 <text x="40.86" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
 <text x="111.7" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">12</text>
@@ -87,10 +87,10 @@
 <text x="27.8" y="140.73" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">110</text>
 <text x="27.8" y="81.39" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">115</text>
 </g>
-<g id="kpp3kny8-legend">
+<g id="kphww20h-legend">
 <path d="M507.2 37l 18 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <text x="531.2" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">Mean of 9 days</text>
 </g>
-<g id="kpp3kny8-semantics">
+<g id="kphww20h-semantics">
 </g>
 </svg>

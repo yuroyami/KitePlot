@@ -5,6 +5,8 @@ package io.github.yuroyami.kiteplot.pipeline
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.data.EpochUnit
+import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.TimeFormat
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.mark.PointMark
@@ -199,14 +201,19 @@ internal class HitTester(private val frames: List<MarkFrame>) {
 @OptIn(ExperimentalTime::class)
 internal fun valueText(r: Values?, scale: PositionScale, i: Int): String = when (r?.kind) {
     ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else scale.text(it) }
-    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) "missing" else timeText(t, r.unit, scale.zone) }
+    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) "missing" else timeText(t, r.unit, scale.zone, scale.locale) }
     ScaleKind.Category -> r.categories!![i] ?: "missing"
     null -> ""
 }
 
-/** A time in [unit] as a date, or a date and time when it is not midnight, in [zone]. */
+/** A time in [unit] for a reader: a date, or a date and time when it is not midnight, in [zone]. */
 @OptIn(ExperimentalTime::class)
-internal fun timeText(time: Long, unit: EpochUnit, zone: TimeZone): String {
+internal fun timeText(time: Long, unit: EpochUnit, zone: TimeZone, locale: PlotLocale): String =
+    TimeFormat.dateTime(TimeTickGenerator.toInstant(time, unit).toLocalDateTime(zone), locale)
+
+/** A time in [unit] in the ISO form, the same in every language, for the name of a category. */
+@OptIn(ExperimentalTime::class)
+internal fun isoTime(time: Long, unit: EpochUnit, zone: TimeZone): String {
     val t = TimeTickGenerator.toInstant(time, unit).toLocalDateTime(zone)
     return if (t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0) t.date.toString() else t.toString()
 }

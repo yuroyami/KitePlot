@@ -1,41 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1k7hcp6-title kp1k7hcp6-desc">
-<title id="kp1k7hcp6-title">Steps per day</title>
-<desc id="kp1k7hcp6-desc">Plot plot: Steps per day. 2 series. x from 2026-03-02 to 2026-03-08. y (Steps) from 4,300 to 12,500. Steps: no clear trend, lowest 4,300 at 2026-03-08, highest 12,500 at 2026-03-07, last 4,300. One day: lowest 4,300 at 2026-03-08, highest 12,500 at 2026-03-07.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1dm7yk0-title kp1dm7yk0-desc">
+<title id="kp1dm7yk0-title">Steps per day</title>
+<desc id="kp1dm7yk0-desc">Plot plot: Steps per day. 2 series. x from Mar 2, 2026 to Mar 8, 2026. y (Steps) from 4,300 to 12,500. Steps: no clear trend, lowest 4,300 at Mar 8, 2026, highest 12,500 at Mar 7, 2026, last 4,300. One day: lowest 4,300 at Mar 8, 2026, highest 12,500 at Mar 7, 2026.</desc>
 <defs>
-<clipPath id="kp1k7hcp6-clip-0"><rect x="71.6" y="33.5" width="470" height="246.5"/></clipPath>
-<circle id="kp1k7hcp6-m-circle" r="0.5"/>
+<clipPath id="kp1dm7yk0-clip-0"><rect x="71.6" y="33.5" width="470" height="246.5"/></clipPath>
+<circle id="kp1dm7yk0-m-circle" r="0.5"/>
 </defs>
-<g id="kp1k7hcp6-background">
+<g id="kp1dm7yk0-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="320"/>
 </g>
 </g>
-<g id="kp1k7hcp6-grid">
+<g id="kp1dm7yk0-grid">
 <path d="M92.5 33.5l 0 246.5M164.5 33.5l 0 246.5M235.5 33.5l 0 246.5M306.5 33.5l 0 246.5M377.5 33.5l 0 246.5M449.5 33.5l 0 246.5M520.5 33.5l 0 246.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M71.6 276.5l 470 0M71.6 222.5l 470 0M71.6 167.5l 470 0M71.6 113.5l 470 0M71.6 58.5l 470 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1k7hcp6-marks" clip-path="url(#kp1k7hcp6-clip-0)">
+<g id="kp1dm7yk0-marks" clip-path="url(#kp1dm7yk0-clip-0)">
 <g fill="#57606a" fill-opacity="0.15">
 <rect x="71.6" y="58.37" width="470" height="109.31"/>
 </g>
 <path d="M92.96 216.87l 71.22-51.92 71.21 19.13 71.21-106.58 71.21 40.99 71.21-73.79 71.22 224.1" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <g>
-<use href="#kp1k7hcp6-m-circle" transform="translate(92.96 216.87)scale(7)" fill="#eb6c0e"/>
-<use href="#kp1k7hcp6-m-circle" transform="translate(164.18 164.95)scale(7)" fill="#eb6c0e"/>
-<use href="#kp1k7hcp6-m-circle" transform="translate(235.39 184.08)scale(7)" fill="#eb6c0e"/>
-<use href="#kp1k7hcp6-m-circle" transform="translate(306.6 77.5)scale(7)" fill="#eb6c0e"/>
-<use href="#kp1k7hcp6-m-circle" transform="translate(377.81 118.49)scale(7)" fill="#eb6c0e"/>
-<use href="#kp1k7hcp6-m-circle" transform="translate(449.02 44.7)scale(7)" fill="#eb6c0e"/>
-<use href="#kp1k7hcp6-m-circle" transform="translate(520.24 268.8)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(92.96 216.87)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(164.18 164.95)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(235.39 184.08)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(306.6 77.5)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(377.81 118.49)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(449.02 44.7)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(520.24 268.8)scale(7)" fill="#eb6c0e"/>
 </g>
 </g>
-<g id="kp1k7hcp6-axes">
+<g id="kp1dm7yk0-axes">
 <path d="M71.6 280.5l 470 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M92.5 280l 0 4M164.5 280l 0 4M235.5 280l 0 4M306.5 280l 0 4M377.5 280l 0 4M449.5 280l 0 4M520.5 280l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M71.5 33.5l 0 246.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M67.6 276.5l 4 0M67.6 222.5l 4 0M67.6 167.5l 4 0M67.6 113.5l 4 0M67.6 58.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1k7hcp6-text">
+<g id="kp1dm7yk0-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Steps per day</text>
 <text x="92.96" y="295.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
 <text x="164.18" y="295.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3</text>
@@ -52,7 +52,7 @@
 <text x="63.6" y="61.67" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12,000</text>
 <text x="17.6" y="156.75" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 156.75)" fill="#57606a">Steps</text>
 </g>
-<g id="kp1k7hcp6-legend">
+<g id="kp1dm7yk0-legend">
 <g fill="#57606a" fill-opacity="0.15">
 <rect x="559.6" y="31" width="14" height="12" rx="2"/>
 </g>
@@ -60,10 +60,10 @@
 <path d="M557.6 55l 18 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <text x="581.6" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Steps</text>
 <g>
-<use href="#kp1k7hcp6-m-circle" transform="translate(566.6 73)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1dm7yk0-m-circle" transform="translate(566.6 73)scale(7)" fill="#eb6c0e"/>
 </g>
 <text x="581.6" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">One day</text>
 </g>
-<g id="kp1k7hcp6-semantics">
+<g id="kp1dm7yk0-semantics">
 </g>
 </svg>

@@ -45,7 +45,7 @@ internal object Summary {
             }
             is PositionScale.Time -> {
                 val values = series.flatMap { l -> listOfNotNull((if (isX) l.x else l.y)?.plainNumbers()?.copyOf(l.n), l.xStart.takeIf { isX }, l.xEnd.takeIf { isX }).flatMap { it.asIterable() } }.filter { it.isFinite() }
-                fun text(v: Double) = timeText(timeOf(v, scale.scale.unit), scale.scale.unit, scale.scale.zone)
+                fun text(v: Double) = timeText(timeOf(v, scale.scale.unit), scale.scale.unit, scale.scale.zone, scale.locale)
                 when {
                     values.isEmpty() -> null
                     values.min() == values.max() -> "$title: ${text(values.min())}."

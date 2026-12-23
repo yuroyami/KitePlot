@@ -55,7 +55,7 @@ internal class Values private constructor(
 
     /** The values as categories: numbers and times in their own order, and a time in [zone]. */
     fun asCategories(zone: TimeZone): Values {
-        fun text(place: Any): String = if (kind == ScaleKind.Time) timeText(place as Long, unit, zone) else levelKey(place)
+        fun text(place: Any): String = if (kind == ScaleKind.Time) isoTime(place as Long, unit, zone) else levelKey(place)
         return when (kind) {
             ScaleKind.Category -> this
             ScaleKind.Continuous -> Values(Array(size) { i -> place(i)?.let { text(it) } }, numbers!!.filter { it.isFinite() }.map { it + 0.0 }.distinct().sorted().map { text(it) })

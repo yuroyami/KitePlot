@@ -195,11 +195,11 @@ class RowsTest {
         val noon = Instant.parse("2026-01-15T12:00:00Z")
         fun text(spec: PlotSpec) = PlotPipeline().scene(spec, 400f, 300f).anchors("point").first().label
         val instants = listOf(noon to 1.0, noon + 1.hours to 2.0)
-        assertTrue("2026-01-15T07:00" in text(plot { xAxis { timeZone(zone) }; point(instants, x = { it.first }, y = { it.second }) }))
-        assertTrue("2026-01-15T12:00" in text(plot { point(instants, x = { it.first }, y = { it.second }) }))
+        assertTrue("Jan 15, 2026 07:00" in text(plot { xAxis { timeZone(zone) }; point(instants, x = { it.first }, y = { it.second }) }))
+        assertTrue("Jan 15, 2026 12:00" in text(plot { point(instants, x = { it.first }, y = { it.second }) }))
         val dates = listOf(LocalDate(2026, 1, 15) to 1.0, LocalDate(2026, 1, 16) to 2.0)
         val shown = text(plot { xAxis { timeZone(zone) }; point(dates, x = { it.first }, y = { it.second }) })
-        assertTrue("2026-01-15," in shown, shown)
+        assertTrue("Jan 15, 2026," in shown, shown)
         assertNotEquals(plot { xAxis { timeZone(zone) } }, plot { })
     }
 

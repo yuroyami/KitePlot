@@ -38,7 +38,7 @@ On an axis, English shortens 1,500,000 to 1.5M. Other languages get the whole nu
 
 ## What stays in English
 
-- The summary and the actions for screen readers.
-- The date in a tooltip, which is written as 2026-04-06.
+- The words of the summary and of the actions for screen readers. Their numbers and dates follow the locale.
+- A date that is the name of a category, such as a bar of `countBar`. It is written as 2026-04-06.
 - `NumberFormat.currency`, which puts the sign before the number, and `NumberFormat.ordinal`.
 - Groups of three digits. The groups of two that Hindi uses are not there.

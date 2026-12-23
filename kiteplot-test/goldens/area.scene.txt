@@ -22,9 +22,9 @@ layer text version=0
   text "6,000" at=41,116.63 align=End width=33 size=11 color=#57606a
   text "8,000" at=41,63.4 align=End width=33 size=11 color=#57606a
 layer semantics version=0
-  anchor role=point label="2026-01-01, 6,009" bounds=[44.5,108.6,53.5,117.6]
-  anchor role=point label="2026-01-02, 6,982" bounds=[48.26,82.71,57.26,91.71]
-  anchor role=point label="2026-01-03, 6,501" bounds=[52.03,95.49,61.03,104.49]
-  anchor role=point label="2026-01-04, 7,571" bounds=[55.79,67.03,64.79,76.03]
-  anchor role=point label="2026-01-05, 7,326" bounds=[59.56,73.55,68.56,82.55]
+  anchor role=point label="Jan 1, 2026, 6,009" bounds=[44.5,108.6,53.5,117.6]
+  anchor role=point label="Jan 2, 2026, 6,982" bounds=[48.26,82.71,57.26,91.71]
+  anchor role=point label="Jan 3, 2026, 6,501" bounds=[52.03,95.49,61.03,104.49]
+  anchor role=point label="Jan 4, 2026, 7,571" bounds=[55.79,67.03,64.79,76.03]
+  anchor role=point label="Jan 5, 2026, 7,326" bounds=[59.56,73.55,68.56,82.55]
   anchors +85
