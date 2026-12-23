@@ -92,13 +92,16 @@ fun checkJvmAbi(
     @Input(inferTaskDependency = false) committedDump: Path,
 ) = compareDumps(moduleName, builtDump, committedDump, "updateAbi")
 
-/** Fails when the built klib dump differs from the committed one. Line endings are ignored. */
+/** Fails when the built klib dump differs from the committed one. Line endings are ignored. A module with no [platforms] has no dump. */
 @TaskAction(ExecutionAvoidance.Disabled)
 fun checkKlibAbi(
     moduleName: String,
+    platforms: List<String>,
     @Input builtDump: Path,
     @Input(inferTaskDependency = false) committedDump: Path,
-) = compareDumps(moduleName, builtDump, committedDump, "updateKlibAbi")
+) {
+    if (platforms.isNotEmpty()) compareDumps(moduleName, builtDump, committedDump, "updateKlibAbi")
+}
 
 private fun compareDumps(moduleName: String, builtDump: Path, committedDump: Path, updateCommand: String) {
     check(committedDump.exists()) {
