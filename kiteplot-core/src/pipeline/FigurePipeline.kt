@@ -357,6 +357,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val markers = MarkerScales(
             colorLevels.toList().takeIf { it.toSet() == shapeLevels.toSet() } ?: shapeLevels,
             if (sizes.isEmpty()) null else Interval(sizes.minOf { it.low }, sizes.maxOf { it.high }),
+            built.mapNotNull { it.markers.sizeUnit }.distinct().singleOrNull(),
         )
         // Named series take palette colors by name over the whole figure, so two panels never give two names one
         // color, and one name keeps its color in every panel. An unnamed series keeps the color it has alone.

@@ -31,7 +31,7 @@ public fun cldrLocale(tag: String): PlotLocale? {
             currency = p[10],
             groupsByTwo = p[11] == "2",
         ),
-        CalendarNames(p[6].split(';'), p[7], p[8], p[9]),
+        CalendarNames(p[6].split(';'), p[7], p[8], p[9], p[12].ifEmpty { p[6] }.split(';')),
     )
 }
 

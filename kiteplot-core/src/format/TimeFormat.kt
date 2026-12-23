@@ -15,7 +15,7 @@ import kotlinx.datetime.toLocalDateTime
  * Month names and the order of a date, for time labels.
  *
  * In a pattern, `d` is the day, `M` the month as a number, `MMM` its short name and `y` the year. Two letters, as in `dd`, write a
- * number with two digits. Text between single quotes stays as it is: `d 'de' MMM`.
+ * number with two digits. `LLL` is the name of a month that stands without a day. Text between single quotes stays as it is: `d 'de' MMM`.
  */
 public class CalendarNames(
     /** Short month names, January first. */
@@ -26,8 +26,11 @@ public class CalendarNames(
     public val monthYear: String = "MMM y",
     /** A whole date: `Apr 6, 2026`. */
     public val date: String = "MMM d, y",
+    /** The short names for a month with no day next to it. Russian writes `9 мая` but `май 2026`. */
+    public val standaloneMonths: List<String> = shortMonths,
 ) {
     init {
+        require(standaloneMonths.size == 12) { "there must be 12 standalone month names, got ${standaloneMonths.size}" }
         require(shortMonths.size == 12) { "there must be 12 month names, got ${shortMonths.size}" }
     }
 
@@ -53,7 +56,7 @@ public class CalendarNames(
             while (i + n < pattern.length && pattern[i + n] == c) n++
             when (c) {
                 'd' -> out.append(t.day.toString().padStart(minOf(n, 2), '0'))
-                'M', 'L' -> if (n >= 3) out.append(shortMonths[t.month.number - 1]) else out.append(t.month.number.toString().padStart(n, '0'))
+                'M', 'L' -> if (n >= 3) out.append((if (c == 'L') standaloneMonths else shortMonths)[t.month.number - 1]) else out.append(t.month.number.toString().padStart(n, '0'))
                 'y', 'u' -> out.append(if (n == 2) (t.year % 100).toString().padStart(2, '0') else t.year.toString())
                 in 'a'..'z', in 'A'..'Z' -> Unit
                 else -> repeat(n) { out.append(c) }
@@ -64,7 +67,7 @@ public class CalendarNames(
     }
 
     override fun equals(other: Any?): Boolean = other is CalendarNames && other.shortMonths == shortMonths && other.monthDay == monthDay &&
-        other.monthYear == monthYear && other.date == date
+        other.monthYear == monthYear && other.date == date && other.standaloneMonths == standaloneMonths
 
     override fun hashCode(): Int = shortMonths.hashCode() * 31 + date.hashCode()
 
@@ -120,7 +123,7 @@ public object TimeFormat {
         if (symbols.digits == "0123456789") text else buildString { for (c in text) append(if (c in '0'..'9') symbols.digits[c - '0'] else c) }
 
     private fun label(t: LocalDateTime, before: LocalDateTime?, unit: TimeUnit, fractionDigits: Int, names: CalendarNames): String {
-        val month = names.shortMonths[t.month.number - 1]
+        val month = names.standaloneMonths[t.month.number - 1]
         val newYear = t.month.number == 1 && t.day == 1 && t.hour == 0 && t.minute == 0
         val newMonth = t.day == 1 && t.hour == 0 && t.minute == 0
         val midnight = t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0

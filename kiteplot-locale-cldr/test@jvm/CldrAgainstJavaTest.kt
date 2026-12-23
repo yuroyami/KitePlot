@@ -38,6 +38,8 @@ class CldrAgainstJavaTest {
                     .getMethod("getLocalizedDateTimePattern", String::class.java, java.time.chrono.Chronology::class.java, Locale::class.java)
                     .invoke(null, "yMMMd", java.time.chrono.IsoChronology.INSTANCE, javaLocale)
                 if (order != ours.calendar.date) differ += "$tag: java '$order', ours '${ours.calendar.date}'"
+                val alone = java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, javaLocale).trim()
+                if (alone != ours.calendar.standaloneMonths[month - 1]) differ += "$tag: java '$alone', ours '${ours.calendar.standaloneMonths[month - 1]}'"
                 val name = ours.calendar.shortMonths[month - 1]
                 if ("MMM" in ours.calendar.date && name !in theirs) differ += "$tag: java '$theirs' has no '$name'"
             }

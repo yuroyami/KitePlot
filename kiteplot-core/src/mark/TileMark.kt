@@ -64,4 +64,4 @@ internal object TileMark : BoxMark("heatmap") {
 }
 
 /** The value behind the color of a cell, or an empty text. */
-internal fun MarkFrame.cellValue(i: Int): String = layer.colorKeys?.numbers?.get(i)?.takeIf { it.isFinite() }?.let { plot.number(it) } ?: ""
+internal fun MarkFrame.cellValue(i: Int): String = layer.colorKeys?.numbers?.get(i)?.takeIf { it.isFinite() }?.let { plot.colorText(it) } ?: ""

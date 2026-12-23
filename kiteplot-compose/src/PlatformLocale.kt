@@ -32,6 +32,8 @@ public val LocalPlotLocale: ProvidableCompositionLocal<PlotLocale?> = staticComp
 public fun platformLocale(tag: String): PlotLocale {
     val data = localeData(tag)
     val months = data.months.map { it.trim() }.takeIf { it.size == 12 && it.none { name -> name.isEmpty() } }
+    // Some platforms give a number for a name that they do not have.
+    val standalone = data.standaloneMonths.map { it.trim() }.takeIf { it.size == 12 && it.none { name -> name.isEmpty() || name.all { c -> c.isDigit() } } }
     return PlotLocale(
         tag,
         NumberSymbols(
@@ -46,7 +48,7 @@ public fun platformLocale(tag: String): PlotLocale {
             currency = currencyPattern(data.currency),
             groupsByTwo = tag.substringBefore('-').lowercase() in GROUPS_BY_TWO || tag.startsWith("en-IN", ignoreCase = true),
         ),
-        if (months == null) CalendarNames.English else CalendarNames(months, data.monthDay, data.monthYear, data.date),
+        if (months == null) CalendarNames.English else CalendarNames(months, data.monthDay, data.monthYear, data.date, standalone ?: months),
     )
 }
 
@@ -67,7 +69,7 @@ internal fun currencyPattern(platform: String): String {
 internal class LocaleData(
     val decimal: String, val group: String, val minus: String, val percentSample: String, val digits: String,
     val months: List<String>, val monthDay: String, val monthYear: String, val date: String,
-    val currency: String,
+    val currency: String, val standaloneMonths: List<String>,
 )
 
 /** The locale of [LocalPlotLocale], or the one of the device in the layout direction of the app. For a plot of your own. */
@@ -95,5 +97,5 @@ internal fun latinLocale(tag: String, ask: (String) -> PlotLocale = ::platformLo
 /** The answer of the script that both web targets run, one part per line. */
 internal fun webLocaleData(answer: String): LocaleData {
     val p = answer.split('\n')
-    return LocaleData(p[0], p[1], p[2], p[3], p[4], p[5].split('|'), p[6], p[7], p[8], p[9])
+    return LocaleData(p[0], p[1], p[2], p[3], p[4], p[5].split('|'), p[6], p[7], p[8], p[9], p[10].split('|'))
 }

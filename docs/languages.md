@@ -34,6 +34,7 @@ Two platforms can differ in small things, such as the dot after a short month na
 
 - The module has 76 languages with their regions, such as `de-CH` and `ar-JO`. `cldrLocaleTags` lists them.
 - For a language that it does not have, `cldrLocale` returns null, and the plot then follows its host.
+- Some languages have a second form for a month without a day, such as `май 2026` next to `9 мая 2026`. Each locale has both, as `shortMonths` and `standaloneMonths`.
 - `ar-EG-u-nu-latn` keeps the digits 0 to 9.
 - In Compose, give it to `LocalPlotLocale`. On the web, load a font for the script first.
 

@@ -7,10 +7,12 @@ import java.text.DateFormatSymbols
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
+import java.time.Month
 import java.time.chrono.Chronology
 import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.util.Locale
 
 // Desktop JVM has no portable reduced motion setting.
@@ -40,6 +42,7 @@ internal actual fun localeData(tag: String): LocaleData {
         pattern("yMMM", locale) ?: monthYear,
         pattern("yMMMd", locale) ?: if (yearFirst) "y $monthDay" else "$monthDay y",
         (NumberFormat.getCurrencyInstance(locale) as? DecimalFormat)?.toPattern().orEmpty(),
+        Month.entries.map { it.getDisplayName(TextStyle.SHORT_STANDALONE, locale) },
     )
 }
 

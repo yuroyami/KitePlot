@@ -41,13 +41,17 @@ private fun askIntl(tag: String): String = js(
         var digits = '';
         for (var i = 0; i < 10; i++) digits += new Intl.NumberFormat(tag).format(i);
         var months = [];
+        var standalone = [];
         for (var m = 0; m < 12; m++) {
             var day = new Date(Date.UTC(2026, m, 6));
             var name = format({ month: 'short', day: 'numeric' }).formatToParts(day).find(function(x) { return x.type === 'month'; });
             months.push(name && !/^[0-9]+$/.test(name.value) ? name.value : format({ month: 'short' }).format(day));
+            // The form that this language uses next to a year, without a day.
+            var own = format({ month: 'short', year: 'numeric' }).formatToParts(day).find(function(x) { return x.type === 'month'; });
+            standalone.push(own && !/^[0-9]+$/.test(own.value) ? own.value : months[m]);
         }
         return [part('decimal'), part('group'), part('minusSign'), new Intl.NumberFormat(tag, { style: 'percent' }).format(0.25), digits, months.join('|'),
-            pattern({ month: 'short', day: 'numeric' }), pattern({ year: 'numeric', month: 'short' }), pattern({ year: 'numeric', month: 'short', day: 'numeric' }), money
+            pattern({ month: 'short', day: 'numeric' }), pattern({ year: 'numeric', month: 'short' }).replace('MMM', 'LLL'), pattern({ year: 'numeric', month: 'short', day: 'numeric' }), money, standalone.join('|')
         ].join('\n');
     })(tag)
     """,

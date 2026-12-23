@@ -79,6 +79,22 @@ public abstract class PlotScope internal constructor() {
         colorRange = ColorRange(min, max, center)
     }
 
+    private var colorUnit: ValueUnit? = null
+    private var sizeUnit: ValueUnit? = null
+
+    /**
+     * Names the unit of the values behind `colorBy`: the color bar and the tooltips then say `40 km`. With [prefix], they use the SI
+     * multiple that fits, so data in m can show in km. Without this call, the unit of the column counts, from `DataTable.withUnit`.
+     */
+    public fun colorUnit(symbol: String, prefix: Boolean = false) {
+        colorUnit = ValueUnit(symbol, prefix)
+    }
+
+    /** Names the unit of the values behind `sizeBy` in the legend, in the same way as [colorUnit]. */
+    public fun sizeUnit(symbol: String, prefix: Boolean = false) {
+        sizeUnit = ValueUnit(symbol, prefix)
+    }
+
     /** A text for screen readers. Null makes one from the data. */
     public var description: String? = null
 
@@ -166,7 +182,7 @@ public abstract class PlotScope internal constructor() {
     internal fun build(): PlotSpec = PlotSpec(
         title?.let { labelOf(it) }, subtitle?.let { labelOf(it) }, caption?.let { labelOf(it) }, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
         legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
-        hooks.toList(), colorRange = colorRange, locale = locale,
+        hooks.toList(), colorRange = colorRange, locale = locale, colorUnit = colorUnit, sizeUnit = sizeUnit,
     )
 }
 

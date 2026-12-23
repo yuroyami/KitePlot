@@ -42,7 +42,14 @@ A column wraps its array and does not copy it, so do not change the array while 
 - Tooltips and screen readers name the unit too: `6.2 km`.
 - An axis with no title shows the unit in its place. A plot that is too small for axis titles puts the unit after each number.
 - A column can bring its unit: `table.withUnit("distance", "m", prefix = true)`.
+- `colorUnit` and `sizeUnit` do the same for the color bar, the size legend and the tooltips of `colorBy` and `sizeBy`.
 - Units with a power or a quotient, such as `m²` and `km/h`, and `kg` take no prefix.
+
+```kotlin
+--8<-- "samples/src/Topics.kt:peaks"
+```
+
+![Points colored by height, with a color bar in kilometers](images/peaks.svg)
 
 ## Missing values
 

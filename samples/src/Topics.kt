@@ -130,6 +130,17 @@ val hikePlot = plot {
 }
 // --8<-- [end:units]
 
+// --8<-- [start:peaks]
+class Peak(val east: Double, val north: Double, val meters: Double, val visitors: Double)
+
+val peaks = List(24) { Peak(it * 7 % 24 * 1.0, it * it * 5 % 17 * 1.0, 400.0 + it * it * 7, 100.0 + it * 13 % 24 * 160) }
+
+val peakPlot = plot {
+    point(peaks, x = { it.east }, y = { it.north }) { colorBy { it.meters }; sizeBy { it.visitors } }
+    colorUnit("m", prefix = true)   // 1 km, 2 km and so on, next to the color bar
+}
+// --8<-- [end:peaks]
+
 // --8<-- [start:words]
 object GermanWords : PlotWords() {
     override fun plotOf(mark: String?) = if (mark == "line") "Liniendiagramm" else "Diagramm"

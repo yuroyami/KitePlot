@@ -133,4 +133,20 @@ class LocaleTest {
         assertEquals("0,25", changed.xText(0.25))
         assertEquals("0.25", pipeline.frame(spec(PlotLocale.English), 400f, 300f).xText(0.25))
     }
+
+    @Test
+    fun aMonthWithoutADayTakesItsSecondForm() {
+        val short = listOf("янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек.")
+        val alone = listOf("янв.", "февр.", "март", "апр.", "май", "июнь", "июль", "авг.", "сент.", "окт.", "нояб.", "дек.")
+        val russian = PlotLocale("ru", calendar = CalendarNames(short, "d MMM", "LLL y", "d MMM y", alone))
+        fun texts(from: LocalDate, to: LocalDate) = io.github.yuroyami.kiteplot.pipeline.PlotPipeline()
+            .scene(plot { locale = russian; line(listOf(from, to), x = { it }, y = { 1 }) }, 600f, 300f).layers.flatMap { it.items }
+            .filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().map { it.text }
+        val months = texts(LocalDate(2026, 2, 1), LocalDate(2026, 8, 1))
+        assertTrue("май" in months && "мая" !in months, "$months")
+        val days = texts(LocalDate(2026, 5, 4), LocalDate(2026, 5, 12))
+        assertTrue("май 2026" in days, "$days")
+        assertEquals("9 мая 2026", russian.calendar.write(russian.calendar.date, kotlinx.datetime.LocalDateTime(2026, 5, 9, 0, 0)))
+        assertEquals(german.calendar.shortMonths, german.calendar.standaloneMonths)
+    }
 }

@@ -92,6 +92,8 @@ class PlatformLocaleTest {
         assertEquals("d MMM y", platformLocale("fr").calendar.date)
         assertEquals("Dez", platformLocale("de").calendar.shortMonths[11].take(3))
         assertEquals("M\u6708d\u65e5", platformLocale("ja").calendar.monthDay)
+        val russian = platformLocale("ru").calendar
+        assertEquals(listOf("\u043c\u0430\u044f", "\u043c\u0430\u0439"), listOf(russian.shortMonths[4], russian.standaloneMonths[4]))
     }
 
     @Test

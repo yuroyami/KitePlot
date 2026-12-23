@@ -522,8 +522,10 @@ abstract class io.github.yuroyami.kiteplot/PlotScope { // io.github.yuroyami.kit
 
     final fun <#A1: kotlin/Any?> addLayer(io.github.yuroyami.kiteplot/MarkKind, kotlin.collections/List<#A1>?, io.github.yuroyami.kiteplot.data/DataTable?, io.github.yuroyami.kiteplot/ChannelSpec?, io.github.yuroyami.kiteplot/ChannelSpec?, io.github.yuroyami.kiteplot/LayerScope<#A1>, io.github.yuroyami.kiteplot/StatSpec = ..., kotlin/Any? = ..., io.github.yuroyami.kiteplot/RasterSpec? = ..., io.github.yuroyami.kiteplot/StreamSpec? = ..., io.github.yuroyami.kiteplot/CustomMark<*>? = ..., kotlin/Any? = ..., kotlin.collections/List<io.github.yuroyami.kiteplot/PlotShape>? = ...) // io.github.yuroyami.kiteplot/PlotScope.addLayer|addLayer(io.github.yuroyami.kiteplot.MarkKind;kotlin.collections.List<0:0>?;io.github.yuroyami.kiteplot.data.DataTable?;io.github.yuroyami.kiteplot.ChannelSpec?;io.github.yuroyami.kiteplot.ChannelSpec?;io.github.yuroyami.kiteplot.LayerScope<0:0>;io.github.yuroyami.kiteplot.StatSpec;kotlin.Any?;io.github.yuroyami.kiteplot.RasterSpec?;io.github.yuroyami.kiteplot.StreamSpec?;io.github.yuroyami.kiteplot.CustomMark<*>?;kotlin.Any?;kotlin.collections.List<io.github.yuroyami.kiteplot.PlotShape>?){0§<kotlin.Any?>}[0]
     final fun colorRange(kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ...) // io.github.yuroyami.kiteplot/PlotScope.colorRange|colorRange(kotlin.Double?;kotlin.Double?;kotlin.Double?){}[0]
+    final fun colorUnit(kotlin/String, kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/PlotScope.colorUnit|colorUnit(kotlin.String;kotlin.Boolean){}[0]
     final fun drawAbovePanel(kotlin/Function1<io.github.yuroyami.kiteplot/PanelDrawScope, kotlin/Unit>) // io.github.yuroyami.kiteplot/PlotScope.drawAbovePanel|drawAbovePanel(kotlin.Function1<io.github.yuroyami.kiteplot.PanelDrawScope,kotlin.Unit>){}[0]
     final fun drawBehindPanel(kotlin/Function1<io.github.yuroyami.kiteplot/PanelDrawScope, kotlin/Unit>) // io.github.yuroyami.kiteplot/PlotScope.drawBehindPanel|drawBehindPanel(kotlin.Function1<io.github.yuroyami.kiteplot.PanelDrawScope,kotlin.Unit>){}[0]
+    final fun sizeUnit(kotlin/String, kotlin/Boolean = ...) // io.github.yuroyami.kiteplot/PlotScope.sizeUnit|sizeUnit(kotlin.String;kotlin.Boolean){}[0]
 }
 
 final class <#A: kotlin/Any> io.github.yuroyami.kiteplot.data/ObjectColumn : io.github.yuroyami.kiteplot.data/Column { // io.github.yuroyami.kiteplot.data/ObjectColumn|null[0]
@@ -1053,7 +1055,7 @@ final class io.github.yuroyami.kiteplot.data/Validity { // io.github.yuroyami.ki
 }
 
 final class io.github.yuroyami.kiteplot.format/CalendarNames { // io.github.yuroyami.kiteplot.format/CalendarNames|null[0]
-    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/String = ..., kotlin/String = ..., kotlin/String = ...) // io.github.yuroyami.kiteplot.format/CalendarNames.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.String;kotlin.String){}[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<kotlin/String> = ...) // io.github.yuroyami.kiteplot.format/CalendarNames.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
 
     final val date // io.github.yuroyami.kiteplot.format/CalendarNames.date|{}date[0]
         final fun <get-date>(): kotlin/String // io.github.yuroyami.kiteplot.format/CalendarNames.date.<get-date>|<get-date>(){}[0]
@@ -1063,6 +1065,8 @@ final class io.github.yuroyami.kiteplot.format/CalendarNames { // io.github.yuro
         final fun <get-monthYear>(): kotlin/String // io.github.yuroyami.kiteplot.format/CalendarNames.monthYear.<get-monthYear>|<get-monthYear>(){}[0]
     final val shortMonths // io.github.yuroyami.kiteplot.format/CalendarNames.shortMonths|{}shortMonths[0]
         final fun <get-shortMonths>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.format/CalendarNames.shortMonths.<get-shortMonths>|<get-shortMonths>(){}[0]
+    final val standaloneMonths // io.github.yuroyami.kiteplot.format/CalendarNames.standaloneMonths|{}standaloneMonths[0]
+        final fun <get-standaloneMonths>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.format/CalendarNames.standaloneMonths.<get-standaloneMonths>|<get-standaloneMonths>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/CalendarNames.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/CalendarNames.hashCode|hashCode(){}[0]

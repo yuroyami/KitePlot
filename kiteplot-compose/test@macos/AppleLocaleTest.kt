@@ -19,5 +19,7 @@ class AppleLocaleTest {
         assertEquals("1,50\u00a0\u20ac", NumberFormat.currency("EUR", german.numbers).format(1.5))
         assertEquals("$1.50", NumberFormat.currency("USD", platformLocale("en-US").numbers).format(1.5))
         assertEquals("4\u6708", platformLocale("ja").calendar.shortMonths[3])
+        val russian = platformLocale("ru").calendar
+        assertEquals(listOf("\u043c\u0430\u044f", "\u043c\u0430\u0439"), listOf(russian.shortMonths[4], russian.standaloneMonths[4]))
     }
 }

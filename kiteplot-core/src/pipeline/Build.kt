@@ -24,10 +24,12 @@ import io.github.yuroyami.kiteplot.color.Norm
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.data.cellValue
+import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.UnitFormat
+import io.github.yuroyami.kiteplot.format.ValueUnit
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.levelKey
 import io.github.yuroyami.kiteplot.mark.BarMark
@@ -53,7 +55,10 @@ import kotlin.math.floor
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
     class Keyed(val keys: KeyedColors, val levels: List<String>)
     /** Colors along [domain]. With [whole], every value is a whole number, and so is every label of the colorbar. */
-    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English)
+    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English, unit: ValueUnit? = null, even: Boolean = true) {
+            /** Writes the values with their unit, or null when they have none. */
+            val format: NumberFormat? = unit?.let { UnitFormat(it, even = even, symbols = symbols) }
+        }
 }
 
 /** The output of the build stage: layers with trained scales. */
@@ -75,6 +80,10 @@ internal class BuiltPlot(
 ) {
     /** A number for a tooltip or a label inside the plot, with [digits] digits. */
     fun number(value: Double, digits: Int = 4): String = NumberFormat.significant(digits, locale.numbers).format(value)
+
+    /** A value of the color scale, with its unit. */
+    fun colorText(value: Double, digits: Int = 4): String =
+        (color.continuous?.format as? UnitFormat)?.text(Decimal.significant(value, 12), digits) ?: number(value, digits)
 
     /** This plot as [layer] sees it: a secondary layer reads y from [y2]. */
     fun forLayer(layer: BuiltLayer): BuiltPlot = if (layer.spec.secondaryY && y2 != null) BuiltPlot(spec, theme, layers, x, y2, color, diagnostics, hidden, selection, y2, markers, locale) else this
@@ -125,8 +134,8 @@ internal object Builder {
         val primary = layers.filter { it !in secondary }
         val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false)).inLocale(locale)
         val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null).inLocale(locale)
-        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange, locale.numbers)
-        val markers = spec.markers ?: trainMarkers(layers, color)
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange, locale.numbers, spec.colorUnit)
+        val markers = spec.markers ?: trainMarkers(layers, color, spec.sizeUnit)
         checkTicks(spec.x, x, "x")
         checkTicks(spec.y, y, "y")
         if (y2 != null) checkTicks(spec.y2 ?: AxisSpec.Default, y2, "second y")
@@ -194,18 +203,19 @@ internal object Builder {
         else -> PolarRole.Radius
     }
 
+    // The one unit of the columns that [layers] read for [aes].
+    private fun columnUnit(layers: List<BuiltLayer>, aes: Aes, scale: String, wayOut: String = ""): ValueUnit? {
+        val units = layers.mapNotNull { l ->
+            val column = (l.spec.channels[aes] as? ChannelSpec.Scaled)?.column
+            column?.let { (l.spec.data as? LayerData.Table)?.table?.unitOf(it) }
+        }.distinct()
+        if (units.size > 1) throw PlotSpecException("$scale shows columns in ${units.joinToString(" and ") { it.symbol }}. Convert one of them$wayOut")
+        return units.firstOrNull()
+    }
+
     // The format of a number axis with the unit of the axis, or else of the columns that it shows.
     private fun formatOf(axis: AxisSpec, layers: List<BuiltLayer>, isX: Boolean, transform: ScaleTransform): NumberFormat? {
-        val unit = axis.unit ?: run {
-            val units = layers.mapNotNull { l ->
-                val column = (l.spec.channels[if (isX) Aes.X else Aes.Y] as? ChannelSpec.Scaled)?.column
-                column?.let { (l.spec.data as? LayerData.Table)?.table?.unitOf(it) }
-            }.distinct()
-            if (units.size > 1) {
-                throw PlotSpecException("the ${if (isX) "x" else "y"} axis shows columns in ${units.joinToString(" and ") { it.symbol }}. Convert one of them, or use a second axis")
-            }
-            units.firstOrNull()
-        }
+        val unit = axis.unit ?: columnUnit(layers, if (isX) Aes.X else Aes.Y, "the ${if (isX) "x" else "y"} axis", ", or use a second axis")
         return if (unit == null) axis.format else UnitFormat(unit, even = transform == ScaleTransform.Linear, inner = axis.format)
     }
 
@@ -351,17 +361,18 @@ internal object Builder {
 
     private val NO_MARKERS = MarkerScales()
 
-    private fun trainMarkers(layers: List<BuiltLayer>, color: ColorScales): MarkerScales {
+    private fun trainMarkers(layers: List<BuiltLayer>, color: ColorScales, sizeUnit: ValueUnit?): MarkerScales {
         if (layers.none { it.rows.shapeKeys != null || it.rows.sizeValues != null }) return NO_MARKERS
         val levels = LinkedHashSet<String>()
         for (keys in layers.mapNotNull { it.rows.shapeKeys }) levels += keys.order ?: keys.categories!!.filterNotNull().distinct()
         // Colors and shapes of the same levels go in the same order, so one legend entry shows both.
         val ordered = color.keyed?.levels?.takeIf { it.toSet() == levels } ?: levels.toList()
-        val sizes = layers.filter { it.spec.shape === PointMark }.mapNotNull { it.rows.sizeValues }.flatMap { v -> v.filter { it.isFinite() } }
-        return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()))
+        val sized = layers.filter { it.spec.shape === PointMark && it.rows.sizeValues != null }
+        val sizes = sized.flatMap { l -> l.rows.sizeValues!!.filter { it.isFinite() } }
+        return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()), sizeUnit ?: columnUnit(sized, Aes.Size, "the size scale"))
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?, symbols: NumberSymbols): ColorScales {
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?, symbols: NumberSymbols, unit: ValueUnit?): ColorScales {
         val byKey = layers.filter { it.colorKeys?.kind == ScaleKind.Category }
         val byNumber = layers.filter { it.colorKeys?.kind == ScaleKind.Continuous }
         val keyed = if (byKey.isEmpty()) null else {
@@ -395,7 +406,7 @@ internal object Builder {
                 center != null -> Norm.twoSlope(lo, center, hi)
                 else -> Norm.linear(lo, hi)
             }
-            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole }, symbols)
+            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole }, symbols, unit ?: columnUnit(byNumber, Aes.Color, "the color scale"), even = kind == ColorNorm.Linear)
         }
         return ColorScales(keyed, continuous)
     }

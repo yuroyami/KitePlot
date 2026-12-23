@@ -17,6 +17,7 @@ class DocsTest {
         "color" to coloredPlot().toSvg(640f, 400f),
         "table" to plotFromColumns().toSvg(640f, 320f),
         "units" to hikePlot.toSvg(640f, 320f),
+        "peaks" to peakPlot.toSvg(640f, 320f),
         "time" to timeSeries().toSvg(640f, 320f),
         "stream" to livePlot().toSvg(640f, 320f),
         "facets" to facets().toSvg(640f, 320f),

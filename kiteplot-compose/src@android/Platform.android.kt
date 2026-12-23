@@ -2,15 +2,17 @@
 
 package io.github.yuroyami.kiteplot.compose
 
-import androidx.compose.runtime.Composable
+import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import java.text.DateFormatSymbols
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.GregorianCalendar
 import java.util.Locale
-import androidx.compose.ui.platform.LocalContext
-import android.provider.Settings
 
 // Android has no reduced motion flag. Turning animations off sets the animator duration scale to 0.
 @Composable
@@ -34,5 +36,6 @@ internal actual fun localeData(tag: String): LocaleData {
         DateFormat.getBestDateTimePattern(locale, "yMMM"),
         DateFormat.getBestDateTimePattern(locale, "yMMMd"),
         (NumberFormat.getCurrencyInstance(locale) as? DecimalFormat)?.toPattern().orEmpty(),
+        SimpleDateFormat("LLL", locale).let { names -> (0..11).map { names.format(GregorianCalendar(2026, it, 6).time) } },
     )
 }

@@ -25,6 +25,6 @@ internal actual fun localeData(tag: String): LocaleData {
         (0..9).joinToString("") { numbers.stringFromNumber(NSNumber(int = it)).orEmpty() },
         dates.shortMonthSymbols.map { it.toString() },
         pattern("MMMd") ?: "MMM d", pattern("yMMM") ?: "MMM y", pattern("yMMMd") ?: "MMM d, y",
-        money.positiveFormat,
+        money.positiveFormat, dates.shortStandaloneMonthSymbols.map { it.toString() },
     )
 }

@@ -70,6 +70,9 @@ First version. Nothing is published yet.
 - `PlotLocale` sets how a plot writes numbers and dates. In Compose, a plot follows the language of the device, and `LocalPlotLocale` changes it. `platformLocale("de")` gives the locale of one language.
 - Large numbers take the short form of the language: `1.5M`, `1,5 Mio.` in German. `ShortForm.of` knows about 50 languages.
 - The currency sign stands where the language puts it, and Hindi numbers have groups of two digits.
+- `colorUnit` and `sizeUnit` name the unit of a color bar and a size legend. A table column brings its own.
+- A plot with a color bar also shows its size legend and its named series. The color bar hid them before.
+- `CalendarNames.standaloneMonths` holds the second form of a month name, for languages such as Russian.
 - `kiteplot-locale-cldr` has the number marks, month names and date orders of many languages, the same on every platform. `cldrLocale("de")` gives one.
 - The short forms of large numbers know the old language codes `iw`, `in` and `tl`.
 - A locale that runs from right to left puts the title and the y axis at the right and the legend at the left. `LegendPosition.Left` is new.

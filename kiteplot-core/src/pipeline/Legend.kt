@@ -56,6 +56,8 @@ internal class PlacedLegend(
     private val text: LayoutEngine, private val style: TextStyle,
     /** The room for the keys and the height of a row. Large dots need more of both. */
     private val keyWidth: Float, private val lineHeight: Float,
+    /** For a legend with a color bar and entries: the two parts, each with its left and top edge. */
+    private val parts: List<Triple<PlacedLegend, Float, Float>> = emptyList(),
 ) {
     /** One row: an entry with the text it shows, or a note in place of the entries that have no room. */
     class Row(val entry: LegendEntry?, val text: String, val x: Float, val y: Float)
@@ -64,6 +66,10 @@ internal class PlacedLegend(
     fun draw(plot: BuiltPlot, coords: Coordinates, panel: SceneRect, left: Float, top: Float, out: MutableList<SceneItem>, anchors: MutableList<SceneItem>) {
         // From right to left, a row starts at the right with its key.
         val mirrored = plot.locale.isRightToLeft
+        if (parts.isNotEmpty()) {
+            for ((part, x, y) in parts) part.draw(plot, coords, panel, left + if (mirrored) width - x - part.width else x, top + y, out, anchors)
+            return
+        }
         model.colorbar?.let { return colorbar(it, left, top, mirrored, out) }
         fun word(row: Row, x: Float, y: Float, style: TextStyle) =
             text.place(row.text, x, y, style, if (mirrored) TextAnchor.MiddleEnd else TextAnchor.MiddleStart)
@@ -130,6 +136,7 @@ internal class PlacedLegend(
         private const val BAR = 12f
         private const val BAR_GAP = 6f
         private const val BAR_LENGTH = 160f
+        private const val SHORTEST_BAR = 40f
         private const val BAR_STEPS = 64
 
         /**
@@ -138,12 +145,13 @@ internal class PlacedLegend(
          * no room become one row that counts them.
          */
         fun of(model: LegendModel, text: LayoutEngine, style: TextStyle, vertical: Boolean, maxWidth: Float, maxHeight: Float): PlacedLegend {
+            if (model.colorbar != null && model.entries.isNotEmpty()) return both(model, text, style, vertical, maxWidth, maxHeight)
             val largest = model.entries.maxOfOrNull { it.size ?: 0f } ?: 0f
             val keyWidth = max(KEY_WIDTH, largest)
             val line = max(text.legendLine(style), if (largest > 0f) largest + 2f else 0f)
             fun placed(width: Float, height: Float, rows: List<Row> = emptyList()) = PlacedLegend(model, vertical, width, height, rows, text, style, keyWidth, line)
             if (model.colorbar != null) {
-                val length = min(BAR_LENGTH, max(40f, maxHeight))
+                val length = min(BAR_LENGTH, max(SHORTEST_BAR, maxHeight))
                 val widest = colorbarLabels(model.colorbar, length).maxOfOrNull { text.w(it.second, style) } ?: 0f
                 // At the top or bottom, the colorbar lies flat with its labels under it.
                 return if (vertical) placed(BAR + BAR_GAP + widest, length) else placed(min(maxWidth, 240f), BAR + 4f + text.h("0", style))
@@ -182,6 +190,26 @@ internal class PlacedLegend(
             for (count in model.entries.size downTo 1) flow(count)?.let { return it }
             return flow(0) ?: placed(0f, 0f)
         }
+
+        // The color bar comes first, with the entries under it, or next to it in a flat legend that is wide enough.
+        private fun both(model: LegendModel, text: LayoutEngine, style: TextStyle, vertical: Boolean, maxWidth: Float, maxHeight: Float): PlacedLegend {
+            val onlyBar = LegendModel(emptyList(), model.colorbar)
+            val onlyEntries = LegendModel(model.entries, null)
+            fun joined(bar: PlacedLegend, entries: PlacedLegend, x: Float, y: Float) = PlacedLegend(
+                model, vertical, max(bar.width, x + entries.width), max(bar.height, y + entries.height), emptyList(), text, style, 0f, 0f,
+                listOf(Triple(bar, 0f, 0f), Triple(entries, x, y)),
+            )
+            if (vertical) {
+                val entries = of(onlyEntries, text, style, true, maxWidth, maxHeight - SHORTEST_BAR - ENTRY_GAP)
+                val bar = of(onlyBar, text, style, true, maxWidth, maxHeight - entries.height - ENTRY_GAP)
+                return joined(bar, entries, 0f, bar.height + ENTRY_GAP)
+            }
+            val bar = of(onlyBar, text, style, false, maxWidth, maxHeight)
+            val beside = maxWidth - bar.width - 2 * ENTRY_GAP
+            val entries = of(onlyEntries, text, style, false, beside, maxHeight)
+            if (beside >= bar.width / 2 && entries.rows.none { it.entry == null }) return joined(bar, entries, bar.width + 2 * ENTRY_GAP, 0f)
+            return joined(bar, of(onlyEntries, text, style, false, maxWidth, maxHeight - bar.height - ENTRY_GAP), 0f, bar.height + ENTRY_GAP)
+        }
     }
 }
 
@@ -202,5 +230,5 @@ internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float): List<Pa
         return hi.let { if (abs(it) < (d.high - d.low) * 1e-12) 0.0 else it }
     }
     val ticks = Ticks.alongBar(d.low, d.high, count, bar.whole, ::valueAt) { norm.normalize(it) }
-    return ticks.map { it.toDouble() }.zip(TickLabels.of(ticks, bar.symbols))
+    return ticks.map { it.toDouble() }.zip(bar.format?.formatAll(ticks) ?: TickLabels.of(ticks, bar.symbols))
 }

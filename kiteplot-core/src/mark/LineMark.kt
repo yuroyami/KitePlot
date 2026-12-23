@@ -84,7 +84,7 @@ internal abstract class ConnectedMark(title: String) : Mark(title) {
             val level = layer.colorKeys?.numbers?.getOrNull(rows[0])
             val drawn = if (labels != null && level != null && level.isFinite()) {
                 val style = plot.theme.typography.tickLabel.let { TextStyle(it.size * 0.9f, color, it.weight, it.family) }
-                labels.cut(lines, plot.number(level, 3), style)
+                labels.cut(lines, plot.colorText(level, 3), style)
             } else {
                 lines
             }

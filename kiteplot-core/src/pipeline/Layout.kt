@@ -2,10 +2,6 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.mark.LegendKey
-import io.github.yuroyami.kiteplot.scale.Ticks
-import io.github.yuroyami.kiteplot.format.TickLabels
-import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
@@ -17,11 +13,16 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.coord.Polar
+import io.github.yuroyami.kiteplot.format.Decimal
+import io.github.yuroyami.kiteplot.format.TickLabels
+import io.github.yuroyami.kiteplot.format.UnitFormat
 import io.github.yuroyami.kiteplot.guide.AxisTicks
+import io.github.yuroyami.kiteplot.mark.LegendKey
 import io.github.yuroyami.kiteplot.mark.PIE_LEADER
 import io.github.yuroyami.kiteplot.mark.PointMark
 import io.github.yuroyami.kiteplot.mark.pieLabelTexts
 import io.github.yuroyami.kiteplot.mark.shape
+import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.SceneRect
@@ -319,7 +320,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 (3..8).firstNotNullOfOrNull { count -> Ticks.linear(sized.low, sized.high, count).filter { it.toDouble() in sized.low..sized.high }.takeIf { it.size >= 2 } }
                     ?: listOf(sized.low, sized.high).map { Decimal.significant(it, 3) }
             } else listOf(Decimal.significant(sized.low, 3))
-            for ((value, label) in values.zip(TickLabels.of(values, plot.locale.numbers))) {
+            for ((value, label) in values.zip(markers.sizeUnit?.let { UnitFormat(it, even = true, symbols = plot.locale.numbers).formatAll(values) } ?: TickLabels.of(values, plot.locale.numbers))) {
                 entries += LegendEntry(label, ink, LegendKey.Dot, MarkerShape.Circle, null, theme.lineWidth, size = markers.sizeOf(value.toDouble(), theme))
             }
         }
@@ -331,7 +332,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         val stands = only != null && plot.layers.any {
             it.n > 0 && it.spec.name != only.series && it.spec.shape.ruleAxis == null && (it.colors.firstOrNull() ?: it.seriesColor.argb) != only.color.argb
         }
-        val show = bar != null || keyed != null || sized != null || markers.levels.isNotEmpty() || entries.size >= 2 || stands || density.isNotEmpty()
+        val show = keyed != null || sized != null || markers.levels.isNotEmpty() || entries.size >= 2 || stands || density.isNotEmpty()
         return LegendModel(if (show) entries else emptyList(), bar)
     }
 

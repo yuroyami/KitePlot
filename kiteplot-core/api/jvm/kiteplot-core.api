@@ -529,6 +529,8 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun colorRange (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
 	public static synthetic fun colorRange$default (Lio/github/yuroyami/kiteplot/PlotScope;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;ILjava/lang/Object;)V
+	public final fun colorUnit (Ljava/lang/String;Z)V
+	public static synthetic fun colorUnit$default (Lio/github/yuroyami/kiteplot/PlotScope;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun drawAbovePanel (Lkotlin/jvm/functions/Function1;)V
 	public final fun drawBehindPanel (Lkotlin/jvm/functions/Function1;)V
 	public final fun getCaption ()Ljava/lang/CharSequence;
@@ -551,6 +553,8 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public final fun setTitle (Ljava/lang/CharSequence;)V
 	public final fun setXAxisForRecipe (Lkotlin/jvm/functions/Function1;)V
 	public final fun setYAxisForRecipe (Lkotlin/jvm/functions/Function1;)V
+	public final fun sizeUnit (Ljava/lang/String;Z)V
+	public static synthetic fun sizeUnit$default (Lio/github/yuroyami/kiteplot/PlotScope;Ljava/lang/String;ZILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/PlotShape {
@@ -1530,13 +1534,14 @@ public final class io/github/yuroyami/kiteplot/data/stream/TimeSeriesRing$Compan
 
 public final class io/github/yuroyami/kiteplot/format/CalendarNames {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/CalendarNames$Companion;
-	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDate ()Ljava/lang/String;
 	public final fun getMonthDay ()Ljava/lang/String;
 	public final fun getMonthYear ()Ljava/lang/String;
 	public final fun getShortMonths ()Ljava/util/List;
+	public final fun getStandaloneMonths ()Ljava/util/List;
 	public fun hashCode ()I
 }
 

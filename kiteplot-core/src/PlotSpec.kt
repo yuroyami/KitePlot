@@ -23,7 +23,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 
 /** The trained scales of point markers: the levels that get a shape each, and the range of the values that set sizes. */
-internal data class MarkerScales(val levels: List<String> = emptyList(), val sizes: Interval? = null) {
+internal data class MarkerScales(val levels: List<String> = emptyList(), val sizes: Interval? = null, val sizeUnit: ValueUnit? = null) {
     fun shapeOf(level: String, theme: Theme): MarkerShape =
         levels.indexOf(level).let { if (it < 0 || theme.shapes.isEmpty()) MarkerShape.Circle else theme.shapes[it % theme.shapes.size] }
 
@@ -507,12 +507,14 @@ public class PlotSpec internal constructor(
     internal val colorRange: ColorRange? = null,
     /** How the labels write numbers and dates, or null to follow the host. */
     public val locale: PlotLocale? = null,
+    internal val colorUnit: ValueUnit? = null,
+    internal val sizeUnit: ValueUnit? = null,
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
         markers: MarkerScales? = this.markers,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale)
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale, colorUnit, sizeUnit)
 
     /** The number of rows in all layers, before any stat. */
     public val rowCount: Int get() = layers.sumOf { it.data.size }
@@ -533,7 +535,7 @@ public class PlotSpec internal constructor(
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
         other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames && other.markers == markers &&
-        other.colorRange == colorRange && other.locale == locale
+        other.colorRange == colorRange && other.locale == locale && other.colorUnit == colorUnit && other.sizeUnit == sizeUnit
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"
