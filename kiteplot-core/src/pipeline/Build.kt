@@ -35,6 +35,8 @@ import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.OpenTime
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TimeScale
+import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
+import io.github.yuroyami.kiteplot.scale.TimeUnit
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -214,7 +216,9 @@ internal object Builder {
                 axis.min?.let { lo = timeOf(it, unit) }
                 axis.max?.let { hi = timeOf(it, unit) }
                 if (lo > hi) { lo = 0; hi = timeOf(86_400_000.0, unit) }
-                PositionScale.Time(TimeScale.around(lo, hi, unit, axis.zone, axis.calendar), axis.reversed)
+                val daily = parts.all { (_, r) -> TimeTickGenerator.areWholeDays(r.times!!, r.unit, axis.zone) }
+                if (daily && lo == hi) { lo -= TimeUnit.Day.approxNanos / unit.nanos; hi += TimeUnit.Day.approxNanos / unit.nanos }
+                PositionScale.Time(TimeScale.around(lo, hi, unit, axis.zone, axis.calendar), axis.reversed, daily)
             }
             ScaleKind.Continuous -> {
                 val transform = axis.transform ?: ScaleTransform.Linear

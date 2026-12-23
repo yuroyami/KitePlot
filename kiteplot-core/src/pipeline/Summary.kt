@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.mark.shape
 import kotlin.math.abs
@@ -36,18 +37,25 @@ internal object Summary {
 
     // A listener hears the range of the data, not the padded range of the axis.
     private fun axisRange(name: String, plot: BuiltPlot, scale: PositionScale, series: List<BuiltLayer>, isX: Boolean): String? {
-        val title = (if (isX) plot.spec.x.title else plot.spec.y.title)?.let { "$name ($it)" } ?: name
+        val title = (if (isX) plot.spec.x.title ?: plot.defaultTitle(Aes.X) else plot.spec.y.title ?: plot.defaultTitle(Aes.Y))?.let { "$name ($it)" } ?: name
         return when (scale) {
             is PositionScale.Continuous -> {
                 val values = series.flatMap { l -> (if (isX) l.x else l.y)?.numbers?.take(l.n).orEmpty() }.filter { it.isFinite() }
                 if (values.isEmpty()) null else "$title from ${scale.text(values.min())} to ${scale.text(values.max())}."
             }
-            is PositionScale.Time -> "$title from ${timeText(scale.scale.start, scale.scale.unit, scale.scale.zone)} to ${timeText(scale.scale.end, scale.scale.unit, scale.scale.zone)}."
+            is PositionScale.Time -> singleDay(scale, series, isX)?.let { "$title: $it." } ?: "$title from ${timeText(scale.scale.start, scale.scale.unit, scale.scale.zone)} to ${timeText(scale.scale.end, scale.scale.unit, scale.scale.zone)}."
             is PositionScale.Category -> {
                 val levels = scale.band.levels
                 if (levels.size <= 6) "$title: ${levels.joinToString(", ")}." else "$title: ${levels.size} categories, ${levels.first()} to ${levels.last()}."
             }
         }
+    }
+
+    // The only date in the data. The axis around it is wider.
+    private fun singleDay(scale: PositionScale.Time, series: List<BuiltLayer>, isX: Boolean): String? {
+        if (!scale.daily || series.any { it.xStart != null }) return null
+        val place = series.flatMap { l -> (if (isX) l.x else l.y)?.let { r -> List(l.n) { millisOf(r.times!![it], r.unit) }.filter { it.isFinite() } }.orEmpty() }.distinct().singleOrNull()
+        return place?.let { timeText(timeOf(it, scale.scale.unit), scale.scale.unit, scale.scale.zone) }
     }
 
     // Trend, extremes and last value of one series, for a continuous y.

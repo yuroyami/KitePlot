@@ -216,8 +216,8 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             }
             return Axis(side, scale, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height, spec.hasGrid)
         }
-        val x = axis(if (flip) Side.Left else Side.Bottom, plot.x, plot.spec.x, defaultTitle(plot, Aes.X))
-        val y = axis(if (flip) Side.Bottom else Side.Left, plot.y, plot.spec.y, defaultTitle(plot, Aes.Y))
+        val x = axis(if (flip) Side.Left else Side.Bottom, plot.x, plot.spec.x, plot.defaultTitle(Aes.X))
+        val y = axis(if (flip) Side.Bottom else Side.Left, plot.y, plot.spec.y, plot.defaultTitle(Aes.Y))
         val second = plot.y2?.takeIf { !flip }?.let { axis(Side.Right, it, plot.spec.y2 ?: AxisSpec.Default, null) }
         return listOfNotNull(x, y, second)
     }
@@ -240,9 +240,6 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         val cy = (panel.top + panel.bottom) / 2
         return SceneRect(cx - w / 2, cy - hh / 2, cx + w / 2, cy + hh / 2)
     }
-
-    private fun defaultTitle(plot: BuiltPlot, aes: Aes): String? =
-        plot.spec.layers.firstNotNullOfOrNull { (it.channels[aes] as? ChannelSpec.Scaled)?.column }
 
     // Point layers with more rows in view than the limit. Only a layer with more rows than the limit is counted.
     private fun densityLayers(plot: BuiltPlot): Set<String> {
@@ -339,3 +336,6 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
 
 /** The default count of visible points above which a scatter draws as a density image. */
 internal const val DENSITY_THRESHOLD: Int = 200_000
+
+/** The title of an axis with no title of its own: the name of the first column that it shows. */
+internal fun BuiltPlot.defaultTitle(aes: Aes): String? = spec.layers.firstNotNullOfOrNull { (it.channels[aes] as? ChannelSpec.Scaled)?.column }

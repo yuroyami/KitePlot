@@ -228,4 +228,38 @@ class AxisLabelTest {
         assertContentEquals(ticks.positions, half.positions)
         assertEquals(millisOf(start, EpochUnit.Milliseconds), half.values.first())
     }
+
+    private fun dayTicks(days: List<Any>, zone: TimeZone = TimeZone.UTC): Pair<List<String>, String> {
+        val pipeline = PlotPipeline()
+        val frame = pipeline.frame(plot { line(days, x = { it as LocalDate }, y = { 1.0 }); xAxis { timeZone(zone) } }, 600f, 300f)
+        return frame.scene.layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().map { it.text } to frame.summary
+    }
+
+    @Test
+    fun anAxisOfDatesHasNoHours() {
+        val days = List(3) { LocalDate(2026, 1, 5 + it) }
+        for (zone in listOf(TimeZone.UTC, TimeZone.of("+05:30"))) {
+            val texts = dayTicks(days, zone).first
+            assertTrue(texts.none { ":" in it }, "$texts")
+            assertTrue(texts.containsAll(listOf("5", "6", "7", "Jan 2026")), "$texts")
+        }
+        // Times between the days still get hours.
+        val instants = List(3) { Instant.parse("2026-01-01T00:00:00Z") + (it * 0.7).days }
+        val scene = PlotPipeline().scene(plot { line(instants, x = { it }, y = { 1.0 }) }, 600f, 300f)
+        assertTrue(scene.layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().any { it.text == "12:00" })
+    }
+
+    @Test
+    fun oneDateStandsBetweenItsNeighbors() {
+        val (texts, summary) = dayTicks(listOf(LocalDate(2026, 1, 6)))
+        assertTrue(texts.containsAll(listOf("5", "6", "7", "Jan 2026")), "$texts")
+        assertTrue("x: 2026-01-06." in summary, summary)
+    }
+
+    @Test
+    fun theSummaryNamesTheColumnsOfATable() {
+        val table = io.github.yuroyami.kiteplot.data.DataTable.of("day" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(1.0, 2.0)), "total" to io.github.yuroyami.kiteplot.data.DoubleColumn(doubleArrayOf(3.0, 4.0)))
+        val summary = PlotPipeline().frame(plot { line(table, x = "day", y = "total") }, 300f, 200f).summary
+        assertTrue("x (day) from 1 to 2. y (total) from 3 to 4." in summary, summary)
+    }
 }

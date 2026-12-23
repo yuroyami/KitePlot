@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.scale
 
 import io.github.yuroyami.kiteplot.data.EpochUnit
+import io.github.yuroyami.kiteplot.pipeline.MISSING_TIME
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
@@ -80,11 +81,13 @@ public object TimeTickGenerator {
     }
 
     /** The smallest step that gives at most [maxCount] ticks over [scale]. */
-    public fun step(scale: TimeScale, maxCount: Int): TimeStep {
+    public fun step(scale: TimeScale, maxCount: Int): TimeStep = step(scale, maxCount, TimeUnit.Nanosecond)
+
+    private fun step(scale: TimeScale, maxCount: Int, smallest: TimeUnit): TimeStep {
         require(maxCount >= 1) { "maxCount must be 1 or more, got $maxCount" }
         val spanNanos = kotlin.math.abs((scale.end - scale.start).toDouble()) * scale.unit.nanos
         for (s in LADDER) {
-            if (s.approxNanos < scale.unit.nanos) continue
+            if (s.approxNanos < scale.unit.nanos || s.unit < smallest) continue
             if (count(scale, s, spanNanos) <= maxCount) return s
         }
         // Longer than the ladder: a round number of years.
@@ -97,8 +100,11 @@ public object TimeTickGenerator {
     }
 
     /** The ticks of [scale], at most about [maxCount] of them. */
-    public fun ticks(scale: TimeScale, maxCount: Int = 6): TimeTicks {
-        val step = step(scale, maxCount)
+    public fun ticks(scale: TimeScale, maxCount: Int = 6): TimeTicks = ticks(scale, maxCount, TimeUnit.Nanosecond)
+
+    /** The same, with no step below one [smallest]. */
+    internal fun ticks(scale: TimeScale, maxCount: Int, smallest: TimeUnit): TimeTicks {
+        val step = step(scale, maxCount, smallest)
         val lo = minOf(scale.start, scale.end)
         val hi = maxOf(scale.start, scale.end)
         val values = when (step.unit) {
@@ -177,6 +183,18 @@ public object TimeTickGenerator {
             else -> error("fixed steps do not use the calendar")
         }
         return out.sorted().toLongArray()
+    }
+
+    /** True when there is a time in [times], and each one is the start of a day in [zone]. */
+    internal fun areWholeDays(times: LongArray, unit: EpochUnit, zone: TimeZone): Boolean {
+        var last = MISSING_TIME
+        for (t in times) {
+            if (t == MISSING_TIME || t == last) continue
+            last = t
+            val at = toInstant(t, unit)
+            if (at.toLocalDateTime(zone).date.atStartOfDayIn(zone) != at) return false
+        }
+        return last != MISSING_TIME
     }
 
     internal fun toInstant(value: Long, unit: EpochUnit): Instant = when (unit) {

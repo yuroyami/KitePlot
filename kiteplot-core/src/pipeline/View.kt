@@ -42,7 +42,7 @@ internal object ViewStage {
         val (a, b) = if (scale.reversed) (1.0 - end) to (1.0 - start) else start to end
         return when (scale) {
             is PositionScale.Continuous -> scale.with(scale.scale.window(a, b))
-            is PositionScale.Time -> PositionScale.Time(scale.scale.window(a, b), scale.reversed)
+            is PositionScale.Time -> scale.with(scale.scale.window(a, b))
             is PositionScale.Category -> {
                 val w = scale.window
                 PositionScale.Category(scale.band, scale.reversed, Interval(w.start + a * w.span, w.start + b * w.span))

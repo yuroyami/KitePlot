@@ -17,6 +17,7 @@ import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
+import io.github.yuroyami.kiteplot.scale.TimeUnit
 import kotlin.math.floor
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -154,7 +155,10 @@ internal sealed class PositionScale {
         }
     }
 
-    class Time(val scale: TimeScale, override val reversed: Boolean) : PositionScale() {
+    /** A time scale. With [daily], every value is a whole day, so ticks are at least a day apart. */
+    class Time(val scale: TimeScale, override val reversed: Boolean, val daily: Boolean = false) : PositionScale() {
+        fun with(scale: TimeScale): Time = Time(scale, reversed, daily)
+
         override val kind: ScaleKind get() = ScaleKind.Time
         override fun place(value: Double): Double = if (value.isFinite()) scale.map(timeOf(value, scale.unit)) else Double.NaN
 
@@ -175,7 +179,10 @@ internal sealed class PositionScale {
         override fun valueAt(position: Double): Double = millisOf(scale.invert(turned(position)), scale.unit)
 
         override fun ticks(length: Float, horizontal: Boolean, maxCount: Int, wanted: Int?): AxisTicks {
-            val ticks = TimeTickGenerator.ticks(scale, target(length, horizontal, maxCount, wanted))
+            val count = target(length, horizontal, maxCount, wanted)
+            // A zoom into one day has no two days to show, so it gets hours.
+            val ticks = (if (daily) TimeTickGenerator.ticks(scale, count, TimeUnit.Day).takeIf { it.values.size > 1 } else null)
+                ?: TimeTickGenerator.ticks(scale, count)
             val labels = TimeFormat.labels(ticks, scale)
             val times = ticks.values
             return AxisTicks(
