@@ -9,12 +9,16 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -25,10 +29,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -47,11 +53,14 @@ import io.github.yuroyami.kiteplot.color.Palette
 import io.github.yuroyami.kiteplot.compose.BrushMode
 import io.github.yuroyami.kiteplot.compose.Figure
 import io.github.yuroyami.kiteplot.compose.FigureState
+import io.github.yuroyami.kiteplot.compose.LocalPlotLocale
 import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
 import io.github.yuroyami.kiteplot.compose.Plot
 import io.github.yuroyami.kiteplot.compose.PlotState
+import io.github.yuroyami.kiteplot.compose.platformLocale
 import io.github.yuroyami.kiteplot.compose.three.Plot3D
 import io.github.yuroyami.kiteplot.theme.Theme
+import kotlin.math.roundToInt
 
 private class Look(val dark: Boolean) {
     val back = if (dark) Color(0xFF121212) else Color.White
@@ -76,18 +85,33 @@ private enum class Vision(val label: String, val type: CvdType?) {
     }
 }
 
-/** The gallery: a list of charts, the chosen chart to play with, and its code. A narrow window puts the list in a row on top. */
+/** How the chart writes numbers and dates. A null [tag] follows the device. */
+private enum class Speech(val label: String, val tag: String?, val isLatin: Boolean = true) {
+    Device("Device language", null), English("English", "en"), German("German", "de"), French("French", "fr"), Arabic("Arabic", "ar-EG", isLatin = false), Japanese("Japanese", "ja", isLatin = false);
+}
+
+/** What the buttons over the chart choose. */
+private class Choices(val languages: List<Speech>) {
+    var vision by mutableStateOf(Vision.All)
+    var speech by mutableStateOf(Speech.Device)
+    var measures by mutableStateOf(false)
+}
+
+/**
+ * The gallery: a list of charts, the chosen chart to play with, and its code. A narrow window puts the list in a row on top.
+ * Without [allScripts], the languages that need more than Latin letters are left out.
+ */
 @Composable
-fun Gallery() {
+fun Gallery(allScripts: Boolean = true) {
     val system = isSystemInDarkTheme()
     var dark by remember { mutableStateOf(system) }
     var entry by remember { mutableStateOf(entries.first()) }
-    var vision by remember { mutableStateOf(Vision.All) }
+    val choices = remember { Choices(if (allScripts) Speech.entries else Speech.entries.filter { it.isLatin }) }
     val look = Look(dark)
     val chart = @Composable { modifier: Modifier ->
-        Chart(entry, look, vision, modifier, { dark = !dark }, { vision = Vision.entries[(vision.ordinal + 1) % Vision.entries.size] })
+        Chart(entry, look, choices, modifier) { dark = !dark }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(look.back)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(look.back).windowInsetsPadding(WindowInsets.safeDrawing)) {
         if (maxWidth < 700.dp) {
             Column {
                 LazyRow(Modifier.fillMaxWidth().background(look.panel).padding(8.dp)) {
@@ -107,6 +131,32 @@ fun Gallery() {
             }
         }
     }
+}
+
+private inline fun <reified E : Enum<E>> E.next(): E = enumValues<E>().let { it[(ordinal + 1) % it.size] }
+
+/** Frames per second and the longest frame, measured over the last second. It asks for every frame, so a chart at rest draws too. */
+@Composable
+private fun Speed(look: Look) {
+    var text by remember { mutableStateOf("Measuring") }
+    LaunchedEffect(Unit) {
+        var start = withFrameNanos { it }
+        var last = start
+        var frames = 0
+        var longest = 0L
+        while (true) withFrameNanos { now ->
+            frames++
+            longest = maxOf(longest, now - last)
+            last = now
+            if (now - start >= 1_000_000_000L) {
+                text = "${(frames * 1e9 / (now - start)).roundToInt()} frames per second, longest frame ${longest / 1_000_000} ms"
+                start = now
+                frames = 0
+                longest = 0
+            }
+        }
+    }
+    BasicText(text, style = TextStyle(look.muted, 13.sp))
 }
 
 @Composable
@@ -129,11 +179,14 @@ private fun Button(text: String, look: Look, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Chart(entry: Entry, look: Look, vision: Vision, modifier: Modifier, onDark: () -> Unit, onVision: () -> Unit) {
+private fun Chart(entry: Entry, look: Look, choices: Choices, modifier: Modifier, onDark: () -> Unit) {
+    val vision = choices.vision
     Column(modifier.verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BasicText(entry.name, Modifier.weight(1f), TextStyle(look.ink, 22.sp, FontWeight.Bold))
-            Button(vision.label, look, onVision)
+            Button(if (choices.measures) "Hide speed" else "Speed", look) { choices.measures = !choices.measures }
+            Button(choices.speech.label, look) { choices.speech = choices.languages.let { it[(it.indexOf(choices.speech) + 1) % it.size] } }
+            Button(vision.label, look) { choices.vision = vision.next() }
             Button(if (look.dark) "Light" else "Dark", look, onDark)
         }
         // Each chart starts in full, also after a zoom into the one before it.
@@ -141,7 +194,9 @@ private fun Chart(entry: Entry, look: Look, vision: Vision, modifier: Modifier, 
         val figure = remember(entry) { entry.figure?.invoke() }
         val space = remember(entry) { entry.plot3D?.invoke() }
         val theme = remember(vision, look.dark) { vision.theme(look.dark) }
-        CompositionLocalProvider(LocalPlotTheme provides theme) {
+        val locale = remember(choices.speech) { choices.speech.tag?.let { platformLocale(it) } }
+        if (choices.measures) Speed(look)
+        CompositionLocalProvider(LocalPlotTheme provides theme, LocalPlotLocale provides locale) {
             if (plot != null) Plot(plot, Modifier.fillMaxWidth().height(440.dp), remember(entry) { PlotState() }, dark = look.dark)
             if (figure != null) Figure(figure, Modifier.fillMaxWidth().height(440.dp), remember(entry) { FigureState() }, dark = look.dark, brush = if (figure.shareSelection) BrushMode.Select else BrushMode.Zoom)
             if (space != null) Plot3D(space, Modifier.fillMaxWidth().height(440.dp), dark = look.dark)

@@ -1,0 +1,13 @@
+# The gallery as an iOS app: `./kotlin run -m gallery-ios` builds it and starts it on a simulator. Not published.
+product: ios/app
+
+dependencies:
+  - //gallery
+  - $libs.compose.ui
+
+settings:
+  compose:
+    enabled: true
+    version: 1.13.0
+  kotlin:
+    version: 2.5.0

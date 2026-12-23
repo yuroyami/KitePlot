@@ -1,0 +1,27 @@
+# The gallery as an Android app: `./kotlin run -m gallery-android` installs it on a running device. Not published.
+product: android/app
+
+dependencies:
+  - //gallery
+  - $libs.compose.ui
+  - $libs.android.activity.compose
+
+settings:
+  compose:
+    enabled: true
+    version: 1.13.0
+  kotlin:
+    version: 2.5.0
+  jvm:
+    jdk:
+      version: 25
+  android:
+    namespace: io.github.yuroyami.kiteplot.gallery.android
+    applicationId: io.github.yuroyami.kiteplot.gallery
+    versionCode: 1
+    versionName: "1.0"
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 2
+    targetSdk: 37
+    minSdk: 24

@@ -11,6 +11,8 @@ kotlinxIo = "0.9.3"
 compose = "1.13.0"
 # JetBrains Material3 that ships with Compose Multiplatform 1.13.0.
 material3 = "1.13.0"
+# The activity of the Android gallery.
+activityCompose = "1.14.0-alpha03"
 # The Skia runtime of Compose 1.13.0, for JVM tests that draw.
 skiko = "0.156.1"
 
@@ -43,6 +45,7 @@ compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.re
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
+android-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
 skiko-awt-runtime-macos-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-arm64", version.ref = "skiko" }
 skiko-awt-runtime-macos-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-x64", version.ref = "skiko" }

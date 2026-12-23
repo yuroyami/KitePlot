@@ -6,4 +6,5 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 
 @OptIn(ExperimentalComposeUiApi::class)
-fun main() = ComposeViewport { Gallery() }
+// The page loads no font of its own, so it has Latin letters only.
+fun main() = ComposeViewport { Gallery(allScripts = false) }

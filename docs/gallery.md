@@ -2,7 +2,7 @@
 
 Each chart comes with the code that draws it. The classes and lists that several charts share are in
 [Data.kt](https://github.com/yuroyami/KitePlot/blob/main/gallery/src/entries/Data.kt).
-To try the charts in a window, run `./kotlin run -m gallery-desktop` in the repository.
+To try the charts yourself, run the gallery app: `./kotlin run -m gallery-desktop` opens a window. `gallery-web`, `gallery-android` and `gallery-ios` are the same app on the other platforms.
 
 ## Trends
 

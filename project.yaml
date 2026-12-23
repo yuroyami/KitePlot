@@ -21,6 +21,8 @@ modules:
   - gallery
   - gallery-desktop
   - gallery-web
+  - gallery-android
+  - gallery-ios
   - benchmarks
 
 plugins:

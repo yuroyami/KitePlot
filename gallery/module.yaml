@@ -1,9 +1,9 @@
 # The gallery: one function for each chart, and the Compose screen that shows them with their code.
-# gallery-desktop and gallery-web start it. The page docs/gallery.md shows the same charts.
+# gallery-desktop, gallery-web, gallery-android and gallery-ios start it. The page docs/gallery.md shows the same charts.
 # Not published.
 product:
   type: kmp/lib
-  platforms: [ jvm, wasmJs ]
+  platforms: [ jvm, wasmJs, android, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //compose.module-template.yaml
@@ -22,6 +22,14 @@ dependencies:
 
 test-dependencies@jvm:
   - //kiteplot-render-svg
+
+settings@android:
+  android:
+    namespace: io.github.yuroyami.kiteplot.gallery
+    minSdk: 24
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 2
 
 settings:
   kotlin:
