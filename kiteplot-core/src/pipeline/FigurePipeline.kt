@@ -358,7 +358,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         )
         // Named series take palette colors by name over the whole figure, so two panels never give two names one
         // color, and one name keeps its color in every panel. An unnamed series keeps the color it has alone.
-        val seriesNames = grid.flatMap { p -> p.spec.layers.filter { it.channels[Aes.Color] == null && it.showInLegend }.map { it.name } }.distinct()
+        val seriesNames = grid.flatMap { p -> p.spec.layers.filter { it.channels[Aes.Color] == null && it.showInLegend && !it.sharesColor }.map { it.name } }.distinct()
             .takeIf { it.size > 1 }
         val xGroups = groups(grid, figure.shareX)
         val yGroups = groups(grid, figure.shareY)

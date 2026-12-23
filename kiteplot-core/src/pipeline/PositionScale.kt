@@ -32,6 +32,7 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.log10
 
 /**
  * A trained position scale. It places values on an axis, and it makes the ticks and the labels of that axis.
@@ -95,6 +96,18 @@ internal sealed class PositionScale {
 
     /** [value] as text for a tooltip or a summary. */
     open fun text(value: Double, digits: Int = 4): String = NumberFormat.significant(digits, locale.numbers).format(value)
+
+    /** [values] as texts with one number of decimals: as many as the largest needs for [digits] digits. A value that is not finite gives an empty text. */
+    fun texts(values: List<Double>, digits: Int): List<String> {
+        val largest = values.filter { it.isFinite() }.maxOfOrNull { abs(it) } ?: return values.map { "" }
+        val room = if (largest == 0.0) 0 else (digits - 1 - floor(log10(largest)).toInt()).coerceAtLeast(0)
+        val rounded = values.map { v -> if (v.isFinite()) Decimal.rounded(v, room) else null }
+        val decimals = rounded.maxOf { it?.fractionDigits ?: 0 }
+        val plain = NumberFormat.fixed(decimals, locale.numbers)
+        val own = (this as? Continuous)?.format
+        val labels = (own?.formatAll(rounded.filterNotNull()) ?: rounded.filterNotNull().map { plain.format(it) }).iterator()
+        return rounded.map { if (it == null) "" else labels.next() }
+    }
 
     /** How this scale writes its numbers and dates. */
     open val locale: PlotLocale get() = PlotLocale.English

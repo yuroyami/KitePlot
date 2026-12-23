@@ -320,7 +320,7 @@ class PlotTest {
         assertEquals(3, marks.filterIsInstance<PolylineBatch>().sumOf { it.starts.size }, "one wick per day")
         val r = bodies.rects
         val hit = assertNotNull(pipeline.last!!.nearest((r[4] + r[6]) / 2, (r[5] + r[7]) / 2))
-        assertTrue("open 11, high 11.5, low 8, close 9" in hit.text, hit.text)
+        assertTrue("open 11.0, high 11.5, low 8.0, close 9.0" in hit.text, hit.text)
     }
 
     @Test

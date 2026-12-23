@@ -136,7 +136,7 @@ public fun CartesianScope.nyquist(responses: List<FrequencyResponse>, mirrored: 
     xAxis { title = "Real" }
     yAxis { title = "Imaginary" }
     inOrder(responses, { it.real }, { it.imaginary }) { name = "Response"; showInLegend = false; style() }
-    if (mirrored) inOrder(responses, { it.real }, { -it.imaginary }) { name = "Mirror"; showInLegend = false; style(); dash(5f) }
+    if (mirrored) inOrder(responses, { it.real }, { -it.imaginary }) { name = "Mirror"; showInLegend = false; sharesColor(); style(); dash(5f) }
     critical(-1.0, 0.0)
 }
 

@@ -53,7 +53,7 @@ fun forecast(): PlotSpec {
     return plot {
         title = "Demand and its forecast"
         area(months.drop(today), x = { it.date }, y = { it.high }) { yMin { it.low }; name = "Likely range"; alpha(0.5f) }
-        line(months, x = { it.date }, y = { it.value }) { name = "Demand" }
+        line(months, x = { it.date }, y = { it.value }) { name = "Demand"; sharesColor() }
         vline(day(today)) { name = "Today"; dash(4f, 4f) }
         yAxis { includeZero = false }
     }

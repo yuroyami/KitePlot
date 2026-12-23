@@ -30,6 +30,8 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
     internal var lineLabels: Boolean = false
     internal var fade: Float? = null
 
+    internal var sharesColor: Boolean = false
+
     @PublishedApi
     internal var lineWidth: Float? = null
 
@@ -96,6 +98,15 @@ public open class SeriesScope<T> @PublishedApi internal constructor(table: DataT
     /** A color for each row, used as it is. There is no legend for it. */
     public fun color(read: (T) -> PlotColor) {
         setLiteral(Aes.Color, read)
+    }
+
+    /**
+     * The color of the layer before this one, for two layers that belong together: a band and its line, or points and their fit.
+     * With categories, a group takes the color that it has in that layer. The opacity stays the one of this layer, and a color
+     * that this layer sets wins.
+     */
+    public fun sharesColor() {
+        sharesColor = true
     }
 
     /**

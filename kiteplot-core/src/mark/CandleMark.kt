@@ -61,11 +61,13 @@ internal object CandleMark : BoxMark("candlestick") {
     }
 
     override fun MarkFrame.text(i: Int): String {
-        fun price(v: Double?) = plot.y.text(v ?: Double.NaN, digits = 5)
+        val prices = listOf(layer.opens?.get(i), layer.yMax?.get(i), layer.yMin?.get(i), layer.y?.numbers?.get(i)).map { it ?: Double.NaN }
+        // Prices of one candle stand next to each other, so 9.5 and 11.25 read 9.50 and 11.25.
+        val (open, high, low, close) = plot.y.texts(prices, digits = 5)
         val words = plot.locale.words
         return sentence(
-            xText(i), words.open(price(layer.opens?.get(i))), words.high(price(layer.yMax?.get(i))),
-            words.low(price(layer.yMin?.get(i))), words.close(price(layer.y?.numbers?.get(i))),
+            xText(i), words.open(open), words.high(high),
+            words.low(low), words.close(close),
         )
     }
 }

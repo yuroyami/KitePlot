@@ -55,7 +55,7 @@ fun forecast(): PlotSpec {
     return plot {
         title = "Demand and its forecast"
         area(months.drop(today), x = { it.date }, y = { it.high }) { yMin { it.low }; name = "Likely range"; alpha(0.5f) }
-        line(months, x = { it.date }, y = { it.value }) { name = "Demand" }
+        line(months, x = { it.date }, y = { it.value }) { name = "Demand"; sharesColor() }
         vline(day(today)) { name = "Today"; dash(4f, 4f) }
         yAxis { includeZero = false }
     }
@@ -830,7 +830,7 @@ fun bollingerBands(): PlotSpec {
     return plot {
         title = "Price with Bollinger bands"
         area(days, x = { day(it) }, y = { bands.upper[it] }) { yMin { bands.lower[it] }; name = "Two deviations"; alpha(0.3f) }
-        line(days, x = { day(it) }, y = { bands.middle[it] }) { name = "Mean of 20 days" }
+        line(days, x = { day(it) }, y = { bands.middle[it] }) { name = "Mean of 20 days"; sharesColor() }
         line(days, x = { day(it) }, y = { prices[it] }) { name = "Price" }
         yAxis { includeZero = false }
     }

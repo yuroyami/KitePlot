@@ -21,7 +21,7 @@ fun bollingerBands(): PlotSpec {
     return plot {
         title = "Price with Bollinger bands"
         area(days, x = { day(it) }, y = { bands.upper[it] }) { yMin { bands.lower[it] }; name = "Two deviations"; alpha(0.3f) }
-        line(days, x = { day(it) }, y = { bands.middle[it] }) { name = "Mean of 20 days" }
+        line(days, x = { day(it) }, y = { bands.middle[it] }) { name = "Mean of 20 days"; sharesColor() }
         line(days, x = { day(it) }, y = { prices[it] }) { name = "Price" }
         yAxis { includeZero = false }
     }

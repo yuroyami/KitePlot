@@ -599,6 +599,7 @@ internal fun <T> CartesianScope.qqLine(data: List<T>?, table: DataTable?, y: Cha
     for (aes in listOf(Aes.Color, Aes.Alpha, Aes.Group)) points.channels[aes]?.let { line.channels[aes] = it }
     line.name = points.name?.let { "$it line" }
     line.showInLegend = false
+    line.sharesColor()
     addLayer(MarkKind.Line, data, table, null, y, line, qqStat(true))
 }
 

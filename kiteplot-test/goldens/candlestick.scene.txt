@@ -26,7 +26,7 @@ layer text version=0
   text "108" at=27.8,61.83 align=End width=19.8 size=11 color=#57606a
   text "112" at=27.8,20.4 align=End width=19.8 size=11 color=#57606a
 layer semantics version=0
-  anchor role=bar label="0, open 100, high 101.96, low 99.005, close 100.78" bounds=[37.54,133.35,42.76,141.38]
+  anchor role=bar label="0, open 100.00, high 101.96, low 99.00, close 100.78" bounds=[37.54,133.35,42.76,141.38]
   anchor role=bar label="1, open 100.78, high 103.88, low 100.45, close 103.16" bounds=[46.25,108.61,51.47,133.35]
   anchor role=bar label="2, open 103.16, high 105.11, low 103.13, close 104.81" bounds=[54.95,91.56,60.17,108.61]
   anchor role=bar label="3, open 104.81, high 107.89, low 104.76, close 106.86" bounds=[63.66,70.31,68.88,91.56]

@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.mark
 
+import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
@@ -21,6 +22,7 @@ internal object AreaMark : Mark("area") {
         val lower = layer.yMin
         val opacity = if (layer.position is PositionSpec.Stack) 0.85f else 0.3f
         val width = spec.lineWidth ?: (plot.theme.lineWidth * 0.75f)
+        val isBand = Aes.YMin in spec.channels && layer.position !is PositionSpec.Stack
         fun base(i: Int): Double {
             val v = if (lower == null) baseline else edge(lower[i])
             // A radius below zero would come out on the other side of the center.
@@ -36,6 +38,13 @@ internal object AreaMark : Mark("area") {
             val shape = ribbon(run, spec.curve, ::base, top.points)
             canvas.add(PathItem(shape, fill = spec.fade?.let { fading(shape, color.faded(opacity), it) } ?: Fill.Solid(color.faded(opacity))))
             canvas.add(top.build(Stroke(color, width)))
+            // A band has two edges that both come from the data. A flat lower edge is a base, as in a ridgeline.
+            if (isBand && run.any { lower!![it] != lower[run[0]] }) {
+                val bottom = Lines()
+                bottom.start()
+                curve(DoubleArray(run.size) { u(run[it]) }, DoubleArray(run.size) { base(run[it]) }, spec.curve, bottom.points)
+                canvas.add(bottom.build(Stroke(color, width)))
+            }
         }
     }
 

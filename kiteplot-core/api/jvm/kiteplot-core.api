@@ -688,6 +688,7 @@ public class io/github/yuroyami/kiteplot/SeriesScope : io/github/yuroyami/kitepl
 	public final fun color (Lkotlin/jvm/functions/Function1;)V
 	public final fun color-SL427v8 (I)V
 	public final fun group (Lkotlin/jvm/functions/Function1;)V
+	public final fun sharesColor ()V
 }
 
 public final class io/github/yuroyami/kiteplot/ShapeScope : io/github/yuroyami/kiteplot/StrokeScope {

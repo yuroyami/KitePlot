@@ -6,7 +6,7 @@ layer grid version=0
   polylines lines=7 points=14 bounds=[84.43,23.5,344.77,307.5] stroke=#e6e8eb w=1
 layer marks clip=[84.43,13.5,344.77,317] version=0
   polylines lines=1 points=200 bounds=[96.34,161.2,332.94,303.2] stroke=#2c29e2 w=2 cap=Round
-  polylines lines=1 points=200 bounds=[96.34,27.3,332.94,169.3] stroke=#eb6c0e w=2 cap=Round dash=5
+  polylines lines=1 points=200 bounds=[96.34,27.3,332.94,169.3] stroke=#2c29e2 w=2 cap=Round dash=5
   points shape=cross count=1 bounds=[96.26,165.25,96.26,165.25] sizes=10 fills=#d1242f
 layer axes version=0
   polylines lines=1 points=2 bounds=[84.43,317.5,344.77,317.5] stroke=#8c959f w=1

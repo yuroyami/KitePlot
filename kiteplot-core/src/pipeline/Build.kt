@@ -2,16 +2,15 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
-import io.github.yuroyami.kiteplot.mark.PointMark
-import io.github.yuroyami.kiteplot.scene.MarkerShape
-import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.ColorRange
 import io.github.yuroyami.kiteplot.CoordSpec
+import io.github.yuroyami.kiteplot.LayerData
 import io.github.yuroyami.kiteplot.LayerSpec
+import io.github.yuroyami.kiteplot.MarkerScales
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.PositionSpec
@@ -24,8 +23,14 @@ import io.github.yuroyami.kiteplot.color.KeyedColors
 import io.github.yuroyami.kiteplot.color.Norm
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.EpochUnit
+import io.github.yuroyami.kiteplot.data.cellValue
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.NumberSymbols
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.levelKey
 import io.github.yuroyami.kiteplot.mark.BarMark
+import io.github.yuroyami.kiteplot.mark.PointMark
 import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.BandScale
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
@@ -37,9 +42,7 @@ import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scale.TimeUnit
-import io.github.yuroyami.kiteplot.format.NumberFormat
-import io.github.yuroyami.kiteplot.format.NumberSymbols
-import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -388,29 +391,33 @@ internal object Builder {
         val offset = keyed?.levels?.size ?: 0
         var series = 0
         // A plot with one palette series and no color scale uses the accent of the theme.
-        // A Q-Q line with no color of its own takes the colors of the points before it.
         fun takesPalette(l: BuiltLayer) = l.spec.channels[Aes.Color] == null && l.spec.shape.ruleAxis == null
-        fun follows(l: BuiltLayer) = (l.spec.stat as? StatSpec.Qq)?.line == true && l.spec.channels[Aes.Color] == null
+        fun follows(l: BuiltLayer) = l.spec.sharesColor && l.spec.channels[Aes.Color] == null
         val single = offset == 0 && layers.count { takesPalette(it) && !follows(it) } == 1
         val out = ArrayList<BuiltLayer>(layers.size)
+        // The color of the last layer before its opacity.
+        var before = PlotColor.Black
         for (layer in layers) {
+            val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: layer.spec.shape.alpha
+            fun faded(c: PlotColor) = if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f) else c
             val sizes = sizes(layer, theme, markers)
             val shapes = layer.rows.shapeKeys?.categories?.map { level -> level?.let { markers.shapeOf(it, theme) } ?: MarkerShape.Circle }
             val lead = out.lastOrNull()
             if (follows(layer) && lead != null) {
                 val byKey = HashMap<String?, Int>()
-                lead.colorKeys?.categories?.let { c -> for (i in 0 until lead.n) if (c[i] !in byKey) byKey[c[i]] = lead.colorOf(i).argb }
-                val colors = IntArray(layer.n) { i -> byKey[layer.colorKeys?.categories?.get(i)] ?: lead.seriesColor.argb }
-                out += layer.with(paint = Paint(colors, lead.seriesColor, sizes))
+                val leadKey = keyReader(lead)
+                val key = keyReader(layer)
+                if (leadKey != null && key != null) for (i in 0 until lead.n) byKey.getOrPut(leadKey(i)) { faded(lead.colorOf(i).withAlpha(1f)).argb }
+                val colors = if (key == null || byKey.isEmpty()) IntArray(0) else IntArray(layer.n) { i -> byKey[key(i)] ?: faded(before).argb }
+                out += layer.with(paint = Paint(colors, faded(before), sizes, shapes = shapes))
                 continue
             }
             val ch = layer.spec.channels[Aes.Color]
-            val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: layer.spec.shape.alpha
             val default = if (layer.spec.shape.ruleAxis != null) theme.typography.axisTitle.color else theme.accent?.takeIf { single } ?: theme.palette[offset + (names?.indexOf(layer.spec.name)?.takeIf { it >= 0 } ?: series)]
             val seriesColor = ((ch as? ChannelSpec.Constant)?.value as? PlotColor) ?: default
+            before = seriesColor.withAlpha(1f)
             if (takesPalette(layer)) series++
             val keys = layer.colorKeys
-            fun faded(c: PlotColor) = if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f) else c
             // A layer in one color keeps no color per row, which would cost 4 bytes for each of its rows.
             val plain = ch is ChannelSpec.Constant || (ch == null && keys?.kind != ScaleKind.Continuous)
             val colors = if (plain) IntArray(0) else IntArray(layer.n) { i ->
@@ -457,6 +464,22 @@ internal object Builder {
             out[i] = if (a >= 255) c else ((((c ushr 24) * a) / 255) shl 24) or (c and 0xFFFFFF)
         }
         return out
+    }
+
+    // The category that a row of [layer] has: its color level, else its group. Null for a layer with neither.
+    private fun keyReader(layer: BuiltLayer): ((Int) -> String?)? {
+        layer.colorKeys?.categories?.let { levels -> return { i -> levels[i] } }
+        val ch = layer.spec.channels[Aes.Group] as? ChannelSpec.Scaled ?: return null
+        val data = layer.spec.data
+        return { i ->
+            val row = layer.rows.sourceOf(i)
+            when {
+                row !in 0 until data.size -> null
+                ch.read != null -> Resolver.read(ch.read, data, row)
+                data is LayerData.Table && ch.column != null -> cellValue(data.table[ch.column], row)
+                else -> null
+            }?.let { levelKey(it) }
+        }
     }
 
     // The value of the data row behind row [i]. A row that a stat made reads the first data row of its group.

@@ -2849,6 +2849,7 @@ open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/SeriesScope : io.github
     final fun color(io.github.yuroyami.kiteplot.color/PlotColor) // io.github.yuroyami.kiteplot/SeriesScope.color|color(io.github.yuroyami.kiteplot.color.PlotColor){}[0]
     final fun color(kotlin/Function1<#A, io.github.yuroyami.kiteplot.color/PlotColor>) // io.github.yuroyami.kiteplot/SeriesScope.color|color(kotlin.Function1<1:0,io.github.yuroyami.kiteplot.color.PlotColor>){}[0]
     final fun group(kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/SeriesScope.group|group(kotlin.Function1<1:0,kotlin.Any?>){}[0]
+    final fun sharesColor() // io.github.yuroyami.kiteplot/SeriesScope.sharesColor|sharesColor(){}[0]
     final inline fun <#A1: reified kotlin/Any?> colorBy(noinline kotlin/Function1<#A, #A1>) // io.github.yuroyami.kiteplot/SeriesScope.colorBy|colorBy(kotlin.Function1<1:0,0:0>){0§<kotlin.Any?>}[0]
 }
 
