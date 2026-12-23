@@ -1,0 +1,5 @@
+public final class io/github/yuroyami/kiteplot/dataframe/DataFrameTableKt {
+	public static final fun toDataTable (Lorg/jetbrains/kotlinx/dataframe/DataFrame;)Lio/github/yuroyami/kiteplot/data/DataTable;
+	public static final fun toPlotColumn (Lorg/jetbrains/kotlinx/dataframe/DataColumn;)Lio/github/yuroyami/kiteplot/data/Column;
+}
+

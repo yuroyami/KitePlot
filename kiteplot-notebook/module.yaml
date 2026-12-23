@@ -1,0 +1,38 @@
+# Plots as cell results in Kotlin Notebook and Jupyter. JVM only.
+product: jvm/lib
+
+apply:
+  - //library.module-template.yaml
+
+# The test kit of the kernel needs a Kotlin compiler build that is not on Maven Central.
+repositories:
+  - https://packages.jetbrains.team/maven/p/kt/bootstrap
+
+dependencies:
+  - //kiteplot-core: exported
+  - //kiteplot-render-svg: exported
+  # The notebook kernel brings this library.
+  - $libs.kotlin.jupyter.api: compile-only
+
+test-dependencies:
+  # Runs notebook cells in a real kernel.
+  - $libs.kotlin.jupyter.test.kit
+
+settings:
+  publishing:
+    pom:
+      name: KitePlot Notebook
+      description: >-
+        Shows KitePlot plots in Kotlin Notebook and Jupyter.
+
+plugins:
+  abi-check:
+    enabled: true
+  dokka:
+    enabled: true
+    moduleName: kiteplot-notebook
+    includes: [ Module.md ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KitePlot is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KitePlot/blob/main/kiteplot-notebook/src

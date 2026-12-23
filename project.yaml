@@ -11,6 +11,8 @@ modules:
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test
+  - kiteplot-dataframe
+  - kiteplot-notebook
   - kiteplot-compose
   - kiteplot-compose-3d
   - kiteplot-compose-material3

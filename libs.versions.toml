@@ -22,10 +22,17 @@ kite3d = "0.2.0"
 # The audio device for kiteplot-compose-sound.
 kiteaudio = "0.4.0"
 
+# Kotlin DataFrame for kiteplot-dataframe, and the notebook kernel API for kiteplot-notebook.
+dataframe = "1.0.0"
+kotlinJupyter = "0.19.0-958"
+
 [libraries] ######################################################################################
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinxIo" }
 kitecanvas-vector = { module = "io.github.yuroyami:kitecanvas-vector", version.ref = "kitecanvas" }
+dataframe-core = { module = "org.jetbrains.kotlinx:dataframe-core", version.ref = "dataframe" }
+kotlin-jupyter-api = { module = "org.jetbrains.kotlinx:kotlin-jupyter-api", version.ref = "kotlinJupyter" }
+kotlin-jupyter-test-kit = { module = "org.jetbrains.kotlinx:kotlin-jupyter-test-kit", version.ref = "kotlinJupyter" }
 imagekodec = { module = "io.github.yuroyami:imagekodec", version.ref = "imagekodec" }
 kite3d = { module = "io.github.yuroyami:kite3d", version.ref = "kite3d" }
 kiteaudio-output = { module = "io.github.yuroyami:kiteaudio-output", version.ref = "kiteaudio" }

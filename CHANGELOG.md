@@ -32,6 +32,9 @@ First version. Nothing is published yet.
 - `pairPlot` and `correlationMatrix` give a first look at a table of numbers.
 - `kiteplot-render-raster` writes PNG files and `kiteplot-render-svg` writes SVG documents, both with no UI.
 - `PlotAnimation` writes a moving plot as a GIF, APNG or WebP file.
+- `kiteplot-dataframe` turns a Kotlin DataFrame into a table for a plot.
+- `kiteplot-notebook` shows plots in Kotlin Notebook and Jupyter.
+- An axis of whole days has no ticks for hours.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
 - `kiteplot-test` compares scenes and images with stored ones.

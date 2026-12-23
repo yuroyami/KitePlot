@@ -1,0 +1,20 @@
+public final class io/github/yuroyami/kiteplot/notebook/KitePlotIntegration : org/jetbrains/kotlinx/jupyter/api/libraries/JupyterIntegration {
+	public fun <init> ()V
+	public fun onLoaded (Lorg/jetbrains/kotlinx/jupyter/api/libraries/JupyterIntegration$Builder;)V
+}
+
+public final class io/github/yuroyami/kiteplot/notebook/KitePlotIntegrationKt {
+	public static final fun toCellResult (Lio/github/yuroyami/kiteplot/FigureSpec;)Lorg/jetbrains/kotlinx/jupyter/api/MimeTypedResult;
+	public static final fun toCellResult (Lio/github/yuroyami/kiteplot/PlotSpec;)Lorg/jetbrains/kotlinx/jupyter/api/MimeTypedResult;
+}
+
+public final class io/github/yuroyami/kiteplot/notebook/PlotOutput {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/notebook/PlotOutput;
+	public final fun getDark ()Z
+	public final fun getHeight ()F
+	public final fun getWidth ()F
+	public final fun setDark (Z)V
+	public final fun setHeight (F)V
+	public final fun setWidth (F)V
+}
+
