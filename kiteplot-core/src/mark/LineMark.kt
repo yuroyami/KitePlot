@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.mark
 
+import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.lod.M4
@@ -71,7 +72,12 @@ internal abstract class ConnectedMark(title: String) : Mark(title) {
                 if (run.size < 2) continue
                 lines.start()
                 val path = if (closed && run.size >= 3 && run.size == rows.size) run + run[0] else run
-                curve(DoubleArray(path.size) { u(path[it]) }, DoubleArray(path.size) { v(path[it]) }, spec.curve, lines.points)
+                if (spec.curve == Curve.Linear && lay.coords is Cartesian) {
+                    lines.points.reserve(path.size * 2)
+                    for (i in path) { at(u(i), v(i)); lines.points.add(buf[0], buf[1]) }
+                } else {
+                    curve(DoubleArray(path.size) { u(path[it]) }, DoubleArray(path.size) { v(path[it]) }, spec.curve, lines.points)
+                }
             }
             if (anchors) rowAnchors(canvas, rows, width)
             if (lines.isEmpty) continue

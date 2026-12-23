@@ -37,6 +37,7 @@ First version. Nothing is published yet.
 - An axis of whole days has no ticks for hours, and an axis of counts or whole numbers has no fractions.
 - Points on a time axis have room at both ends.
 - A live line draws a slope as a straight line.
+- A pan and an animation between two plots take much less memory and time. The text of a mark is written when somebody reads it.
 - `toPng` writes a plot or a figure as a PNG file in one call.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.

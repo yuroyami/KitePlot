@@ -172,7 +172,7 @@ public class PlotPipeline(
         if (progress <= 0.0) return frame(from, width, height, dark, pixelScale, view, rules)
         val a = build(from, dark)
         val b = build(to, dark)
-        val mixed = ViewStage.apply(Tween.between(a.closedOver(view.hidden), b.closedOver(view.hidden), progress), view, rules)
+        val mixed = ViewStage.apply(tweenOf(a, b, view.hidden).at(progress), view, rules)
         // Ticks of both ends, merged by label: shared ticks slide, the others fade out or in.
         val endsKey = listOf(a, b, view, rules, width, height)
         if (tweenEndsFor != endsKey) {
@@ -187,6 +187,15 @@ public class PlotPipeline(
         return PlotFrame(writer.write(mixed, lay, pixelScale, marks), view, b, mixed, lay, marks).also { last = it }
     }
 
+    // Matching the rows of two plots takes longer than one frame, so all frames of an animation share it.
+    private fun tweenOf(a: BuiltPlot, b: BuiltPlot, hidden: Set<String>): Tween {
+        val key = Triple(a, b, hidden)
+        tween?.let { if (tweenFor == key) return it }
+        return Tween(a.closedOver(hidden), b.closedOver(hidden)).also { tween = it; tweenFor = key }
+    }
+
+    private var tweenFor: Triple<BuiltPlot, BuiltPlot, Set<String>>? = null
+    private var tween: Tween? = null
     private var tweenEndsFor: List<Any>? = null
     private var tweenEnds: Pair<LayoutResult, LayoutResult>? = null
 

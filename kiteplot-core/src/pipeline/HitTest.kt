@@ -17,6 +17,18 @@ import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
+/** Writes the key and the description of a row when somebody reads them. */
+internal interface RowReader {
+    fun keyOf(row: Int): MarkKey?
+    fun textOf(row: Int): String
+}
+
+/** A [key] and a [text] that are there already. */
+internal class FixedRow(val key: MarkKey?, val text: String) : RowReader {
+    override fun keyOf(row: Int): MarkKey? = key
+    override fun textOf(row: Int): String = text
+}
+
 /**
  * A mark under or near the pointer.
  *
@@ -26,14 +38,18 @@ import kotlinx.datetime.toLocalDateTime
  * @property distance from the pointer to the mark, in scene units.
  * @property text a plain description of the row, such as "steps: 2026-03-04, 5,400".
  */
-public class PlotHit(
-    public val key: MarkKey,
+public class PlotHit internal constructor(
+    private val reader: RowReader,
     public val row: Int,
     public val x: Float,
     public val y: Float,
     public val distance: Float,
-    public val text: String,
 ) {
+    public constructor(key: MarkKey, row: Int, x: Float, y: Float, distance: Float, text: String) : this(FixedRow(key, text), row, x, y, distance)
+
+    public val key: MarkKey get() = reader.keyOf(row)!!
+    public val text: String get() = reader.textOf(row)
+
     /** The name of the layer of the mark. */
     public val series: String get() = key.series
 

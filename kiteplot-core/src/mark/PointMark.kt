@@ -20,16 +20,17 @@ internal object PointMark : Mark("scatter") {
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         if (spec.name in lay.density) return density(canvas)
         // One batch for each shape, because a batch has one outline.
+        val one = if (layer.paint.shapes == null) Dots(layer.markerShape) else null
         val dots = LinkedHashMap<MarkerShape, Dots>()
         val sizes = layer.sizes
         for (i in 0 until layer.n) {
             if (!place(i) || isPlaceOutside) continue
             at(placeU, placeV)
             val size = if (sizes == null) plot.theme.pointSize else if (sizes.size == layer.n) sizes[i] else sizes[0]
-            val shape = layer.shapeOf(i)
-            dots.getOrPut(shape) { Dots(shape) }.add(buf[0], buf[1], size, layer.colorOf(i))
+            (one ?: layer.shapeOf(i).let { shape -> dots.getOrPut(shape) { Dots(shape) } }).add(buf[0], buf[1], size, layer.colorOf(i))
             canvas.pointAnchor(this, i, buf[0], buf[1], size / 2)
         }
+        one?.takeIf { !it.isEmpty }?.let { canvas.add(it.build()) }
         for (batch in dots.values) canvas.add(batch.build())
     }
 

@@ -8,12 +8,14 @@ import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.coord.Polar
+import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.pipeline.BuiltLayer
 import io.github.yuroyami.kiteplot.pipeline.BuiltPlot
 import io.github.yuroyami.kiteplot.pipeline.LayoutEngine
 import io.github.yuroyami.kiteplot.pipeline.LayoutResult
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
 import io.github.yuroyami.kiteplot.pipeline.Resolver
+import io.github.yuroyami.kiteplot.pipeline.RowReader
 import io.github.yuroyami.kiteplot.pipeline.Slots
 import io.github.yuroyami.kiteplot.pipeline.smallestStep
 import io.github.yuroyami.kiteplot.pipeline.valueText
@@ -29,7 +31,7 @@ import kotlin.random.Random
  * One layer in its panel: where each row goes on the scene. Drawing and hit tests read the same frame, so the
  * pointer finds a mark where it is drawn.
  */
-internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: LayoutResult) {
+internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: LayoutResult) : RowReader {
     /** The plot as this layer sees it: a layer on the second y axis reads y from that scale. */
     val plot: BuiltPlot = base.forLayer(layer)
     val spec get() = layer.spec
@@ -141,6 +143,7 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
 
     /** [rows] cut into runs where [has] is false, so a missing value leaves a gap. */
     inline fun runs(rows: IntArray, has: (Int) -> Boolean): List<IntArray> {
+        if (rows.isNotEmpty() && rows.all(has)) return listOf(rows)
         val out = ArrayList<IntArray>()
         var from = 0
         for (k in 0..rows.size) {
@@ -156,6 +159,9 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
 
     /** Row [i] in words. */
     fun describe(i: Int): String = ownText(i) ?: with(spec.shape) { text(i) }
+
+    override fun keyOf(row: Int): MarkKey = layer.markKey(row)
+    override fun textOf(row: Int): String = describe(row)
 
     // The text from `describe { }`, when row i is a data row.
     private fun ownText(i: Int): String? {
@@ -218,12 +224,16 @@ internal class MarkCanvas(
 
     /** Tells screen readers about row [i] of [frame], drawn in the box [b]. Only the first 2,000 marks of a plot get an anchor. */
     fun anchor(frame: MarkFrame, i: Int, role: String, b: FloatArray) {
-        if (anchors.size < MAX_ANCHORS) anchors += SemanticAnchor(SceneRect(b[0], b[1], b[2], b[3]), role, frame.describe(i), frame.layer.markKey(i), i)
+        if (anchors.size < MAX_ANCHORS) add(frame, i, role, SceneRect(b[0], b[1], b[2], b[3]))
     }
 
     /** The anchor of a row drawn as a point at ([x], [y]). */
     fun pointAnchor(frame: MarkFrame, i: Int, x: Float, y: Float, reach: Float, role: String = "point") {
-        if (anchors.size < MAX_ANCHORS) anchor(frame, i, role, floatArrayOf(x - reach, y - reach, x + reach, y + reach))
+        if (anchors.size < MAX_ANCHORS) add(frame, i, role, SceneRect(x - reach, y - reach, x + reach, y + reach))
+    }
+
+    private fun add(frame: MarkFrame, i: Int, role: String, box: SceneRect) {
+        anchors += SemanticAnchor(box, role, frame, i)
     }
 
     private companion object {

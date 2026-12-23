@@ -178,6 +178,18 @@ class RowsTest {
     }
 
     @Test
+    fun theTextOfARowIsWrittenOnlyForAReader() {
+        var written = 0
+        val spec = plot { point(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) { describe { written++; "row $it" } } }
+        val frame = PlotPipeline().frame(spec, 400f, 300f)
+        assertEquals(listOf(0, 1, 2), frame.marks.map { it.row })
+        assertEquals(0, written)
+        assertEquals("row 2.0", frame.marks[1].text)
+        assertEquals("row 3.0", frame.scene.anchors("point").last().label)
+        assertEquals(2, written)
+    }
+
+    @Test
     fun aTimeZoneMovesInstantsButNotDates() {
         val zone = TimeZoneContext.System.get("America/New_York")
         val noon = Instant.parse("2026-01-15T12:00:00Z")

@@ -28,7 +28,13 @@ internal class FloatList(capacity: Int = 32) {
         add(y)
     }
 
-    fun toArray(): FloatArray = data.copyOf(size)
+    /** Makes room for [count] more values. */
+    fun reserve(count: Int) {
+        if (size + count > data.size) data = data.copyOf(maxOf(size + count, size * 2))
+    }
+
+    // A full array needs no copy, because the next value moves the list to a new one.
+    fun toArray(): FloatArray = if (size == data.size) data else data.copyOf(size)
 }
 
 /** A growing array of ints. */
@@ -50,7 +56,7 @@ internal class IntList(capacity: Int = 8) {
 
 /** Open lines under construction that share one stroke. */
 internal class Lines {
-    val points = FloatList()
+    val points = FloatList(0)
     private val starts = IntList()
     val isEmpty: Boolean get() = starts.size == 0
 

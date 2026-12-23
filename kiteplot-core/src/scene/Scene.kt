@@ -4,6 +4,10 @@ package io.github.yuroyami.kiteplot.scene
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.pipeline.FixedRow
+import io.github.yuroyami.kiteplot.pipeline.PlotHit
+import io.github.yuroyami.kiteplot.pipeline.RowReader
 import io.github.yuroyami.kiteplot.text.TextMetrics
 
 /**
@@ -245,17 +249,28 @@ public class Group(
  * [key]. [role] names the kind of element, for example "point", "bar" or "axis".
  */
 @ExperimentalKitePlotApi
-public class SemanticAnchor(
+public class SemanticAnchor private constructor(
     public val bounds: SceneRect,
     public val role: String,
-    public val label: String,
-    /** The key of the mark, or null for an anchor that is not a mark. */
-    public val key: io.github.yuroyami.kiteplot.interact.MarkKey? = null,
+    private val reader: RowReader,
     /** The row of the mark in its layer, or -1 for an anchor that is not a mark. */
-    public val row: Int = -1,
+    public val row: Int,
     /** The series that a legend entry stands for, or null for other anchors. */
-    public val series: String? = null,
+    public val series: String?,
 ) : SceneItem() {
+    public constructor(bounds: SceneRect, role: String, label: String, key: MarkKey? = null, row: Int = -1, series: String? = null) :
+        this(bounds, role, FixedRow(key, label), row, series)
+
+    /** An anchor of a mark. Most frames of a pan have nobody who reads, so [reader] writes the key and the label on demand. */
+    internal constructor(bounds: SceneRect, role: String, reader: RowReader, row: Int) : this(bounds, role, reader, row, null)
+
+    /** The key of the mark, or null for an anchor that is not a mark. */
+    public val key: MarkKey? get() = reader.keyOf(row)
+    public val label: String get() = reader.textOf(row)
+
+    /** The hit of this mark at the middle of its box, or null for an anchor that is not a mark. */
+    internal fun hit(): PlotHit? = if (isMark) PlotHit(reader, row, (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2, 0f) else null
+
     /** True when the anchor stands for a mark, that is for one row of the data. */
-    public val isMark: Boolean get() = key != null
+    public val isMark: Boolean get() = reader !is FixedRow || reader.key != null
 }

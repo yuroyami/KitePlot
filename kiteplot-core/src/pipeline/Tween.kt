@@ -12,25 +12,35 @@ import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.TimeScale
 
 /**
- * A plot between two built plots, at progress t from 0 to 1. Scales and values both move in data space, so a
- * mark on a tick stays on that tick while the axis moves.
+ * The plots between the built plots [a] and [b]. The rows are matched once, and [at] makes the plot at progress t
+ * from 0 to 1. Scales and values both move in data space, so a mark on a tick stays on that tick while the axis moves.
  *
  * Rows match by key: the x value and the color level. A row only in the new plot fades in, and a row only in the
  * old plot fades out. A line morphs when both plots have the same keys, and cross-fades when they do not.
  */
-internal object Tween {
-    fun between(a: BuiltPlot, b: BuiltPlot, t: Double): BuiltPlot {
+internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
+    private val old = a.layers.associateBy { it.spec.name }
+    private val newNames = b.layers.map { it.spec.name }.toSet()
+    private val matches: Map<String, Match> = buildMap {
+        for (nb in b.layers) old[nb.spec.name]?.let { la -> match(la, nb)?.let { put(nb.spec.name, it) } }
+    }
+
+    /** The rows of a morph. Row k comes from row `old[k]` of the old layer and row `new[k]` of the new one, or -1. */
+    private class Match(val old: IntArray, val new: IntArray) {
+        val size: Int get() = new.size
+    }
+
+    fun at(t: Double): BuiltPlot {
         if (t <= 0.0) return a
         if (t >= 1.0) return b
         val layers = ArrayList<BuiltLayer>()
-        val old = a.layers.associateBy { it.spec.name }
-        val newNames = b.layers.map { it.spec.name }.toSet()
         for (nb in b.layers) {
             if (nb.spec.shape.morph == Morph.None) { layers += nb; continue }
             val la = old[nb.spec.name]
+            val rows = matches[nb.spec.name]
             when {
                 la == null -> layers += faded(nb, t, layers.size)
-                canMorph(la, nb) -> layers += morph(la, nb, t, layers.size)
+                rows != null -> layers += morph(la, nb, rows, t, layers.size)
                 else -> {
                     layers += faded(la, 1 - t, layers.size)
                     layers += faded(nb, t, layers.size)
@@ -42,15 +52,24 @@ internal object Tween {
         return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2, b.markers)
     }
 
-    private fun canMorph(a: BuiltLayer, b: BuiltLayer): Boolean {
-        if (a.x?.kind != b.x?.kind || a.y?.kind != b.y?.kind || a.xStart != null || b.xStart != null ||
+    // The rows of [a] and [b] that belong together, or null when the layer can only cross-fade.
+    private fun match(a: BuiltLayer, b: BuiltLayer): Match? {
+        val morph = b.spec.shape.morph
+        if (morph == Morph.None || morph == Morph.Fade || a.x?.kind != b.x?.kind || a.y?.kind != b.y?.kind || a.xStart != null || b.xStart != null ||
             a.extentX != null || b.extentX != null
-        ) return false
-        return when (b.spec.shape.morph) {
-            Morph.None, Morph.Fade -> false
-            Morph.Rows -> true
-            Morph.Line -> keys(a, byId(a, b)).toSet() == keys(b, byId(a, b)).toSet()
-        }
+        ) return null
+        val ka = keys(a, byId(a, b))
+        val kb = keys(b, byId(a, b))
+        // Keys are unique, so equal sets have equal sizes.
+        val inA = HashMap<String, Int>(ka.size * 2)
+        ka.forEachIndexed { i, k -> inA[k] = i }
+        val both = IntArray(kb.size) { inA[kb[it]] ?: -1 }
+        val kept = BooleanArray(ka.size)
+        for (i in both) if (i >= 0) kept[i] = true
+        // The new rows in their order, then the rows that leave.
+        val gone = ka.indices.filter { !kept[it] }.toIntArray()
+        if (morph == Morph.Line && (gone.isNotEmpty() || both.any { it < 0 })) return null
+        return Match(both + gone, IntArray(kb.size + gone.size) { if (it < kb.size) it else -1 })
     }
 
     private fun byId(a: BuiltLayer, b: BuiltLayer): Boolean = a.ids != null && b.ids != null
@@ -89,65 +108,61 @@ internal object Tween {
         else -> b
     }
 
-    private fun morph(a: BuiltLayer, b: BuiltLayer, t: Double, index: Int): BuiltLayer {
-        val ka = keys(a, byId(a, b))
-        val kb = keys(b, byId(a, b))
-        val inA = ka.withIndex().associate { it.value to it.index }
-        val inB = kb.toSet()
-        // The new rows in their order, then the rows that leave.
-        val rows = kb.indices.map { j -> inA[kb[j]] to j } + ka.indices.filter { ka[it] !in inB }.map { it to null }
+    // The value of row k from the new layer, or from the old one for a row that leaves.
+    private inline fun <V> Match.newest(k: Int, new: (Int) -> V, old: (Int) -> V): V = if (this.new[k] >= 0) new(this.new[k]) else old(this.old[k])
+
+    private fun morph(a: BuiltLayer, b: BuiltLayer, rows: Match, t: Double, index: Int): BuiltLayer {
         val n = rows.size
-        // The value of a row from the new layer, or from the old one for a row that leaves.
-        fun <V> newest(k: Int, new: (Int) -> V, old: (Int) -> V): V = rows[k].let { (i, j) -> if (j != null) new(j) else old(i!!) }
         val mixed = Rows(
             n = n,
             x = values(a.x, b.x, rows, t),
             y = values(a.y, b.y, rows, t),
-            yMin = if (a.yMin == null && b.yMin == null) null else DoubleArray(n) { k -> mix(rows[k], { a.yMin?.get(it) ?: 0.0 }, { b.yMin?.get(it) ?: 0.0 }, t) },
-            groups = IntArray(n) { k -> newest(k, { b.rows.groupOf(it) }, { a.rows.groupOf(it) }) },
+            yMin = if (a.yMin == null && b.yMin == null) null else DoubleArray(n) { k -> mix(rows, k, { a.yMin?.get(it) ?: 0.0 }, { b.yMin?.get(it) ?: 0.0 }, t) },
+            groups = IntArray(n) { k -> rows.newest(k, { b.rows.groupOf(it) }, { a.rows.groupOf(it) }) },
             groupCount = maxOf(a.groupCount, b.groupCount),
             colorKeys = if (a.colorKeys?.categories == null && b.colorKeys?.categories == null) null
-                else Values(Array(n) { k -> newest(k, { b.colorKeys?.categories?.get(it) }, { a.colorKeys?.categories?.get(it) }) }),
-            labels = if (a.labels == null && b.labels == null) null else Array(n) { k -> newest(k, { b.labels?.get(it) }, { a.labels?.get(it) }) },
-            ids = if (byId(a, b)) Array(n) { k -> newest(k, { b.ids!![it] }, { a.ids!![it] }) } else null,
+                else Values(Array(n) { k -> rows.newest(k, { b.colorKeys?.categories?.get(it) }, { a.colorKeys?.categories?.get(it) }) }),
+            labels = if (a.labels == null && b.labels == null) null else Array(n) { k -> rows.newest(k, { b.labels?.get(it) }, { a.labels?.get(it) }) },
+            ids = if (byId(a, b)) Array(n) { k -> rows.newest(k, { b.ids!![it] }, { a.ids!![it] }) } else null,
             shapeKeys = if (a.rows.shapeKeys == null && b.rows.shapeKeys == null) null
-                else Values(Array(n) { k -> newest(k, { b.rows.shapeKeys?.categories?.get(it) }, { a.rows.shapeKeys?.categories?.get(it) }) }),
+                else Values(Array(n) { k -> rows.newest(k, { b.rows.shapeKeys?.categories?.get(it) }, { a.rows.shapeKeys?.categories?.get(it) }) }),
             path = b.path,
         )
         val colors = IntArray(n) { k ->
-            val (i, j) = rows[k]
+            val i = rows.old[k]
+            val j = rows.new[k]
             when {
-                i != null && j != null -> mixColor(a.colorOf(i), b.colorOf(j), t).argb
-                j != null -> fade(b.colorOf(j), t).argb
-                else -> fade(a.colorOf(i!!), 1 - t).argb
+                i >= 0 && j >= 0 -> mixColor(a.colorOf(i), b.colorOf(j), t).argb
+                j >= 0 -> fade(b.colorOf(j), t).argb
+                else -> fade(a.colorOf(i), 1 - t).argb
             }
         }
         val sizes = if (a.sizes == null && b.sizes == null) null else FloatArray(n) { k ->
-            mix(rows[k], { (sizeOf(a, it) ?: sizeOf(b, 0) ?: 0f).toDouble() }, { (sizeOf(b, it) ?: sizeOf(a, 0) ?: 0f).toDouble() }, t).toFloat()
+            mix(rows, k, { (sizeOf(a, it) ?: sizeOf(b, 0) ?: 0f).toDouble() }, { (sizeOf(b, it) ?: sizeOf(a, 0) ?: 0f).toDouble() }, t).toFloat()
         }
-        val shapes = if (a.paint.shapes == null && b.paint.shapes == null) null else List(n) { k -> newest(k, { b.shapeOf(it) }, { a.shapeOf(it) }) }
+        val shapes = if (a.paint.shapes == null && b.paint.shapes == null) null else List(n) { k -> rows.newest(k, { b.shapeOf(it) }, { a.shapeOf(it) }) }
         return BuiltLayer(b.spec, index, mixed, b.position, paint = Paint(colors, mixColor(a.seriesColor, b.seriesColor, t), sizes, shapes = shapes))
     }
 
     private fun sizeOf(layer: BuiltLayer, i: Int): Float? = layer.sizes?.let { if (it.size == 1) it[0] else it.getOrNull(i) }
 
-    private inline fun mix(row: Pair<Int?, Int?>, old: (Int) -> Double, new: (Int) -> Double, t: Double): Double {
-        val (i, j) = row
-        return if (i != null && j != null) lerp(old(i), new(j), t) else if (j != null) new(j) else old(i!!)
+    private inline fun mix(rows: Match, k: Int, old: (Int) -> Double, new: (Int) -> Double, t: Double): Double {
+        val i = rows.old[k]
+        val j = rows.new[k]
+        return if (i >= 0 && j >= 0) lerp(old(i), new(j), t) else if (j >= 0) new(j) else old(i)
     }
 
-    private fun values(a: Values?, b: Values?, rows: List<Pair<Int?, Int?>>, t: Double): Values? {
+    private fun values(a: Values?, b: Values?, rows: Match, t: Double): Values? {
         if (a == null || b == null) return b ?: a
         return when (b.kind) {
-            ScaleKind.Continuous -> Values(DoubleArray(rows.size) { k -> mix(rows[k], { a.numbers!![it] }, { b.numbers!![it] }, t) })
+            ScaleKind.Continuous -> Values(DoubleArray(rows.size) { k -> mix(rows, k, { a.numbers!![it] }, { b.numbers!![it] }, t) })
             ScaleKind.Time -> Values(LongArray(rows.size) { k ->
-                val (i, j) = rows[k]
-                val old = i?.takeIf { a.isValid(it) }
-                val new = j?.takeIf { b.isValid(it) }
-                if (old != null && new != null) timeOf(lerp(a.plain(old), b.plain(new), t), b.unit)
-                else if (j != null) b.times!![j] else timeIn(a.times!![i!!], a.unit, b.unit)
+                val i = rows.old[k]
+                val j = rows.new[k]
+                if (i >= 0 && j >= 0 && a.isValid(i) && b.isValid(j)) timeOf(lerp(a.plain(i), b.plain(j), t), b.unit)
+                else if (j >= 0) b.times!![j] else timeIn(a.times!![i], a.unit, b.unit)
             }, b.unit)
-            ScaleKind.Category -> Values(Array(rows.size) { k -> rows[k].let { (i, j) -> if (j != null) b.categories!![j] else a.categories!![i!!] } }, b.order)
+            ScaleKind.Category -> Values(Array(rows.size) { k -> rows.newest(k, { b.categories!![it] }, { a.categories!![it] }) }, b.order)
         }
     }
 

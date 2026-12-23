@@ -66,9 +66,7 @@ public class PlotFrame internal constructor(
      * part of its marks, and [summary] covers the rest.
      */
     public val marks: List<PlotHit> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        scene.anchors().filter { it.isMark }.mapNotNull { a ->
-            a.key?.let { PlotHit(it, a.row, (a.bounds.left + a.bounds.right) / 2, (a.bounds.top + a.bounds.bottom) / 2, 0f, a.label) }
-        }
+        scene.anchors().mapNotNull { it.hit() }
     }
 
     /** The box around each of [marks], in the same order. */

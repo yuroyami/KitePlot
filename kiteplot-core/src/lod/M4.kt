@@ -21,7 +21,7 @@ public object M4 {
     public fun select(count: Int, x: (Int) -> Double, index: MinMaxIndex, firstEdge: Double, step: Double): IntArray {
         require(step > 0.0) { "step must be positive, got $step" }
         if (count == 0) return IntArray(0)
-        val out = IntArrayList()
+        val out = IntArrayList((5 / step).coerceIn(16.0, 1e5).toInt())
         val q = IntArray(3)
         var start = firstAtOrAfter(count, x, 0.0)
         if (start > 0) out.add(start - 1)
@@ -65,9 +65,10 @@ public object M4 {
         return lo
     }
 
-    private class IntArrayList {
-        var data = IntArray(256)
-        var size = 0
+    private class IntArrayList(capacity: Int) {
+        private var data = IntArray(capacity)
+        private var size = 0
+        private val five = IntArray(5)
 
         fun add(v: Int) {
             if (v < 0) return
@@ -76,17 +77,16 @@ public object M4 {
         }
 
         fun addSorted(a: Int, b: Int, c: Int, d: Int, e: Int) {
-            val five = intArrayOf(a, b, c, d, e)
+            five[0] = a; five[1] = b; five[2] = c; five[3] = d; five[4] = e
             five.sort()
             for (v in five) add(v)
         }
 
         fun toDistinctSorted(): IntArray {
-            val arr = data.copyOf(size)
-            arr.sort()
+            data.sort(0, size)
             var n = 0
-            for (i in arr.indices) if (n == 0 || arr[i] != arr[n - 1]) arr[n++] = arr[i]
-            return arr.copyOf(n)
+            for (i in 0 until size) if (n == 0 || data[i] != data[n - 1]) data[n++] = data[i]
+            return data.copyOf(n)
         }
     }
 }
