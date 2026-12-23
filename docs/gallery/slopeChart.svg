@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kph0hkre-title kph0hkre-desc">
+<title id="kph0hkre-title">Share of sales (%)</title>
+<desc id="kph0hkre-desc">Plot plot: Share of sales (%). 8 series. x: 2015, 2025. y from 10 to 41. Line 1: no clear trend, lowest 10 at 2025, highest 41 at 2025, last 10. Point 2: lowest 10 at 2025, highest 41 at 2025.</desc>
+<defs>
+<clipPath id="kph0hkre-clip-0"><rect x="29.2" y="33.5" width="526.8" height="339.5"/></clipPath>
+<circle id="kph0hkre-m-circle" r="0.5"/>
+</defs>
+<g id="kph0hkre-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kph0hkre-grid">
+<path d="M160.5 33.5l 0 339.5M424.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.2 357.5l 526.8 0M29.2 307.5l 526.8 0M29.2 258.5l 526.8 0M29.2 208.5l 526.8 0M29.2 158.5l 526.8 0M29.2 108.5l 526.8 0M29.2 58.5l 526.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kph0hkre-marks" clip-path="url(#kph0hkre-clip-0)">
+<path d="M160.9 138.54l 263.4-89.61" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M160.9 178.36l 263.4 59.74" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M160.9 208.23l 263.4-19.91" fill="none" stroke="#8a0700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M160.9 307.79l 263.4 49.78" fill="none" stroke="#a088cb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g>
+<use href="#kph0hkre-m-circle" transform="translate(160.9 138.54)scale(7)" fill="#2c29e2"/>
+<use href="#kph0hkre-m-circle" transform="translate(424.3 48.93)scale(7)" fill="#2c29e2"/>
+<use href="#kph0hkre-m-circle" transform="translate(160.9 178.36)scale(7)" fill="#eb6c0e"/>
+<use href="#kph0hkre-m-circle" transform="translate(424.3 238.1)scale(7)" fill="#eb6c0e"/>
+<use href="#kph0hkre-m-circle" transform="translate(160.9 208.23)scale(7)" fill="#8a0700"/>
+<use href="#kph0hkre-m-circle" transform="translate(424.3 188.32)scale(7)" fill="#8a0700"/>
+<use href="#kph0hkre-m-circle" transform="translate(160.9 307.79)scale(7)" fill="#a088cb"/>
+<use href="#kph0hkre-m-circle" transform="translate(424.3 357.57)scale(7)" fill="#a088cb"/>
+</g>
+</g>
+<g id="kph0hkre-axes">
+<path d="M29.2 373.5l 526.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M160.5 373l 0 4M424.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.2 357.5l 4 0M25.2 307.5l 4 0M25.2 258.5l 4 0M25.2 208.5l 4 0M25.2 158.5l 4 0M25.2 108.5l 4 0M25.2 58.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kph0hkre-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Share of sales (%)</text>
+<text x="160.9" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2015</text>
+<text x="424.3" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2025</text>
+<text x="21.2" y="360.87" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
+<text x="21.2" y="311.09" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">15</text>
+<text x="21.2" y="261.31" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">20</text>
+<text x="21.2" y="211.53" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">25</text>
+<text x="21.2" y="161.75" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">30</text>
+<text x="21.2" y="111.97" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">35</text>
+<text x="21.2" y="62.19" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">40</text>
+</g>
+<g id="kph0hkre-legend">
+<path d="M572 37l 18 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<text x="596" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">North</text>
+<path d="M572 55l 18 0" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linejoin="round"/>
+<text x="596" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">South</text>
+<path d="M572 73l 18 0" fill="none" stroke="#8a0700" stroke-width="2" stroke-linejoin="round"/>
+<text x="596" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">East</text>
+<path d="M572 91l 18 0" fill="none" stroke="#a088cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="596" y="94.6" font-size="12" font-family="sans-serif" fill="#1f2328">West</text>
+</g>
+<g id="kph0hkre-semantics">
+</g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kptvnkq7-title kptvnkq7-desc">
+<title id="kptvnkq7-title">Effect of a dose</title>
+<desc id="kptvnkq7-desc">Error bar plot: Effect of a dose. 1 series. x (Dose (mg)) from 1 to 16. y (Effect) from 2.1 to 11.2. Range 1: rising, lowest 2.1 at 1, highest 11.2 at 16.</desc>
+<defs>
+<clipPath id="kptvnkq7-clip-0"><rect x="45.2" y="33.5" width="578.8" height="323.5"/></clipPath>
+<circle id="kptvnkq7-m-circle" r="0.5"/>
+</defs>
+<g id="kptvnkq7-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kptvnkq7-grid">
+<path d="M71.5 33.5l 0 323.5M203.5 33.5l 0 323.5M334.5 33.5l 0 323.5M466.5 33.5l 0 323.5M597.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.2 333.5l 578.8 0M45.2 278.5l 578.8 0M45.2 222.5l 578.8 0M45.2 167.5l 578.8 0M45.2 112.5l 578.8 0M45.2 56.5l 578.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kptvnkq7-marks" clip-path="url(#kptvnkq7-clip-0)">
+<path d="M71.51 342.3l 0-22.2M66.51 342.3l 10 0M66.51 320.1l 10 0M203.05 297.9l 0-27.74M198.05 297.9l 10 0M198.05 270.16l 10 0M334.6 214.67l 0-33.29M329.6 214.67l 10 0M329.6 181.38l 10 0M466.15 145.31l 0-49.94M461.15 145.31l 10 0M461.15 95.37l 10 0M597.69 109.24l 0-61.04M592.69 109.24l 10 0M592.69 48.2l 10 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<g>
+<use href="#kptvnkq7-m-circle" transform="translate(71.51 331.2)scale(7)" fill="#2c29e2"/>
+<use href="#kptvnkq7-m-circle" transform="translate(203.05 284.03)scale(7)" fill="#2c29e2"/>
+<use href="#kptvnkq7-m-circle" transform="translate(334.6 198.02)scale(7)" fill="#2c29e2"/>
+<use href="#kptvnkq7-m-circle" transform="translate(466.15 120.34)scale(7)" fill="#2c29e2"/>
+<use href="#kptvnkq7-m-circle" transform="translate(597.69 78.72)scale(7)" fill="#2c29e2"/>
+</g>
+</g>
+<g id="kptvnkq7-axes">
+<path d="M45.2 357.5l 578.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M71.5 357l 0 4M203.5 357l 0 4M334.5 357l 0 4M466.5 357l 0 4M597.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M41.2 333.5l 4 0M41.2 278.5l 4 0M41.2 222.5l 4 0M41.2 167.5l 4 0M41.2 112.5l 4 0M41.2 56.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kptvnkq7-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Effect of a dose</text>
+<text x="71.51" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
+<text x="203.05" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
+<text x="334.6" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4</text>
+<text x="466.15" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">8</text>
+<text x="597.69" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">16</text>
+<text x="334.6" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Dose (mg)</text>
+<text x="37.2" y="337.27" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2</text>
+<text x="37.2" y="281.78" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4</text>
+<text x="37.2" y="226.29" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6</text>
+<text x="37.2" y="170.81" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8</text>
+<text x="37.2" y="115.32" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
+<text x="37.2" y="59.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12</text>
+<text x="17.6" y="195.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 195.25)" fill="#57606a">Effect</text>
+</g>
+<g id="kptvnkq7-semantics">
+</g>
+</svg>

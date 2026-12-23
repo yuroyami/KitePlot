@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1aykirr-title kp1aykirr-desc">
+<title id="kp1aykirr-title">Visits by day and hour</title>
+<desc id="kp1aykirr-desc">Heatmap plot: Visits by day and hour. 1 series. x: 7 categories, Mon to Sun. y: 0-4, 4-8, 8-12, 12-16, 16-20, 20-24.</desc>
+<defs>
+<clipPath id="kp1aykirr-clip-0"><rect x="49" y="33.5" width="534.6" height="339.5"/></clipPath>
+</defs>
+<g id="kp1aykirr-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1aykirr-grid">
+<path d="M87.5 33.5l 0 339.5M163.5 33.5l 0 339.5M239.5 33.5l 0 339.5M316.5 33.5l 0 339.5M392.5 33.5l 0 339.5M469.5 33.5l 0 339.5M545.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M49 344.5l 534.6 0M49 288.5l 534.6 0M49 231.5l 534.6 0M49 174.5l 534.6 0M49 118.5l 534.6 0M49 61.5l 534.6 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1aykirr-marks" clip-path="url(#kp1aykirr-clip-0)">
+<g>
+<rect x="49" y="316.42" width="76.37" height="56.58" fill="#482979"/>
+<rect x="49" y="259.83" width="76.37" height="56.58" fill="#404688"/>
+<rect x="49" y="203.25" width="76.37" height="56.58" fill="#1f9e89"/>
+<rect x="49" y="146.67" width="76.37" height="56.58" fill="#fde725"/>
+<rect x="49" y="90.08" width="76.37" height="56.58" fill="#38b977"/>
+<rect x="49" y="33.5" width="76.37" height="56.58" fill="#2f6c8e"/>
+<rect x="125.37" y="316.42" width="76.37" height="56.58" fill="#440154"/>
+<rect x="125.37" y="259.83" width="76.37" height="56.58" fill="#26828e"/>
+<rect x="125.37" y="203.25" width="76.37" height="56.58" fill="#38b977"/>
+<rect x="125.37" y="146.67" width="76.37" height="56.58" fill="#c2df23"/>
+<rect x="125.37" y="90.08" width="76.37" height="56.58" fill="#2fb47c"/>
+<rect x="125.37" y="33.5" width="76.37" height="56.58" fill="#404688"/>
+<rect x="201.74" y="316.42" width="76.37" height="56.58" fill="#481a6c"/>
+<rect x="201.74" y="259.83" width="76.37" height="56.58" fill="#31668e"/>
+<rect x="201.74" y="203.25" width="76.37" height="56.58" fill="#1f988b"/>
+<rect x="201.74" y="146.67" width="76.37" height="56.58" fill="#e2e418"/>
+<rect x="201.74" y="90.08" width="76.37" height="56.58" fill="#42be71"/>
+<rect x="201.74" y="33.5" width="76.37" height="56.58" fill="#3d4d8a"/>
+<rect x="278.11" y="316.42" width="76.37" height="56.58" fill="#440154"/>
+<rect x="278.11" y="259.83" width="76.37" height="56.58" fill="#375a8c"/>
+<rect x="278.11" y="203.25" width="76.37" height="56.58" fill="#4ec36b"/>
+<rect x="278.11" y="146.67" width="76.37" height="56.58" fill="#93d741"/>
+<rect x="278.11" y="90.08" width="76.37" height="56.58" fill="#28ae80"/>
+<rect x="278.11" y="33.5" width="76.37" height="56.58" fill="#404688"/>
+<rect x="354.49" y="316.42" width="76.37" height="56.58" fill="#46085c"/>
+<rect x="354.49" y="259.83" width="76.37" height="56.58" fill="#31668e"/>
+<rect x="354.49" y="203.25" width="76.37" height="56.58" fill="#1f988b"/>
+<rect x="354.49" y="146.67" width="76.37" height="56.58" fill="#e2e418"/>
+<rect x="354.49" y="90.08" width="76.37" height="56.58" fill="#1f988b"/>
+<rect x="354.49" y="33.5" width="76.37" height="56.58" fill="#26828e"/>
+<rect x="430.86" y="316.42" width="76.37" height="56.58" fill="#287d8e"/>
+<rect x="430.86" y="259.83" width="76.37" height="56.58" fill="#31668e"/>
+<rect x="430.86" y="203.25" width="76.37" height="56.58" fill="#20a386"/>
+<rect x="430.86" y="146.67" width="76.37" height="56.58" fill="#2fb47c"/>
+<rect x="430.86" y="90.08" width="76.37" height="56.58" fill="#93d741"/>
+<rect x="430.86" y="33.5" width="76.37" height="56.58" fill="#67cc5c"/>
+<rect x="507.23" y="316.42" width="76.37" height="56.58" fill="#31668e"/>
+<rect x="507.23" y="259.83" width="76.37" height="56.58" fill="#2a778e"/>
+<rect x="507.23" y="203.25" width="76.37" height="56.58" fill="#20928c"/>
+<rect x="507.23" y="146.67" width="76.37" height="56.58" fill="#20a386"/>
+<rect x="507.23" y="90.08" width="76.37" height="56.58" fill="#c2df23"/>
+<rect x="507.23" y="33.5" width="76.37" height="56.58" fill="#75d054"/>
+</g>
+</g>
+<g id="kp1aykirr-axes">
+<path d="M49 373.5l 534.6 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M87.5 373l 0 4M163.5 373l 0 4M239.5 373l 0 4M316.5 373l 0 4M392.5 373l 0 4M469.5 373l 0 4M545.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M49.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45 344.5l 4 0M45 288.5l 4 0M45 231.5l 4 0M45 174.5l 4 0M45 118.5l 4 0M45 61.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1aykirr-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Visits by day and hour</text>
+<text x="87.19" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Mon</text>
+<text x="163.56" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Tue</text>
+<text x="239.93" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Wed</text>
+<text x="316.3" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Thu</text>
+<text x="392.67" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Fri</text>
+<text x="469.04" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Sat</text>
+<text x="545.41" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Sun</text>
+<text x="41" y="348.01" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0-4</text>
+<text x="41" y="291.42" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4-8</text>
+<text x="41" y="234.84" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8-12</text>
+<text x="41" y="178.26" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12-16</text>
+<text x="41" y="121.68" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">16-20</text>
+<text x="41" y="65.09" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">20-24</text>
+</g>
+<g id="kp1aykirr-legend">
+<image x="599.6" y="28" width="12" height="160" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAdklEQVR4nGWKwRGDMAwE5TOYQtJ/XakASGzJysk4w4PHzt7OnLT3C0evOFyJY/fMXumCvW/c23QZe9gKzoC/01Z8Al3oBV9SuatlNM1QA0yBPhG2aBqkwMIC6LTJbHn0hd9u/3ak1tmx+9xGG2RY6UYuew1q8AMCU3MfEVq90AAAAABJRU5ErkJggg=="/>
+<text x="617.6" y="180.44" font-size="12" font-family="sans-serif" fill="#1f2328">20</text>
+<text x="617.6" y="143.23" font-size="12" font-family="sans-serif" fill="#1f2328">30</text>
+<text x="617.6" y="106.02" font-size="12" font-family="sans-serif" fill="#1f2328">40</text>
+<text x="617.6" y="68.81" font-size="12" font-family="sans-serif" fill="#1f2328">50</text>
+<text x="617.6" y="31.6" font-size="12" font-family="sans-serif" fill="#1f2328">60</text>
+</g>
+<g id="kp1aykirr-semantics">
+</g>
+</svg>

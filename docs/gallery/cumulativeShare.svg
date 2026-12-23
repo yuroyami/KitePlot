@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpvxywp8-title kpvxywp8-desc">
+<title id="kpvxywp8-title">Share of penguins up to a mass</title>
+<desc id="kpvxywp8-desc">Line plot: Share of penguins up to a mass. 3 series. x (Grams) from 2,569 to 5,865. y from 0 to 1. Line 1: rising, lowest 0 at 2,569, highest 1 at 4,356, last 1.</desc>
+<defs>
+<clipPath id="kpvxywp8-clip-0"><rect x="35.8" y="33.5" width="491.4" height="323.5"/></clipPath>
+</defs>
+<g id="kpvxywp8-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kpvxywp8-grid">
+<path d="M100.5 33.5l 0 323.5M174.5 33.5l 0 323.5M249.5 33.5l 0 323.5M323.5 33.5l 0 323.5M398.5 33.5l 0 323.5M472.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M35.8 342.5l 491.4 0M35.8 283.5l 491.4 0M35.8 224.5l 491.4 0M35.8 165.5l 491.4 0M35.8 107.5l 491.4 0M35.8 48.5l 491.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpvxywp8-marks" clip-path="url(#kpvxywp8-clip-0)">
+<path d="M35.8 342.3l 0 0 0-4.91 27.19 0 0-4.9 10.34 0 0-4.9 0.33 0 0-4.9 14.26 0 0-4.9 31.23 0 0-4.9 7.55 0 0-4.91 5.51 0 0-4.9 7.44 0 0-4.9 6.05 0 0-4.9 2.38 0 0-4.9 0.14 0 0-4.9 2.82 0 0-4.9 1.23 0 0-4.91 1.86 0 0-4.9 2.81 0 0-4.9 1.99 0 0-4.9 5.44 0 0-4.9 5.64 0 0-4.9 3.44 0 0-4.9 2.22 0 0-4.91 3.46 0 0-4.9 7.2 0 0-4.9 0.04 0 0-4.9 3.86 0 0-4.9 0.19 0 0-4.9 3.36 0 0-4.91 4.5 0 0-4.9 5.16 0 0-4.9 0.95 0 0-4.9 0.62 0 0-4.9 0.77 0 0-4.9 0.09 0 0-4.9 0.45 0 0-4.91 1.02 0 0-4.9 6.34 0 0-4.9 2.16 0 0-4.9 0.83 0 0-4.9 0.06 0 0-4.9 0.37 0 0-4.91 1.26 0 0-4.9 0.47 0 0-4.9 7.96 0 0-4.9 0.2 0 0-4.9 0.1 0 0-4.9 7.87 0 0-4.9 12.26 0 0-4.91 0.17 0 0-4.9 0.94 0 0-4.9 6.83 0 0-4.9 5.36 0 0-4.9 1.08 0 0-4.9 5.04 0 0-4.9 2.43 0 0-4.91 9.09 0 0-4.9 0.19 0 0-4.9 11.17 0 0-4.9 3.13 0 0-4.9 7.98 0 0-4.9 1.64 0 0-4.91" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M93.2 342.3l 0 0 0-4.91 31.04 0 0-4.9 0.87 0 0-4.9 15.22 0 0-4.9 0.05 0 0-4.9 23.59 0 0-4.9 4.41 0 0-4.91 9.42 0 0-4.9 2.32 0 0-4.9 3.51 0 0-4.9 6.81 0 0-4.9 0.88 0 0-4.9 3.62 0 0-4.9 2.58 0 0-4.91 1.8 0 0-4.9 3.8 0 0-4.9 2.4 0 0-4.9 0.59 0 0-4.9 0.54 0 0-4.9 1.66 0 0-4.9 1.69 0 0-4.91 1.89 0 0-4.9 1.89 0 0-4.9 1.6 0 0-4.9 1.87 0 0-4.9 3.18 0 0-4.9 2.36 0 0-4.91 4.47 0 0-4.9 2.41 0 0-4.9 6.13 0 0-4.9 1.7 0 0-4.9 2.33 0 0-4.9 0.98 0 0-4.9 3.03 0 0-4.91 0.93 0 0-4.9 2 0 0-4.9 0.69 0 0-4.9 0.69 0 0-4.9 2.75 0 0-4.9 0.05 0 0-4.91 2.06 0 0-4.9 0.33 0 0-4.9 5.96 0 0-4.9 2.57 0 0-4.9 3.58 0 0-4.9 1.46 0 0-4.9 1.85 0 0-4.91 1.31 0 0-4.9 9.85 0 0-4.9 3.05 0 0-4.9 0.93 0 0-4.9 6.79 0 0-4.9 2 0 0-4.9 1.68 0 0-4.91 19.42 0 0-4.9 3.42 0 0-4.9 2.81 0 0-4.9 4.35 0 0-4.9 4.98 0 0-4.9 51.89 0 0-4.91" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M222.95 342.3l 0 0 0-4.91 47.2 0 0-4.9 7.82 0 0-4.9 8.82 0 0-4.9 4.02 0 0-4.9 6.98 0 0-4.9 10.63 0 0-4.91 2.06 0 0-4.9 0.19 0 0-4.9 0.73 0 0-4.9 0.46 0 0-4.9 1.9 0 0-4.9 4.48 0 0-4.9 0.36 0 0-4.91 0.18 0 0-4.9 6.46 0 0-4.9 4.21 0 0-4.9 10.83 0 0-4.9 1.01 0 0-4.9 4.78 0 0-4.9 2.92 0 0-4.91 0.11 0 0-4.9 1.02 0 0-4.9 2.48 0 0-4.9 1.73 0 0-4.9 12.65 0 0-4.9 5.42 0 0-4.91 2.94 0 0-4.9 2.08 0 0-4.9 1.77 0 0-4.9 0.28 0 0-4.9 5.04 0 0-4.9 0.86 0 0-4.9 7.95 0 0-4.91 0.21 0 0-4.9 1.93 0 0-4.9 6.48 0 0-4.9 0.14 0 0-4.9 1.18 0 0-4.9 1.94 0 0-4.91 0.72 0 0-4.9 1.57 0 0-4.9 2.02 0 0-4.9 9.02 0 0-4.9 3.56 0 0-4.9 1.35 0 0-4.9 1.32 0 0-4.91 6.16 0 0-4.9 3.98 0 0-4.9 2.56 0 0-4.9 4.8 0 0-4.9 1.62 0 0-4.9 1.38 0 0-4.9 7.46 0 0-4.91 0.44 0 0-4.9 8.07 0 0-4.9 6.24 0 0-4.9 24.1 0 0-4.9 33.85 0 0-4.9 1.78 0 0-4.91" fill="none" stroke="#8a0700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="kpvxywp8-axes">
+<path d="M35.8 357.5l 491.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M100.5 357l 0 4M174.5 357l 0 4M249.5 357l 0 4M323.5 357l 0 4M398.5 357l 0 4M472.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M35.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M31.8 342.5l 4 0M31.8 283.5l 4 0M31.8 224.5l 4 0M31.8 165.5l 4 0M31.8 107.5l 4 0M31.8 48.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpvxywp8-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Share of penguins up to a mass</text>
+<text x="100.08" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3,000</text>
+<text x="174.61" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3,500</text>
+<text x="249.14" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4,000</text>
+<text x="323.67" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4,500</text>
+<text x="398.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5,000</text>
+<text x="472.73" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5,500</text>
+<text x="281.5" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Grams</text>
+<text x="27.8" y="345.6" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.0</text>
+<text x="27.8" y="286.78" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.2</text>
+<text x="27.8" y="227.96" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.4</text>
+<text x="27.8" y="169.14" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.6</text>
+<text x="27.8" y="110.32" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.8</text>
+<text x="27.8" y="51.5" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1.0</text>
+</g>
+<g id="kpvxywp8-legend">
+<path d="M543.2 37l 18 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<text x="567.2" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">Adelie</text>
+<path d="M543.2 55l 18 0" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linejoin="round"/>
+<text x="567.2" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Chinstrap</text>
+<path d="M543.2 73l 18 0" fill="none" stroke="#8a0700" stroke-width="2" stroke-linejoin="round"/>
+<text x="567.2" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">Gentoo</text>
+</g>
+<g id="kpvxywp8-semantics">
+</g>
+</svg>

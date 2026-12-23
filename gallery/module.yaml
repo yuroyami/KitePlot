@@ -1,0 +1,26 @@
+# The gallery: one function for each chart, and the Compose screen that shows them with their code.
+# gallery-desktop and gallery-web start it. The page docs/gallery.md shows the same charts.
+# Not published.
+product:
+  type: kmp/lib
+  platforms: [ jvm, wasmJs ]
+
+apply:
+  - //compose.module-template.yaml
+
+dependencies:
+  - //kiteplot-core: exported
+  - //kiteplot-compose: exported
+  - //kiteplot-compose-material3
+  - $libs.compose.foundation
+  - $libs.kotlinx.datetime
+
+test-dependencies@jvm:
+  - //kiteplot-render-svg
+
+settings:
+  kotlin:
+    version: 2.5.0
+  jvm:
+    jdk:
+      version: 25

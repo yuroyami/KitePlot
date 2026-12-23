@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1d33yk7-title kp1d33yk7-desc">
+<title id="kp1d33yk7-title">Flipper length of penguins</title>
+<desc id="kp1d33yk7-desc">Bar plot: Flipper length of penguins. 3 series. x (Millimeters) from 172.5 to 232.5. y (Penguins) from 0 to 36. Bar 1: lowest 0 at 207.5, highest 21 at 197.5.</desc>
+<defs>
+<clipPath id="kp1d33yk7-clip-0"><rect x="45.2" y="33.5" width="482" height="323.5"/></clipPath>
+</defs>
+<g id="kp1d33yk7-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1d33yk7-grid">
+<path d="M45.5 33.5l 0 323.5M119.5 33.5l 0 323.5M193.5 33.5l 0 323.5M267.5 33.5l 0 323.5M341.5 33.5l 0 323.5M415.5 33.5l 0 323.5M490.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.2 357.5l 482 0M45.2 314.5l 482 0M45.2 271.5l 482 0M45.2 228.5l 482 0M45.2 185.5l 482 0M45.2 143.5l 482 0M45.2 100.5l 482 0M45.2 57.5l 482 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1d33yk7-marks" clip-path="url(#kp1d33yk7-clip-0)">
+<g>
+<rect x="45.2" y="348.44" width="37.08" height="8.56" fill="#2c29e2"/>
+<rect x="82.28" y="331.33" width="37.08" height="25.67" fill="#2c29e2"/>
+<rect x="119.35" y="297.09" width="37.08" height="59.91" fill="#2c29e2"/>
+<rect x="156.43" y="211.51" width="37.08" height="145.49" fill="#2c29e2"/>
+<rect x="193.51" y="185.84" width="37.08" height="171.16" fill="#2c29e2"/>
+<rect x="230.58" y="288.53" width="37.08" height="68.47" fill="#2c29e2"/>
+<rect x="267.66" y="322.77" width="37.08" height="34.23" fill="#2c29e2"/>
+<rect x="304.74" y="357" width="37.08" height="0" fill="#2c29e2"/>
+<rect x="341.82" y="357" width="37.08" height="0" fill="#2c29e2"/>
+<rect x="378.89" y="357" width="37.08" height="0" fill="#2c29e2"/>
+<rect x="415.97" y="357" width="37.08" height="0" fill="#2c29e2"/>
+<rect x="453.05" y="357" width="37.08" height="0" fill="#2c29e2"/>
+<rect x="490.12" y="357" width="37.08" height="0" fill="#2c29e2"/>
+<rect x="45.2" y="348.44" width="37.08" height="0" fill="#eb6c0e"/>
+<rect x="82.28" y="331.33" width="37.08" height="0" fill="#eb6c0e"/>
+<rect x="119.35" y="279.98" width="37.08" height="17.12" fill="#eb6c0e"/>
+<rect x="156.43" y="125.93" width="37.08" height="85.58" fill="#eb6c0e"/>
+<rect x="193.51" y="48.9" width="37.08" height="136.93" fill="#eb6c0e"/>
+<rect x="230.58" y="108.81" width="37.08" height="179.72" fill="#eb6c0e"/>
+<rect x="267.66" y="262.86" width="37.08" height="59.91" fill="#eb6c0e"/>
+<rect x="304.74" y="331.33" width="37.08" height="25.67" fill="#eb6c0e"/>
+<rect x="341.82" y="348.44" width="37.08" height="8.56" fill="#eb6c0e"/>
+<rect x="378.89" y="357" width="37.08" height="0" fill="#eb6c0e"/>
+<rect x="415.97" y="357" width="37.08" height="0" fill="#eb6c0e"/>
+<rect x="453.05" y="357" width="37.08" height="0" fill="#eb6c0e"/>
+<rect x="490.12" y="357" width="37.08" height="0" fill="#eb6c0e"/>
+<rect x="45.2" y="348.44" width="37.08" height="0" fill="#8a0700"/>
+<rect x="82.28" y="331.33" width="37.08" height="0" fill="#8a0700"/>
+<rect x="119.35" y="279.98" width="37.08" height="0" fill="#8a0700"/>
+<rect x="156.43" y="125.93" width="37.08" height="0" fill="#8a0700"/>
+<rect x="193.51" y="48.9" width="37.08" height="0" fill="#8a0700"/>
+<rect x="230.58" y="108.81" width="37.08" height="0" fill="#8a0700"/>
+<rect x="267.66" y="228.63" width="37.08" height="34.23" fill="#8a0700"/>
+<rect x="304.74" y="297.09" width="37.08" height="34.23" fill="#8a0700"/>
+<rect x="341.82" y="220.07" width="37.08" height="128.37" fill="#8a0700"/>
+<rect x="378.89" y="177.28" width="37.08" height="179.72" fill="#8a0700"/>
+<rect x="415.97" y="262.86" width="37.08" height="94.14" fill="#8a0700"/>
+<rect x="453.05" y="322.77" width="37.08" height="34.23" fill="#8a0700"/>
+<rect x="490.12" y="348.44" width="37.08" height="8.56" fill="#8a0700"/>
+</g>
+</g>
+<g id="kp1d33yk7-axes">
+<path d="M45.2 357.5l 482 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.5 357l 0 4M119.5 357l 0 4M193.5 357l 0 4M267.5 357l 0 4M341.5 357l 0 4M415.5 357l 0 4M490.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M41.2 357.5l 4 0M41.2 314.5l 4 0M41.2 271.5l 4 0M41.2 228.5l 4 0M41.2 185.5l 4 0M41.2 143.5l 4 0M41.2 100.5l 4 0M41.2 57.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1d33yk7-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Flipper length of penguins</text>
+<text x="45.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">170</text>
+<text x="119.35" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">180</text>
+<text x="193.51" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">190</text>
+<text x="267.66" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">200</text>
+<text x="341.82" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">210</text>
+<text x="415.97" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">220</text>
+<text x="490.12" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">230</text>
+<text x="286.2" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Millimeters</text>
+<text x="37.2" y="360.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="37.2" y="317.51" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5</text>
+<text x="37.2" y="274.72" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
+<text x="37.2" y="231.93" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">15</text>
+<text x="37.2" y="189.14" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">20</text>
+<text x="37.2" y="146.34" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">25</text>
+<text x="37.2" y="103.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">30</text>
+<text x="37.2" y="60.76" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">35</text>
+<text x="17.6" y="195.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 195.25)" fill="#57606a">Penguins</text>
+</g>
+<g id="kp1d33yk7-legend">
+<g fill="#2c29e2">
+<rect x="545.2" y="31" width="14" height="12" rx="2"/>
+</g>
+<text x="567.2" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">Adelie</text>
+<g fill="#eb6c0e">
+<rect x="545.2" y="49" width="14" height="12" rx="2"/>
+</g>
+<text x="567.2" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Chinstrap</text>
+<g fill="#8a0700">
+<rect x="545.2" y="67" width="14" height="12" rx="2"/>
+</g>
+<text x="567.2" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">Gentoo</text>
+</g>
+<g id="kp1d33yk7-semantics">
+</g>
+</svg>

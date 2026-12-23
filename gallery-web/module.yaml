@@ -1,0 +1,13 @@
+# The gallery as a web page. Not published.
+product: wasm-js/app
+
+dependencies:
+  - //gallery
+  - $libs.compose.ui
+
+settings:
+  compose:
+    enabled: true
+    version: 1.13.0
+  kotlin:
+    version: 2.5.0

@@ -73,12 +73,21 @@ nav:
   - Home: index.md
   - Get started: get-started.md
   - Concepts: concepts.md
+  - Choosing a chart: choosing.md
+  - Gallery: gallery.md
   - Guides:
       - Time and live data: time.md
+      - Large data: big-data.md
       - Many plots at once: figures.md
+      - Dashboards: dashboards.md
+      - Scientific figures: science.md
+      - Finance: finance.md
+      - Theming: theming.md
       - Files and animations: export.md
       - Custom marks: custom-marks.md
       - Accessibility: accessibility.md
       - Notebooks: notebook.md
+      - Testing: testing.md
+      - Performance: performance.md
   - Reference:
       - API reference: https://yuroyami.github.io/KitePlot/api/

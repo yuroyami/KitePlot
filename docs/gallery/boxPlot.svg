@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1y6ipxs-title kp1y6ipxs-desc">
+<title id="kp1y6ipxs-title">Body mass by species and island</title>
+<desc id="kp1y6ipxs-desc">Box plot: Body mass by species and island. 2 series. x: Adelie, Chinstrap, Gentoo. y (Grams) from 4,292 to 5,865. Box 1: rising, lowest 4,292 at Adelie, highest 5,865 at Gentoo.</desc>
+<defs>
+<clipPath id="kp1y6ipxs-clip-0"><rect x="65" y="33.5" width="483.8" height="339.5"/></clipPath>
+<circle id="kp1y6ipxs-m-circle" r="0.5"/>
+</defs>
+<g id="kp1y6ipxs-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1y6ipxs-grid">
+<path d="M145.5 33.5l 0 339.5M306.5 33.5l 0 339.5M468.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M65 364.5l 483.8 0M65 317.5l 483.8 0M65 270.5l 483.8 0M65 223.5l 483.8 0M65 176.5l 483.8 0M65 129.5l 483.8 0M65 83.5l 483.8 0M65 36.5l 483.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1y6ipxs-marks" clip-path="url(#kp1y6ipxs-clip-0)">
+<g fill="#2c29e2" fill-opacity="0.3">
+<rect x="87.25" y="244.44" width="52.25" height="36.73"/>
+<rect x="248.52" y="213.89" width="52.25" height="36.62"/>
+<rect x="409.79" y="115.51" width="52.25" height="63.31"/>
+</g>
+<path d="M87.25 244.44l 52.26 0 0 36.73-52.26 0 0-36.73M113.38 244.44l 0-54.23M100.32 190.21l 26.12 0M113.38 281.17l 0 52.83M100.32 334l 26.12 0M248.52 213.89l 52.25 0 0 36.63-52.25 0 0-36.63M274.65 213.89l 0-37.57M261.58 176.32l 26.13 0M274.65 250.52l 0 51.5M261.58 302.02l 26.13 0M409.79 115.51l 52.25 0 0 63.31-52.25 0 0-63.31M435.91 115.51l 0-25.14M422.85 90.37l 26.13 0M435.91 178.82l 0 61.2M422.85 240.02l 26.13 0" fill="none" stroke="#2c29e2" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M87.25 259.4l 52.26 0M248.52 228.9l 52.25 0M409.79 158.83l 52.25 0" fill="none" stroke="#2c29e2" stroke-width="2.4" stroke-linejoin="round"/>
+<g>
+<use href="#kp1y6ipxs-m-circle" transform="translate(113.38 357.57)scale(4.9)" fill="#2c29e2"/>
+<use href="#kp1y6ipxs-m-circle" transform="translate(113.38 340.49)scale(4.9)" fill="#2c29e2"/>
+</g>
+<g fill="#eb6c0e" fill-opacity="0.3">
+<rect x="151.76" y="226.7" width="52.25" height="54.05"/>
+<rect x="313.03" y="213.61" width="52.25" height="40.66"/>
+<rect x="474.29" y="116.6" width="52.25" height="43.64"/>
+</g>
+<path d="M151.76 226.7l 52.25 0 0 54.05-52.25 0 0-54.05M177.89 226.7l 0-30.45M164.82 196.25l 26.13 0M177.89 280.75l 0 53.04M164.82 333.79l 26.13 0M313.03 213.61l 52.25 0 0 40.66-52.25 0 0-40.66M339.15 213.61l 0-40.42M326.09 173.19l 26.13 0M339.15 254.27l 0 37.61M326.09 291.88l 26.13 0M474.29 116.6l 52.26 0 0 43.64-52.26 0 0-43.64M500.42 116.6l 0-45.29M487.36 71.31l 26.12 0M500.42 160.24l 0 45.22M487.36 205.46l 26.12 0" fill="none" stroke="#eb6c0e" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M151.76 244.09l 52.25 0M313.03 233.88l 52.25 0M474.29 135.51l 52.26 0" fill="none" stroke="#eb6c0e" stroke-width="2.4" stroke-linejoin="round"/>
+<g>
+<use href="#kp1y6ipxs-m-circle" transform="translate(339.15 321.52)scale(4.9)" fill="#eb6c0e"/>
+<use href="#kp1y6ipxs-m-circle" transform="translate(339.15 140.6)scale(4.9)" fill="#eb6c0e"/>
+<use href="#kp1y6ipxs-m-circle" transform="translate(500.42 50.05)scale(4.9)" fill="#eb6c0e"/>
+<use href="#kp1y6ipxs-m-circle" transform="translate(500.42 48.93)scale(4.9)" fill="#eb6c0e"/>
+</g>
+</g>
+<g id="kp1y6ipxs-axes">
+<path d="M65 373.5l 483.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M145.5 373l 0 4M306.5 373l 0 4M468.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M65.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M61 364.5l 4 0M61 317.5l 4 0M61 270.5l 4 0M61 223.5l 4 0M61 176.5l 4 0M61 129.5l 4 0M61 83.5l 4 0M61 36.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1y6ipxs-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Body mass by species and island</text>
+<text x="145.63" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Adelie</text>
+<text x="306.9" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Chinstrap</text>
+<text x="468.17" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Gentoo</text>
+<text x="57" y="367.31" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2,500</text>
+<text x="57" y="320.5" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3,000</text>
+<text x="57" y="273.68" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3,500</text>
+<text x="57" y="226.87" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4,000</text>
+<text x="57" y="180.06" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4,500</text>
+<text x="57" y="133.25" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5,000</text>
+<text x="57" y="86.44" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5,500</text>
+<text x="57" y="39.63" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6,000</text>
+<text x="17.6" y="203.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 203.25)" fill="#57606a">Grams</text>
+</g>
+<g id="kp1y6ipxs-legend">
+<g fill="#2c29e2">
+<rect x="566.8" y="31" width="14" height="12" rx="2"/>
+</g>
+<text x="588.8" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">Biscoe</text>
+<g fill="#eb6c0e">
+<rect x="566.8" y="49" width="14" height="12" rx="2"/>
+</g>
+<text x="588.8" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Dream</text>
+</g>
+<g id="kp1y6ipxs-semantics">
+</g>
+</svg>

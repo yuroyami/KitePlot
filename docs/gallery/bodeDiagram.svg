@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpgbmvtc-title kpgbmvtc-desc">
+<title id="kpgbmvtc-title">Low-pass filter</title>
+<desc id="kpgbmvtc-desc">Low-pass filter, 2 panels. Panel 1: Line plot. 1 series. x from 0.01 to 100. y (Gain (dB)) from −40 to −0.0004343. Gain: falling, lowest −40 at 100, highest −0.0004343 at 0.01, last −40. Panel 2: Line plot. 1 series. x (Frequency) from 0.01 to 100. y (Phase (°)) from −89.43 to −0.5729. Phase: falling, lowest −89.43 at 100, highest −0.5729 at 0.01, last −89.43.</desc>
+<defs>
+<clipPath id="kpgbmvtc-clip-0"><rect x="51.8" y="13.5" width="572.2" height="152.5"/></clipPath>
+<clipPath id="kpgbmvtc-clip-1"><rect x="51.8" y="13.5" width="572.2" height="125.5"/></clipPath>
+</defs>
+<g id="kpgbmvtc-figure-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kpgbmvtc-panel-0/background" transform="matrix(1 0 0 1 0 28)">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="182"/>
+</g>
+</g>
+<g id="kpgbmvtc-panel-0/grid" transform="matrix(1 0 0 1 0 28)">
+<path d="M51.5 13.5l 0 152.5M194.5 13.5l 0 152.5M337.5 13.5l 0 152.5M480.5 13.5l 0 152.5M624.5 13.5l 0 152.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.8 159.5l 572.2 0M51.8 124.5l 572.2 0M51.8 89.5l 572.2 0M51.8 55.5l 572.2 0M51.8 20.5l 572.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpgbmvtc-panel-0/marks" clip-path="url(#kpgbmvtc-clip-0)" transform="matrix(1 0 0 1 0 28)">
+<path d="M51.8 20.43l 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0.01 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0 2.87 0.01 2.88 0 2.88 0 2.87 0 2.88 0 2.87 0 2.88 0.01 2.87 0 2.88 0 2.87 0.01 2.88 0 2.87 0 2.88 0.01 2.87 0 2.88 0.01 2.88 0 2.87 0.01 2.88 0 2.87 0.01 2.88 0.01 2.87 0.01 2.88 0.01 2.87 0.01 2.88 0.01 2.87 0.01 2.88 0.01 2.87 0.02 2.88 0.01 2.87 0.02 2.88 0.02 2.88 0.02 2.87 0.03 2.88 0.02 2.87 0.03 2.88 0.03 2.87 0.03 2.88 0.04 2.87 0.04 2.88 0.04 2.87 0.05 2.88 0.06 2.87 0.05 2.88 0.07 2.88 0.06 2.87 0.08 2.88 0.08 2.87 0.09 2.88 0.1 2.87 0.1 2.88 0.12 2.87 0.12 2.88 0.14 2.87 0.15 2.88 0.16 2.87 0.17 2.88 0.19 2.88 0.21 2.87 0.22 2.88 0.24 2.87 0.26 2.88 0.27 2.87 0.3 2.88 0.33 2.87 0.34 2.88 0.37 2.87 0.4 2.88 0.42 2.87 0.45 2.88 0.48 2.88 0.5 2.87 0.54 2.88 0.57 2.87 0.6 2.88 0.63 2.87 0.67 2.88 0.7 2.87 0.72 2.88 0.77 2.87 0.79 2.88 0.82 2.87 0.86 2.88 0.88 2.88 0.92 2.87 0.94 2.88 0.97 2.87 1 2.88 1.02 2.87 1.05 2.88 1.07 2.87 1.1 2.88 1.11 2.87 1.14 2.88 1.15 2.87 1.17 2.88 1.19 2.88 1.21 2.87 1.22 2.88 1.23 2.87 1.24 2.88 1.26 2.87 1.27 2.88 1.28 2.87 1.28 2.88 1.3 2.87 1.3 2.88 1.32 2.87 1.31 2.88 1.33 2.88 1.33 2.87 1.34 2.88 1.34 2.87 1.34 2.88 1.35 2.87 1.35 2.88 1.36 2.87 1.36 2.88 1.36 2.87 1.37 2.88 1.37 2.87 1.37 2.88 1.37 2.88 1.37 2.87 1.38 2.88 1.37 2.87 1.38 2.88 1.38 2.87 1.38 2.88 1.39 2.87 1.38 2.88 1.38 2.87 1.39 2.88 1.38 2.87 1.39 2.88 1.39 2.87 1.38 2.88 1.39 2.88 1.39 2.87 1.39 2.88 1.39 2.87 1.39 2.88 1.39 2.87 1.39 2.88 1.39 2.87 1.39 2.88 1.39 2.87 1.39 2.88 1.39 2.87 1.4 2.88 1.39 2.88 1.39 2.87 1.39 2.88 1.39 2.87 1.39 2.88 1.4 2.87 1.39 2.88 1.39 2.87 1.39 2.88 1.4 2.87 1.39 2.88 1.39 2.87 1.4 2.88 1.39 2.88 1.39 2.87 1.39 2.88 1.4 2.87 1.39 2.88 1.39 2.87 1.4 2.88 1.39 2.87 1.39 2.88 1.4 2.87 1.39 2.88 1.39 2.87 1.4 2.88 1.39" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="kpgbmvtc-panel-0/axes" transform="matrix(1 0 0 1 0 28)">
+<path d="M51.8 166.5l 572.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.5 166l 0 4M194.5 166l 0 4M337.5 166l 0 4M480.5 166l 0 4M624.5 166l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M94.5 166l 0 2M120.5 166l 0 2M137.5 166l 0 2M151.5 166l 0 2M163.5 166l 0 2M172.5 166l 0 2M180.5 166l 0 2M188.5 166l 0 2M237.5 166l 0 2M263.5 166l 0 2M280.5 166l 0 2M294.5 166l 0 2M306.5 166l 0 2M315.5 166l 0 2M324.5 166l 0 2M331.5 166l 0 2M380.5 166l 0 2M406.5 166l 0 2M424.5 166l 0 2M437.5 166l 0 2M449.5 166l 0 2M458.5 166l 0 2M467.5 166l 0 2M474.5 166l 0 2M524.5 166l 0 2M549.5 166l 0 2M567.5 166l 0 2M580.5 166l 0 2M592.5 166l 0 2M601.5 166l 0 2M610.5 166l 0 2M617.5 166l 0 2" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.5 13.5l 0 152.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M47.8 159.5l 4 0M47.8 124.5l 4 0M47.8 89.5l 4 0M47.8 55.5l 4 0M47.8 20.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpgbmvtc-panel-0/text" transform="matrix(1 0 0 1 0 28)">
+<text x="43.8" y="162.37" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−40</text>
+<text x="43.8" y="127.71" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−30</text>
+<text x="43.8" y="93.05" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−20</text>
+<text x="43.8" y="58.39" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−10</text>
+<text x="43.8" y="23.73" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="17.6" y="89.75" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 89.75)" fill="#57606a">Gain (dB)</text>
+</g>
+<g id="kpgbmvtc-panel-0/semantics" transform="matrix(1 0 0 1 0 28)">
+</g>
+<g id="kpgbmvtc-panel-1/background" transform="matrix(1 0 0 1 0 218)">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="182"/>
+</g>
+</g>
+<g id="kpgbmvtc-panel-1/grid" transform="matrix(1 0 0 1 0 218)">
+<path d="M51.5 13.5l 0 125.5M194.5 13.5l 0 125.5M337.5 13.5l 0 125.5M480.5 13.5l 0 125.5M624.5 13.5l 0 125.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.8 134.5l 572.2 0M51.8 95.5l 572.2 0M51.8 56.5l 572.2 0M51.8 18.5l 572.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpgbmvtc-panel-1/marks" clip-path="url(#kpgbmvtc-clip-1)" transform="matrix(1 0 0 1 0 218)">
+<path d="M51.8 19.2l 2.88 0.04 2.87 0.04 2.88 0.03 2.87 0.04 2.88 0.05 2.87 0.04 2.88 0.05 2.87 0.04 2.88 0.05 2.87 0.06 2.88 0.05 2.87 0.06 2.88 0.06 2.88 0.07 2.87 0.06 2.88 0.07 2.87 0.07 2.88 0.08 2.87 0.08 2.88 0.09 2.87 0.08 2.88 0.09 2.87 0.1 2.88 0.1 2.87 0.11 2.88 0.11 2.88 0.11 2.87 0.13 2.88 0.12 2.87 0.14 2.88 0.14 2.87 0.14 2.88 0.16 2.87 0.16 2.88 0.16 2.87 0.18 2.88 0.18 2.87 0.19 2.88 0.21 2.88 0.21 2.87 0.22 2.88 0.23 2.87 0.24 2.88 0.26 2.87 0.26 2.88 0.28 2.87 0.29 2.88 0.3 2.87 0.32 2.88 0.34 2.87 0.35 2.88 0.36 2.87 0.38 2.88 0.4 2.88 0.42 2.87 0.44 2.88 0.45 2.87 0.48 2.88 0.5 2.87 0.52 2.88 0.55 2.87 0.57 2.88 0.59 2.87 0.62 2.88 0.65 2.87 0.68 2.88 0.7 2.88 0.74 2.87 0.77 2.88 0.8 2.87 0.83 2.88 0.87 2.87 0.9 2.88 0.94 2.87 0.97 2.88 1.01 2.87 1.05 2.88 1.09 2.87 1.13 2.88 1.16 2.88 1.21 2.87 1.24 2.88 1.29 2.87 1.32 2.88 1.36 2.87 1.4 2.88 1.44 2.87 1.47 2.88 1.5 2.87 1.53 2.88 1.57 2.87 1.59 2.88 1.62 2.88 1.64 2.87 1.65 2.88 1.68 2.87 1.68 2.88 1.7 2.87 1.7 2.88 1.7 2.87 1.7 2.88 1.7 2.87 1.68 2.88 1.68 2.87 1.65 2.88 1.64 2.88 1.62 2.87 1.59 2.88 1.57 2.87 1.53 2.88 1.5 2.87 1.47 2.88 1.44 2.87 1.4 2.88 1.36 2.87 1.32 2.88 1.29 2.87 1.24 2.88 1.21 2.88 1.16 2.87 1.13 2.88 1.09 2.87 1.05 2.88 1.01 2.87 0.97 2.88 0.94 2.87 0.9 2.88 0.87 2.87 0.83 2.88 0.8 2.87 0.77 2.88 0.74 2.88 0.7 2.87 0.68 2.88 0.65 2.87 0.62 2.88 0.59 2.87 0.57 2.88 0.55 2.87 0.52 2.88 0.5 2.87 0.48 2.88 0.45 2.87 0.44 2.88 0.42 2.88 0.4 2.87 0.38 2.88 0.36 2.87 0.35 2.88 0.34 2.87 0.32 2.88 0.3 2.87 0.29 2.88 0.28 2.87 0.26 2.88 0.26 2.87 0.24 2.88 0.23 2.87 0.22 2.88 0.21 2.88 0.21 2.87 0.19 2.88 0.18 2.87 0.18 2.88 0.16 2.87 0.16 2.88 0.16 2.87 0.14 2.88 0.14 2.87 0.14 2.88 0.12 2.87 0.13 2.88 0.11 2.88 0.11 2.87 0.11 2.88 0.1 2.87 0.1 2.88 0.09 2.87 0.08 2.88 0.09 2.87 0.08 2.88 0.08 2.87 0.07 2.88 0.07 2.87 0.06 2.88 0.07 2.88 0.06 2.87 0.06 2.88 0.05 2.87 0.06 2.88 0.05 2.87 0.04 2.88 0.05 2.87 0.04 2.88 0.05 2.87 0.04 2.88 0.03 2.87 0.04 2.88 0.04" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="kpgbmvtc-panel-1/axes" transform="matrix(1 0 0 1 0 218)">
+<path d="M51.8 139.5l 572.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.5 139l 0 4M194.5 139l 0 4M337.5 139l 0 4M480.5 139l 0 4M624.5 139l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M94.5 139l 0 2M120.5 139l 0 2M137.5 139l 0 2M151.5 139l 0 2M163.5 139l 0 2M172.5 139l 0 2M180.5 139l 0 2M188.5 139l 0 2M237.5 139l 0 2M263.5 139l 0 2M280.5 139l 0 2M294.5 139l 0 2M306.5 139l 0 2M315.5 139l 0 2M324.5 139l 0 2M331.5 139l 0 2M380.5 139l 0 2M406.5 139l 0 2M424.5 139l 0 2M437.5 139l 0 2M449.5 139l 0 2M458.5 139l 0 2M467.5 139l 0 2M474.5 139l 0 2M524.5 139l 0 2M549.5 139l 0 2M567.5 139l 0 2M580.5 139l 0 2M592.5 139l 0 2M601.5 139l 0 2M610.5 139l 0 2M617.5 139l 0 2" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.5 13.5l 0 125.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M47.8 134.5l 4 0M47.8 95.5l 4 0M47.8 56.5l 4 0M47.8 18.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpgbmvtc-panel-1/text" transform="matrix(1 0 0 1 0 218)">
+<text x="51.8" y="154.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0.01</text>
+<text x="194.85" y="154.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0.1</text>
+<text x="337.9" y="154.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
+<text x="480.95" y="154.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">10</text>
+<text x="624" y="154.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">100</text>
+<text x="337.9" y="171.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Frequency</text>
+<text x="43.8" y="137.33" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−90</text>
+<text x="43.8" y="98.81" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−60</text>
+<text x="43.8" y="60.29" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−30</text>
+<text x="43.8" y="21.77" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="17.6" y="76.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 76.25)" fill="#57606a">Phase (°)</text>
+</g>
+<g id="kpgbmvtc-panel-1/semantics" transform="matrix(1 0 0 1 0 218)">
+</g>
+<g id="kpgbmvtc-figure-title">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Low-pass filter</text>
+</g>
+</svg>

@@ -24,6 +24,4 @@ A format changes the ticks, the tooltip and the screen reader text together.
 
 `window` is how much time the plot shows, in the time unit of the ring. In Compose, a sideways drag goes back in the history.
 
-## Large data
-
-A line with more than 50,000 sorted points draws only the points that change a pixel, so a million points stay fast. Zoom in, and the full detail comes back.
+For data that is large but does not change, see [Large data](big-data.md).

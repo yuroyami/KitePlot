@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1t5agsd-title kp1t5agsd-desc">
+<title id="kp1t5agsd-title">Steps per day</title>
+<desc id="kp1t5agsd-desc">Line plot: Steps per day. 1 series. x from 2026-01-05 to 2026-02-01. y from 4,898 to 11,640. Steps: no clear trend, lowest 4,898 at 2026-01-20, highest 11,640 at 2026-01-10, last 8,915.</desc>
+<defs>
+<clipPath id="kp1t5agsd-clip-0"><rect x="55.6" y="33.5" width="500.4" height="326.5"/></clipPath>
+</defs>
+<g id="kp1t5agsd-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1t5agsd-grid">
+<path d="M55.5 33.5l 0 326.5M185.5 33.5l 0 326.5M315.5 33.5l 0 326.5M444.5 33.5l 0 326.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.6 340.5l 500.4 0M55.6 299.5l 500.4 0M55.6 257.5l 500.4 0M55.6 215.5l 500.4 0M55.6 173.5l 500.4 0M55.6 131.5l 500.4 0M55.6 90.5l 500.4 0M55.6 48.5l 500.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1t5agsd-marks" clip-path="url(#kp1t5agsd-clip-0)">
+<g fill="#57606a" fill-opacity="0.15">
+<rect x="55.6" y="48.34" width="500.4" height="167.18"/>
+</g>
+<path d="M55.6 195.65l 1.16-5.41 1.16-5.94 1.16-6.33 1.15-6.61 1.16-6.77 1.16-6.82 1.16-6.73 1.16-6.53 1.16-6.21 1.15-5.78 1.16-5.21 1.16-4.53 1.16-3.74 1.16-2.82 1.15-1.77 1.16-0.62 2.32 1.3 2.32 3.43 2.31 4.86 2.32 5.56 2.32 5.57 2.31 4.85 2.32 3.44 2.32 1.3 2.31-0.76 2.32-2.03 2.32-2.94 2.31-3.46 2.32-3.63 2.32-3.4 2.31-2.82 2.32-1.86 2.32-1.01 2.31-0.64 2.32-0.44 2.32-0.43 2.31-0.6 2.32-0.95 2.32-1.48 2.31-2.21 1.69-2.78 1.68-4.3 1.69-5.43 1.68-6.19 1.69-6.58 1.68-6.6 1.69-6.23 1.68-5.5 1.69-4.4 1.68-2.91 1.69-1.05 1.54 1.2 1.55 3.3 1.54 4.99 1.54 6.26 1.55 7.1 1.54 7.52 1.55 7.52 1.54 7.1 1.55 6.25 1.54 5 1.55 3.3 1.54 1.19 2.32-1.11 2.31-2.92 2.32-4.14 2.32-4.74 2.31-4.74 2.32-4.14 2.32-2.92 2.31-1.11 2.32 0.13 2.32 0.52 2.31 1.1 2.32 1.89 2.32 2.86 2.31 4.05 2.32 5.41 2.32 6.99 0.92 3.57 0.93 4.37 0.93 5.07 0.92 5.66 0.93 6.15 0.93 6.52 0.92 6.78 0.93 6.96 0.93 7 0.92 6.96 0.93 6.8 0.93 6.54 0.92 6.17 0.93 5.69 0.93 5.11 0.92 4.42 0.93 3.62 0.93 2.72 0.92 1.71 0.93 0.6 2.06-1.46 2.06-3.91 2.06-5.66 2.06-6.71 2.06-7.06 2.06-6.7 2.05-5.66 2.06-3.91 2.06-1.46 0.78 0.62 0.77 1.78 0.77 2.83 0.77 3.79 0.77 4.63 0.78 5.38 0.77 6.01 0.77 6.53 0.77 6.96 0.78 7.28 0.77 7.49 0.77 7.59 0.77 7.59 0.77 7.49 0.78 7.28 0.77 6.96 0.77 6.53 0.77 6.01 0.78 5.37 0.77 4.64 0.77 3.79 0.77 2.83 0.77 1.78 0.78 0.62 1.23-0.93 1.24-2.61 1.23-4.03 1.24-5.2 1.23-6.1 1.24-6.75 1.24-7.13 1.23-7.27 1.24-7.13 1.23-6.75 1.24-6.1 1.23-5.2 1.24-4.03 1.23-2.61 1.24-0.93 0.84 0.66 0.84 1.88 0.85 2.99 0.84 3.98 0.84 4.84 0.84 5.57 0.85 6.19 0.84 6.68 0.84 7.05 0.84 7.29 0.85 7.42 0.84 7.42 0.84 7.29 0.84 7.05 0.85 6.68 0.84 6.19 0.84 5.57 0.84 4.84 0.85 3.98 0.84 2.99 0.84 1.88 0.84 0.66 2.32-0.88 2.32-2.31 2.31-3.28 2.32-3.75 2.32-3.75 2.31-3.27 2.32-2.32 2.32-0.87 2.31 1.12 2.32 2.97 2.32 4.2 2.31 4.82 2.32 4.81 2.32 4.2 2.31 2.97 2.32 1.13 1.16-0.91 1.16-2.58 1.16-4.01 1.15-5.2 1.16-6.15 1.16-6.86 1.16-7.34 1.16-7.58 1.15-7.58 1.16-7.34 1.16-6.87 1.16-6.15 1.16-5.2 1.16-4 1.16-2.58 1.15-0.91 2.32 0.88 2.32 2.34 2.31 3.31 2.32 3.79 2.32 3.79 2.31 3.31 2.32 2.34 2.32 0.88 1.68-0.81 1.69-2.3 1.68-3.55 1.69-4.58 1.68-5.38 1.69-5.96 1.68-6.3 1.69-6.41 1.68-6.31 1.69-5.98 1.68-5.41 1.54-4.64 1.55-4.66 1.54-4.68 1.55-4.71 1.54-4.74 1.55-4.79 1.54-4.84 1.55-4.89 1.54-4.96 1.54-5.02 1.55-5.11 1.54-5.18 1.43-5.24 1.42-5.96 1.43-6.46 1.43-6.77 1.42-6.9 1.43-6.82 1.42-6.54 1.43-6.08 1.42-5.41 1.43-4.55 1.43-3.49 1.42-2.24 1.43-0.79 2.31 1.36 2.32 3.56 2.32 5.04 2.31 5.78 2.32 5.77 2.32 5.04 2.31 3.57 2.32 1.35 1.43-1.07 1.42-2.99 1.43-4.56 1.42-5.77 1.43-6.64 1.42-7.17 1.43-7.34 1.43-7.17 1.42-6.64 1.43-5.77 1.42-4.56 1.43-2.99 1.42-1.07 2.32 0.37 2.32 0.97 2.31 1.38 2.32 1.57 2.32 1.58 2.31 1.38 2.32 0.97 2.32 0.37 2.31-0.34 2.32-0.89 2.32-1.26 2.31-1.45 2.32-1.45 2.32-1.26 2.31-0.89 2.32-0.34 2.06 1.21 2.06 3.32 2.06 4.92 2.06 6.06 2.06 6.7 2.06 6.85 2.05 6.53 2.06 5.7 2.06 4.4 2.32 3.52 2.32 2.64 2.31 2.04 2.32 1.72 2.32 1.66 2.31 1.87 2.32 2.35 2.32 3.1 2.31 3.85 2.32 4.33 2.32 4.72 2.31 4.98 2.32 5.13 2.32 5.16 2.31 5.1 2.32 4.9" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="kp1t5agsd-axes">
+<path d="M55.6 360.5l 500.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.5 360l 0 4M185.5 360l 0 4M315.5 360l 0 4M444.5 360l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.5 33.5l 0 326.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.6 340.5l 4 0M51.6 299.5l 4 0M51.6 257.5l 4 0M51.6 215.5l 4 0M51.6 173.5l 4 0M51.6 131.5l 4 0M51.6 90.5l 4 0M51.6 48.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1t5agsd-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Steps per day</text>
+<text x="55.6" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
+<text x="185.33" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">12</text>
+<text x="315.07" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">19</text>
+<text x="444.8" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">26</text>
+<text x="556" y="389.8" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Jan 2026</text>
+<text x="47.6" y="344.2" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5,000</text>
+<text x="47.6" y="302.4" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6,000</text>
+<text x="47.6" y="260.61" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">7,000</text>
+<text x="47.6" y="218.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8,000</text>
+<text x="47.6" y="177.02" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">9,000</text>
+<text x="47.6" y="135.23" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10,000</text>
+<text x="47.6" y="93.43" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">11,000</text>
+<text x="47.6" y="51.64" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12,000</text>
+</g>
+<g id="kp1t5agsd-legend">
+<g fill="#57606a" fill-opacity="0.15">
+<rect x="574" y="31" width="14" height="12" rx="2"/>
+</g>
+<text x="596" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">Goal</text>
+<path d="M572 55l 18 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<text x="596" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Steps</text>
+</g>
+<g id="kp1t5agsd-semantics">
+</g>
+</svg>

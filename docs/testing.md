@@ -1,0 +1,24 @@
+# Testing your plots
+
+The module `kiteplot-test` reads what a plot draws. A test needs no screen and no device.
+
+```kotlin
+--8<-- "samples/test/PlotTestSample.kt:test"
+```
+
+`toScene` builds the scene: every line, shape and text of the plot, at its place. `SceneInspector` finds the parts. `texts` lists the texts, `anchorsWithRole` lists the marks, and `anchorAt(x, y)` gives the mark at a place.
+
+## Golden images
+
+`GoldenImages` compares a scene with a stored PNG file and a stored text dump:
+
+```kotlin
+private val goldens = GoldenImages.fromEnvironment("goldens")
+
+@Test
+fun looksTheSame() = goldens.assertMatches("steps", stepsPlot().toScene(640f, 320f))
+```
+
+Run the tests with `KITEPLOT_RECORD_GOLDENS=1` to write the files, and look at them before you commit. When a test fails, it writes `steps.actual.png` and `steps.diff.png` next to the golden image. Red pixels in the diff are different.
+
+The PNG has no text yet. The text dump catches a wrong label.

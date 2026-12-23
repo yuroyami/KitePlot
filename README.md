@@ -106,6 +106,8 @@ val hill = plot3D {
 Plot3D(hill, Modifier.fillMaxWidth().height(320.dp))
 ```
 
+The [gallery](docs/gallery.md) shows every chart with its code. `./kotlin run -m gallery-desktop` opens it in a window.
+
 [BENCHMARKS.md](BENCHMARKS.md) has the time and the memory of one frame. The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules

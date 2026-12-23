@@ -22,6 +22,9 @@ class DocsTest {
         "histogram" to distribution().toSvg(640f, 320f),
         "math" to mathLabels().toSvg(640f, 320f),
         "mark" to windMap().toSvg(640f, 320f),
+        "million" to aMillionPoints().toSvg(640f, 320f),
+        "finance" to priceAndRsi().toSvg(640f, 420f),
+        "theme" to themedPlot().toSvg(640f, 360f),
     )
 
     @Test
@@ -35,15 +38,17 @@ class DocsTest {
 
     @Test
     fun everyPageUsesSectionsAndPicturesThatExist() {
-        val sources = File(docs.parentFile, "samples/src").listFiles()!!.associate { it.name to it.readText() }
         val pages = docs.listFiles { f -> f.extension == "md" }!!
+        val headings = Regex("""(?m)^#+ (.+)""").findAll(File(docs, "gallery.md").readText()).map { it.groupValues[1].lowercase().replace(' ', '-') }.toSet()
         val shown = HashSet<String>()
         for (page in pages) {
             val text = page.readText()
-            for (m in Regex("""--8<-- "samples/src/(\w+\.kt):(\w+)"""").findAll(text)) {
+            for (m in Regex("""--8<-- "([\w/]+\.kt):(\w+)"""").findAll(text)) {
                 val (file, section) = m.destructured
-                assertTrue("[start:$section]" in sources.getValue(file) && "[end:$section]" in sources.getValue(file), "${page.name}: $file has no section $section")
+                val source = File(docs.parentFile, file).readText()
+                assertTrue("[start:$section]" in source && "[end:$section]" in source, "${page.name}: $file has no section $section")
             }
+            for (m in Regex("""gallery\.md#([\w-]+)""").findAll(text)) assertTrue(m.groupValues[1] in headings, "${page.name}: the gallery has no heading ${m.value}")
             Regex("""\(images/(\w+)\.svg\)""").findAll(text).forEach { shown += it.groupValues[1] }
         }
         assertEquals(pictures.keys.sorted(), shown.sorted())

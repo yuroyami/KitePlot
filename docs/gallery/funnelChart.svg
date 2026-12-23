@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1cnin46-title kp1cnin46-desc">
+<title id="kp1cnin46-title">From visit to purchase</title>
+<desc id="kp1cnin46-desc">Bar plot: From visit to purchase. 1 series. x: Visit, Sign up, Trial, Paid. y from 45 to 500. Bar 1: lowest 45 at Paid, highest 500 at Visit.</desc>
+<defs>
+<clipPath id="kp1cnin46-clip-0"><rect x="62.2" y="33.5" width="561.8" height="358.5"/></clipPath>
+</defs>
+<g id="kp1cnin46-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1cnin46-grid">
+<path d="M62.2 78.5l 561.8 0M62.2 167.5l 561.8 0M62.2 257.5l 561.8 0M62.2 347.5l 561.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1cnin46-marks" clip-path="url(#kp1cnin46-clip-0)">
+<g fill="#2c29e2">
+<rect x="87.74" y="42.46" width="510.73" height="71.7"/>
+<rect x="235.85" y="132.09" width="214.51" height="71.7"/>
+<rect x="276.71" y="221.71" width="132.79" height="71.7"/>
+<rect x="320.12" y="311.34" width="45.97" height="71.7"/>
+</g>
+</g>
+<g id="kp1cnin46-axes">
+<path d="M62.5 33.5l 0 358.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M58.2 78.5l 4 0M58.2 167.5l 4 0M58.2 257.5l 4 0M58.2 347.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1cnin46-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">From visit to purchase</text>
+<text x="54.2" y="81.61" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Visit</text>
+<text x="54.2" y="171.24" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Sign up</text>
+<text x="54.2" y="260.86" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Trial</text>
+<text x="54.2" y="350.49" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Paid</text>
+</g>
+<g id="kp1cnin46-semantics">
+</g>
+</svg>

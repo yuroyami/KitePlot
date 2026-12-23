@@ -1,0 +1,17 @@
+# The gallery as a desktop app: `./kotlin run -m gallery-desktop`. Not published.
+product: jvm/app
+
+dependencies:
+  - //gallery
+  - $compose.desktop.currentOs
+
+settings:
+  compose:
+    enabled: true
+    version: 1.13.0
+  kotlin:
+    version: 2.5.0
+  jvm:
+    mainClass: io.github.yuroyami.kiteplot.gallery.MainKt
+    jdk:
+      version: 25

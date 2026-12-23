@@ -5,9 +5,13 @@ product: jvm/lib
 dependencies:
   - //kiteplot-core: exported
   - //kiteplot-3d
+  - //kiteplot-finance
   - //kiteplot-render-raster
   - //kiteplot-render-svg
   - $libs.kotlinx.datetime
+
+test-dependencies:
+  - //kiteplot-test
 
 settings:
   kotlin:

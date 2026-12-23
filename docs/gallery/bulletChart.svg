@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpyb8aem-title kpyb8aem-desc">
+<title id="kpyb8aem-title">Results against targets</title>
+<desc id="kpyb8aem-desc">Plot plot: Results against targets. 3 series. x: Revenue, Profit, Orders. y from 150 to 300. Bar 1: lowest 150 at Revenue, highest 300 at Revenue. Point 3: lowest 200 at Orders, highest 260 at Profit. 3 missing values not shown.</desc>
+<defs>
+<clipPath id="kpyb8aem-clip-0"><rect x="62.2" y="33.5" width="561.8" height="339.5"/></clipPath>
+<polygon id="kpyb8aem-m-tick" points="-0.08,-0.5 0.08,-0.5 0.08,0.5 -0.08,0.5"/>
+</defs>
+<g id="kpyb8aem-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kpyb8aem-grid">
+<path d="M62.2 90.5l 561.8 0M62.2 203.5l 561.8 0M62.2 316.5l 561.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M62.5 33.5l 0 339.5M133.5 33.5l 0 339.5M204.5 33.5l 0 339.5M276.5 33.5l 0 339.5M347.5 33.5l 0 339.5M418.5 33.5l 0 339.5M490.5 33.5l 0 339.5M561.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpyb8aem-marks" clip-path="url(#kpyb8aem-clip-0)">
+<g>
+<rect x="62.2" y="44.82" width="535.05" height="90.53" fill="#e8e8e8"/>
+<rect x="62.2" y="44.82" width="401.29" height="90.53" fill="#d6d6d6"/>
+<rect x="62.2" y="44.82" width="267.52" height="90.53" fill="#bdbdbd"/>
+<rect x="62.2" y="157.98" width="535.05" height="90.53" fill="#e8e8e8"/>
+<rect x="62.2" y="157.98" width="401.29" height="90.53" fill="#d6d6d6"/>
+<rect x="62.2" y="157.98" width="267.52" height="90.53" fill="#bdbdbd"/>
+<rect x="62.2" y="271.15" width="535.05" height="90.53" fill="#e8e8e8"/>
+<rect x="62.2" y="271.15" width="401.29" height="90.53" fill="#d6d6d6"/>
+<rect x="62.2" y="271.15" width="267.52" height="90.53" fill="#bdbdbd"/>
+</g>
+<path d="M62.2 90.08l 481.54 0M62.2 203.25l 392.37 0M62.2 316.42l 285.36 0" fill="none" stroke="#37474f" stroke-width="8" stroke-linejoin="round"/>
+<g>
+<use href="#kpyb8aem-m-tick" transform="translate(508.07 90.08)scale(20)" fill="#000000"/>
+<use href="#kpyb8aem-m-tick" transform="translate(525.91 203.25)scale(20)" fill="#000000"/>
+<use href="#kpyb8aem-m-tick" transform="translate(418.9 316.42)scale(20)" fill="#000000"/>
+</g>
+</g>
+<g id="kpyb8aem-axes">
+<path d="M62.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M58.2 90.5l 4 0M58.2 203.5l 4 0M58.2 316.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M62.2 373.5l 561.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M62.5 373l 0 4M133.5 373l 0 4M204.5 373l 0 4M276.5 373l 0 4M347.5 373l 0 4M418.5 373l 0 4M490.5 373l 0 4M561.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpyb8aem-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Results against targets</text>
+<text x="54.2" y="93.38" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Revenue</text>
+<text x="54.2" y="206.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Profit</text>
+<text x="54.2" y="319.72" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Orders</text>
+<text x="62.2" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
+<text x="133.54" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">40</text>
+<text x="204.88" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">80</text>
+<text x="276.22" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">120</text>
+<text x="347.56" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">160</text>
+<text x="418.9" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">200</text>
+<text x="490.24" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">240</text>
+<text x="561.58" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">280</text>
+</g>
+<g id="kpyb8aem-semantics">
+</g>
+</svg>

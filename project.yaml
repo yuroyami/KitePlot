@@ -18,6 +18,9 @@ modules:
   - kiteplot-compose-material3
   - kiteplot-compose-sound
   - samples
+  - gallery
+  - gallery-desktop
+  - gallery-web
   - benchmarks
 
 plugins:

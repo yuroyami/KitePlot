@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1qnfuh6-title kp1qnfuh6-desc">
+<title id="kp1qnfuh6-title">Price per day</title>
+<desc id="kp1qnfuh6-desc">Plot plot: Price per day. 2 series. x from 2026-01-05 to 2026-02-18. y from 93.14 to 116.5. Candle 1: rising, lowest 93.14 at 2026-01-16, highest 116.5 at 2026-02-05. Mean of 9 days: rising, lowest 96.17 at 2026-01-21, highest 111.9 at 2026-02-08, last 105.</desc>
+<defs>
+<clipPath id="kp1qnfuh6-clip-0"><rect x="35.8" y="33.5" width="588.2" height="326.5"/></clipPath>
+</defs>
+<g id="kp1qnfuh6-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1qnfuh6-grid">
+<path d="M42.5 33.5l 0 326.5M133.5 33.5l 0 326.5M225.5 33.5l 0 326.5M316.5 33.5l 0 326.5M408.5 33.5l 0 326.5M499.5 33.5l 0 326.5M591.5 33.5l 0 326.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M35.8 315.5l 588.2 0M35.8 256.5l 588.2 0M35.8 196.5l 588.2 0M35.8 137.5l 588.2 0M35.8 78.5l 588.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1qnfuh6-marks" clip-path="url(#kp1qnfuh6-clip-0)">
+<path d="M42.34 270.88l 0-36.99M55.41 250.97l 0-26.59M68.48 240.23l 0-19.72M120.76 270.17l 0-47.87M133.83 240.89l 0-25.35M199.19 342.54l 0-29.84M212.26 331.19l 0-32.25M225.33 316.23l 0-35.99M238.4 301.73l 0-50.38M264.54 290.17l 0-34.62M277.62 286.69l 0-31.11M290.69 263.81l 0-59.61M303.76 221.11l 0-26.09M316.83 219.17l 0-29.37M329.9 217.05l 0-68.19M342.97 164.11l 0-32.04M369.11 168.47l 0-36.43M395.26 166.97l 0-39.24M408.33 150.82l 0-28.48M421.4 138.83l 0-18.92M434.47 133.88l 0-23.35M447.54 130.88l 0-82.54M473.68 96.42l 0-8.53M539.04 217.96l 0-46.96M591.32 239.36l 0-52.46M604.39 212.07l 0-59.96" fill="none" stroke="#26a69a" stroke-width="1" stroke-linejoin="round"/>
+<path d="M81.55 238.65l 0-18.63M94.62 237.79l 0-5.82M107.69 266.09l 0-46.85M146.9 279.02l 0-60.36M159.98 305.68l 0-35.11M173.05 345.16l 0-50.06M186.12 340.68l 0-13.63M251.47 290.56l 0-40.1M356.04 163.75l 0-29.6M382.18 159.39l 0-29.88M460.61 108.61l 0-52.46M486.75 131.55l 0-47.1M499.82 181.25l 0-66.73M512.9 203.68l 0-52.52M525.97 214.13l 0-40.49M552.11 212.86l 0-44.05M565.18 225.7l 0-32.22M578.25 242.33l 0-27.38M617.46 204.44l 0-60.75" fill="none" stroke="#ef5350" stroke-width="1" stroke-linejoin="round"/>
+<g>
+<rect x="38.41" y="245.72" width="7.84" height="10.41" fill="#26a69a"/>
+<rect x="51.49" y="237.42" width="7.84" height="8.3" fill="#26a69a"/>
+<rect x="64.56" y="232.61" width="7.84" height="4.81" fill="#26a69a"/>
+<rect x="77.63" y="232.61" width="7.84" height="2.23" fill="#ef5350"/>
+<rect x="90.7" y="234.84" width="7.84" height="1" fill="#ef5350"/>
+<rect x="103.77" y="235.39" width="7.84" height="20.72" fill="#ef5350"/>
+<rect x="116.84" y="237.71" width="7.84" height="18.4" fill="#26a69a"/>
+<rect x="129.91" y="229.03" width="7.84" height="8.68" fill="#26a69a"/>
+<rect x="142.98" y="229.03" width="7.84" height="47.05" fill="#ef5350"/>
+<rect x="156.05" y="276.08" width="7.84" height="24.28" fill="#ef5350"/>
+<rect x="169.13" y="300.36" width="7.84" height="32.68" fill="#ef5350"/>
+<rect x="182.2" y="333.04" width="7.84" height="4.51" fill="#ef5350"/>
+<rect x="195.27" y="326.44" width="7.84" height="11.1" fill="#26a69a"/>
+<rect x="208.34" y="302.3" width="7.84" height="24.15" fill="#26a69a"/>
+<rect x="221.41" y="287.46" width="7.84" height="14.84" fill="#26a69a"/>
+<rect x="234.48" y="263.24" width="7.84" height="24.22" fill="#26a69a"/>
+<rect x="247.55" y="263.24" width="7.84" height="24.16" fill="#ef5350"/>
+<rect x="260.62" y="270.98" width="7.84" height="16.42" fill="#26a69a"/>
+<rect x="273.69" y="258.2" width="7.84" height="12.77" fill="#26a69a"/>
+<rect x="286.77" y="213.74" width="7.84" height="44.47" fill="#26a69a"/>
+<rect x="299.84" y="208.87" width="7.84" height="4.87" fill="#26a69a"/>
+<rect x="312.91" y="201.47" width="7.84" height="7.4" fill="#26a69a"/>
+<rect x="325.98" y="161.52" width="7.84" height="39.96" fill="#26a69a"/>
+<rect x="339.05" y="144.2" width="7.84" height="17.32" fill="#26a69a"/>
+<rect x="352.12" y="144.2" width="7.84" height="8.5" fill="#ef5350"/>
+<rect x="365.19" y="144.79" width="7.84" height="7.91" fill="#26a69a"/>
+<rect x="378.26" y="144.79" width="7.84" height="7.1" fill="#ef5350"/>
+<rect x="391.33" y="135.77" width="7.84" height="16.11" fill="#26a69a"/>
+<rect x="404.41" y="134.18" width="7.84" height="1.59" fill="#26a69a"/>
+<rect x="417.48" y="127.34" width="7.84" height="6.83" fill="#26a69a"/>
+<rect x="430.55" y="117.16" width="7.84" height="10.18" fill="#26a69a"/>
+<rect x="443.62" y="60.59" width="7.84" height="56.57" fill="#26a69a"/>
+<rect x="456.69" y="60.59" width="7.84" height="31.76" fill="#ef5350"/>
+<rect x="469.76" y="92.05" width="7.84" height="1" fill="#26a69a"/>
+<rect x="482.83" y="92.05" width="7.84" height="25.62" fill="#ef5350"/>
+<rect x="495.9" y="117.67" width="7.84" height="49.27" fill="#ef5350"/>
+<rect x="508.97" y="166.94" width="7.84" height="20.43" fill="#ef5350"/>
+<rect x="522.05" y="187.38" width="7.84" height="23.98" fill="#ef5350"/>
+<rect x="535.12" y="176.48" width="7.84" height="34.88" fill="#26a69a"/>
+<rect x="548.19" y="176.48" width="7.84" height="24.97" fill="#ef5350"/>
+<rect x="561.26" y="201.45" width="7.84" height="18.03" fill="#ef5350"/>
+<rect x="574.33" y="219.48" width="7.84" height="8.17" fill="#ef5350"/>
+<rect x="587.4" y="196.74" width="7.84" height="30.91" fill="#26a69a"/>
+<rect x="600.47" y="157.52" width="7.84" height="39.22" fill="#26a69a"/>
+<rect x="613.54" y="157.52" width="7.84" height="35.26" fill="#ef5350"/>
+</g>
+<path d="M146.9 242.77l 13.08 6.07 13.07 10.62 13.07 11.66 13.07 10.18 13.07 7.43 13.07 3.49 13.07 2.84 13.07 6.48 13.07-0.57 13.08-4.68 13.07-13.26 13.07-14.29 13.07-13.89 13.07-15.64 13.07-15.92 13.07-12.28 13.07-15.85 13.07-13.23 13.08-13.6 13.07-8.84 13.07-9.06 13.07-9.37 13.07-11.22 13.07-5.76 13.07-6.73 13.07-3.02 13.07 1.68 13.08 5.73 13.07 8.58 13.07 5.45 13.07 9.37 13.07 17.65 13.07 15.04 13.07 11.63 13.07 4.43 13.07 2.87" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="kp1qnfuh6-axes">
+<path d="M35.8 360.5l 588.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M42.5 360l 0 4M133.5 360l 0 4M225.5 360l 0 4M316.5 360l 0 4M408.5 360l 0 4M499.5 360l 0 4M591.5 360l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M35.5 33.5l 0 326.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M31.8 315.5l 4 0M31.8 256.5l 4 0M31.8 196.5l 4 0M31.8 137.5l 4 0M31.8 78.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1qnfuh6-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Price per day</text>
+<text x="42.34" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
+<text x="133.83" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">12</text>
+<text x="225.33" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">19</text>
+<text x="316.83" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">26</text>
+<text x="408.33" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Feb 2</text>
+<text x="499.82" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">9</text>
+<text x="591.32" y="375.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">16</text>
+<text x="624" y="389.8" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2026</text>
+<text x="27.8" y="318.77" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">95</text>
+<text x="27.8" y="259.43" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">100</text>
+<text x="27.8" y="200.08" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">105</text>
+<text x="27.8" y="140.73" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">110</text>
+<text x="27.8" y="81.39" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">115</text>
+</g>
+<g id="kp1qnfuh6-semantics">
+</g>
+</svg>

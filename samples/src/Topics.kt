@@ -1,0 +1,90 @@
+/* Copyright 2026 yuroyami. Apache License, Version 2.0 (see LICENSE). */
+
+package io.github.yuroyami.kiteplot.samples
+
+import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.Share
+import io.github.yuroyami.kiteplot.candlestick
+import io.github.yuroyami.kiteplot.color.Colormap
+import io.github.yuroyami.kiteplot.color.Palette
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.data.DoubleColumn
+import io.github.yuroyami.kiteplot.figure
+import io.github.yuroyami.kiteplot.finance.Indicators
+import io.github.yuroyami.kiteplot.hband
+import io.github.yuroyami.kiteplot.line
+import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.point
+import io.github.yuroyami.kiteplot.theme.Theme
+import io.github.yuroyami.kiteplot.theme.ThemeValidator
+import kotlin.math.sin
+import kotlin.random.Random
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+
+// --8<-- [start:million]
+fun aMillionPoints(): PlotSpec {
+    val seconds = DoubleArray(1_000_000) { it / 1000.0 }
+    val volts = DoubleArray(1_000_000) { sin(it / 90_000.0) + 0.2 * sin(it / 37.0) }
+    val table = DataTable.of("seconds" to DoubleColumn(seconds), "volts" to DoubleColumn(volts))
+    return plot { line(table, x = "seconds", y = "volts") }
+}
+// --8<-- [end:million]
+
+class Bar(val date: LocalDate, val open: Double, val high: Double, val low: Double, val close: Double)
+
+val prices = Random(4).let { random ->
+    var price = 80.0
+    List(90) { i ->
+        val open = price
+        price += random.nextDouble(-1.8, 2.0)
+        Bar(LocalDate(2026, 3, 2).plus(DatePeriod(days = i)), open, maxOf(open, price) + 0.6, minOf(open, price) - 0.6, price)
+    }
+}
+
+// --8<-- [start:finance]
+fun priceAndRsi(): FigureSpec {
+    val close = DoubleArray(prices.size) { prices[it].close }
+    val average = Indicators.sma(close, period = 20)
+    val rsi = Indicators.rsi(close, period = 14)
+    val days = prices.indices.toList()
+    return figure(rows = 2, columns = 1) {
+        heights(3f, 1f)
+        shareX = Share.All
+        panel(row = 0, column = 0) {
+            candlestick(prices, x = { it.date }, open = { it.open }, high = { it.high }, low = { it.low }, close = { it.close })
+            line(days, x = { prices[it].date }, y = { average[it] }) { name = "Mean of 20 days" }
+            yAxis { title = "Price" }
+        }
+        panel(row = 1, column = 0) {
+            hband(30.0, 70.0)
+            line(days, x = { prices[it].date }, y = { rsi[it] }) { name = "RSI" }
+            yAxis { title = "RSI"; limits(0.0, 100.0); ticks(listOf(30, 70)) }
+        }
+    }
+}
+// --8<-- [end:finance]
+
+// --8<-- [start:theme]
+val paper: Theme = Theme.KiteLight.copy(
+    name = "Paper",
+    background = PlotColor.rgb(0xFBF7EF),
+    gridMajor = Theme.KiteLight.gridMajor.copy(color = PlotColor.rgb(0xE4DCCB)),
+    palette = Palette("Paper", listOf(PlotColor.rgb(0x9C3D2E), PlotColor.rgb(0x2F6B62), PlotColor.rgb(0x5B4B8A))),
+    colormap = Colormap.Cividis,
+    pointSize = 5f,
+)
+
+fun themedPlot(): PlotSpec = plot {
+    theme = paper
+    title = "Body mass and flipper length"
+    point(penguins, x = { it.flipper }, y = { it.mass }) { colorBy { it.species } }
+}
+// --8<-- [end:theme]
+
+// --8<-- [start:contrast]
+fun problemsOf(theme: Theme): List<String> = ThemeValidator.validate(theme).problems
+// --8<-- [end:contrast]

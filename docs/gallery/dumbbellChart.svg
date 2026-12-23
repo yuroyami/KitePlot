@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1d1uzrk-title kp1d1uzrk-desc">
+<title id="kp1d1uzrk-title">Life expectancy</title>
+<desc id="kp1d1uzrk-desc">Plot plot: Life expectancy. 3 series. x: Chile, Ghana, India, Japan, Peru. y (Years) from 58.9 to 84.5. 2000: lowest 58.9 at Ghana, highest 81.1 at Japan. 2020: lowest 64.1 at Ghana, highest 84.5 at Japan. 5 missing values not shown.</desc>
+<defs>
+<clipPath id="kp1d1uzrk-clip-0"><rect x="49" y="33.5" width="514.2" height="323.5"/></clipPath>
+<circle id="kp1d1uzrk-m-circle" r="0.5"/>
+</defs>
+<g id="kp1d1uzrk-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1d1uzrk-grid">
+<path d="M49 324.5l 514.2 0M49 259.5l 514.2 0M49 195.5l 514.2 0M49 130.5l 514.2 0M49 65.5l 514.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M92.5 33.5l 0 323.5M183.5 33.5l 0 323.5M275.5 33.5l 0 323.5M366.5 33.5l 0 323.5M457.5 33.5l 0 323.5M548.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1d1uzrk-marks" clip-path="url(#kp1d1uzrk-clip-0)">
+<path d="M404.7 324.65l 65.74 0M72.37 259.95l 94.95 0M154.54 195.25l 135.13 0M477.74 130.55l 62.09 0M304.27 65.85l 93.13 0" fill="none" stroke="#bdbdbd" stroke-width="3" stroke-linejoin="round"/>
+<g>
+<use href="#kp1d1uzrk-m-circle" transform="translate(404.7 324.65)scale(7)" fill="#2c29e2"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(72.37 259.95)scale(7)" fill="#2c29e2"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(154.54 195.25)scale(7)" fill="#2c29e2"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(477.74 130.55)scale(7)" fill="#2c29e2"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(304.27 65.85)scale(7)" fill="#2c29e2"/>
+</g>
+<g>
+<use href="#kp1d1uzrk-m-circle" transform="translate(470.44 324.65)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(167.32 259.95)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(289.67 195.25)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(539.83 130.55)scale(7)" fill="#eb6c0e"/>
+<use href="#kp1d1uzrk-m-circle" transform="translate(397.4 65.85)scale(7)" fill="#eb6c0e"/>
+</g>
+</g>
+<g id="kp1d1uzrk-axes">
+<path d="M49.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45 324.5l 4 0M45 259.5l 4 0M45 195.5l 4 0M45 130.5l 4 0M45 65.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M49 357.5l 514.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M92.5 357l 0 4M183.5 357l 0 4M275.5 357l 0 4M366.5 357l 0 4M457.5 357l 0 4M548.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1d1uzrk-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Life expectancy</text>
+<text x="41" y="327.95" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Chile</text>
+<text x="41" y="263.25" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Ghana</text>
+<text x="41" y="198.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">India</text>
+<text x="41" y="133.85" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Japan</text>
+<text x="41" y="69.15" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Peru</text>
+<text x="92.46" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">60</text>
+<text x="183.76" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">65</text>
+<text x="275.06" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">70</text>
+<text x="366.36" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">75</text>
+<text x="457.66" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">80</text>
+<text x="548.96" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">85</text>
+<text x="306.1" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Years</text>
+</g>
+<g id="kp1d1uzrk-legend">
+<g>
+<use href="#kp1d1uzrk-m-circle" transform="translate(588.2 37)scale(7)" fill="#2c29e2"/>
+</g>
+<text x="603.2" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">2000</text>
+<g>
+<use href="#kp1d1uzrk-m-circle" transform="translate(588.2 55)scale(7)" fill="#eb6c0e"/>
+</g>
+<text x="603.2" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">2020</text>
+</g>
+<g id="kp1d1uzrk-semantics">
+</g>
+</svg>

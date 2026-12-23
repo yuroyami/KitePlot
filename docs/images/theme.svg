@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="kp1rtvgyq-title kp1rtvgyq-desc">
+<title id="kp1rtvgyq-title">Body mass and flipper length</title>
+<desc id="kp1rtvgyq-desc">Scatter plot: Body mass and flipper length. 3 series. x from 177 to 229.4. y from 2,313 to 5,746. Point 1: lowest 2,313 at 177, highest 5,746 at 229.4.</desc>
+<defs>
+<clipPath id="kp1rtvgyq-clip-0"><rect x="49" y="33.5" width="478.2" height="299.5"/></clipPath>
+<circle id="kp1rtvgyq-m-circle" r="0.5"/>
+</defs>
+<g id="kp1rtvgyq-background">
+<g fill="#fbf7ef">
+<rect x="0" y="0" width="640" height="360"/>
+</g>
+</g>
+<g id="kp1rtvgyq-grid">
+<path d="M95.5 33.5l 0 299.5M178.5 33.5l 0 299.5M261.5 33.5l 0 299.5M344.5 33.5l 0 299.5M427.5 33.5l 0 299.5M510.5 33.5l 0 299.5" fill="none" stroke="#e4dccb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M49 304.5l 478.2 0M49 264.5l 478.2 0M49 225.5l 478.2 0M49 185.5l 478.2 0M49 145.5l 478.2 0M49 106.5l 478.2 0M49 66.5l 478.2 0" fill="none" stroke="#e4dccb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1rtvgyq-marks" clip-path="url(#kp1rtvgyq-clip-0)">
+<g>
+<use href="#kp1rtvgyq-m-circle" transform="translate(70.74 319.39)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(270.45 197.06)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(254.26 175.77)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(238.07 154.48)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(221.87 222.01)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(205.68 200.72)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(189.49 179.43)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(173.29 246.97)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(157.1 225.68)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(140.91 204.39)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(124.71 271.92)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(108.52 250.63)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(92.33 229.34)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(76.13 296.88)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(275.85 174.55)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(259.66 153.26)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(243.46 220.79)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(227.27 199.5)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(211.08 178.21)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(194.88 245.75)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(178.69 224.46)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(162.5 203.17)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(146.31 270.7)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(130.11 249.41)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(113.92 228.12)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(97.73 295.65)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(81.53 274.36)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(281.25 152.04)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(265.06 219.57)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(248.86 198.28)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(232.67 176.99)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(216.48 244.52)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(200.28 223.23)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(184.09 201.94)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(167.9 269.48)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(151.7 248.19)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(135.51 226.9)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(119.32 294.43)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(103.12 273.14)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(86.93 251.85)scale(5)" fill="#9c3d2e"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(120.56 296.07)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(320.28 173.74)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(304.09 152.45)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(287.89 131.16)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(271.7 198.7)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(255.51 177.41)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(239.31 156.12)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(223.12 223.65)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(206.93 202.36)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(190.73 181.07)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(174.54 248.6)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(158.35 227.31)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(142.15 206.02)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(125.96 273.56)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(325.68 151.23)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(309.48 129.94)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(293.29 197.48)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(277.1 176.19)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(260.9 154.9)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(244.71 222.43)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(228.52 201.14)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(212.32 179.85)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(196.13 247.38)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(179.94 226.09)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(163.74 204.8)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(147.55 272.34)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(131.36 251.05)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(331.07 128.72)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(314.88 196.25)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(298.69 174.96)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(282.49 153.67)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(266.3 221.21)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(250.11 199.92)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(233.91 178.63)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(217.72 246.16)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(201.53 224.87)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(185.33 203.58)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(169.14 271.12)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(152.95 249.83)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(136.76 228.54)scale(5)" fill="#2f6b62"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(294.95 214.46)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(494.67 92.14)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(478.47 70.85)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(462.28 49.56)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(446.09 117.09)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(429.9 95.8)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(413.7 74.51)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(397.51 142.04)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(381.32 120.75)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(365.12 99.46)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(348.93 167)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(332.74 145.71)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(316.54 124.42)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(300.35 191.95)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(500.07 69.62)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(483.87 48.33)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(467.68 115.87)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(451.49 94.58)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(435.29 73.29)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(419.1 140.82)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(402.91 119.53)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(386.71 98.24)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(370.52 165.78)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(354.33 144.49)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(338.13 123.2)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(321.94 190.73)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(305.75 169.44)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(505.46 47.11)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(489.27 114.65)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(473.08 93.36)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(456.88 72.07)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(440.69 139.6)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(424.5 118.31)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(408.3 97.02)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(392.11 164.56)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(375.92 143.27)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(359.72 121.98)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(343.53 189.51)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(327.34 168.22)scale(5)" fill="#5b4b8a"/>
+<use href="#kp1rtvgyq-m-circle" transform="translate(311.14 146.93)scale(5)" fill="#5b4b8a"/>
+</g>
+</g>
+<g id="kp1rtvgyq-axes">
+<path d="M49 333.5l 478.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M95.5 333l 0 4M178.5 333l 0 4M261.5 333l 0 4M344.5 333l 0 4M427.5 333l 0 4M510.5 333l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M49.5 33.5l 0 299.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M45 304.5l 4 0M45 264.5l 4 0M45 225.5l 4 0M45 185.5l 4 0M45 145.5l 4 0M45 106.5l 4 0M45 66.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1rtvgyq-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Body mass and flipper length</text>
+<text x="95.65" y="348.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">180</text>
+<text x="178.69" y="348.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">190</text>
+<text x="261.73" y="348.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">200</text>
+<text x="344.78" y="348.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">210</text>
+<text x="427.82" y="348.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">220</text>
+<text x="510.86" y="348.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">230</text>
+<text x="41" y="307.86" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2,500</text>
+<text x="41" y="268.2" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3,000</text>
+<text x="41" y="228.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3,500</text>
+<text x="41" y="188.9" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4,000</text>
+<text x="41" y="149.24" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4,500</text>
+<text x="41" y="109.59" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5,000</text>
+<text x="41" y="69.94" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5,500</text>
+</g>
+<g id="kp1rtvgyq-legend">
+<g>
+<use href="#kp1rtvgyq-m-circle" transform="translate(552.2 37)scale(5)" fill="#9c3d2e"/>
+</g>
+<text x="567.2" y="40.6" font-size="12" font-family="sans-serif" fill="#1f2328">Adelie</text>
+<g>
+<use href="#kp1rtvgyq-m-circle" transform="translate(552.2 55)scale(5)" fill="#2f6b62"/>
+</g>
+<text x="567.2" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Chinstrap</text>
+<g>
+<use href="#kp1rtvgyq-m-circle" transform="translate(552.2 73)scale(5)" fill="#5b4b8a"/>
+</g>
+<text x="567.2" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">Gentoo</text>
+</g>
+<g id="kp1rtvgyq-semantics">
+</g>
+</svg>

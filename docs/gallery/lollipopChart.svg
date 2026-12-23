@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1gq8iwr-title kp1gq8iwr-desc">
+<title id="kp1gq8iwr-title">Test scores</title>
+<desc id="kp1gq8iwr-desc">Error bar plot: Test scores. 1 series. x: Cy, Flo, Ada, Di, Bo, Ed. y from 3.3 to 9.1. Range 1: falling, lowest 3.3 at Ed, highest 9.1 at Cy.</desc>
+<defs>
+<clipPath id="kp1gq8iwr-clip-0"><rect x="22.6" y="33.5" width="601.4" height="339.5"/></clipPath>
+<circle id="kp1gq8iwr-m-circle" r="0.5"/>
+</defs>
+<g id="kp1gq8iwr-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kp1gq8iwr-grid">
+<path d="M72.5 33.5l 0 339.5M172.5 33.5l 0 339.5M273.5 33.5l 0 339.5M373.5 33.5l 0 339.5M473.5 33.5l 0 339.5M573.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22.6 357.5l 601.4 0M22.6 323.5l 601.4 0M22.6 289.5l 601.4 0M22.6 255.5l 601.4 0M22.6 221.5l 601.4 0M22.6 187.5l 601.4 0M22.6 154.5l 601.4 0M22.6 120.5l 601.4 0M22.6 86.5l 601.4 0M22.6 52.5l 601.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1gq8iwr-marks" clip-path="url(#kp1gq8iwr-clip-0)">
+<path d="M72.72 357.57l 0-308.64M172.95 357.57l 0-284.9M273.18 357.57l 0-254.37M373.42 357.57l 0-203.5M473.65 357.57l 0-142.45M573.88 357.57l 0-111.92" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<g>
+<use href="#kp1gq8iwr-m-circle" transform="translate(72.72 48.93)scale(7)" fill="#2c29e2"/>
+<use href="#kp1gq8iwr-m-circle" transform="translate(172.95 72.67)scale(7)" fill="#2c29e2"/>
+<use href="#kp1gq8iwr-m-circle" transform="translate(273.18 103.2)scale(7)" fill="#2c29e2"/>
+<use href="#kp1gq8iwr-m-circle" transform="translate(373.42 154.07)scale(7)" fill="#2c29e2"/>
+<use href="#kp1gq8iwr-m-circle" transform="translate(473.65 215.12)scale(7)" fill="#2c29e2"/>
+<use href="#kp1gq8iwr-m-circle" transform="translate(573.88 245.65)scale(7)" fill="#2c29e2"/>
+</g>
+</g>
+<g id="kp1gq8iwr-axes">
+<path d="M22.6 373.5l 601.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M72.5 373l 0 4M172.5 373l 0 4M273.5 373l 0 4M373.5 373l 0 4M473.5 373l 0 4M573.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M18.6 357.5l 4 0M18.6 323.5l 4 0M18.6 289.5l 4 0M18.6 255.5l 4 0M18.6 221.5l 4 0M18.6 187.5l 4 0M18.6 154.5l 4 0M18.6 120.5l 4 0M18.6 86.5l 4 0M18.6 52.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1gq8iwr-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Test scores</text>
+<text x="72.72" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Cy</text>
+<text x="172.95" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Flo</text>
+<text x="273.18" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Ada</text>
+<text x="373.42" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Di</text>
+<text x="473.65" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Bo</text>
+<text x="573.88" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Ed</text>
+<text x="14.6" y="360.87" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="14.6" y="326.95" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1</text>
+<text x="14.6" y="293.04" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2</text>
+<text x="14.6" y="259.12" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3</text>
+<text x="14.6" y="225.2" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4</text>
+<text x="14.6" y="191.29" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5</text>
+<text x="14.6" y="157.37" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6</text>
+<text x="14.6" y="123.46" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">7</text>
+<text x="14.6" y="89.54" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8</text>
+<text x="14.6" y="55.62" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">9</text>
+</g>
+<g id="kp1gq8iwr-semantics">
+</g>
+</svg>
