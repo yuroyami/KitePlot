@@ -46,7 +46,10 @@ import io.github.yuroyami.kiteplot.theme.Theme
  *
  * With [interactive], the panel under the fingers or the mouse zooms, pans and shows a [tooltip] like a [Plot]. The
  * panels that share an axis with it zoom along on that axis. A double tap shows the panel and its shared axes in full
- * again. A figure takes no keys, and its legend has no gestures.
+ * again. With [FigureSpec.shareSelection], a selection covers the same rows in every panel.
+ *
+ * The legend and the keys work as in a [Plot], for all panels together: a click on an entry hides the series in every panel, and the
+ * up and down arrows step from the last series of a panel to the next panel. The other keys act on the panel of the focused mark.
  *
  * @param state the zoom and the selection of each panel, to read them or to change them from outside.
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
@@ -78,21 +81,27 @@ public fun Figure(
         host.dark = dark
         host.theme = theme
     }
-    // A new frame puts the marks at new places, so the tooltip of the old frame goes away with it.
-    LaunchedEffect(host) { snapshotFlow { host.frame }.collect { readout.clear() } }
+    LaunchedEffect(host, readout) { host.follow(readout) }
     val ink = theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328)
     Box(
         modifier.onSizeChanged { host.size = it }.semantics {
             contentDescription = host.frame?.summary.orEmpty()
-            if (interactive) customActions = listOf(CustomAccessibilityAction("Reset view") { state.reset(); true })
+            if (interactive) customActions = buildList {
+                add(CustomAccessibilityAction("Reset view") { state.reset(); true })
+                val legend = host.frame?.legend.orEmpty()
+                for (item in legend) {
+                    add(CustomAccessibilityAction("${if (item.hidden) "Show" else "Hide"} ${item.label}") { host.dispatch(PlotAction.ToggleSeries(item.series)); true })
+                    if (legend.size > 1) add(CustomAccessibilityAction("Show only ${item.label}") { host.isolate(item.series); true })
+                }
+            }
         },
     ) {
-        Canvas(Modifier.matchParentSize().pointerGestures(host, readout, brush, wheelZoom, interactive)) {
+        Canvas(Modifier.matchParentSize().plotInput(host, readout, brush, wheelZoom, interactive)) {
             val frame = host.frame ?: return@Canvas
             state.frame = frame
             drawScene(frame.scene, measurer)
-            drawBrush(host, brush == BrushMode.Select, ink)
         }
+        if (interactive) FocusOverlay(host, readout, brush == BrushMode.Select, ink)
         val mark = readout.hits.firstOrNull()
         if (tooltip != null && mark != null) {
             PlotPopup(host.anchorOf(mark), readout.hitsFromTouch) { tooltip(listOf(mark)) }
@@ -116,7 +125,7 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
         else pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules)
     }
 
-    private var aimed = -1
+    private var aimed = 0
     private var lastHit: FigureHit? = null
 
     override fun aim(at: Offset) {
@@ -130,11 +139,58 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
         // A gesture can send several actions before the next frame. All of them use the axes in full, which stay the same.
         val now = frame ?: return
         state.frame = now
-        if (aimed >= 0) state.dispatch(aimed, action)
+        state.dispatch(aimed, action)
     }
 
-    override fun legendAt(x: Float, y: Float): String? = null
-    override fun isolate(series: String) = Unit
+    override fun reset() = state.reset()
+
+    override fun clearSelection(): Boolean {
+        val selected = state.view.panels.filter { state.view[it].selection.isNotEmpty() }
+        for (panel in selected) state.dispatch(panel, PlotAction.ClearSelection)
+        return selected.isNotEmpty()
+    }
+
+    // The frame hides a series in every panel, so any panel knows the state of the legend.
+    override val legendView: PlotView get() = state.view.let { all -> all.panels.firstOrNull()?.let { all[it] } ?: PlotView.Initial }
+    override fun legendAt(x: Float, y: Float): String? = frame?.legendAt(x, y)
+
+    override fun isolate(series: String) {
+        val hidden = legendView.hidden
+        val others = frame?.legend.orEmpty().map { it.series }.toSet() - series
+        dispatch(PlotAction.HideOnly(if (hidden.containsAll(others) && series !in hidden) hidden - others else others))
+    }
+
+    override var isFocused: Boolean by mutableStateOf(false)
+    override var focusedPanel: Int by ::aimed
+
+    override val runs: List<MarkRun>
+        get() {
+            val spec = spec ?: return emptyList()
+            return frame?.marks.orEmpty().groupBy { it.panel to it.mark.series }.map { (at, hits) ->
+                val plot = spec.panels[at.first].spec
+                MarkRun(at.first, (plot.title ?: plot.subtitle ?: "Panel ${at.first + 1}").toString(), hits.map { it.mark }.sortedBy { it.x })
+            }
+        }
+
+    /** Keeps [readout] true when the figure changes. A selection leaves the marks in place, and any other change clears it unless its mark is still there. */
+    suspend fun follow(readout: PlotReadout) {
+        var before: FigureFrame? = null
+        snapshotFlow { frame }.collect { now ->
+            val old = before
+            before = now
+            if (old == null || (readout.hits.isEmpty() && readout.focusedMark == null)) return@collect
+            val stays = now != null && now.panels == old.panels && now.panels.indices.all { now.view[it].x == old.view[it].x && now.view[it].y == old.view[it].y }
+            val focused = readout.focusedMark
+            val at = pointer
+            when {
+                !stays -> readout.clear()
+                focused != null -> readout.hits = now!!.marks.firstOrNull { it.panel == aimed && it.mark.key == focused }?.let { listOf(it.mark) } ?: return@collect readout.clear()
+                at != null -> readout.hits = hitsAt(at.first, at.second, null)
+                else -> readout.clear()
+            }
+        }
+    }
+
     override var pointer: Pair<Float, Float>? = null
 
     override fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {

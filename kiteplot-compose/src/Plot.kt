@@ -169,7 +169,7 @@ public fun Plot(
                 .plotInput(host, readout, brush, wheelZoom, interactive, spec.isLive)
                 .drawBehind {
                     val frame = host.frame ?: return@drawBehind
-                    state.axes = frame.axes
+                    state.frame = frame
                     // The same frame draws the recorded layer again, for example when a tooltip opens over the plot.
                     if (frame.scene !== drawn.scene || size != drawn.size) {
                         drawn.scene = frame.scene
@@ -348,9 +348,9 @@ public fun PlotEmpty(dark: Boolean = isSystemInDarkTheme()) {
     }
 }
 
-/** The focus ring around a focused plot, a ring around the focused mark, and the live region for announcements. */
+/** The brush, the focus ring around a focused plot or figure, a ring around the focused mark, and the live region for announcements. */
 @Composable
-private fun BoxScope.FocusOverlay(host: PlotHost, readout: PlotReadout, keepsBox: Boolean, ink: Color) {
+internal fun BoxScope.FocusOverlay(host: InputTarget, readout: PlotReadout, keepsBox: Boolean, ink: Color) {
     val announcement = readout.announcement
     Spacer(
         Modifier.matchParentSize()

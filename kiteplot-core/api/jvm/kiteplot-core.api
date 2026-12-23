@@ -216,6 +216,7 @@ public final class io/github/yuroyami/kiteplot/FigurePanel {
 
 public final class io/github/yuroyami/kiteplot/FigureScope {
 	public final fun getGap ()F
+	public final fun getShareSelection ()Z
 	public final fun getShareX ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getShareY ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
@@ -227,6 +228,7 @@ public final class io/github/yuroyami/kiteplot/FigureScope {
 	public static synthetic fun panel$default (Lio/github/yuroyami/kiteplot/FigureScope;IIIILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static synthetic fun panel$default (Lio/github/yuroyami/kiteplot/FigureScope;Lio/github/yuroyami/kiteplot/PlotSpec;IIIIILjava/lang/Object;)V
 	public final fun setGap (F)V
+	public final fun setShareSelection (Z)V
 	public final fun setShareX (Lio/github/yuroyami/kiteplot/Share;)V
 	public final fun setShareY (Lio/github/yuroyami/kiteplot/Share;)V
 	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
@@ -240,6 +242,7 @@ public final class io/github/yuroyami/kiteplot/FigureSpec {
 	public final fun getGap ()F
 	public final fun getPanels ()Ljava/util/List;
 	public final fun getRows ()I
+	public final fun getShareSelection ()Z
 	public final fun getShareX ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getShareY ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
@@ -1806,10 +1809,13 @@ public final class io/github/yuroyami/kiteplot/pipeline/DroppedValues {
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/FigureFrame {
+	public final fun getLegend ()Ljava/util/List;
+	public final fun getMarks ()Ljava/util/List;
 	public final fun getPanels ()Ljava/util/List;
 	public final fun getScene ()Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun getSummary ()Ljava/lang/String;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/FigureView;
+	public final fun legendAt (FF)Ljava/lang/String;
 	public final fun marksIn (ILio/github/yuroyami/kiteplot/scene/SceneRect;)Ljava/util/Set;
 	public final fun marksInside (I[F)Ljava/util/Set;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/FigureHit;F)Lio/github/yuroyami/kiteplot/pipeline/FigureHit;
@@ -1887,6 +1893,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotFrame {
 	public final fun marksInside ([F)Ljava/util/Set;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public final fun rowIds (Ljava/util/Set;)Ljava/util/Set;
 	public final fun xAt (FF)Ljava/lang/Double;
 	public final fun xText (D)Ljava/lang/String;
 }

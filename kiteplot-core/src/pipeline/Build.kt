@@ -71,6 +71,20 @@ internal class BuiltPlot(
     /** Whether row [i] of [layer] belongs to a hidden series. */
     fun isHidden(layer: BuiltLayer, i: Int): Boolean = layer.isHidden(i, hidden)
 
+    /**
+     * The ids of the data rows behind [keys]. A bar of a histogram gives every row in it. A key with [MarkKey.ANY_SERIES], or with the
+     * series of another plot, gives its own id.
+     */
+    fun rowIds(keys: Set<MarkKey>): Set<String> {
+        val out = LinkedHashSet<String>()
+        for ((series, list) in keys.groupBy { it.series }) {
+            val ids = list.mapTo(LinkedHashSet()) { it.id }
+            val named = layers.filter { it.spec.name == series }
+            if (named.isEmpty()) out += ids else named.forEach { out += it.dataIds(ids) }
+        }
+        return out
+    }
+
     /** This plot with its stacks closed up over the series in [hidden]. */
     fun closedOver(hidden: Set<String>): BuiltPlot = if (hidden.isEmpty()) this else with(layers = layers.map { it.closedOver(hidden) })
 

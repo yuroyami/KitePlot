@@ -35,9 +35,9 @@ import io.github.yuroyami.kiteplot.scene.SceneRect
 import kotlin.math.abs
 import kotlin.math.pow
 
-/** The pointer and keyboard input of a plot. With [interactive] false, a press still holds a live plot. */
+/** The pointer and keyboard input of a plot or a figure. With [interactive] false, a press still holds a live plot. */
 internal fun Modifier.plotInput(
-    host: PlotHost, readout: PlotReadout, brush: BrushMode, wheelZoom: WheelZoom, interactive: Boolean, isLive: Boolean,
+    host: InputTarget, readout: PlotReadout, brush: BrushMode, wheelZoom: WheelZoom, interactive: Boolean, isLive: Boolean = false,
 ): Modifier {
     val pointer = pointerGestures(host, readout, brush, wheelZoom, interactive, isLive)
     if (!interactive) return pointer
@@ -45,7 +45,7 @@ internal fun Modifier.plotInput(
 }
 
 /** The pointer input of a plot or a figure. */
-internal fun Modifier.pointerGestures(
+private fun Modifier.pointerGestures(
     target: InputTarget, readout: PlotReadout, brush: BrushMode, wheelZoom: WheelZoom, interactive: Boolean, isLive: Boolean = false,
 ): Modifier {
     if (!interactive && !isLive) return this
@@ -122,14 +122,14 @@ private class PlotGestures(
     private fun legendAt(at: Offset): String? = target.legendAt(at.x / target.density, at.y / target.density)
 
     private fun highlight(series: String?) {
-        if (target.view.highlighted != series) target.dispatch(PlotAction.Highlight(series))
+        if (target.legendView.highlighted != series) target.dispatch(PlotAction.Highlight(series))
     }
 
     // Shows the tooltip for a point of the plot.
     private fun point(at: Offset, isTouch: Boolean) {
         val x = at.x / target.density
         val y = at.y / target.density
-        if (!isTouch) highlight(legendAt(at)?.takeIf { it !in target.view.hidden })
+        if (!isTouch) highlight(legendAt(at)?.takeIf { it !in target.legendView.hidden })
         target.pointer = x to y
         val hits = target.hitsAt(x, y, readout.hits.firstOrNull())
         // Two panels of a figure can hold the same key, so the place counts too.
@@ -263,7 +263,7 @@ private class PlotGestures(
             lastTap = null
             target.dispatch(PlotAction.ToggleSeries(series))
             // A hidden series can not stand out.
-            if (up.type == PointerType.Mouse) highlight(series.takeIf { it !in target.view.hidden })
+            if (up.type == PointerType.Mouse) highlight(series.takeIf { it !in target.legendView.hidden })
             return
         }
         val before = lastTap
@@ -305,8 +305,10 @@ private class PlotGestures(
 private const val KEY_PAN = 0.1
 private const val KEY_ZOOM = 1.25
 
-private fun onPlotKey(host: PlotHost, readout: PlotReadout, e: KeyEvent): Boolean {
+private fun onPlotKey(host: InputTarget, readout: PlotReadout, e: KeyEvent): Boolean {
     if (e.type != KeyEventType.KeyDown) return false
+    // A press on the legend of a figure picked no panel.
+    if (host.panel == null) host.focusedPanel = 0
     if (e.isShiftPressed) {
         val pan = when (e.key) {
             Key.DirectionLeft -> PlotAction.PanBy(KEY_PAN, 0.0)
@@ -329,18 +331,17 @@ private fun onPlotKey(host: PlotHost, readout: PlotReadout, e: KeyEvent): Boolea
         Key.MoveEnd -> moveFocus(host, readout) { _, count -> count - 1 }
         Key.PageUp -> moveFocus(host, readout) { at, count -> at - maxOf(1, count / 10) }
         Key.PageDown -> moveFocus(host, readout) { at, count -> at + maxOf(1, count / 10) }
-        Key.Enter, Key.NumPadEnter -> host.state.select(setOf(readout.focusedMark ?: return false))
+        Key.Enter, Key.NumPadEnter -> host.dispatch(PlotAction.Select(setOf(readout.focusedMark ?: return false)))
         Key.Plus, Key.Equals, Key.NumPadAdd -> host.dispatch(PlotAction.ZoomAt(KEY_ZOOM))
         Key.Minus, Key.NumPadSubtract -> host.dispatch(PlotAction.ZoomAt(1 / KEY_ZOOM))
-        Key.Zero -> host.dispatch(PlotAction.Reset)
+        Key.Zero -> host.reset()
         Key.S -> return host.toggleSound()
-        Key.Escape -> if (host.audio?.isPlaying == true) {
+        Key.Escape -> if (host.isPlaying) {
             host.toggleSound()
-        } else if (readout.focusedMark != null || host.state.view.selection.isNotEmpty()) {
-            readout.clear()
-            host.dispatch(PlotAction.ClearSelection)
         } else {
-            host.dispatch(PlotAction.Reset)
+            val hadFocus = readout.focusedMark != null
+            readout.clear()
+            if (!host.clearSelection() && !hadFocus) host.reset()
         }
         else -> return false
     }
@@ -349,27 +350,34 @@ private fun onPlotKey(host: PlotHost, readout: PlotReadout, e: KeyEvent): Boolea
 
 /**
  * Moves the keyboard focus, then shows and announces the mark. [series] steps to another series, to its mark that is
- * nearest in x. [to] gives the new place in the series from the old place and the number of marks.
+ * nearest in x. After the last series of a panel comes the first one of the next panel. [to] gives the new place in the
+ * series from the old place and the number of marks.
  */
-private fun moveFocus(host: PlotHost, readout: PlotReadout, series: Int = 0, to: (at: Int, count: Int) -> Int = { at, _ -> at }) {
-    val all: List<List<PlotHit>> = host.frame?.marks.orEmpty().groupBy { it.series }.values.map { marks -> marks.sortedBy { it.x } }
-    if (all.isEmpty()) return
+private fun moveFocus(host: InputTarget, readout: PlotReadout, series: Int = 0, to: (at: Int, count: Int) -> Int = { at, _ -> at }) {
+    val runs = host.runs
+    if (runs.isEmpty()) return
     val current = readout.focusedMark
-    val s = all.indexOfFirst { list -> list.any { it.key == current } }
-    val marks: List<PlotHit>
+    // Two panels can hold the same key, so the panel counts too.
+    val s = runs.indexOfFirst { run -> run.panel == host.focusedPanel && run.marks.any { it.key == current } }
+    val run: MarkRun
     val m: Int
     if (s < 0) {
-        marks = all[0]
+        run = runs[0]
         m = 0
     } else {
-        val from = all[s].first { it.key == current }
-        marks = all[(s + series).coerceIn(0, all.lastIndex)]
-        m = if (series != 0) marks.indices.minBy { abs(marks[it].x - from.x) } else to(marks.indexOf(from), marks.size).coerceIn(0, marks.lastIndex)
+        val from = runs[s].marks.first { it.key == current }
+        run = runs[(s + series).coerceIn(0, runs.lastIndex)]
+        m = if (series == 0) to(run.marks.indexOf(from), run.marks.size).coerceIn(0, run.marks.lastIndex)
+        // In another panel, the same x can be far away, so the focus starts at its first mark.
+        else if (run.panel != runs[s].panel) 0
+        else run.marks.indices.minBy { abs(run.marks[it].x - from.x) }
     }
-    val mark = marks[m]
+    val mark = run.marks[m]
+    val isNewPlace = s < 0 || run.panel != runs[s].panel
+    host.focusedPanel = run.panel
     readout.focusedMark = mark.key
     readout.hitsFromTouch = false
     readout.hits = listOf(mark)
-    readout.announcement = "${mark.text}, ${m + 1} of ${marks.size}"
-    host.audio?.play(host.frame ?: return, mark)
+    readout.announcement = (if (isNewPlace && run.place != null) "${run.place}: " else "") + "${mark.text}, ${m + 1} of ${run.marks.size}"
+    host.play(mark)
 }

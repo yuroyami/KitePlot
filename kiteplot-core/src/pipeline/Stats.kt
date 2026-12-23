@@ -273,8 +273,12 @@ internal object Stats {
             n = cells.size, x = Values(Array(cells.size) { cells[it].place }, x?.order), y = Values(y), yMin = yMin, yMax = yMax,
             groups = IntArray(cells.size) { cells[it].group }, groupCount = groupCount,
             colorKeys = colorKeys?.takeIf { it.kind == ScaleKind.Category }?.pick(first), source = first, exact = false, shapes = shapes,
+            holders = Holders(this) { holderOf(n) { hold -> cells.forEachIndexed { k, cell -> cell.members.forEach { hold[it] = k } } } },
         )
     }
+
+    // For each of [n] data rows the row that holds it, as [fill] sets it, or -1.
+    private inline fun holderOf(n: Int, fill: (IntArray) -> Unit): IntArray = IntArray(n) { -1 }.also(fill)
 
     private fun count(rows: Rows): Rows {
         val cells = cells(rows)
@@ -355,6 +359,10 @@ internal object Stats {
         return Rows(
             n = k, x = Values(Array(k) { "" }), y = Values(values.toDoubleArray()), groups = IntArray(k) { it }, groupCount = maxOf(1, k),
             colorKeys = Values(keys.toTypedArray(), order = keys), source = IntArray(k) { firstRow[keys[it]] ?: firstRow.getValue(rest.first()) }, exact = false,
+            holders = Holders(rows) {
+                val places = keys.withIndex().associate { (k, key) -> key to k }
+                IntArray(rows.n) { i -> levels[i]?.takeIf { y[i].isFinite() }?.let { if (it in kept) places[it] else k - 1 } ?: -1 }
+            },
         )
     }
 
@@ -400,6 +408,10 @@ internal object Stats {
             xStart = DoubleArray(n) { edges[it % bins] }, xEnd = DoubleArray(n) { edges[it % bins + 1] },
             groups = IntArray(n) { it / bins }, groupCount = rows.groupCount,
             colorKeys = rows.colorKeys?.takeIf { it.kind == ScaleKind.Category && rows.n > 0 }?.pick(first), source = first, exact = false,
+            // A bar of a running total also stands for every bar before it, so it names no rows.
+            holders = if (spec.cumulative) null else Holders(rows) {
+                IntArray(rows.n) { i -> Bins.binOf(values[i], edges).let { if (it < 0) -1 else rows.groupOf(i) * bins + it } }
+            },
         )
     }
 
@@ -434,7 +446,8 @@ internal object Stats {
         val sx = (p.x1 - p.x0) / nx
         val sy = (p.y1 - p.y0) / ny
         val counts = LinkedHashMap<Long, Int>()
-        for (i in p.rows) {
+        val cellOf = LongArray(p.rows.size)
+        for ((at, i) in p.rows.withIndex()) {
             val u = (xv[i] - p.x0) / sx
             val v = (yv[i] - p.y0) / sy
             val i1 = round(u); val j1 = round(v)
@@ -445,6 +458,7 @@ internal object Stats {
             val (ci, cj) = if (d1 <= d2) (2 * i1).toLong() to (2 * j1).toLong() else (2 * i2).toLong() to (2 * j2).toLong()
             val key = (ci shl 32) or (cj and 0xffffffffL)
             counts[key] = (counts[key] ?: 0) + 1
+            cellOf[at] = key
         }
         val keys = counts.keys.toList()
         val k = keys.size
@@ -455,6 +469,10 @@ internal object Stats {
             // The hexagons reach past the outer centers.
             extentX = doubleArrayOf(p.x0 - sx / 2, p.x1 + sx / 2), extentY = doubleArrayOf(p.y0 - sy / 3, p.y1 + sy / 3),
             colorKeys = Values(DoubleArray(k) { counts.getValue(keys[it]).toDouble() }, whole = true), exact = false, shapes = Shapes.Hexagons(sx, sy),
+            holders = Holders(rows) {
+                val places = keys.withIndex().associate { (at, key) -> key to at }
+                holderOf(rows.n) { hold -> p.rows.forEachIndexed { at, i -> hold[i] = places.getValue(cellOf[at]) } }
+            },
         )
     }
 
@@ -465,12 +483,13 @@ internal object Stats {
         val p = plane(xv, yv) ?: return EMPTY
         val nx = spec.binsX; val ny = spec.binsY
         val counts = IntArray(nx * ny)
-        for (i in p.rows) {
-            // The top edge belongs to the last cell.
+        // The top edge belongs to the last cell.
+        fun cellOf(i: Int): Int {
             val cx = ((xv[i] - p.x0) / (p.x1 - p.x0) * nx).toInt().coerceAtMost(nx - 1)
             val cy = ((yv[i] - p.y0) / (p.y1 - p.y0) * ny).toInt().coerceAtMost(ny - 1)
-            counts[cy * nx + cx]++
+            return cy * nx + cx
         }
+        for (i in p.rows) counts[cellOf(i)]++
         val cells = counts.indices.filter { counts[it] > 0 }
         val k = cells.size
         val wx = (p.x1 - p.x0) / nx; val wy = (p.y1 - p.y0) / ny
@@ -480,6 +499,10 @@ internal object Stats {
             xStart = DoubleArray(k) { p.x0 + (cells[it] % nx) * wx }, xEnd = DoubleArray(k) { p.x0 + (cells[it] % nx + 1) * wx },
             yMin = DoubleArray(k) { p.y0 + (cells[it] / nx) * wy }, yMax = DoubleArray(k) { p.y0 + (cells[it] / nx + 1) * wy },
             colorKeys = Values(DoubleArray(k) { counts[cells[it]].toDouble() }, whole = true), exact = false,
+            holders = Holders(rows) {
+                val places = holderOf(nx * ny) { place -> cells.forEachIndexed { at, cell -> place[cell] = at } }
+                holderOf(rows.n) { hold -> p.rows.forEach { hold[it] = places[cellOf(it)] } }
+            },
         )
     }
 

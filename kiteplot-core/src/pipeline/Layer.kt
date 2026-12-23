@@ -31,6 +31,25 @@ internal sealed class Shapes {
     class Hexagons(val width: Double, val height: Double) : Shapes()
 }
 
+/** Which row of a stat holds each of the [data] rows that the stat read, such as the bar of a histogram for each value. */
+internal class Holders(private val data: Rows, holderOf: () -> IntArray) {
+    /** For each data row, the row that holds it, or -1. */
+    private val holders: IntArray by lazy(LazyThreadSafetyMode.PUBLICATION, holderOf)
+
+    private fun idOf(row: Int): String = data.ids?.get(row) ?: data.sourceOf(row).toString()
+
+    /** The ids of the data rows in the rows with the numbers [held]. */
+    fun idsIn(held: Set<Int>): Set<String> = holders.indices.filter { holders[it] in held }.mapTo(LinkedHashSet()) { idOf(it) }
+
+    /** Calls [use] with each row that holds a data row with one of [ids]. */
+    fun forEachWith(ids: Set<String>, use: (Int) -> Unit) {
+        if (ids.isEmpty()) return
+        // Row numbers compare as numbers, because a text for each row of a large layer is slow.
+        val numbers = if (data.ids == null) ids.mapNotNullTo(HashSet()) { it.toIntOrNull() } else null
+        for (row in holders.indices) if (holders[row] >= 0 && (if (numbers != null) data.sourceOf(row) in numbers else idOf(row) in ids)) use(holders[row])
+    }
+}
+
 /**
  * The rows of one layer. The stages of a build never change rows: a stat or a position returns new ones.
  * Every array that is set holds one value per row, except [extentX] and [extentY].
@@ -70,6 +89,8 @@ internal data class Rows(
     val source: IntArray? = null,
     /** True when each row is one data row, so it keeps the key, the size and the label of that row. */
     val exact: Boolean = true,
+    /** For rows that each hold several data rows, such as bars of a count. Null when [exact], and for a curve, which holds none. */
+    val holders: Holders? = null,
     /** True when the rows of each group are a path in their own order, not a series sorted by x. */
     val path: Boolean = false,
     val shapes: Shapes? = null,
@@ -222,6 +243,13 @@ internal class BuiltLayer(
     }
 
     private var dimmed: Triple<Set<MarkKey>, Float, BuiltLayer>? = null
+    /** The ids of the data rows behind the marks of this layer with the ids [marks]. A fitted curve and a grid have none. */
+    fun dataIds(marks: Set<String>): Set<String> = when {
+        spec.raster?.grid != null -> emptySet()
+        ids != null || rows.exact -> marks
+        else -> rows.holders?.idsIn(marks.mapNotNullTo(HashSet()) { it.toIntOrNull() }).orEmpty()
+    }
+
     private var highlighted: Triple<String, Float, BuiltLayer>? = null
 
     /** This layer with the rows of every series but [series] at [alpha] of their opacity. */
@@ -239,18 +267,21 @@ internal class BuiltLayer(
 
     /**
      * This layer with the rows outside of [selection] at [alpha] of their opacity. A line or an area has one color for each group, so
-     * it stays when one of its rows is selected. Reference lines, functions and grids have no rows to select, and stay.
+     * it stays when one of its rows is selected. A bar of a histogram stays when it holds a selected data row. Reference lines, functions
+     * and grids have no rows to select, and stay. So does a fitted curve when the selection is one that plots share.
      */
     fun dimmedOutside(selection: Set<MarkKey>, alpha: Float): BuiltLayer {
         if (selection.isEmpty() || n == 0 || spec.shape.ruleAxis != null || spec.mark == MarkKind.Function || spec.raster?.grid != null) return this
         dimmed?.let { (keys, share, layer) -> if (keys == selection && share == alpha) return layer }
         // The row numbers of a stat are its own, so they do not name rows of other layers.
         val sharesRows = ids != null || rows.exact
+        if (!sharesRows && rows.holders == null && selection.all { it.series == MarkKey.ANY_SERIES }) return this
         val wanted = selection.filter { it.series == spec.name || (sharesRows && it.series == MarkKey.ANY_SERIES) }.mapTo(HashSet()) { it.id }
         // Row numbers compare as numbers, because a text for each row of a large layer is slow.
         val names = ids
         val numbers = if (names == null) wanted.mapNotNullTo(HashSet()) { it.toIntOrNull() } else null
         val lit = BooleanArray(n) { i -> if (names != null) names.getOrNull(i) in wanted else (if (rows.exact) rows.sourceOf(i) else i) in numbers!! }
+        if (!sharesRows) rows.holders?.forEachWith(selection.filter { it.series == MarkKey.ANY_SERIES }.mapTo(HashSet()) { it.id }) { lit[it] = true }
         if (spec.shape.colorsByGroup) for (g in 0 until groupCount) {
             val rows = rows.members(g)
             if (rows.any { lit[it] }) for (i in rows) lit[i] = true

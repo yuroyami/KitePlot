@@ -7,7 +7,10 @@ import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.interact.ZoomAxes
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
+import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.scene.PointBatch
 import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextRun
 import kotlin.test.Test
@@ -247,5 +250,61 @@ class FigureTest {
         val fig = pairPlot(rows, listOf("Bill", "Wing", "Mass").mapIndexed { i, name -> Variable(name) { it[i] } })
         val texts = FigurePipeline().scene(fig, 640f, 400f).layers.flatMap { it.items }.filterIsInstance<TextRun>().map { it.text }
         for (name in listOf("Bill", "Wing", "Mass")) assertEquals(2, texts.count { it == name }, "$name stands under its column and beside its row")
+    }
+
+    @Test
+    fun aSelectionInAPairPlotShowsTheSameRowsInEachPanel() {
+        val r = kotlin.random.Random(3)
+        val rows = List(60) { doubleArrayOf(r.nextDouble(0.0, 9.0), r.nextDouble(0.0, 9.0)) }
+        val fig = pairPlot(rows, listOf("a", "b").mapIndexed { i, name -> Variable(name) { it[i] } })
+        val pipeline = FigurePipeline()
+        val frame = pipeline.frame(fig, 700f, 500f)
+        // The left half of the points panel in the second row.
+        val panel = frame.panels[2]
+        val picked = frame.marksIn(2, SceneRect(panel.left, panel.top, (panel.left + panel.right) / 2, panel.bottom))
+        assertTrue(picked.size in 10..50)
+        val view = frame.reduce(FigureView.Initial, 2, PlotAction.Select(picked))
+        val ids = picked.map { it.id }.toSet()
+        for (k in 0..3) assertEquals(ids, view[k].selection.map { it.id }.toSet(), "panel $k")
+        fun lit(scene: Scene, k: Int) = scene.layers.first { it.id == "panel-$k/marks" }.items.filterIsInstance<PointBatch>().flatMap { it.fills.toList() }
+            .map { PlotColor(it).alpha }.let { a -> a.indices.filter { a[it] == a.max() }.map { it.toString() }.toSet() }
+        val near = pipeline.frame(fig, 700f, 500f, view = view)
+        assertEquals(ids, lit(near.scene, 1), "the other points panel lights the same rows")
+        assertEquals(ids, lit(near.scene, 2))
+        // A bar of the first histogram stands for the rows in it.
+        val bar = near.marks.filter { it.panel == 0 }.maxBy { it.mark.y }
+        val byBar = near.reduce(view, 0, PlotAction.Select(setOf(bar.mark.key)))[1].selection.map { it.id.toInt() }.sorted()
+        val count = Regex("[0-9]+$").find(bar.mark.text)!!.value.toInt()
+        assertEquals(count, byBar.size, bar.mark.text)
+        val values = rows.map { it[0] }
+        val inside = byBar.map { values[it] }
+        assertEquals(byBar, values.indices.filter { values[it] >= inside.min() && values[it] <= inside.max() }, "the rows of a bar are neighbors in x")
+        assertEquals(FigureView.Initial, near.reduce(view, 1, PlotAction.ClearSelection))
+        // Without the option, a selection stays in its panel.
+        assertEquals(setOf(0), pipeline.frame(quad(Share.None), 700f, 500f).let { f -> f.reduce(FigureView.Initial, 0, PlotAction.Select(f.marksIn(0, f.panels[0]))) }.panels)
+    }
+
+    @Test
+    fun theLegendHidesASeriesInEveryPanel() {
+        class Row(val x: Double, val kind: String)
+        val rows = List(8) { Row(it.toDouble(), if (it % 2 == 0) "even" else "odd") }
+        val fig = figure(1, 2) { for (c in 0..1) panel(0, c) { point(rows, x = { it.x }, y = { it.x * (c + 1) }) { colorBy { it.kind } } } }
+        val pipeline = FigurePipeline()
+        val frame = pipeline.frame(fig, 700f, 300f)
+        assertEquals(listOf("even", "odd"), frame.legend.map { it.series })
+        val at = (0..700 step 3).firstNotNullOf { x -> (0..300 step 3).firstOrNull { y -> frame.legendAt(x.toFloat(), y.toFloat()) == "odd" }?.let { x to it } }
+        assertTrue(at.first > frame.panels[1].right)
+        val hidden = frame.reduce(FigureView.Initial, -1, PlotAction.ToggleSeries("odd"))
+        assertEquals(listOf(setOf("odd"), setOf("odd")), listOf(hidden[0].hidden, hidden[1].hidden))
+        val next = pipeline.frame(fig, 700f, 300f, view = hidden)
+        assertEquals(listOf(false, true), next.legend.map { it.hidden })
+        assertEquals(listOf(4, 4), listOf(0, 1).map { k -> next.marks.count { it.panel == k } })
+        assertTrue(next.marks.all { h -> next.panels[h.panel].let { h.mark.x in it.left..it.right && h.mark.y in it.top..it.bottom } }, "the marks have places in the figure")
+        // With the series hidden in one panel only, a toggle shows it in all.
+        val one = FigureView.Initial.with(0, hidden[0])
+        val all = frame.reduce(one, -1, PlotAction.ToggleSeries("odd"))
+        assertEquals(FigureView.Initial, all)
+        assertEquals("even", frame.reduce(FigureView.Initial, -1, PlotAction.Highlight("even"))[1].highlighted)
+        assertEquals(setOf("even"), frame.reduce(FigureView.Initial, -1, PlotAction.HideOnly(setOf("even")))[1].hidden)
     }
 }

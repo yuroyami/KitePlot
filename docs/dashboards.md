@@ -8,7 +8,7 @@ A `PlotLink` joins several plots. A zoom in one plot zooms the others, a selecti
 
 The plots need the same kind of x values. `rememberLinkedPlotState` has a parameter for each part that they share: `x`, `y`, `hover` and `selection`.
 
-Rows of two plots belong together when their layers give them the same `key { }`.
+Rows of two plots belong together when their layers give them the same `key { }`. A bar of a histogram stands for all rows in it.
 
 ## A legend and a table of your own
 

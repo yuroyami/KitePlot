@@ -13,6 +13,7 @@ import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRange
 import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.pipeline.PlotFrame
 
 /**
  * What the plots of a dashboard share: a zoom, a selection and the place of the pointer. A plot joins with [rememberLinkedPlotState].
@@ -64,7 +65,7 @@ public fun rememberPlotLink(): PlotLink = rememberSaveable(saver = PlotLink.Save
  * @param y true shares the zoom of the y axis.
  * @param hover true shows a line at the shared x value while the pointer is over one of the plots.
  * @param selection true shares the selected rows. Rows belong together when their layers give them the same `key { }`, or when they
- *   have the same number in layers without one.
+ *   have the same number in layers without one. A bar of a histogram stands for all rows in it.
  */
 @Composable
 public fun rememberLinkedPlotState(
@@ -82,11 +83,11 @@ internal class LinkedParts(val link: PlotLink, private val x: Boolean, private v
         if (selection) link.selection.mapTo(LinkedHashSet()) { MarkKey(MarkKey.ANY_SERIES, it) } else own.selection, own.hidden, own.highlighted,
     )
 
-    /** Shares what changed from [before] to [now]. */
-    fun share(before: PlotView, now: PlotView) {
+    /** Shares what changed from [before] to [now] in the plot that [frame] shows. */
+    fun share(before: PlotView, now: PlotView, frame: PlotFrame?) {
         if (x && now.x != before.x) link.x = now.x
         if (y && now.y != before.y) link.y = now.y
-        if (selection && now.selection != before.selection) link.selection = now.selection.mapTo(LinkedHashSet()) { it.id }
+        if (selection && now.selection != before.selection) link.selection = frame?.rowIds(now.selection) ?: now.selection.mapTo(LinkedHashSet()) { it.id }
     }
 }
 

@@ -32,6 +32,19 @@ internal interface InputTarget {
 
     fun dispatch(action: PlotAction)
 
+    /** Shows everything in full again. */
+    fun reset() = dispatch(PlotAction.Reset)
+
+    /** Ends every selection. False when there is none. */
+    fun clearSelection(): Boolean {
+        if (view.selection.isEmpty()) return false
+        dispatch(PlotAction.ClearSelection)
+        return true
+    }
+
+    /** The hidden and the highlighted series that the legend shows. */
+    val legendView: PlotView get() = view
+
     /** The series whose legend entry is at a scene point, or null. */
     fun legendAt(x: Float, y: Float): String?
     fun isolate(series: String)
@@ -70,12 +83,31 @@ internal interface InputTarget {
     /** Selects the marks in [box], and keeps the box for its handles when it holds any. */
     fun selectBox(box: Rect)
 
+    /** True while the keyboard acts on this target. */
+    var isFocused: Boolean
+
+    /** The marks that the arrow keys visit, series by series. */
+    val runs: List<MarkRun>
+
+    /** The panel of the mark with keyboard focus. The other keys act on it. */
+    var focusedPanel: Int
+
+    /** Plays the target as sound, or ends the sound. False when it has none. */
+    fun toggleSound(): Boolean = false
+    val isPlaying: Boolean get() = false
+
+    /** Plays one mark, when the target has sound. */
+    fun play(mark: PlotHit) {}
+
     /** The stream time that a press holds, or null. */
     var pressPause: Long?
     val streamNewest: Long? get() = null
     val streamOldest: Long? get() = null
     val streamWindow: Long? get() = null
 }
+
+/** The marks of one series in the order of x. [place] names the panel for screen readers, or it is null in a plot with one panel. */
+internal class MarkRun(val panel: Int, val place: String?, val marks: List<PlotHit>)
 
 /** Draws the brush in progress and, with [keepsBox], the box of the selection with its handles. */
 internal fun DrawScope.drawBrush(target: InputTarget, keepsBox: Boolean, ink: Color) {

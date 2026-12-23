@@ -73,10 +73,12 @@ public class FigureSpec internal constructor(
     public val theme: Theme?,
     /** The space between cells, in scene units. */
     public val gap: Float,
+    /** True when a selection in one panel covers the same data rows in every panel. */
+    public val shareSelection: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean = other is FigureSpec && other.title == title && other.rows == rows && other.columns == columns &&
         other.widths.contentEquals(widths) && other.heights.contentEquals(heights) && other.panels == panels && other.shareX == shareX &&
-        other.shareY == shareY && other.theme == theme && other.gap == gap
+        other.shareY == shareY && other.theme == theme && other.gap == gap && other.shareSelection == shareSelection
 
     override fun hashCode(): Int = (panels.hashCode() * 31 + rows) * 31 + columns
     override fun toString(): String = "FigureSpec(${title ?: "untitled"}, $rows × $columns, ${panels.size} panels)"
@@ -94,6 +96,12 @@ public class FigureScope internal constructor(private val rows: Int, private val
 
     /** Which panels share y. Panels that share y over a row show the y labels only in the first column. */
     public var shareY: Share = Share.None
+
+    /**
+     * True makes a selection in one panel cover the same data rows in every panel. Rows belong together when their layers give them
+     * the same `key { }`, or when they have the same number in layers without one. A bar of a histogram stands for all rows in it.
+     */
+    public var shareSelection: Boolean = false
 
     /** The space between cells, in scene units. */
     public var gap: Float = 8f
@@ -138,7 +146,7 @@ public class FigureScope internal constructor(private val rows: Int, private val
         panels += FigurePanel(spec, -1, -1, 1, 1, floatArrayOf(left, top, right, bottom))
     }
 
-    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap)
+    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap, shareSelection)
 }
 
 /** A figure with a grid of [rows] by [columns] cells. */

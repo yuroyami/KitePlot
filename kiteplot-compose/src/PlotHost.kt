@@ -113,7 +113,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     }
 
     override var lasso: List<Offset> by mutableStateOf(emptyList())
-    var isFocused: Boolean by mutableStateOf(false)
+    override var isFocused: Boolean by mutableStateOf(false)
 
     /** Where the mouse is, or where the last tap was, in scene units. The tooltip belongs to this point. */
     override var pointer: Pair<Float, Float>? = null
@@ -190,8 +190,8 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     /** The keys of the marks that screen readers can visit. */
     val nodeKeys: List<MarkKey> by derivedStateOf { frame?.marks.orEmpty().take(MAX_MARK_NODES).map { it.key } }
 
-    /** Applies [action] with the axes of this plot, since other plots can share the state. */
-    override fun dispatch(action: PlotAction): Unit = state.dispatch(action, frame?.axes)
+    /** Applies [action] with the frame of this plot, since other plots can share the state. */
+    override fun dispatch(action: PlotAction): Unit = state.dispatch(action, frame)
 
     override val panel: SceneRect? get() = frame?.panel
     override val view: PlotView get() = state.view
@@ -205,11 +205,20 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     override fun isolate(series: String) = state.isolate(series, frame?.legend.orEmpty())
 
     /** Plays the plot as sound, or ends the sound that plays. False when the plot has none. */
-    fun toggleSound(): Boolean {
+    override fun toggleSound(): Boolean {
         val audio = audio ?: return false
         if (audio.isPlaying) audio.stop() else audio.play(frame ?: return false)
         return true
     }
+
+    override val isPlaying: Boolean get() = audio?.isPlaying == true
+
+    override fun play(mark: PlotHit) {
+        audio?.play(frame ?: return, mark)
+    }
+
+    override val runs: List<MarkRun> get() = frame?.marks.orEmpty().groupBy { it.series }.values.map { marks -> MarkRun(0, null, marks.sortedBy { it.x }) }
+    override var focusedPanel: Int = 0
 
     /** The marks for a tooltip at ([x], [y]) in scene units. */
     override fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {

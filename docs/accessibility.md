@@ -3,7 +3,7 @@
 You get most of this with no extra code:
 
 - **Summary**: each plot has a text with its type, axis ranges, extremes and last values. A screen reader reads it in Compose and in an SVG.
-- **Keyboard**: in Compose, the arrow keys move between points, and each point is read out.
+- **Keyboard**: in Compose, the arrow keys move between points, and each point is read out. In a `Figure`, the up and down arrows also step to the next panel.
 - **Shapes and dashes**: use `shapeBy` next to `colorBy`, so a reader who cannot tell two colors apart still can tell the series apart.
 - **Reduced motion**: when the system asks for less motion, plots change without animation.
 

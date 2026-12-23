@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigurePanel
 import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.Share
@@ -25,6 +26,7 @@ import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
@@ -44,21 +46,53 @@ public class FigureFrame internal constructor(
     public val view: FigureView,
     // The panels in drawing order, so the last one that holds a point is the one on top.
     private val placed: List<PlacedPanel>,
+    /** The entries of the one legend of the figure. */
+    public val legend: List<LegendItem>,
+    private val sharesSelection: Boolean,
 ) {
+    private val legendAnchors: List<SemanticAnchor> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        scene.layers.filter { it.id == "legend" }.let { Scene(scene.width, scene.height, it).anchors() }.filter { it.role == "legend" }
+    }
+
+    /** The series whose legend entry is at the scene point ([x], [y]), or null. */
+    public fun legendAt(x: Float, y: Float): String? = legendAnchors.firstOrNull { it.bounds.contains(x, y) }?.series
+
+    /** The marks that the scene describes for screen readers, panel by panel in the order of [panels]. See [PlotFrame.marks]. */
+    public val marks: List<FigureHit> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        placed.sortedBy { it.index }.flatMap { p ->
+            scene.layers.filter { it.id.startsWith("panel-${p.index}/") }.let { Scene(scene.width, scene.height, it).anchors() }
+                .mapNotNull { it.hit() }.map { FigureHit(p.index, it.moved(p.cell.left, p.cell.top)) }
+        }
+    }
+
     /** The index of the panel whose cell holds the scene point ([x], [y]), or null. An inset covers the panel below it. */
     public fun panelAt(x: Float, y: Float): Int? = placed.lastOrNull { it.cell.contains(x, y) }?.index
 
     /**
      * The view after [action] on the panel with the index [panel], kept inside [rules]. The panels that share an axis with it
-     * take the same zoom on that axis. Pass the [ViewRules] that the frame was made with.
+     * take the same zoom on that axis. With [FigureSpec.shareSelection], a selection covers the same rows in every panel. An action
+     * on a series, such as [PlotAction.ToggleSeries], counts for every panel, because the figure has one legend. Pass the [ViewRules]
+     * that the frame was made with.
      */
     public fun reduce(view: FigureView, panel: Int, action: PlotAction, rules: ViewRules = ViewRules.Default): FigureView {
+        when (action) {
+            is PlotAction.HideOnly, is PlotAction.Highlight -> return placed.fold(view) { all, p -> all.with(p.index, all[p.index].reduce(action, p.axes, rules)) }
+            is PlotAction.ToggleSeries -> {
+                val hides = placed.none { action.series in view[it.index].hidden }
+                return placed.filter { (action.series in view[it.index].hidden) != hides }.fold(view) { all, p -> all.with(p.index, all[p.index].reduce(action, p.axes, rules)) }
+            }
+            else -> Unit
+        }
         val on = placed.firstOrNull { it.index == panel } ?: return view
         val was = view[panel]
         val now = was.reduce(action, on.axes, rules)
         var out = view.with(panel, now)
         if (now.x != was.x) for (k in on.sharesX) out = out.with(k, out[k].let { it.zoomedTo(now.x, it.y) })
         if (now.y != was.y) for (k in on.sharesY) out = out.with(k, out[k].let { it.zoomedTo(it.x, now.y) })
+        if (sharesSelection && now.selection != was.selection) {
+            val same = PlotAction.Select(on.full.rowIds(now.selection).mapTo(LinkedHashSet()) { MarkKey(MarkKey.ANY_SERIES, it) })
+            for (p in placed) out = out.with(p.index, out[p.index].reduce(same, p.axes, rules))
+        }
         return out
     }
 
@@ -102,7 +136,7 @@ private fun SceneRect.moved(dx: Float, dy: Float) = SceneRect(left + dx, top + d
 
 /** One drawn panel: its index in the spec, its cell in the figure, its marks, and the other panels that share an axis with it. */
 internal class PlacedPanel(
-    val index: Int, val cell: SceneRect, marks: List<MarkFrame>, full: BuiltPlot, val sharesX: List<Int>, val sharesY: List<Int>,
+    val index: Int, val cell: SceneRect, marks: List<MarkFrame>, val full: BuiltPlot, val sharesX: List<Int>, val sharesY: List<Int>,
 ) {
     val axes by lazy(LazyThreadSafetyMode.PUBLICATION) { PlotAxes(full) }
     val tester by lazy(LazyThreadSafetyMode.PUBLICATION) { HitTester(marks) }
@@ -189,6 +223,8 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val sourceIndex = models.indexOfFirst { !it.isEmpty }
         var legendLayer: Layer? = null
         var right = width
+        val hidden = figure.panels.indices.flatMapTo(HashSet()) { view[it].hidden }
+        for (e in entries) e.hidden = e.size == null && e.series in hidden
         if (sourceIndex >= 0) {
             val legend = PlacedLegend.of(LegendModel(entries, colorbar), layoutEngine, theme.typography.legend, vertical = true, width / 3, height - top - 2 * s)
             right = width - legend.width - 2 * s
@@ -264,7 +300,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }
-        return FigureFrame(Scene(width, height, layers), areas.filterNotNull(), summary, view, placed)
+        return FigureFrame(Scene(width, height, layers), areas.filterNotNull(), summary, view, placed, entries.filter { it.size == null }.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) }, figure.shareSelection)
     }
 
     // Each panel has a writer of its own, so the live layers of two panels never share a buffer.

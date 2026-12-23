@@ -63,3 +63,6 @@ First version. Nothing is published yet.
 - The gallery also shows price charts, trees, networks, maps and 3D plots.
 - A figure keeps the axis titles of small panels while there is room. Before, `pairPlot` did not name its variables at common sizes.
 - After a deep zoom, the tooltip of a large mark stays at the pointer. Before, it moved to the edge of the window.
+- `shareSelection` in a figure makes a selection cover the same rows in every panel. `pairPlot` uses it.
+- A selected bar, box or cell stands for the data rows in it, in a figure and in plots with a `PlotLink`. Before, the number of a bar selected an unrelated row in the other plots. `PlotFrame.rowIds` gives the rows in your own code.
+- The legend of a `Figure` hides, isolates and highlights a series in every panel, and the arrow keys move through the marks of all panels.

@@ -14,10 +14,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.bar
+import io.github.yuroyami.kiteplot.histogram
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.ViewRange
@@ -80,6 +81,28 @@ class PlotLinkTest {
         assertEquals(setOf("r3", "r4"), s.first.view.selection.map { it.id }.toSet())
         s.first.dispatch(PlotAction.ClearSelection)
         assertEquals(emptySet(), s.second.view.selection)
+    }
+
+    @Test
+    fun aBarOfAHistogramSelectsTheRowsInItInEachPlot() = runComposeUiTest {
+        val values = listOf(9.0, 1.0, 5.0, 1.5)
+        val bars = plot { histogram(values, x = { it }) { name = "Bars"; edges(listOf(0.0, 2.0, 6.0, 10.0)) } }
+        val dots = plot { point(values, x = { it }, y = { it }) { name = "Dots" } }
+        val link = PlotLink()
+        fun state() = PlotState(io.github.yuroyami.kiteplot.interact.PlotView.Initial, io.github.yuroyami.kiteplot.interact.ViewRules.Default, LinkedParts(link, x = false, y = false, hover = false, selection = true))
+        val first = state()
+        val second = state()
+        setContent {
+            Column {
+                Plot(bars, Modifier.size(300.dp, 150.dp), first, animate = false)
+                Plot(dots, Modifier.size(300.dp, 150.dp), second, animate = false)
+            }
+        }
+        waitForIdle()
+        // The first bar holds 1.0 and 1.5, which are the rows 1 and 3.
+        first.select(setOf(MarkKey("Bars", 0)))
+        assertEquals(setOf("1", "3"), link.selection)
+        assertEquals(setOf("1", "3"), second.view.selection.map { it.id }.toSet())
     }
 
     @Test

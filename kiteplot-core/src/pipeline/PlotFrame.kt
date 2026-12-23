@@ -132,6 +132,13 @@ public class PlotFrame internal constructor(
     /** For each shown series, the row nearest to scene x [x]: the rows of a shared tooltip. */
     public fun atX(x: Float): List<PlotHit> = tester.atX(x)
 
+    /**
+     * The ids of the data rows behind the marks with [keys]: what `key { }` of the layer gives, or the row number. A bar of a histogram
+     * gives every row in it, and a fitted curve gives none. Make keys with [MarkKey.ANY_SERIES] from them to select the same rows in
+     * another plot.
+     */
+    public fun rowIds(keys: Set<MarkKey>): Set<String> = built.rowIds(keys)
+
     /** The marks whose middle lies in [area], for a brush. It finds every mark, also in very large plots. */
     public fun marksIn(area: SceneRect): Set<MarkKey> = tester.within(area)
 

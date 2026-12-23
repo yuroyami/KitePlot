@@ -11,7 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -19,9 +21,15 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.isFocusable
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.CartesianScope
@@ -157,6 +165,75 @@ class FigureComposeTest {
             assertTrue((tip - Offset(200f, top + 100f)).getDistance() < 40f, "$name: the tooltip is at $tip")
             onNodeWithTag(name).performMouseInput { exit() }
         }
+    }
+
+    @Test
+    fun theKeysMoveThroughThePanels() = runComposeUiTest {
+        val fig = facetWrap(listOf(1.0 to "a", 2.0 to "a", 3.0 to "b", 4.0 to "b"), by = { it.second }) { part ->
+            point(part, x = { it.first }, y = { it.first }) { name = "level" }
+        }
+        val state = FigureState(rules = ViewRules(axes = ZoomAxes.Y))
+        setContent {
+            Figure(fig, Modifier.size(400.dp, 200.dp).testTag("figure"), state, dark = false, tooltip = { hits ->
+                BasicText(hits.joinToString { it.text }, Modifier.testTag("tip"))
+            })
+        }
+        onNode(isFocusable()).requestFocus()
+        fun press(key: Key) {
+            onNode(isFocusable()).performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        fun tip(text: String) = onNodeWithTag("tip").assertTextEquals(text)
+        press(Key.DirectionRight)
+        tip("level: 1, 1")
+        onNodeWithContentDescription("a: level: 1, 1, 1 of 2").assertExists("the first mark names its panel")
+        press(Key.DirectionRight)
+        tip("level: 2, 2")
+        press(Key.DirectionDown)
+        tip("level: 3, 3")
+        onNodeWithContentDescription("b: level: 3, 3, 1 of 2").assertExists("a new panel is named")
+        press(Key.Enter)
+        assertEquals(setOf(1), state.view.panels, "the selection belongs to the second panel")
+        tip("level: 3, 3")
+        press(Key.DirectionUp)
+        tip("level: 1, 1")
+        // The first Escape ends the focus and the selection, also when that is in another panel. The next one ends the zoom.
+        press(Key.Plus)
+        assertTrue(state.view[0].isZoomed)
+        press(Key.DirectionRight)
+        press(Key.Escape)
+        onNodeWithTag("tip").assertDoesNotExist()
+        assertEquals(0, state.view[1].selection.size)
+        assertTrue(state.view[0].isZoomed)
+        press(Key.Escape)
+        assertEquals(FigureView.Initial, state.view)
+    }
+
+    @Test
+    fun aClickOnTheLegendHidesTheSeriesInEachPanel() = runComposeUiTest {
+        class Row(val x: Double, val kind: String, val side: String)
+        val rows = List(12) { Row(it.toDouble(), if (it % 2 == 0) "even" else "odd", if (it < 6) "l" else "r") }
+        val fig = facetWrap(rows, by = { it.side }) { part -> point(part, x = { it.x }, y = { it.x }) { colorBy { it.kind } } }
+        val state = FigureState()
+        setContent { Figure(fig, Modifier.size(400.dp, 200.dp).testTag("figure"), state, dark = false) }
+        waitForIdle()
+        val frame = state.frame!!
+        val entry = (0..400 step 3).firstNotNullOf { x -> (0..200 step 3).firstOrNull { frame.legendAt(x.toFloat(), it.toFloat()) == "odd" }?.let { Offset(x + 2f, it + 2f) } }
+        fun hidden() = listOf(state.view[0].hidden, state.view[1].hidden)
+        onNodeWithTag("figure").performTouchInput { click(entry) }
+        waitForIdle()
+        assertEquals(listOf(setOf("odd"), setOf("odd")), hidden())
+        onNodeWithTag("figure").performTouchInput { click(entry) }
+        waitForIdle()
+        assertEquals(listOf(emptySet(), emptySet()), hidden())
+        onNodeWithTag("figure").performTouchInput { longClick(entry) }
+        waitForIdle()
+        assertEquals(listOf(setOf("even"), setOf("even")), hidden())
+        onNodeWithTag("figure").performMouseInput { moveTo(entry) }
+        waitForIdle()
+        assertEquals("odd", state.view[1].highlighted)
+        val actions = onNodeWithTag("figure").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("Reset view", "Show even", "Show only even", "Hide odd", "Show only odd"), actions)
     }
 
     @Test

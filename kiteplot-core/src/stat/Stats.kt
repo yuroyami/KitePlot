@@ -105,18 +105,21 @@ public object Bins {
     /** The number of [values] in each bin of [edges]. */
     internal fun count(values: DoubleArray, edges: DoubleArray): IntArray {
         val counts = IntArray(edges.size - 1)
-        for (v in values) {
-            if (!(v >= edges.first() && v <= edges.last())) continue
-            var lo = 0
-            var hi = counts.size
-            // The last edge at or below the value starts its bin.
-            while (hi - lo > 1) {
-                val mid = (lo + hi) / 2
-                if (edges[mid] <= v) lo = mid else hi = mid
-            }
-            counts[lo]++
-        }
+        for (v in values) binOf(v, edges).let { if (it >= 0) counts[it]++ }
         return counts
+    }
+
+    /** The bin of [edges] that holds [value], or -1 when no bin does. */
+    internal fun binOf(value: Double, edges: DoubleArray): Int {
+        if (!(value >= edges.first() && value <= edges.last())) return -1
+        var lo = 0
+        var hi = edges.size - 1
+        // The last edge at or below the value starts its bin.
+        while (hi - lo > 1) {
+            val mid = (lo + hi) / 2
+            if (edges[mid] <= value) lo = mid else hi = mid
+        }
+        return lo
     }
 
     private const val MAX_BINS = 100_000

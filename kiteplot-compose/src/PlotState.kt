@@ -4,7 +4,6 @@ package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.runtime.remember
 import io.github.yuroyami.kiteplot.interact.ViewRange
-import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -20,6 +19,7 @@ import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.pipeline.LegendItem
+import io.github.yuroyami.kiteplot.pipeline.PlotFrame
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 
 /**
@@ -38,10 +38,13 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
     /** The current view. */
     public var view: PlotView
         get() = shown
-        private set(value) {
-            linked?.share(shown, value)
-            own = value
-        }
+        private set(value) = move(value, frame)
+
+    // The keys of a selection name marks of the plot in [on], which can tell the rows behind them.
+    private fun move(to: PlotView, on: PlotFrame?) {
+        linked?.share(shown, to, on)
+        own = to
+    }
 
     /**
      * The time that stream layers show as their newest, to pause them or scrub through their history. Null
@@ -49,14 +52,14 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
      */
     public var streamPausedAt: Long? by mutableStateOf(null)
 
-    /** The axes of the plot that drew last with this state, for a zoom that comes from code. */
-    internal var axes: PlotAxes? = null
+    /** The frame that a plot drew last with this state, for an action that comes from code. */
+    internal var frame: PlotFrame? = null
 
     /** Applies [action] to the view. A zoom or a pan changes nothing before a plot draws with this state. */
-    public fun dispatch(action: PlotAction): Unit = dispatch(action, axes)
+    public fun dispatch(action: PlotAction): Unit = dispatch(action, frame)
 
-    internal fun dispatch(action: PlotAction, axes: PlotAxes?) {
-        view = view.reduce(action, axes, rules)
+    internal fun dispatch(action: PlotAction, on: PlotFrame?) {
+        move(view.reduce(action, on?.axes, rules), on)
     }
 
     /** Shows [x] and [y] at once, in data values. An axis that is left out keeps its zoom, and null shows it in full. */
@@ -72,7 +75,7 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
         while (true) {
             val t = withFrameNanos { it }
             val f = if (durationMillis <= 0) 1.0 else ((t - t0) / 1e6 / durationMillis).coerceIn(0.0, 1.0)
-            val now = axes?.between(start, end, Motion.fastOutSlowIn(f)) ?: end
+            val now = frame?.axes?.between(start, end, Motion.fastOutSlowIn(f)) ?: end
             zoomTo(now.x, now.y)
             if (f >= 1.0) break
         }

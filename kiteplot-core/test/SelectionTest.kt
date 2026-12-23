@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.pipeline.Builder
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.PointBatch
 import io.github.yuroyami.kiteplot.scene.PolylineBatch
@@ -65,10 +66,39 @@ class SelectionTest {
 
     @Test
     fun theBarsOfAHistogramHaveKeysOfTheirOwn() {
-        val spec = plot { histogram(rows, x = { it.v }) { name = "H" } }
-        fun lit(key: MarkKey) = alphas(marks(spec, key).filterIsInstance<RectBatch>().map { it.fills }).count { it > 100 }
-        assertEquals(0, lit(MarkKey(MarkKey.ANY_SERIES, "0")))
-        assertEquals(1, lit(MarkKey("H", "0")))
+        val values = listOf(9.0, 1.0, 5.0, 1.5)
+        val spec = plot { histogram(values, x = { it }) { name = "H"; edges(listOf(0.0, 2.0, 4.0, 6.0, 10.0)) } }
+        fun lit(key: MarkKey) = alphas(marks(spec, key).filterIsInstance<RectBatch>().map { it.fills }).let { a -> a.indices.filter { a[it] > 100 } }
+        assertEquals(listOf(0), lit(MarkKey("H", "0")), "a key of the layer names the bar")
+        // The empty bin may have no box, so compare with the key of the bar that holds the row.
+        assertEquals(lit(MarkKey("H", "3")), lit(MarkKey(MarkKey.ANY_SERIES, "0")), "a shared key names the row: 9.0 is in the last bar")
+        assertEquals(lit(MarkKey("H", "2")), lit(MarkKey(MarkKey.ANY_SERIES, "2")))
+        assertEquals(emptyList(), lit(MarkKey(MarkKey.ANY_SERIES, "7")))
+    }
+
+    @Test
+    fun aMarkThatHoldsSeveralRowsGivesTheirIds() {
+        class Obs(val kind: String, val u: Double, val v: Double)
+        val r = kotlin.random.Random(5)
+        val obs = List(200) { Obs("abc"[it % 3].toString(), r.nextDouble(0.0, 8.0), r.nextDouble(0.0, 8.0)) }
+        fun ids(spec: PlotSpec, id: Int): Set<Int> = PlotPipeline().frame(spec, 400f, 300f).rowIds(setOf(MarkKey("L", id))).map { it.toInt() }.toSet()
+        fun rowsWhere(test: (Obs) -> Boolean) = obs.indices.filter { test(obs[it]) }.toSet()
+        assertEquals(rowsWhere { it.u >= 2 && it.u < 4 }, ids(plot { histogram(obs, x = { it.u }) { name = "L"; edges(listOf(0.0, 2.0, 4.0, 8.0)) } }, 1))
+        // The groups of a histogram come one after the other, each with three bins.
+        assertEquals(rowsWhere { it.kind == "b" && it.u >= 4 }, ids(plot { histogram(obs, x = { it.u }) { name = "L"; edges(listOf(0.0, 2.0, 4.0, 8.0)); colorBy { it.kind } } }, 5))
+        assertEquals(rowsWhere { it.kind == "b" }, ids(plot { boxplot(obs, x = { it.kind }, y = { it.v }) { name = "L" } }, 1))
+        for (spec in listOf(plot { hexbin(obs, x = { it.u }, y = { it.v }) { name = "L" } }, plot { bin2d(obs, x = { it.u }, y = { it.v }) { name = "L" } })) {
+            val layer = Builder.build(spec, Theme.KiteLight).layers[0]
+            val all = (0 until layer.n).map { ids(spec, it) }
+            assertEquals(layer.colorKeys!!.numbers!!.map { it.toInt() }, all.map { it.size }, "each cell gives as many rows as it counts")
+            assertEquals(obs.indices.toSet(), all.flatten().toSet())
+        }
+        val frame = PlotPipeline().frame(plot { smooth(obs, x = { it.u }, y = { it.v }) { name = "Fit" } }, 400f, 300f)
+        assertEquals(emptySet(), frame.rowIds(setOf(MarkKey("Fit", 3))), "a fitted curve holds no rows")
+        assertEquals(setOf("x", "3"), frame.rowIds(setOf(MarkKey(MarkKey.ANY_SERIES, "x"), MarkKey("elsewhere", "3"))))
+        // Rows with a key give that key.
+        val named = plot { histogram(rows, x = { it.v }) { name = "L"; key { it.id }; edges(listOf(0.0, 2.5, 4.0)) } }
+        assertEquals(setOf("a", "b"), PlotPipeline().frame(named, 400f, 300f).rowIds(setOf(MarkKey("L", 0))))
     }
 
     @Test

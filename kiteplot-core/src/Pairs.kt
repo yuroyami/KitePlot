@@ -12,7 +12,7 @@ public class Variable<T>(public val name: String, public val value: (T) -> Doubl
 
 /**
  * A pair plot: each of [variables] against each other one as points, and a histogram of each one on the diagonal. [group] colors
- * the rows. It gives a first look at a table of numbers.
+ * the rows. It gives a first look at a table of numbers. A selection in one panel shows the same rows in all of them.
  */
 public fun <T> pairPlot(data: List<T>, variables: List<Variable<T>>, group: ((T) -> Any?)? = null, title: CharSequence? = null): FigureSpec {
     require(variables.size >= 2) { "a pair plot needs 2 variables or more, got ${variables.size}" }
@@ -21,6 +21,7 @@ public fun <T> pairPlot(data: List<T>, variables: List<Variable<T>>, group: ((T)
         this.title = title
         // The histograms count rows, so their y axis is not the axis of the row.
         shareX = Share.Column
+        shareSelection = true
         for (r in 0 until n) for (c in 0 until n) panel(r, c) {
             if (r == n - 1) xAxis { this.title = variables[c].name }
             if (c == 0) yAxis { this.title = variables[r].name }

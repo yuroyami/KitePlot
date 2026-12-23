@@ -44,6 +44,7 @@ import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.Cvd
 import io.github.yuroyami.kiteplot.color.CvdType
 import io.github.yuroyami.kiteplot.color.Palette
+import io.github.yuroyami.kiteplot.compose.BrushMode
 import io.github.yuroyami.kiteplot.compose.Figure
 import io.github.yuroyami.kiteplot.compose.FigureState
 import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
@@ -142,7 +143,7 @@ private fun Chart(entry: Entry, look: Look, vision: Vision, modifier: Modifier, 
         val theme = remember(vision, look.dark) { vision.theme(look.dark) }
         CompositionLocalProvider(LocalPlotTheme provides theme) {
             if (plot != null) Plot(plot, Modifier.fillMaxWidth().height(440.dp), remember(entry) { PlotState() }, dark = look.dark)
-            if (figure != null) Figure(figure, Modifier.fillMaxWidth().height(440.dp), remember(entry) { FigureState() }, dark = look.dark)
+            if (figure != null) Figure(figure, Modifier.fillMaxWidth().height(440.dp), remember(entry) { FigureState() }, dark = look.dark, brush = if (figure.shareSelection) BrushMode.Select else BrushMode.Zoom)
             if (space != null) Plot3D(space, Modifier.fillMaxWidth().height(440.dp), dark = look.dark)
         }
         SelectionContainer {
