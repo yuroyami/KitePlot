@@ -68,8 +68,8 @@ internal class HitTester(private val frames: List<MarkFrame>) {
         else (0 until groups).mapNotNull { g -> nearestRow(frame, px, null, Float.MAX_VALUE, if (groups > 1) g else -1) }
     }
 
-    /** The marks whose middle lies in [area]. */
-    fun within(area: SceneRect): Set<MarkKey> {
+    /** The marks whose middle lies in [area] and passes [test]. */
+    fun within(area: SceneRect, test: (Float, Float) -> Boolean = { _, _ -> true }): Set<MarkKey> {
         val out = LinkedHashSet<MarkKey>()
         for (frame in frames) {
             if (frame.isHidden || !frame.spec.shape.hasRows) continue
@@ -78,7 +78,7 @@ internal class HitTester(private val frames: List<MarkFrame>) {
                 if (!with(frame.spec.shape) { frame.middle(i) }) continue
                 val x = frame.buf[0]
                 val y = frame.buf[1]
-                if (x >= area.left && x <= area.right && y >= area.top && y <= area.bottom) out += frame.layer.markKey(i)
+                if (x >= area.left && x <= area.right && y >= area.top && y <= area.bottom && test(x, y)) out += frame.layer.markKey(i)
             }
         }
         return out

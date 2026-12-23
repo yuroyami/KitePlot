@@ -81,6 +81,12 @@ public sealed class PlotAction {
 
     /** Hides a series that is shown, or shows a series that is hidden. [series] is the name of its layer, or its color level. */
     public class ToggleSeries(public val series: String) : PlotAction()
+
+    /** Hides exactly the series in [series] and shows all others. */
+    public class HideOnly(public val series: Set<String>) : PlotAction()
+
+    /** Fades every series but [series], as while a mouse is over its legend entry. Null ends it. */
+    public class Highlight(public val series: String?) : PlotAction()
 }
 
 /**
@@ -92,12 +98,14 @@ public sealed class PlotAction {
  *
  * @property x the visible part of the x axis, or null for the full axis.
  * @property y the visible part of the y axis, or null for the full axis. A second y axis follows it.
+ * @property highlighted the series that stands out while all others fade, or null.
  */
 public class PlotView(
     public val x: ViewRange? = null,
     public val y: ViewRange? = null,
     public val selection: Set<MarkKey> = emptySet(),
     public val hidden: Set<String> = emptySet(),
+    public val highlighted: String? = null,
 ) {
     /** True when the plot shows a part of an axis. */
     public val isZoomed: Boolean get() = x != null || y != null
@@ -109,9 +117,11 @@ public class PlotView(
     public fun reduce(action: PlotAction, axes: PlotAxes? = null, rules: ViewRules = ViewRules.Default): PlotView = when (action) {
         is PlotAction.PanBy, is PlotAction.ZoomAt, is PlotAction.ZoomToBox -> axes?.reduce(this, action, rules) ?: this
         PlotAction.Reset -> zoomedTo(null, null)
-        is PlotAction.Select -> PlotView(x, y, if (action.add) selection + action.keys else action.keys, hidden)
-        PlotAction.ClearSelection -> PlotView(x, y, emptySet(), hidden)
-        is PlotAction.ToggleSeries -> PlotView(x, y, selection, if (action.series in hidden) hidden - action.series else hidden + action.series)
+        is PlotAction.Select -> PlotView(x, y, if (action.add) selection + action.keys else action.keys, hidden, highlighted)
+        PlotAction.ClearSelection -> PlotView(x, y, emptySet(), hidden, highlighted)
+        is PlotAction.ToggleSeries -> PlotView(x, y, selection, if (action.series in hidden) hidden - action.series else hidden + action.series, highlighted)
+        is PlotAction.HideOnly -> PlotView(x, y, selection, action.series, highlighted)
+        is PlotAction.Highlight -> PlotView(x, y, selection, hidden, action.series)
     }
 
     /** Applies [actions] in order. */
@@ -119,12 +129,12 @@ public class PlotView(
         actions.fold(this) { view, action -> view.reduce(action, axes, rules) }
 
     /** This view with the zoom set to [x] and [y]. Null shows the full axis. */
-    public fun zoomedTo(x: ViewRange?, y: ViewRange?): PlotView = PlotView(x, y, selection, hidden)
+    public fun zoomedTo(x: ViewRange?, y: ViewRange?): PlotView = PlotView(x, y, selection, hidden, highlighted)
 
     override fun equals(other: Any?): Boolean = other is PlotView && other.x == x && other.y == y &&
-        other.selection == selection && other.hidden == hidden
+        other.selection == selection && other.hidden == hidden && other.highlighted == highlighted
 
-    override fun hashCode(): Int = ((x.hashCode() * 31 + y.hashCode()) * 31 + selection.hashCode()) * 31 + hidden.hashCode()
+    override fun hashCode(): Int = (((x.hashCode() * 31 + y.hashCode()) * 31 + selection.hashCode()) * 31 + hidden.hashCode()) * 31 + highlighted.hashCode()
 
     override fun toString(): String = "PlotView(x ${x ?: "full"}, y ${y ?: "full"}, ${selection.size} selected, hidden $hidden)"
 

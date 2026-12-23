@@ -14,6 +14,7 @@ plot {
 - `treemapChart` shows each leaf as a rectangle. `sunburstChart` shows each level as a ring, and `icicleChart` as a row.
   `circlePackingChart` puts circles inside circles.
 - `cluster` joins similar rows step by step, and `dendrogram` draws the tree of the joins.
+- `vennDiagram` and `eulerDiagram` show what sets have in common.
 - `treemap`, `icicle` and `circlePacking` give the places alone, for a chart of your own.
 
 # Package io.github.yuroyami.kiteplot.hierarchy

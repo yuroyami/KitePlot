@@ -7,6 +7,7 @@
 
 // Library unique name: <io.github.yuroyami:kiteplot-compose>
 final enum class io.github.yuroyami.kiteplot.compose/BrushMode : kotlin/Enum<io.github.yuroyami.kiteplot.compose/BrushMode> { // io.github.yuroyami.kiteplot.compose/BrushMode|null[0]
+    enum entry Lasso // io.github.yuroyami.kiteplot.compose/BrushMode.Lasso|null[0]
     enum entry None // io.github.yuroyami.kiteplot.compose/BrushMode.None|null[0]
     enum entry Select // io.github.yuroyami.kiteplot.compose/BrushMode.Select|null[0]
     enum entry Zoom // io.github.yuroyami.kiteplot.compose/BrushMode.Zoom|null[0]
@@ -85,6 +86,7 @@ final class io.github.yuroyami.kiteplot.compose/PlotState { // io.github.yuroyam
 
     final fun dispatch(io.github.yuroyami.kiteplot.interact/PlotAction) // io.github.yuroyami.kiteplot.compose/PlotState.dispatch|dispatch(io.github.yuroyami.kiteplot.interact.PlotAction){}[0]
     final fun hide(kotlin/String, kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.compose/PlotState.hide|hide(kotlin.String;kotlin.Boolean){}[0]
+    final fun isolate(kotlin/String, kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/LegendItem>) // io.github.yuroyami.kiteplot.compose/PlotState.isolate|isolate(kotlin.String;kotlin.collections.List<io.github.yuroyami.kiteplot.pipeline.LegendItem>){}[0]
     final fun select(kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey>) // io.github.yuroyami.kiteplot.compose/PlotState.select|select(kotlin.collections.Set<io.github.yuroyami.kiteplot.interact.MarkKey>){}[0]
     final fun zoomTo(io.github.yuroyami.kiteplot.interact/ViewRange? = ..., io.github.yuroyami.kiteplot.interact/ViewRange? = ...) // io.github.yuroyami.kiteplot.compose/PlotState.zoomTo|zoomTo(io.github.yuroyami.kiteplot.interact.ViewRange?;io.github.yuroyami.kiteplot.interact.ViewRange?){}[0]
     final suspend fun animateTo(io.github.yuroyami.kiteplot.interact/ViewRange? = ..., io.github.yuroyami.kiteplot.interact/ViewRange? = ..., kotlin/Int = ...) // io.github.yuroyami.kiteplot.compose/PlotState.animateTo|animateTo(io.github.yuroyami.kiteplot.interact.ViewRange?;io.github.yuroyami.kiteplot.interact.ViewRange?;kotlin.Int){}[0]

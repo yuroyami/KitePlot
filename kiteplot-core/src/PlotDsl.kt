@@ -240,6 +240,7 @@ public class AxisScope internal constructor() {
     private var max: Double? = null
     private var reversed = false
     private var visible = true
+    private var hasGrid = true
     private var zone: TimeZone = TimeZone.UTC
     private var format: NumberFormat? = null
     private var ticks: TickRule? = null
@@ -316,7 +317,12 @@ public class AxisScope internal constructor() {
         visible = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks, calendar = calendar)
+    /** Draws no grid lines at the ticks of this axis. */
+    public fun hideGrid() {
+        hasGrid = false
+    }
+
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, zone = zone, format = format, ticks = ticks, calendar = calendar, hasGrid = hasGrid)
 }
 
 @PublishedApi

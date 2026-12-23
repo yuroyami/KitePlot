@@ -31,7 +31,9 @@ internal object ViewStage {
             y = fit(y, plot, plot.layers.filter { !it.spec.secondaryY || y2 == null }, x, view) ?: y
             y2 = y2?.let { fit(it, plot, plot.layers.filter { l -> l.spec.secondaryY }, x, view) ?: it }
         }
-        val layers = if (view.selection.isEmpty()) plot.layers else plot.layers.map { it.dimmedOutside(view.selection, plot.theme.unselectedAlpha) }
+        val alpha = plot.theme.unselectedAlpha
+        val selected = if (view.selection.isEmpty()) plot.layers else plot.layers.map { it.dimmedOutside(view.selection, alpha) }
+        val layers = view.highlighted?.let { name -> selected.map { it.highlighting(name, alpha) } } ?: selected
         return plot.with(x = x, y = y, hidden = view.hidden, selection = view.selection, y2 = y2, layers = layers)
     }
 

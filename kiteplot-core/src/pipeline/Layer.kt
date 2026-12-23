@@ -222,6 +222,20 @@ internal class BuiltLayer(
     }
 
     private var dimmed: Triple<Set<MarkKey>, Float, BuiltLayer>? = null
+    private var highlighted: Triple<String, Float, BuiltLayer>? = null
+
+    /** This layer with the rows of every series but [series] at [alpha] of their opacity. */
+    fun highlighting(series: String, alpha: Float): BuiltLayer {
+        if (n == 0 || spec.shape.ruleAxis != null || spec.raster?.grid != null) return this
+        highlighted?.let { (name, share, layer) -> if (name == series && share == alpha) return layer }
+        val one = setOf(series)
+        return faded(alpha) { isHidden(it, one) }.also { highlighted = Triple(series, alpha, it) }
+    }
+
+    private fun faded(alpha: Float, isLit: (Int) -> Boolean): BuiltLayer {
+        val colors = IntArray(n) { i -> colorOf(i).let { if (isLit(i)) it else it.withAlpha(alpha * it.alpha / 255f) }.argb }
+        return with(paint = Paint(colors, paint.seriesColor, paint.sizes, paint.pixels, paint.shapes))
+    }
 
     /**
      * This layer with the rows outside of [selection] at [alpha] of their opacity. A line or an area has one color for each group, so
@@ -241,9 +255,7 @@ internal class BuiltLayer(
             val rows = rows.members(g)
             if (rows.any { lit[it] }) for (i in rows) lit[i] = true
         }
-        val colors = IntArray(n) { i -> colorOf(i).let { if (lit[i]) it else it.withAlpha(alpha * it.alpha / 255f) }.argb }
-        val p = paint
-        return with(paint = Paint(colors, p.seriesColor, p.sizes, p.pixels, p.shapes)).also { dimmed = Triple(selection, alpha, it) }
+        return faded(alpha) { lit[it] }.also { dimmed = Triple(selection, alpha, it) }
     }
 
     /**

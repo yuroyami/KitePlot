@@ -64,8 +64,14 @@ private enum class Drag {
     /** A box for [BrushMode]. */
     Brush,
 
+    /** A drag of a side, a corner or the whole of the box that made the selection. */
+    Resize,
+
     /** A finger after a long press, with the tooltip under it. */
     Inspect,
+
+    /** The gesture already did its work, and the rest of it does nothing. */
+    Done,
 }
 
 /** One detector for all pointer input, so two gestures never act on the same event. */
@@ -99,16 +105,24 @@ private class PlotGestures(
                 }
                 PointerEventType.Exit -> if (interactive && change.type == PointerType.Mouse) {
                     host.pointer = null
+                    highlight(null)
                     if (readout.focusedMark == null) readout.hits = emptyList()
                 }
             }
         }
     }
 
+    private fun legendAt(at: Offset): String? = host.frame?.legendAt(at.x / host.density, at.y / host.density)
+
+    private fun highlight(series: String?) {
+        if (host.state.view.highlighted != series) host.dispatch(PlotAction.Highlight(series))
+    }
+
     // Shows the tooltip for a point of the plot.
     private fun point(at: Offset, isTouch: Boolean) {
         val x = at.x / host.density
         val y = at.y / host.density
+        if (!isTouch) highlight(legendAt(at)?.takeIf { it !in host.state.view.hidden })
         host.pointer = x to y
         val hits = host.hitsAt(x, y, readout.hits.firstOrNull())
         if (hits.map { it.key } == readout.hits.map { it.key }) return
@@ -135,6 +149,13 @@ private class PlotGestures(
         host.pressPause = heldAt
         var drag = Drag.Undecided
         if (interactive && isMouse && brush != BrushMode.None && first.keyboardModifiers.isShiftPressed) drag = Drag.Brush
+        val entry = if (interactive) legendAt(down.position) else null
+        if (entry != null && isMouse && first.keyboardModifiers.isShiftPressed) {
+            host.isolate(entry)
+            drag = Drag.Done
+        }
+        val box = if (interactive && brush == BrushMode.Select && entry == null && drag == Drag.Undecided) host.selectionBox else null
+        val grip = box?.gripAt(down.position, with(scope) { (if (isMouse) 6.dp else 16.dp).toPx() })
         var now = down
         try {
             while (true) {
@@ -144,6 +165,15 @@ private class PlotGestures(
                 } else {
                     awaitPointerEvent()
                 }
+                if (event == null && entry != null) {
+                    host.isolate(entry)
+                    drag = Drag.Done
+                    continue
+                }
+                if (event == null && grip != null) {
+                    drag = Drag.Resize
+                    continue
+                }
                 if (event == null) {
                     drag = if (brush == BrushMode.None) Drag.Inspect else Drag.Brush
                     if (drag == Drag.Inspect) point(now.position, isTouch = true)
@@ -152,24 +182,31 @@ private class PlotGestures(
                 val fingers = event.changes.count { it.pressed }
                 if (fingers == 0) {
                     if (drag == Drag.Undecided && interactive && event.changes.none { it.isConsumed }) tap(event.changes.first())
-                    if (drag == Drag.Brush) brushed()
+                    if (drag == Drag.Brush || drag == Drag.Resize) brushed()
                     return
                 }
                 if (event.changes.any { it.isConsumed }) drag = Drag.Foreign
                 now = event.changes.firstOrNull { it.id == down.id && it.pressed } ?: event.changes.first { it.pressed }
                 val total = now.position - down.position
                 val isStart = drag == Drag.Undecided
-                if (isStart) drag = decide(fingers, total, heldAt)
+                if (isStart) drag = if (grip != null && fingers == 1 && total.getDistance() >= slop) Drag.Resize else decide(fingers, total, heldAt)
                 if (fingers >= 2 && interactive && drag == Drag.Scrub) drag = Drag.Transform
                 when (drag) {
                     Drag.Undecided, Drag.Foreign -> continue
+                    Drag.Done -> Unit
                     // The way to the slop counts too, so the content stays under the finger.
                     Drag.Transform -> transform(event, if (isStart && fingers == 1) total else event.calculatePan())
                     Drag.Scrub -> scrub(heldAt!!, total.x)
-                    Drag.Brush -> host.brushBox = Rect(
+                    Drag.Brush -> if (brush == BrushMode.Lasso) {
+                        host.lasso = (host.lasso.ifEmpty { listOf(down.position) }) + now.position
+                    } else host.brushBox = Rect(
                         minOf(down.position.x, now.position.x), minOf(down.position.y, now.position.y),
                         maxOf(down.position.x, now.position.x), maxOf(down.position.y, now.position.y),
                     )
+                    Drag.Resize -> host.brushBox = box!!.dragged(grip!!, total, host.frame!!.panel.let { p ->
+                        val d = host.density
+                        Rect(p.left * d, p.top * d, p.right * d, p.bottom * d)
+                    })
                     Drag.Inspect -> point(now.position, isTouch = true)
                 }
                 event.changes.forEach { if (it.positionChanged()) it.consume() }
@@ -177,6 +214,7 @@ private class PlotGestures(
         } finally {
             host.pressPause = null
             host.brushBox = null
+            host.lasso = emptyList()
         }
     }
 
@@ -213,7 +251,10 @@ private class PlotGestures(
         val series = host.frame?.legendAt(up.position.x / host.density, up.position.y / host.density)
         if (series != null) {
             lastTap = null
-            return host.dispatch(PlotAction.ToggleSeries(series))
+            host.dispatch(PlotAction.ToggleSeries(series))
+            // A hidden series can not stand out.
+            if (up.type == PointerType.Mouse) highlight(series.takeIf { it !in host.state.view.hidden })
+            return
         }
         val before = lastTap
         val isDouble = before != null && up.uptimeMillis - before.uptimeMillis <= scope.viewConfiguration.doubleTapTimeoutMillis + scope.viewConfiguration.doubleTapMinTimeMillis &&
@@ -231,6 +272,12 @@ private class PlotGestures(
     }
 
     private fun brushed() {
+        if (brush == BrushMode.Lasso) {
+            val points = host.lasso
+            if (points.size < 3) return
+            val outline = FloatArray(points.size * 2) { i -> points[i / 2].let { if (i % 2 == 0) it.x else it.y } / host.density }
+            return host.state.select(host.frame?.marksInside(outline).orEmpty())
+        }
         val box = host.brushBox ?: return
         val panel = host.frame?.panel ?: return
         val least = with(scope) { 4.dp.toPx() }
@@ -239,11 +286,8 @@ private class PlotGestures(
             BrushMode.Zoom -> host.dispatch(
                 PlotAction.ZoomToBox(shareX(box.left, panel), shareY(box.top, panel), shareX(box.right, panel), shareY(box.bottom, panel)),
             )
-            BrushMode.Select -> {
-                val d = host.density
-                host.state.select(host.frame?.marksIn(SceneRect(box.left / d, box.top / d, box.right / d, box.bottom / d)).orEmpty())
-            }
-            BrushMode.None -> Unit
+            BrushMode.Select -> host.selectBox(box)
+            BrushMode.None, BrushMode.Lasso -> Unit
         }
     }
 }

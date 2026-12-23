@@ -95,6 +95,9 @@ public class PanelDrawScope internal constructor(
         out += shaper.place(markupOf(text), x, y, style, anchor, rotation)
     }
 
+    /** The width that a [text] takes in [style], to keep a label inside of the [panel]. */
+    public fun textWidth(text: CharSequence, style: TextStyle = theme.typography.dataLabel): Float = shaper.measure(markupOf(text), style).width
+
     /** Adds any scene item as it is. */
     public fun add(item: SceneItem) {
         out += item

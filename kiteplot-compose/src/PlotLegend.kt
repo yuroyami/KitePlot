@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -22,13 +22,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The legend of the plot that uses [state] and [readout], to place anywhere. A tap on an entry hides or shows its series.
+ * The legend of the plot that uses [state] and [readout], to place anywhere. A tap on an entry hides or shows its series, and a
+ * long press shows only that series.
  * Set the legend of the spec to `LegendPosition.None` so the plot does not draw its own.
  *
  * @param vertical one entry per line, or all entries in a row.
@@ -41,7 +44,10 @@ public fun PlotLegend(state: PlotState, readout: PlotReadout, modifier: Modifier
             val alpha = if (item.hidden) 0.35f else 1f
             Row(
                 Modifier
-                    .toggleable(value = !item.hidden, role = Role.Checkbox) { shown -> state.hide(item.series, !shown) }
+                    .semantics { toggleableState = ToggleableState(!item.hidden) }
+                    .combinedClickable(role = Role.Checkbox, onLongClickLabel = "Show only this", onLongClick = { state.isolate(item.series, readout.legend) }) {
+                        state.hide(item.series, !item.hidden)
+                    }
                     .padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

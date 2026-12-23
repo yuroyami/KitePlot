@@ -1,0 +1,19 @@
+scene 400x220
+layer background version=0
+  rects count=1 bounds=[0,0,400,220] fills=#ffffff
+layer grid version=0
+layer marks clip=[42.4,39.55,384,185.95] version=0
+  path verbs=270 bounds=[55.32,44.68,322.28,84.45] fill=#2c29e2
+  path verbs=180 bounds=[55.32,93.48,224.68,133.25] fill=#eb6c0e
+  path verbs=116 bounds=[55.32,142.28,164.4,182.05] fill=#8a0700
+layer axes version=0
+  polylines lines=1 points=2 bounds=[42.5,39.55,42.5,185.95] stroke=#8c959f w=1
+  polylines lines=3 points=6 bounds=[38.4,63.5,42.4,161.5] stroke=#8c959f w=1
+layer text version=0
+  text "Bus" at=34.4,67.25 align=End width=19.8 size=11 color=#57606a
+  text "Bike" at=34.4,116.05 align=End width=26.4 size=11 color=#57606a
+  text "Walk" at=34.4,164.85 align=End width=26.4 size=11 color=#57606a
+layer semantics version=0
+  anchor role=shape label="Bus: 62" bounds=[55.32,44.68,322.28,84.45]
+  anchor role=shape label="Bike: 38" bounds=[55.32,93.48,224.68,133.25]
+  anchor role=shape label="Walk: 25" bounds=[55.32,142.28,164.4,182.05]

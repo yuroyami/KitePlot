@@ -421,17 +421,20 @@ public class AxisSpec internal constructor(
     internal val ticks: TickRule? = null,
     /** The hours that a time axis shows. Null shows all. */
     internal val calendar: TradingCalendar? = null,
+    /** False draws no grid lines at the ticks of this axis. */
+    internal val hasGrid: Boolean = true,
 ) {
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
-        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks && other.calendar == calendar
+        other.levels == levels && other.labelsHidden == labelsHidden && other.zone == zone && other.format == format && other.ticks == ticks && other.calendar == calendar &&
+        other.hasGrid == hasGrid
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
         reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar)
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)

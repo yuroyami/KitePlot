@@ -1,0 +1,29 @@
+scene 300x300
+layer background version=0
+  rects count=1 bounds=[0,0,300,300] fills=#ffffff
+layer grid version=0
+layer marks clip=[8,19,284,281] version=0
+  path verbs=97 bounds=[34.71,45.71,190.37,201.37] fill=#732c29e2 stroke=#ffffff w=0.6
+  path verbs=97 bounds=[82.2,119.49,217.01,254.29] fill=#73eb6c0e stroke=#ffffff w=0.6
+  path verbs=97 bounds=[140.11,110.15,257.29,227.33] fill=#738a0700 stroke=#ffffff w=0.6
+  path verbs=97 bounds=[71.35,45.77,149.18,123.6] fill=#73a088cb stroke=#ffffff w=0.6
+layer above clip=[8,19,284,281] version=0
+  text "25" at=66.86,141.71 align=Center width=13.2 size=11 color=#1f2328
+  text "14" at=136.11,229.78 align=Center width=13.2 size=11 color=#1f2328
+  text "12" at=111.38,176.48 align=Center width=13.2 size=11 color=#1f2328
+  text "15" at=232.56,157.94 align=Center width=13.2 size=11 color=#1f2328
+  text "0" at=183.1,123.17 align=Center width=6.6 size=11 color=#1f2328
+  text "11" at=188.04,199.65 align=Center width=13.2 size=11 color=#1f2328
+  text "8" at=163.31,155.62 align=Center width=6.6 size=11 color=#1f2328
+  text "15" at=111.38,88.41 align=Center width=13.2 size=11 color=#1f2328
+  text "Kotlin" at=29.6,83.28 align=Center width=43.2 size=12 color=#57606a
+  text "Swift" at=160.39,267.05 align=Center width=36 size=12 color=#57606a
+  text "Rust" at=269.6,202.85 align=Center width=28.8 size=12 color=#57606a
+  text "Compose" at=62.6,45.93 align=Center width=50.4 size=12 color=#57606a
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=shape label="Kotlin: 60" bounds=[34.71,45.71,190.37,201.37]
+  anchor role=shape label="Swift: 45" bounds=[82.2,119.49,217.01,254.29]
+  anchor role=shape label="Rust: 34" bounds=[140.11,110.15,257.29,227.33]
+  anchor role=shape label="Compose: 15" bounds=[71.35,45.77,149.18,123.6]

@@ -16,10 +16,15 @@ First version. Nothing is published yet.
 - Shapes can show their label inside, with `showLabels`.
 - Fix: `showInLegend = false` now also hides the categories, shapes and sizes of the layer.
 - `kiteplot-network` draws links as Sankey, alluvial, chord, arc and force-directed graph charts.
-- `waffle` shows shares of a whole as squares that people can count.
+- `hideGrid()` turns off the grid lines of one axis.
+- `waffle` shows shares of a whole as squares that people can count, and `pictogram` shows amounts as rows of icons.
+- `vennDiagram` and `eulerDiagram` in `kiteplot-hierarchy` show what sets have in common.
 - `ternary`, `parallel` and `smithChart` add coordinate systems. `bodePlot`, `nyquist` and `nichols` show a frequency response.
 - A selection now shows: the marks outside of it fade to `Theme.unselectedAlpha`.
 - `PlotLink` joins plots, so they share a zoom, a selection and a line at the pointer.
+- The box of `BrushMode.Select` stays after the brush, with handles to move and resize it.
+- `BrushMode.Lasso` selects marks inside a free outline.
+- A long press on a legend entry shows only that series, and a mouse over it fades the others.
 - `calendar` on a time axis leaves out the hours when a market is closed.
 - `colorRange` sets the ends and the center of a color scale.
 - `pairPlot` and `correlationMatrix` give a first look at a table of numbers.

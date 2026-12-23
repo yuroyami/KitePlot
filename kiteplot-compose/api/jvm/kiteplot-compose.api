@@ -1,4 +1,5 @@
 public final class io/github/yuroyami/kiteplot/compose/BrushMode : java/lang/Enum {
+	public static final field Lasso Lio/github/yuroyami/kiteplot/compose/BrushMode;
 	public static final field None Lio/github/yuroyami/kiteplot/compose/BrushMode;
 	public static final field Select Lio/github/yuroyami/kiteplot/compose/BrushMode;
 	public static final field Zoom Lio/github/yuroyami/kiteplot/compose/BrushMode;
@@ -77,6 +78,7 @@ public final class io/github/yuroyami/kiteplot/compose/PlotState {
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/PlotView;
 	public final fun hide (Ljava/lang/String;Z)V
 	public static synthetic fun hide$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun isolate (Ljava/lang/String;Ljava/util/List;)V
 	public final fun select (Ljava/util/Set;)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V
 	public final fun zoomTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;)V

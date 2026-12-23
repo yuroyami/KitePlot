@@ -6,10 +6,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.bar
@@ -85,6 +90,104 @@ class PlotLinkTest {
         onNodeWithTag("first").performMouseInput { exit(Offset(-5f, -5f)) }
         waitForIdle()
         assertNull(s.link.hoveredX)
+    }
+
+    @Test
+    fun isolateShowsOneSeriesAndThenAllAgain() = runComposeUiTest {
+        val state = PlotState()
+        val readout = PlotReadout()
+        val spec = plot { for (k in 1..3) line(rows, x = { it.v }, y = { it.v * k }) { name = "S$k" } }
+        setContent {
+            Column {
+                Plot(spec, Modifier.size(300.dp, 150.dp).testTag("plot"), state, readout, animate = false)
+                PlotLegend(state, readout)
+            }
+        }
+        waitForIdle()
+        onNodeWithText("S2").performTouchInput { longClick() }
+        waitForIdle()
+        assertEquals(setOf("S1", "S3"), state.view.hidden)
+        onNodeWithText("S2").performTouchInput { longClick() }
+        waitForIdle()
+        assertEquals(emptySet(), state.view.hidden)
+        // The legend that the plot draws itself does the same.
+        val entry = assertNotNull(legendPoint(readout, "S3"))
+        onNodeWithTag("plot").performTouchInput { longClick(entry * density) }
+        waitForIdle()
+        assertEquals(setOf("S1", "S2"), state.view.hidden)
+        onNodeWithTag("plot").performMouseInput { moveTo(entry * density) }
+        waitForIdle()
+        assertEquals("S3", state.view.highlighted)
+        onNodeWithTag("plot").performMouseInput { moveTo(Offset(40f, 40f)) }
+        waitForIdle()
+        assertNull(state.view.highlighted)
+    }
+
+    // A point on the legend entry of [series], in dp.
+    private fun legendPoint(readout: PlotReadout, series: String): Offset? {
+        val frame = readout.host?.frame ?: return null
+        for (y in 0 until 150 step 3) for (x in 0 until 300 step 3) if (frame.legendAt(x.toFloat(), y.toFloat()) == series) return Offset(x + 2f, y + 2f)
+        return null
+    }
+
+    @Test
+    fun theSelectionBoxCanGrowMoveAndGoAway() = runComposeUiTest {
+        val state = PlotState()
+        val readout = PlotReadout()
+        setContent { Plot(dots, Modifier.size(300.dp, 150.dp).testTag("plot"), state, readout, animate = false, brush = BrushMode.Select) }
+        waitForIdle()
+        val marks = readout.host!!.frame!!.marks
+        fun at(k: Int) = Offset(marks[k].x, marks[k].y) * readout.host!!.density
+        val pad = Offset(12f, 12f)
+        val first = Rect(at(0), at(0)).inflate(8f)
+        onNodeWithTag("plot").performTouchInput {
+            down(first.topLeft)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            moveTo(first.center)
+            moveTo(first.bottomRight)
+            up()
+        }
+        waitForIdle()
+        assertEquals(setOf(marks[0].key), state.view.selection)
+        val box = assertNotNull(readout.host!!.selectionBox)
+        // The corner towards the second mark, without a long press.
+        val up = at(1).y < at(0).y
+        val corner = if (up) box.topRight else box.bottomRight
+        onNodeWithTag("plot").performTouchInput { swipe(corner, Offset(at(1).x + pad.x, at(1).y + if (up) -pad.y else pad.y), 200) }
+        waitForIdle()
+        assertEquals(setOf(marks[0].key, marks[1].key), state.view.selection)
+        assertNotNull(readout.host!!.selectionBox)
+        state.select(setOf(marks[1].key))
+        waitForIdle()
+        assertNull(readout.host!!.selectionBox)
+    }
+
+    @Test
+    fun aGripMovesTheRightSides() {
+        val box = Rect(100f, 100f, 200f, 180f)
+        val area = Rect(0f, 0f, 300f, 300f)
+        assertNull(box.gripAt(Offset(80f, 140f), 10f))
+        assertEquals(Grip.Whole, box.gripAt(Offset(150f, 140f), 10f))
+        assertEquals(Grip(left = true, top = true, right = false, bottom = false), box.gripAt(Offset(95f, 105f), 10f))
+        assertEquals(Rect(100f, 100f, 230f, 180f), box.dragged(box.gripAt(Offset(204f, 140f), 10f)!!, Offset(30f, 50f), area))
+        // Past the other side, and past the end of the plot.
+        assertEquals(Rect(200f, 100f, 300f, 180f), box.dragged(box.gripAt(Offset(100f, 140f), 10f)!!, Offset(900f, 0f), area))
+        assertEquals(Rect(200f, 0f, 300f, 80f), box.dragged(Grip.Whole, Offset(900f, -900f), area))
+    }
+
+    @Test
+    fun aLassoSelectsTheMarksInside() = runComposeUiTest {
+        val state = PlotState()
+        setContent { Plot(dots, Modifier.size(300.dp, 150.dp).testTag("plot"), state, animate = false, brush = BrushMode.Lasso) }
+        waitForIdle()
+        onNodeWithTag("plot").performTouchInput {
+            down(Offset(1f, 1f))
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            for (p in listOf(Offset(width - 1f, 1f), Offset(width - 1f, height - 1f), Offset(1f, height - 1f))) moveTo(p)
+            up()
+        }
+        waitForIdle()
+        assertEquals(rows.map { it.id }.toSet(), state.view.selection.map { it.id }.toSet())
     }
 
     @Test

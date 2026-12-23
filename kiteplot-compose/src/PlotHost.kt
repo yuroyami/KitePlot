@@ -12,9 +12,11 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.TextMeasurer
+import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.Motion
@@ -92,6 +94,28 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
 
     /** The box of a brush in progress, in pixels. */
     var brushBox: Rect? by mutableStateOf(null)
+
+    private var kept: KeptBox? by mutableStateOf(null)
+
+    /** The box that made the current selection, in pixels, while the plot still shows the same place. */
+    val selectionBox: Rect?
+        get() {
+            val k = kept ?: return null
+            val view = state.view
+            return k.box.takeIf { frame?.panel == k.panel && view.x == k.x && view.y == k.y && view.selection == k.selection }
+        }
+
+    /** Selects the marks in [box], and keeps the box for its handles when it holds any. */
+    fun selectBox(box: Rect) {
+        val f = frame ?: return
+        val keys = f.marksIn(SceneRect(box.left / density, box.top / density, box.right / density, box.bottom / density))
+        state.select(keys)
+        val view = state.view
+        kept = if (keys.isEmpty()) null else KeptBox(box, f.panel, view.x, view.y, view.selection)
+    }
+
+    /** The points of a lasso in progress, in pixels. */
+    var lasso: List<Offset> by mutableStateOf(emptyList())
     var isFocused: Boolean by mutableStateOf(false)
 
     /** Where the mouse is, or where the last tap was, in scene units. The tooltip belongs to this point. */
@@ -171,6 +195,9 @@ internal class PlotHost(private val measurer: TextMeasurer, val density: Float) 
 
     /** Applies [action] with the axes of this plot, since other plots can share the state. */
     fun dispatch(action: PlotAction): Unit = state.dispatch(action, frame?.axes)
+
+    /** Shows only [series], or all of them when it is the only one already. */
+    fun isolate(series: String) = state.isolate(series, frame?.legend.orEmpty())
 
     /** The marks for a tooltip at ([x], [y]) in scene units. */
     fun hitsAt(x: Float, y: Float, previous: PlotHit?): List<PlotHit> {

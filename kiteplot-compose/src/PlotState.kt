@@ -87,6 +87,12 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
         if ((series in view.hidden) != hidden) dispatch(PlotAction.ToggleSeries(series))
     }
 
+    /** Hides every series of [legend] but [series]. When it already is the only one that shows, all come back. */
+    public fun isolate(series: String, legend: List<LegendItem>) {
+        val others = legend.map { it.series }.toSet() - series
+        dispatch(PlotAction.HideOnly(if (view.hidden.containsAll(others) && series !in view.hidden) view.hidden - others else others))
+    }
+
     public companion object {
         /** Saves the zoom, the selection and the hidden series. */
         public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = saver(rules, null)

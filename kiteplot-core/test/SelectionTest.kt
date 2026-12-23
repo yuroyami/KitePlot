@@ -6,6 +6,7 @@ package io.github.yuroyami.kiteplot
 
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.PointBatch
@@ -74,6 +75,33 @@ class SelectionTest {
     fun theThemeSetsHowMuchTheyFade() {
         val spec = plot { theme = Theme.KiteLight.copy(unselectedAlpha = 1f); point(rows, x = { it.v }, y = { it.v }) { name = "P" } }
         assertEquals(1, alphas(marks(spec, MarkKey("P", 0)).filterIsInstance<PointBatch>().map { it.fills }).distinct().size)
+    }
+
+    @Test
+    fun theHighlightedSeriesStandsOut() {
+        val spec = plot { point(rows, x = { it.v }, y = { it.v }) { name = "P"; colorBy { it.id } } }
+        val frame = PlotPipeline().frame(spec, 400f, 300f, view = PlotView(highlighted = "b"))
+        val seen = alphas(frame.scene.layers.first { it.id == "marks" }.items.filterIsInstance<PointBatch>().map { it.fills })
+        assertEquals(listOf(false, true, false), seen.map { it == seen.max() })
+    }
+
+    @Test
+    fun hideOnlyShowsAllOthers() {
+        val view = PlotView(hidden = setOf("a"), selection = setOf(MarkKey("P", "b"))).reduce(PlotAction.HideOnly(setOf("b", "c")))
+        assertEquals(setOf("b", "c"), view.hidden)
+        assertEquals(setOf(MarkKey("P", "b")), view.selection)
+        assertEquals("x", view.reduce(PlotAction.Highlight("x")).reduce(PlotAction.Reset).highlighted)
+    }
+
+    @Test
+    fun aLassoFindsTheMarksInsideOfItsOutline() {
+        val frame = PlotPipeline().frame(points, 400f, 300f)
+        val (a, b, c) = frame.marks
+        // An outline like the letter L goes around the first and the last point, and leaves out the middle one.
+        val outline = floatArrayOf(a.x - 9, a.y + 9, c.x + 9, a.y + 9, c.x + 9, c.y - 9, c.x - 9, c.y - 9, c.x - 9, a.y - 9, a.x - 9, a.y - 9)
+        assertEquals(setOf(a.key, c.key), frame.marksInside(outline))
+        assertEquals(setOf(a.key, b.key, c.key), frame.marksInside(floatArrayOf(0f, 0f, 400f, 0f, 400f, 300f, 0f, 300f)))
+        assertEquals(emptySet(), frame.marksInside(floatArrayOf(0f, 0f, 9f, 9f)))
     }
 
     @Test

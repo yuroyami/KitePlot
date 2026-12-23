@@ -41,6 +41,7 @@ internal class Axis(
     /** The size of the whole plot. Every text stays inside it. */
     private val width: Float,
     private val height: Float,
+    private val hasGrid: Boolean,
 ) {
     private val style = theme.typography.tickLabel
     private val titleStyle = theme.typography.axisTitle
@@ -102,7 +103,7 @@ internal class Axis(
     }
 
     /** The same axis in a frame of an animation, with [ticks] in place of its own. */
-    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, title, showLabels, text, theme, width, height).also {
+    fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, title, showLabels, text, theme, width, height, hasGrid).also {
         it.labelRoom = labelRoom
         it.isTurned = isTurned
         it.ticks = ticks ?: this.ticks
@@ -113,6 +114,7 @@ internal class Axis(
 
     /** The grid lines of this axis over [panel]. */
     fun grid(panel: SceneRect, out: MutableList<SceneItem>) {
+        if (!hasGrid) return
         lines(panel, theme.gridMinor, ticks.minor, null, out) { across(panel, it) }
         lines(panel, theme.gridMajor, ticks.positions, ticks, out) { across(panel, it) }
     }
@@ -241,6 +243,9 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
     private val isPlain = coords.thetaFromV
     private val showLabels = showLabels && !isPlain
 
+    private val xGrid = plot.spec.x.hasGrid
+    private val yGrid = plot.spec.y.hasGrid
+
     private fun spokes(radius: Float): AxisTicks = x.ticks(xRule, radius * 6.28f, true)
 
     // The first and the last angle of a full turn meet, so the last label would cover the first.
@@ -277,14 +282,14 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
         if (isPlain || !g.visible) return
         val lines = Lines()
         val buf = FloatArray(4)
-        for (v in y.ticks(yRule, coords.radius(panel), false).positions) {
+        if (yGrid) for (v in y.ticks(yRule, coords.radius(panel), false).positions) {
             lines.start()
             for (i in 0..RING_POINTS) {
                 coords.forward(i.toDouble() / RING_POINTS, v, panel, buf, 0)
                 lines.points.add(buf[0], buf[1])
             }
         }
-        for (u in spokes(coords.radius(panel)).positions) {
+        if (xGrid) for (u in spokes(coords.radius(panel)).positions) {
             coords.forward(u, 0.0, panel, buf, 0)
             coords.forward(u, 1.0, panel, buf, 2)
             lines.through(buf[0], buf[1], buf[2], buf[3])

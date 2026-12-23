@@ -1128,10 +1128,12 @@ final class io.github.yuroyami.kiteplot.interact/PlotAxes { // io.github.yuroyam
 }
 
 final class io.github.yuroyami.kiteplot.interact/PlotView { // io.github.yuroyami.kiteplot.interact/PlotView|null[0]
-    constructor <init>(io.github.yuroyami.kiteplot.interact/ViewRange? = ..., io.github.yuroyami.kiteplot.interact/ViewRange? = ..., kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> = ..., kotlin.collections/Set<kotlin/String> = ...) // io.github.yuroyami.kiteplot.interact/PlotView.<init>|<init>(io.github.yuroyami.kiteplot.interact.ViewRange?;io.github.yuroyami.kiteplot.interact.ViewRange?;kotlin.collections.Set<io.github.yuroyami.kiteplot.interact.MarkKey>;kotlin.collections.Set<kotlin.String>){}[0]
+    constructor <init>(io.github.yuroyami.kiteplot.interact/ViewRange? = ..., io.github.yuroyami.kiteplot.interact/ViewRange? = ..., kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin/String? = ...) // io.github.yuroyami.kiteplot.interact/PlotView.<init>|<init>(io.github.yuroyami.kiteplot.interact.ViewRange?;io.github.yuroyami.kiteplot.interact.ViewRange?;kotlin.collections.Set<io.github.yuroyami.kiteplot.interact.MarkKey>;kotlin.collections.Set<kotlin.String>;kotlin.String?){}[0]
 
     final val hidden // io.github.yuroyami.kiteplot.interact/PlotView.hidden|{}hidden[0]
         final fun <get-hidden>(): kotlin.collections/Set<kotlin/String> // io.github.yuroyami.kiteplot.interact/PlotView.hidden.<get-hidden>|<get-hidden>(){}[0]
+    final val highlighted // io.github.yuroyami.kiteplot.interact/PlotView.highlighted|{}highlighted[0]
+        final fun <get-highlighted>(): kotlin/String? // io.github.yuroyami.kiteplot.interact/PlotView.highlighted.<get-highlighted>|<get-highlighted>(){}[0]
     final val isZoomed // io.github.yuroyami.kiteplot.interact/PlotView.isZoomed|{}isZoomed[0]
         final fun <get-isZoomed>(): kotlin/Boolean // io.github.yuroyami.kiteplot.interact/PlotView.isZoomed.<get-isZoomed>|<get-isZoomed>(){}[0]
     final val selection // io.github.yuroyami.kiteplot.interact/PlotView.selection|{}selection[0]
@@ -1315,6 +1317,7 @@ final class io.github.yuroyami.kiteplot.pipeline/PlotFrame { // io.github.yuroya
     final fun legendAt(kotlin/Float, kotlin/Float): kotlin/String? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.legendAt|legendAt(kotlin.Float;kotlin.Float){}[0]
     final fun lineAt(kotlin/Double): io.github.yuroyami.kiteplot.scene/SceneRect? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.lineAt|lineAt(kotlin.Double){}[0]
     final fun marksIn(io.github.yuroyami.kiteplot.scene/SceneRect): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/PlotFrame.marksIn|marksIn(io.github.yuroyami.kiteplot.scene.SceneRect){}[0]
+    final fun marksInside(kotlin/FloatArray): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/PlotFrame.marksInside|marksInside(kotlin.FloatArray){}[0]
     final fun nearest(kotlin/Float, kotlin/Float, kotlin/Float = ..., io.github.yuroyami.kiteplot.pipeline/PlotHit? = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/PlotHit? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.nearest|nearest(kotlin.Float;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.pipeline.PlotHit?;kotlin.Float){}[0]
     final fun xAt(kotlin/Float, kotlin/Float): kotlin/Double? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.xAt|xAt(kotlin.Float;kotlin.Float){}[0]
     final fun xText(kotlin/Double): kotlin/String // io.github.yuroyami.kiteplot.pipeline/PlotFrame.xText|xText(kotlin.Double){}[0]
@@ -2229,6 +2232,7 @@ final class io.github.yuroyami.kiteplot/AxisScope { // io.github.yuroyami.kitepl
     final fun calendar(io.github.yuroyami.kiteplot.scale/TradingCalendar) // io.github.yuroyami.kiteplot/AxisScope.calendar|calendar(io.github.yuroyami.kiteplot.scale.TradingCalendar){}[0]
     final fun format(io.github.yuroyami.kiteplot.format/NumberFormat) // io.github.yuroyami.kiteplot/AxisScope.format|format(io.github.yuroyami.kiteplot.format.NumberFormat){}[0]
     final fun hide() // io.github.yuroyami.kiteplot/AxisScope.hide|hide(){}[0]
+    final fun hideGrid() // io.github.yuroyami.kiteplot/AxisScope.hideGrid|hideGrid(){}[0]
     final fun limits(kotlin/Double?, kotlin/Double?) // io.github.yuroyami.kiteplot/AxisScope.limits|limits(kotlin.Double?;kotlin.Double?){}[0]
     final fun log(kotlin/Double = ...) // io.github.yuroyami.kiteplot/AxisScope.log|log(kotlin.Double){}[0]
     final fun reverse() // io.github.yuroyami.kiteplot/AxisScope.reverse|reverse(){}[0]
@@ -2382,6 +2386,7 @@ final class io.github.yuroyami.kiteplot/PanelDrawScope { // io.github.yuroyami.k
     final fun polyline(kotlin/FloatArray, io.github.yuroyami.kiteplot.color/PlotColor = ..., kotlin/Float = ...) // io.github.yuroyami.kiteplot/PanelDrawScope.polyline|polyline(kotlin.FloatArray;io.github.yuroyami.kiteplot.color.PlotColor;kotlin.Float){}[0]
     final fun rect(io.github.yuroyami.kiteplot.scene/SceneRect, io.github.yuroyami.kiteplot.color/PlotColor? = ..., io.github.yuroyami.kiteplot.scene/Stroke? = ...) // io.github.yuroyami.kiteplot/PanelDrawScope.rect|rect(io.github.yuroyami.kiteplot.scene.SceneRect;io.github.yuroyami.kiteplot.color.PlotColor?;io.github.yuroyami.kiteplot.scene.Stroke?){}[0]
     final fun text(kotlin/CharSequence, kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.scene/TextStyle = ..., io.github.yuroyami.kiteplot.scene/TextAnchor = ..., kotlin/Float = ...) // io.github.yuroyami.kiteplot/PanelDrawScope.text|text(kotlin.CharSequence;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.scene.TextStyle;io.github.yuroyami.kiteplot.scene.TextAnchor;kotlin.Float){}[0]
+    final fun textWidth(kotlin/CharSequence, io.github.yuroyami.kiteplot.scene/TextStyle = ...): kotlin/Float // io.github.yuroyami.kiteplot/PanelDrawScope.textWidth|textWidth(kotlin.CharSequence;io.github.yuroyami.kiteplot.scene.TextStyle){}[0]
 }
 
 final class io.github.yuroyami.kiteplot/PlotShape { // io.github.yuroyami.kiteplot/PlotShape|null[0]
@@ -2723,6 +2728,20 @@ open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/StrokeScope : io.github
 }
 
 sealed class io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuroyami.kiteplot.interact/PlotAction|null[0]
+    final class HideOnly : io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuroyami.kiteplot.interact/PlotAction.HideOnly|null[0]
+        constructor <init>(kotlin.collections/Set<kotlin/String>) // io.github.yuroyami.kiteplot.interact/PlotAction.HideOnly.<init>|<init>(kotlin.collections.Set<kotlin.String>){}[0]
+
+        final val series // io.github.yuroyami.kiteplot.interact/PlotAction.HideOnly.series|{}series[0]
+            final fun <get-series>(): kotlin.collections/Set<kotlin/String> // io.github.yuroyami.kiteplot.interact/PlotAction.HideOnly.series.<get-series>|<get-series>(){}[0]
+    }
+
+    final class Highlight : io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuroyami.kiteplot.interact/PlotAction.Highlight|null[0]
+        constructor <init>(kotlin/String?) // io.github.yuroyami.kiteplot.interact/PlotAction.Highlight.<init>|<init>(kotlin.String?){}[0]
+
+        final val series // io.github.yuroyami.kiteplot.interact/PlotAction.Highlight.series|{}series[0]
+            final fun <get-series>(): kotlin/String? // io.github.yuroyami.kiteplot.interact/PlotAction.Highlight.series.<get-series>|<get-series>(){}[0]
+    }
+
     final class PanBy : io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuroyami.kiteplot.interact/PlotAction.PanBy|null[0]
         constructor <init>(kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.interact/PlotAction.PanBy.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
 
@@ -3224,6 +3243,13 @@ final object io.github.yuroyami.kiteplot.theme/ThemeValidator { // io.github.yur
     final fun withContrast(io.github.yuroyami.kiteplot.color/Palette, io.github.yuroyami.kiteplot.color/PlotColor, kotlin/Double = ...): io.github.yuroyami.kiteplot.color/Palette // io.github.yuroyami.kiteplot.theme/ThemeValidator.withContrast|withContrast(io.github.yuroyami.kiteplot.color.Palette;io.github.yuroyami.kiteplot.color.PlotColor;kotlin.Double){}[0]
 }
 
+final object io.github.yuroyami.kiteplot/Icons { // io.github.yuroyami.kiteplot/Icons|null[0]
+    final val Dot // io.github.yuroyami.kiteplot/Icons.Dot|{}Dot[0]
+        final fun <get-Dot>(): io.github.yuroyami.kiteplot/PlotShape // io.github.yuroyami.kiteplot/Icons.Dot.<get-Dot>|<get-Dot>(){}[0]
+    final val Person // io.github.yuroyami.kiteplot/Icons.Person|{}Person[0]
+        final fun <get-Person>(): io.github.yuroyami.kiteplot/PlotShape // io.github.yuroyami.kiteplot/Icons.Person.<get-Person>|<get-Person>(){}[0]
+}
+
 final fun (io.github.yuroyami.kiteplot/AreaScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/yMin(kotlin/String) // io.github.yuroyami.kiteplot/yMin|yMin@io.github.yuroyami.kiteplot.AreaScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
 final fun (io.github.yuroyami.kiteplot/BarScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/yMin(kotlin/String) // io.github.yuroyami.kiteplot/yMin|yMin@io.github.yuroyami.kiteplot.BarScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/area(io.github.yuroyami.kiteplot.data/DataTable, kotlin/String, kotlin/String, kotlin/Function1<io.github.yuroyami.kiteplot/AreaScope<io.github.yuroyami.kiteplot/TableRow>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/area|area@io.github.yuroyami.kiteplot.CartesianScope(io.github.yuroyami.kiteplot.data.DataTable;kotlin.String;kotlin.String;kotlin.Function1<io.github.yuroyami.kiteplot.AreaScope<io.github.yuroyami.kiteplot.TableRow>,kotlin.Unit>){}[0]
@@ -3298,6 +3324,7 @@ final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.gith
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/funnel(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Function1<io.github.yuroyami.kiteplot/BinScope<#A>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/funnel|funnel@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Function1<io.github.yuroyami.kiteplot.BinScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/lollipop(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Function1<io.github.yuroyami.kiteplot/StrokeScope<#A>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/lollipop|lollipop@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Function1<io.github.yuroyami.kiteplot.StrokeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/parallel(kotlin.collections/List<#A>, kotlin.collections/List<io.github.yuroyami.kiteplot/ParallelAxis<#A>>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<#A>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/parallel|parallel@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.collections.List<io.github.yuroyami.kiteplot.ParallelAxis<0:0>>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/pictogram(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Double>, kotlin/Function1<#A, kotlin/String>, kotlin/Double = ..., io.github.yuroyami.kiteplot/PlotShape = ..., kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<kotlin/String>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/pictogram|pictogram@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<0:0,kotlin.String>;kotlin.Double;io.github.yuroyami.kiteplot.PlotShape;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<kotlin.String>,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/qqLine(kotlin.collections/List<#A>?, io.github.yuroyami.kiteplot.data/DataTable?, io.github.yuroyami.kiteplot/ChannelSpec, io.github.yuroyami.kiteplot/PointScope<#A>) // io.github.yuroyami.kiteplot/qqLine|qqLine@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>?;io.github.yuroyami.kiteplot.data.DataTable?;io.github.yuroyami.kiteplot.ChannelSpec;io.github.yuroyami.kiteplot.PointScope<0:0>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/raincloud(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Double? = ..., kotlin/Int = ...) // io.github.yuroyami.kiteplot/raincloud|raincloud@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Double?;kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/ridgeline(kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/Any?>, kotlin/Function1<#A, kotlin/Number>, kotlin/Double = ..., kotlin/Double? = ...) // io.github.yuroyami.kiteplot/ridgeline|ridgeline@io.github.yuroyami.kiteplot.CartesianScope(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Any?>;kotlin.Function1<0:0,kotlin.Number>;kotlin.Double;kotlin.Double?){0§<kotlin.Any?>}[0]

@@ -37,6 +37,7 @@ public final class io/github/yuroyami/kiteplot/AxisScope {
 	public final fun getIncludeZero ()Ljava/lang/Boolean;
 	public final fun getTitle ()Ljava/lang/CharSequence;
 	public final fun hide ()V
+	public final fun hideGrid ()V
 	public final fun limits (Ljava/lang/Double;Ljava/lang/Double;)V
 	public final fun log (D)V
 	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/AxisScope;DILjava/lang/Object;)V
@@ -266,6 +267,12 @@ public final class io/github/yuroyami/kiteplot/HistogramScope : io/github/yuroya
 	public final fun stat (Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;)Lio/github/yuroyami/kiteplot/StatSpec;
 }
 
+public final class io/github/yuroyami/kiteplot/Icons {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/Icons;
+	public final fun getDot ()Lio/github/yuroyami/kiteplot/PlotShape;
+	public final fun getPerson ()Lio/github/yuroyami/kiteplot/PlotShape;
+}
+
 public abstract interface annotation class io/github/yuroyami/kiteplot/KitePlotDsl : java/lang/annotation/Annotation {
 }
 
@@ -461,6 +468,8 @@ public final class io/github/yuroyami/kiteplot/PanelDrawScope {
 	public static synthetic fun rect-kwuKQPU$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;Lio/github/yuroyami/kiteplot/scene/SceneRect;Lio/github/yuroyami/kiteplot/color/PlotColor;Lio/github/yuroyami/kiteplot/scene/Stroke;ILjava/lang/Object;)V
 	public final fun text (Ljava/lang/CharSequence;FFLio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextAnchor;F)V
 	public static synthetic fun text$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;Ljava/lang/CharSequence;FFLio/github/yuroyami/kiteplot/scene/TextStyle;Lio/github/yuroyami/kiteplot/scene/TextAnchor;FILjava/lang/Object;)V
+	public final fun textWidth (Ljava/lang/CharSequence;Lio/github/yuroyami/kiteplot/scene/TextStyle;)F
+	public static synthetic fun textWidth$default (Lio/github/yuroyami/kiteplot/PanelDrawScope;Ljava/lang/CharSequence;Lio/github/yuroyami/kiteplot/scene/TextStyle;ILjava/lang/Object;)F
 }
 
 public final class io/github/yuroyami/kiteplot/ParallelAxis {
@@ -476,6 +485,11 @@ public final class io/github/yuroyami/kiteplot/ParallelAxis {
 public final class io/github/yuroyami/kiteplot/ParallelKt {
 	public static final fun parallel (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun parallel$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/PictogramKt {
+	public static final fun pictogram (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DLio/github/yuroyami/kiteplot/PlotShape;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun pictogram$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DLio/github/yuroyami/kiteplot/PlotShape;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public final class io/github/yuroyami/kiteplot/PieLabels : java/lang/Enum {
@@ -1613,6 +1627,16 @@ public final class io/github/yuroyami/kiteplot/interact/PlotAction$ClearSelectio
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/interact/PlotAction$ClearSelection;
 }
 
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$HideOnly : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (Ljava/util/Set;)V
+	public final fun getSeries ()Ljava/util/Set;
+}
+
+public final class io/github/yuroyami/kiteplot/interact/PlotAction$Highlight : io/github/yuroyami/kiteplot/interact/PlotAction {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getSeries ()Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/interact/PlotAction$PanBy : io/github/yuroyami/kiteplot/interact/PlotAction {
 	public fun <init> (DD)V
 	public final fun getDx ()D
@@ -1658,10 +1682,11 @@ public final class io/github/yuroyami/kiteplot/interact/PlotAxes {
 public final class io/github/yuroyami/kiteplot/interact/PlotView {
 	public static final field Companion Lio/github/yuroyami/kiteplot/interact/PlotView$Companion;
 	public fun <init> ()V
-	public fun <init> (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;Ljava/util/Set;Ljava/util/Set;)V
-	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getHidden ()Ljava/util/Set;
+	public final fun getHighlighted ()Ljava/lang/String;
 	public final fun getSelection ()Ljava/util/Set;
 	public final fun getX ()Lio/github/yuroyami/kiteplot/interact/ViewRange;
 	public final fun getY ()Lio/github/yuroyami/kiteplot/interact/ViewRange;
@@ -1828,6 +1853,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotFrame {
 	public final fun legendAt (FF)Ljava/lang/String;
 	public final fun lineAt (D)Lio/github/yuroyami/kiteplot/scene/SceneRect;
 	public final fun marksIn (Lio/github/yuroyami/kiteplot/scene/SceneRect;)Ljava/util/Set;
+	public final fun marksInside ([F)Ljava/util/Set;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public static synthetic fun nearest$default (Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;FFFLio/github/yuroyami/kiteplot/pipeline/PlotHit;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
 	public final fun xAt (FF)Ljava/lang/Double;

@@ -79,7 +79,7 @@ internal class LinkedParts(val link: PlotLink, private val x: Boolean, private v
     /** [own] with the shared parts in place of its own. */
     fun over(own: PlotView): PlotView = PlotView(
         if (x) link.x else own.x, if (y) link.y else own.y,
-        if (selection) link.selection.mapTo(LinkedHashSet()) { MarkKey(MarkKey.ANY_SERIES, it) } else own.selection, own.hidden,
+        if (selection) link.selection.mapTo(LinkedHashSet()) { MarkKey(MarkKey.ANY_SERIES, it) } else own.selection, own.hidden, own.highlighted,
     )
 
     /** Shares what changed from [before] to [now]. */

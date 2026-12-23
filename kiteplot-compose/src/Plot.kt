@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke as ComposeStroke
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -80,7 +81,8 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * 240 dp high by default.
  *
  * With [interactive], a pinch or the mouse wheel zooms, a drag pans a zoomed plot, a double tap resets the view,
- * and a tap on a legend entry hides or shows its series. A tap or the mouse shows a [tooltip]. With
+ * and a tap on a legend entry hides or shows its series. A long press on the entry, or a click with Shift, shows only that
+ * series, and the mouse over it fades the others. A tap or the mouse shows a [tooltip]. With
  * [BrushMode.None], a finger that stays down for a moment moves the tooltip.
  *
  * When the plot has focus, the left and right arrows move between the marks of a series, up and down move to
@@ -156,6 +158,7 @@ public fun Plot(
                         for (item in readout.legend) {
                             val verb = if (item.hidden) "Show" else "Hide"
                             add(CustomAccessibilityAction("$verb ${item.label}") { state.hide(item.series, !item.hidden); true })
+                            if (readout.legend.size > 1) add(CustomAccessibilityAction("Show only ${item.label}") { state.isolate(item.series, readout.legend); true })
                         }
                     }
                 }
@@ -174,7 +177,7 @@ public fun Plot(
         )
         if (state.linked != null) Crosshair(host, measurer, Modifier.matchParentSize(), dark, theme)
         MarkNodes(host, Modifier.matchParentSize())
-        if (interactive) FocusOverlay(host, readout, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
+        if (interactive) FocusOverlay(host, readout, brush == BrushMode.Select, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
         if (loading != null) loading() else if (empty != null && spec.isEmpty) empty()
         val hits = readout.hits
         if (tooltip != null && hits.isNotEmpty()) {
@@ -255,8 +258,14 @@ public enum class BrushMode {
     /** The plot zooms to the box. */
     Zoom,
 
-    /** The marks in the box become the selection. */
+    /**
+     * The marks in the box become the selection. The box stays, and a drag moves it or one of its sides. It goes away when the
+     * selection or the zoom changes in another way.
+     */
     Select,
+
+    /** The brush draws a free outline, and the marks inside become the selection. */
+    Lasso,
 }
 
 /** Which marks the tooltip of a [Plot] shows. */
@@ -337,7 +346,7 @@ public fun PlotEmpty(dark: Boolean = isSystemInDarkTheme()) {
 
 /** The focus ring around a focused plot, a ring around the focused mark, and the live region for announcements. */
 @Composable
-private fun BoxScope.FocusOverlay(host: PlotHost, readout: PlotReadout, ink: Color) {
+private fun BoxScope.FocusOverlay(host: PlotHost, readout: PlotReadout, keepsBox: Boolean, ink: Color) {
     val announcement = readout.announcement
     Spacer(
         Modifier.matchParentSize()
@@ -348,9 +357,17 @@ private fun BoxScope.FocusOverlay(host: PlotHost, readout: PlotReadout, ink: Col
                 }
             }
             .drawBehind {
-                host.brushBox?.let { box ->
+                val selected = if (keepsBox && host.brushBox == null) host.selectionBox else null
+                (host.brushBox ?: selected)?.let { box ->
                     drawRect(ink.copy(alpha = 0.12f), box.topLeft, box.size)
                     drawRect(ink.copy(alpha = 0.6f), box.topLeft, box.size, style = ComposeStroke(1.dp.toPx()))
+                }
+                selected?.handles()?.forEach { drawCircle(ink, 3.5.dp.toPx(), it) }
+                val lasso = host.lasso
+                if (lasso.size > 1) {
+                    val outline = Path().apply { moveTo(lasso[0].x, lasso[0].y); for (k in 1 until lasso.size) lineTo(lasso[k].x, lasso[k].y); close() }
+                    drawPath(outline, ink.copy(alpha = 0.12f))
+                    drawPath(outline, ink.copy(alpha = 0.6f), style = ComposeStroke(1.dp.toPx()))
                 }
                 if (!host.isFocused) return@drawBehind
                 val w = 2.dp.toPx()

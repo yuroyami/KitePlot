@@ -13,6 +13,7 @@ import io.github.yuroyami.kiteplot.nichols
 import io.github.yuroyami.kiteplot.nyquist
 import io.github.yuroyami.kiteplot.pairPlot
 import io.github.yuroyami.kiteplot.parallel
+import io.github.yuroyami.kiteplot.pictogram
 import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.smithChart
@@ -58,6 +59,7 @@ class GalleryCoordinatesTest {
         save("nyquist") { nyquist(response) }
         save("nichols") { nichols(response) }
         save("correlation") { correlationMatrix(rows, names.indices.map { k -> Variable(names[k]) { it.v[k] } }) }
+        goldens.assertMatches("pictogram", plot { pictogram(listOf("Bus" to 62.0, "Bike" to 38.0, "Walk" to 25.0), { it.second }, { it.first }, unit = 10.0) }.toScene(400f, 220f))
         goldens.assertMatches("waffle", plot { waffle(listOf("Rent" to 38.0, "Food" to 27.0, "Travel" to 21.0, "Fun" to 14.0), { it.second }, { it.first }) }.toScene(400f, 300f))
         goldens.assertMatches("bode", bodePlot(response).toScene(480f, 400f))
         goldens.assertMatches("pairs", pairPlot(rows, names.indices.map { k -> Variable<Row>(names[k]) { it.v[k] } }, group = { it.kind }).toScene(600f, 560f))

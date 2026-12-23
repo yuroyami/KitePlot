@@ -214,7 +214,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 detail > Detail.Full || spec.labelsHidden -> null
                 else -> spec.title?.markup ?: default.takeIf { theme.axisLabels }
             }
-            return Axis(side, scale, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height)
+            return Axis(side, scale, spec.ticks, title, theme.axisLabels && !spec.labelsHidden, this, theme, width, height, spec.hasGrid)
         }
         val x = axis(if (flip) Side.Left else Side.Bottom, plot.x, plot.spec.x, defaultTitle(plot, Aes.X))
         val y = axis(if (flip) Side.Bottom else Side.Left, plot.y, plot.spec.y, defaultTitle(plot, Aes.Y))
