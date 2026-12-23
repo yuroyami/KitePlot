@@ -1,0 +1,15 @@
+# Measures KitePlot on the JVM: the memory of each frame, which a test keeps from growing, and the time of each frame.
+# Not published. `./kotlin run -m benchmarks` prints the times.
+product: jvm/app
+
+dependencies:
+  - //kiteplot-core
+  - //kiteplot-render-raster
+
+settings:
+  kotlin:
+    version: 2.5.0
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+  jvm:
+    jdk:
+      version: 25

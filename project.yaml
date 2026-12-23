@@ -18,6 +18,7 @@ modules:
   - kiteplot-compose-material3
   - kiteplot-compose-sound
   - samples
+  - benchmarks
 
 plugins:
   - //build-plugins/abi-check

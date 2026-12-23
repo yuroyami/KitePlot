@@ -106,7 +106,7 @@ val hill = plot3D {
 Plot3D(hill, Modifier.fillMaxWidth().height(320.dp))
 ```
 
-The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
+[BENCHMARKS.md](BENCHMARKS.md) has the time and the memory of one frame. The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
 
 ## Modules
 
