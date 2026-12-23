@@ -34,6 +34,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.CartesianScope
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.FigureLegend
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.facetWrap
 import io.github.yuroyami.kiteplot.figure
@@ -234,6 +235,41 @@ class FigureComposeTest {
         assertEquals("odd", state.view[1].highlighted)
         val actions = onNodeWithTag("figure").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
         assertEquals(listOf("Reset view", "Show even", "Show only even", "Hide odd", "Show only odd"), actions)
+    }
+
+    @Test
+    fun aLegendOfAPanelActsOnItsPanel() = runComposeUiTest {
+        class Row(val x: Double, val kind: String)
+        val rows = List(12) { Row(it.toDouble(), if (it % 2 == 0) "even" else "odd") }
+        val fig = figure(1, 2) {
+            legend = FigureLegend.PerPanel
+            for (c in 0..1) panel(0, c) { subtitle = "P$c"; point(rows, x = { it.x }, y = { it.x }) { colorBy { it.kind } } }
+        }
+        val state = FigureState()
+        setContent { Figure(fig, Modifier.size(500.dp, 200.dp).testTag("figure"), state, dark = false) }
+        waitForIdle()
+        val frame = state.frame!!
+        fun entry(panel: Int) = (0..500 step 3).firstNotNullOf { x ->
+            (0..200 step 3).firstOrNull { frame.legendAt(x.toFloat(), it.toFloat()) == "odd" && frame.panelAt(x.toFloat(), it.toFloat()) == panel }?.let { Offset(x + 2f, it + 2f) }
+        }
+        val node = onNodeWithTag("figure")
+        node.performTouchInput { click(entry(1)) }
+        waitForIdle()
+        assertEquals(setOf(1), state.view.panels)
+        assertEquals(setOf("odd"), state.view[1].hidden)
+        node.performTouchInput { click(entry(1)) }
+        // The highlight moves from one legend to the other, and leaves nothing behind.
+        node.performMouseInput { moveTo(entry(0)) }
+        waitForIdle()
+        assertEquals(listOf("odd", null), listOf(state.view[0].highlighted, state.view[1].highlighted))
+        node.performMouseInput { moveTo(entry(1)) }
+        waitForIdle()
+        assertEquals(listOf(null, "odd"), listOf(state.view[0].highlighted, state.view[1].highlighted))
+        val actions = node.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        actions.first { it.label == "Show only even in P0" }.action()
+        waitForIdle()
+        assertEquals(setOf("odd"), state.view[0].hidden)
+        assertEquals(emptySet(), state.view[1].hidden)
     }
 
     @Test

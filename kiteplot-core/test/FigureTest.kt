@@ -291,13 +291,13 @@ class FigureTest {
         val fig = figure(1, 2) { for (c in 0..1) panel(0, c) { point(rows, x = { it.x }, y = { it.x * (c + 1) }) { colorBy { it.kind } } } }
         val pipeline = FigurePipeline()
         val frame = pipeline.frame(fig, 700f, 300f)
-        assertEquals(listOf("even", "odd"), frame.legend.map { it.series })
+        assertEquals(listOf("even", "odd"), frame.legendOf(0).map { it.series })
         val at = (0..700 step 3).firstNotNullOf { x -> (0..300 step 3).firstOrNull { y -> frame.legendAt(x.toFloat(), y.toFloat()) == "odd" }?.let { x to it } }
         assertTrue(at.first > frame.panels[1].right)
         val hidden = frame.reduce(FigureView.Initial, -1, PlotAction.ToggleSeries("odd"))
         assertEquals(listOf(setOf("odd"), setOf("odd")), listOf(hidden[0].hidden, hidden[1].hidden))
         val next = pipeline.frame(fig, 700f, 300f, view = hidden)
-        assertEquals(listOf(false, true), next.legend.map { it.hidden })
+        assertEquals(listOf(false, true), next.legendOf(1).map { it.hidden })
         assertEquals(listOf(4, 4), listOf(0, 1).map { k -> next.marks.count { it.panel == k } })
         assertTrue(next.marks.all { h -> next.panels[h.panel].let { h.mark.x in it.left..it.right && h.mark.y in it.top..it.bottom } }, "the marks have places in the figure")
         // With the series hidden in one panel only, a toggle shows it in all.
@@ -306,5 +306,31 @@ class FigureTest {
         assertEquals(FigureView.Initial, all)
         assertEquals("even", frame.reduce(FigureView.Initial, -1, PlotAction.Highlight("even"))[1].highlighted)
         assertEquals(setOf("even"), frame.reduce(FigureView.Initial, -1, PlotAction.HideOnly(setOf("even")))[1].hidden)
+    }
+
+    @Test
+    fun eachPanelCanHaveItsOwnLegend() {
+        class Row(val x: Double, val kind: String)
+        val rows = List(9) { Row(it.toDouble(), "abc"[it % 3].toString()) }
+        fun fig(kind: FigureLegend) = figure(1, 2) {
+            legend = kind
+            panel(0, 0) { point(rows, x = { it.x }, y = { it.x }) { colorBy { it.kind } } }
+            panel(0, 1) { legend = LegendPosition.Bottom; point(rows.filter { it.kind != "a" }, x = { it.x }, y = { it.x }) { colorBy { it.kind } } }
+        }
+        val pipeline = FigurePipeline()
+        val frame = pipeline.frame(fig(FigureLegend.PerPanel), 800f, 300f)
+        assertEquals(listOf(listOf("a", "b", "c"), listOf("b", "c")), listOf(0, 1).map { k -> frame.legendOf(k).map { it.series } })
+        assertEquals(frame.legendOf(0)[0].color, frame.legendOf(1)[0].color, "each panel starts its colors again")
+        assertTrue(frame.scene.layers.none { it.id == "legend" }, "the figure has no legend of its own")
+        // The entry of b is right of the first panel, and under the second one.
+        val spots = buildList { for (y in 0..300 step 3) for (x in 0..800 step 3) if (frame.legendAt(x.toFloat(), y.toFloat()) == "b") add(x to y) }
+        val (first, second) = spots.partition { frame.panelAt(it.first.toFloat(), it.second.toFloat()) == 0 }
+        assertTrue(first.isNotEmpty() && first.all { it.first > frame.panels[0].right })
+        assertTrue(second.isNotEmpty() && second.all { it.second > frame.panels[1].bottom })
+        val view = frame.reduce(FigureView.Initial, 1, PlotAction.ToggleSeries("b"))
+        assertEquals(setOf(1), view.panels, "an entry hides its series in its own panel")
+        assertEquals(listOf(true, false), pipeline.frame(fig(FigureLegend.PerPanel), 800f, 300f, view = view).legendOf(1).map { it.hidden })
+        val one = pipeline.frame(fig(FigureLegend.Shared), 800f, 300f)
+        assertEquals(listOf("a", "b", "c"), one.legendOf(1).map { it.series })
     }
 }

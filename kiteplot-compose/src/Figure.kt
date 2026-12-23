@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.FigureLegend
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
@@ -48,7 +49,7 @@ import io.github.yuroyami.kiteplot.theme.Theme
  * panels that share an axis with it zoom along on that axis. A double tap shows the panel and its shared axes in full
  * again. With [FigureSpec.shareSelection], a selection covers the same rows in every panel.
  *
- * The legend and the keys work as in a [Plot], for all panels together: a click on an entry hides the series in every panel, and the
+ * The legend and the keys work as in a [Plot]. A click on an entry of the shared legend hides the series in every panel, and the
  * up and down arrows step from the last series of a panel to the next panel. The other keys act on the panel of the focused mark.
  *
  * @param state the zoom and the selection of each panel, to read them or to change them from outside.
@@ -88,10 +89,15 @@ public fun Figure(
             contentDescription = host.frame?.summary.orEmpty()
             if (interactive) customActions = buildList {
                 add(CustomAccessibilityAction("Reset view") { state.reset(); true })
-                val legend = host.frame?.legend.orEmpty()
-                for (item in legend) {
-                    add(CustomAccessibilityAction("${if (item.hidden) "Show" else "Hide"} ${item.label}") { host.dispatch(PlotAction.ToggleSeries(item.series)); true })
-                    if (legend.size > 1) add(CustomAccessibilityAction("Show only ${item.label}") { host.isolate(item.series); true })
+                val isShared = spec.legend == FigureLegend.Shared
+                for (panel in if (isShared) listOf(0) else spec.panels.indices.toList()) {
+                    val legend = host.frame?.legendOf(panel).orEmpty()
+                    val where = if (isShared) "" else " in ${host.nameOf(panel)}"
+                    for (item in legend) {
+                        val verb = if (item.hidden) "Show" else "Hide"
+                        add(CustomAccessibilityAction("$verb ${item.label}$where") { host.useLegend(panel); host.dispatch(PlotAction.ToggleSeries(item.series)); true })
+                        if (legend.size > 1) add(CustomAccessibilityAction("Show only ${item.label}$where") { host.useLegend(panel); host.isolate(item.series); true })
+                    }
                 }
             }
         },
@@ -139,8 +145,22 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
         // A gesture can send several actions before the next frame. All of them use the axes in full, which stay the same.
         val now = frame ?: return
         state.frame = now
-        state.dispatch(aimed, action)
+        val isOnSeries = action is PlotAction.ToggleSeries || action is PlotAction.HideOnly || action is PlotAction.Highlight
+        state.dispatch(if (isOnSeries) legendPanel else aimed, action)
     }
+
+    // The panel of the legend entry that the pointer met last. It can differ from the panel that the keys act on.
+    private var legendPanel = 0
+
+    /** Makes the legend of [panel] the one that the next action on a series belongs to. */
+    fun useLegend(panel: Int) {
+        if (panel == legendPanel) return
+        if (legendView.highlighted != null) dispatch(PlotAction.Highlight(null))
+        legendPanel = panel
+    }
+
+    /** The name of a panel for screen readers. */
+    fun nameOf(panel: Int): String = spec?.panels?.get(panel)?.spec.let { (it?.title ?: it?.subtitle ?: "Panel ${panel + 1}").toString() }
 
     override fun reset() = state.reset()
 
@@ -150,13 +170,19 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
         return selected.isNotEmpty()
     }
 
-    // The frame hides a series in every panel, so any panel knows the state of the legend.
-    override val legendView: PlotView get() = state.view.let { all -> all.panels.firstOrNull()?.let { all[it] } ?: PlotView.Initial }
-    override fun legendAt(x: Float, y: Float): String? = frame?.legendAt(x, y)
+    // A shared legend hides a series in every panel, so the first panel knows its state too.
+    override val legendView: PlotView get() = state.view[legendPanel]
+
+    override fun legendAt(x: Float, y: Float): String? {
+        val now = frame ?: return null
+        val series = now.legendAt(x, y) ?: return null
+        useLegend(if (spec?.legend == FigureLegend.PerPanel) now.panelAt(x, y) ?: 0 else 0)
+        return series
+    }
 
     override fun isolate(series: String) {
         val hidden = legendView.hidden
-        val others = frame?.legend.orEmpty().map { it.series }.toSet() - series
+        val others = frame?.legendOf(legendPanel).orEmpty().map { it.series }.toSet() - series
         dispatch(PlotAction.HideOnly(if (hidden.containsAll(others) && series !in hidden) hidden - others else others))
     }
 
@@ -165,10 +191,8 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
 
     override val runs: List<MarkRun>
         get() {
-            val spec = spec ?: return emptyList()
             return frame?.marks.orEmpty().groupBy { it.panel to it.mark.series }.map { (at, hits) ->
-                val plot = spec.panels[at.first].spec
-                MarkRun(at.first, (plot.title ?: plot.subtitle ?: "Panel ${at.first + 1}").toString(), hits.map { it.mark }.sortedBy { it.x })
+                MarkRun(at.first, nameOf(at.first), hits.map { it.mark }.sortedBy { it.x })
             }
         }
 

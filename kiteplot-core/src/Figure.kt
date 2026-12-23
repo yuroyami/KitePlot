@@ -21,6 +21,18 @@ public enum class Share {
     All,
 }
 
+/** Where the legend of a figure is. */
+public enum class FigureLegend {
+    /** One legend for all panels. A category and a named series have the same color in every panel. */
+    Shared,
+
+    /**
+     * Each panel has its own legend, at the place that its spec asks for, and its own colors. It fits panels that show different
+     * things. An inset has no legend.
+     */
+    PerPanel,
+}
+
 /** Which scales of a facet figure follow the data of each panel. */
 public enum class FacetScales {
     /** Every panel shows the same x and y range. */
@@ -75,10 +87,12 @@ public class FigureSpec internal constructor(
     public val gap: Float,
     /** True when a selection in one panel covers the same data rows in every panel. */
     public val shareSelection: Boolean = false,
+    public val legend: FigureLegend = FigureLegend.Shared,
 ) {
     override fun equals(other: Any?): Boolean = other is FigureSpec && other.title == title && other.rows == rows && other.columns == columns &&
         other.widths.contentEquals(widths) && other.heights.contentEquals(heights) && other.panels == panels && other.shareX == shareX &&
-        other.shareY == shareY && other.theme == theme && other.gap == gap && other.shareSelection == shareSelection
+        other.shareY == shareY && other.theme == theme && other.gap == gap && other.shareSelection == shareSelection &&
+        other.legend == legend
 
     override fun hashCode(): Int = (panels.hashCode() * 31 + rows) * 31 + columns
     override fun toString(): String = "FigureSpec(${title ?: "untitled"}, $rows × $columns, ${panels.size} panels)"
@@ -102,6 +116,9 @@ public class FigureScope internal constructor(private val rows: Int, private val
      * the same `key { }`, or when they have the same number in layers without one. A bar of a histogram stands for all rows in it.
      */
     public var shareSelection: Boolean = false
+
+    /** One legend for the whole figure, or one in each panel. */
+    public var legend: FigureLegend = FigureLegend.Shared
 
     /** The space between cells, in scene units. */
     public var gap: Float = 8f
@@ -146,7 +163,7 @@ public class FigureScope internal constructor(private val rows: Int, private val
         panels += FigurePanel(spec, -1, -1, 1, 1, floatArrayOf(left, top, right, bottom))
     }
 
-    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap, shareSelection)
+    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap, shareSelection, legend)
 }
 
 /** A figure with a grid of [rows] by [columns] cells. */

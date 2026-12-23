@@ -203,6 +203,14 @@ public final class io/github/yuroyami/kiteplot/FigureKt {
 	public static final fun levelKey (Ljava/lang/Object;)Ljava/lang/String;
 }
 
+public final class io/github/yuroyami/kiteplot/FigureLegend : java/lang/Enum {
+	public static final field PerPanel Lio/github/yuroyami/kiteplot/FigureLegend;
+	public static final field Shared Lio/github/yuroyami/kiteplot/FigureLegend;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/FigureLegend;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/FigureLegend;
+}
+
 public final class io/github/yuroyami/kiteplot/FigurePanel {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColumn ()I
@@ -216,6 +224,7 @@ public final class io/github/yuroyami/kiteplot/FigurePanel {
 
 public final class io/github/yuroyami/kiteplot/FigureScope {
 	public final fun getGap ()F
+	public final fun getLegend ()Lio/github/yuroyami/kiteplot/FigureLegend;
 	public final fun getShareSelection ()Z
 	public final fun getShareX ()Lio/github/yuroyami/kiteplot/Share;
 	public final fun getShareY ()Lio/github/yuroyami/kiteplot/Share;
@@ -228,6 +237,7 @@ public final class io/github/yuroyami/kiteplot/FigureScope {
 	public static synthetic fun panel$default (Lio/github/yuroyami/kiteplot/FigureScope;IIIILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static synthetic fun panel$default (Lio/github/yuroyami/kiteplot/FigureScope;Lio/github/yuroyami/kiteplot/PlotSpec;IIIIILjava/lang/Object;)V
 	public final fun setGap (F)V
+	public final fun setLegend (Lio/github/yuroyami/kiteplot/FigureLegend;)V
 	public final fun setShareSelection (Z)V
 	public final fun setShareX (Lio/github/yuroyami/kiteplot/Share;)V
 	public final fun setShareY (Lio/github/yuroyami/kiteplot/Share;)V
@@ -240,6 +250,7 @@ public final class io/github/yuroyami/kiteplot/FigureSpec {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColumns ()I
 	public final fun getGap ()F
+	public final fun getLegend ()Lio/github/yuroyami/kiteplot/FigureLegend;
 	public final fun getPanels ()Ljava/util/List;
 	public final fun getRows ()I
 	public final fun getShareSelection ()Z
@@ -1809,13 +1820,13 @@ public final class io/github/yuroyami/kiteplot/pipeline/DroppedValues {
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/FigureFrame {
-	public final fun getLegend ()Ljava/util/List;
 	public final fun getMarks ()Ljava/util/List;
 	public final fun getPanels ()Ljava/util/List;
 	public final fun getScene ()Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun getSummary ()Ljava/lang/String;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/FigureView;
 	public final fun legendAt (FF)Ljava/lang/String;
+	public final fun legendOf (I)Ljava/util/List;
 	public final fun marksIn (ILio/github/yuroyami/kiteplot/scene/SceneRect;)Ljava/util/Set;
 	public final fun marksInside (I[F)Ljava/util/Set;
 	public final fun nearest (FFFLio/github/yuroyami/kiteplot/pipeline/FigureHit;F)Lio/github/yuroyami/kiteplot/pipeline/FigureHit;

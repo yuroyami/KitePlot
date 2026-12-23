@@ -229,6 +229,17 @@ final enum class io.github.yuroyami.kiteplot/FacetScales : kotlin/Enum<io.github
     final fun values(): kotlin/Array<io.github.yuroyami.kiteplot/FacetScales> // io.github.yuroyami.kiteplot/FacetScales.values|values#static(){}[0]
 }
 
+final enum class io.github.yuroyami.kiteplot/FigureLegend : kotlin/Enum<io.github.yuroyami.kiteplot/FigureLegend> { // io.github.yuroyami.kiteplot/FigureLegend|null[0]
+    enum entry PerPanel // io.github.yuroyami.kiteplot/FigureLegend.PerPanel|null[0]
+    enum entry Shared // io.github.yuroyami.kiteplot/FigureLegend.Shared|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot/FigureLegend.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot/FigureLegend> // io.github.yuroyami.kiteplot/FigureLegend.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot/FigureLegend // io.github.yuroyami.kiteplot/FigureLegend.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot/FigureLegend> // io.github.yuroyami.kiteplot/FigureLegend.values|values#static(){}[0]
+}
+
 final enum class io.github.yuroyami.kiteplot/LegendPosition : kotlin/Enum<io.github.yuroyami.kiteplot/LegendPosition> { // io.github.yuroyami.kiteplot/LegendPosition|null[0]
     enum entry Auto // io.github.yuroyami.kiteplot/LegendPosition.Auto|null[0]
     enum entry Bottom // io.github.yuroyami.kiteplot/LegendPosition.Bottom|null[0]
@@ -1255,8 +1266,6 @@ final class io.github.yuroyami.kiteplot.pipeline/DroppedValues { // io.github.yu
 }
 
 final class io.github.yuroyami.kiteplot.pipeline/FigureFrame { // io.github.yuroyami.kiteplot.pipeline/FigureFrame|null[0]
-    final val legend // io.github.yuroyami.kiteplot.pipeline/FigureFrame.legend|{}legend[0]
-        final fun <get-legend>(): kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/LegendItem> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.legend.<get-legend>|<get-legend>(){}[0]
     final val marks // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marks|{}marks[0]
         final fun <get-marks>(): kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/FigureHit> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marks.<get-marks>|<get-marks>(){}[0]
     final val panels // io.github.yuroyami.kiteplot.pipeline/FigureFrame.panels|{}panels[0]
@@ -1269,6 +1278,7 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureFrame { // io.github.yuro
         final fun <get-view>(): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.pipeline/FigureFrame.view.<get-view>|<get-view>(){}[0]
 
     final fun legendAt(kotlin/Float, kotlin/Float): kotlin/String? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.legendAt|legendAt(kotlin.Float;kotlin.Float){}[0]
+    final fun legendOf(kotlin/Int): kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/LegendItem> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.legendOf|legendOf(kotlin.Int){}[0]
     final fun marksIn(kotlin/Int, io.github.yuroyami.kiteplot.scene/SceneRect): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marksIn|marksIn(kotlin.Int;io.github.yuroyami.kiteplot.scene.SceneRect){}[0]
     final fun marksInside(kotlin/Int, kotlin/FloatArray): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marksInside|marksInside(kotlin.Int;kotlin.FloatArray){}[0]
     final fun nearest(kotlin/Float, kotlin/Float, kotlin/Float = ..., io.github.yuroyami.kiteplot.pipeline/FigureHit? = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/FigureHit? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.nearest|nearest(kotlin.Float;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.pipeline.FigureHit?;kotlin.Float){}[0]
@@ -2337,6 +2347,9 @@ final class io.github.yuroyami.kiteplot/FigureScope { // io.github.yuroyami.kite
     final var gap // io.github.yuroyami.kiteplot/FigureScope.gap|{}gap[0]
         final fun <get-gap>(): kotlin/Float // io.github.yuroyami.kiteplot/FigureScope.gap.<get-gap>|<get-gap>(){}[0]
         final fun <set-gap>(kotlin/Float) // io.github.yuroyami.kiteplot/FigureScope.gap.<set-gap>|<set-gap>(kotlin.Float){}[0]
+    final var legend // io.github.yuroyami.kiteplot/FigureScope.legend|{}legend[0]
+        final fun <get-legend>(): io.github.yuroyami.kiteplot/FigureLegend // io.github.yuroyami.kiteplot/FigureScope.legend.<get-legend>|<get-legend>(){}[0]
+        final fun <set-legend>(io.github.yuroyami.kiteplot/FigureLegend) // io.github.yuroyami.kiteplot/FigureScope.legend.<set-legend>|<set-legend>(io.github.yuroyami.kiteplot.FigureLegend){}[0]
     final var shareSelection // io.github.yuroyami.kiteplot/FigureScope.shareSelection|{}shareSelection[0]
         final fun <get-shareSelection>(): kotlin/Boolean // io.github.yuroyami.kiteplot/FigureScope.shareSelection.<get-shareSelection>|<get-shareSelection>(){}[0]
         final fun <set-shareSelection>(kotlin/Boolean) // io.github.yuroyami.kiteplot/FigureScope.shareSelection.<set-shareSelection>|<set-shareSelection>(kotlin.Boolean){}[0]
@@ -2365,6 +2378,8 @@ final class io.github.yuroyami.kiteplot/FigureSpec { // io.github.yuroyami.kitep
         final fun <get-columns>(): kotlin/Int // io.github.yuroyami.kiteplot/FigureSpec.columns.<get-columns>|<get-columns>(){}[0]
     final val gap // io.github.yuroyami.kiteplot/FigureSpec.gap|{}gap[0]
         final fun <get-gap>(): kotlin/Float // io.github.yuroyami.kiteplot/FigureSpec.gap.<get-gap>|<get-gap>(){}[0]
+    final val legend // io.github.yuroyami.kiteplot/FigureSpec.legend|{}legend[0]
+        final fun <get-legend>(): io.github.yuroyami.kiteplot/FigureLegend // io.github.yuroyami.kiteplot/FigureSpec.legend.<get-legend>|<get-legend>(){}[0]
     final val panels // io.github.yuroyami.kiteplot/FigureSpec.panels|{}panels[0]
         final fun <get-panels>(): kotlin.collections/List<io.github.yuroyami.kiteplot/FigurePanel> // io.github.yuroyami.kiteplot/FigureSpec.panels.<get-panels>|<get-panels>(){}[0]
     final val rows // io.github.yuroyami.kiteplot/FigureSpec.rows|{}rows[0]
