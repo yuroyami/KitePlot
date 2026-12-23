@@ -12,3 +12,41 @@ private fun prefersReducedMotion(): Boolean = js("window.matchMedia('(prefers-re
 internal actual val isPhone: Boolean = false
 
 internal actual val hasBackgroundThreads: Boolean = false
+
+internal actual val hasSystemFonts: Boolean = false
+
+internal actual fun localeData(tag: String): LocaleData = webLocaleData(askIntl(tag))
+
+// The pattern of a date comes from a sample date: each part gives its letter, and the text between stays.
+private fun askIntl(tag: String): String = js(
+    """
+    (function(tag) {
+        var parts = new Intl.NumberFormat(tag).formatToParts(-1234567.5);
+        var part = function(type) { var p = parts.find(function(x) { return x.type === type; }); return p ? p.value : ''; };
+        var date = new Date(Date.UTC(2026, 3, 6));
+        var letters = { day: 'd', year: 'y', relatedYear: 'y' };
+        var format = function(options) {
+            options.timeZone = 'UTC'; options.calendar = 'gregory';
+            return new Intl.DateTimeFormat(tag, options);
+        };
+        var pattern = function(options) {
+            return format(options).formatToParts(date).map(function(p) {
+                // Japanese has a number here, and the word for month is in the text after it.
+                if (p.type === 'month') return /^[0-9]+$/.test(p.value) ? 'M' : 'MMM';
+                return letters[p.type] || (p.type === 'literal' ? "'" + p.value.split("'").join("''") + "'" : '');
+            }).join('');
+        };
+        var digits = '';
+        for (var i = 0; i < 10; i++) digits += new Intl.NumberFormat(tag).format(i);
+        var months = [];
+        for (var m = 0; m < 12; m++) {
+            var day = new Date(Date.UTC(2026, m, 6));
+            var name = format({ month: 'short', day: 'numeric' }).formatToParts(day).find(function(x) { return x.type === 'month'; });
+            months.push(name && !/^[0-9]+$/.test(name.value) ? name.value : format({ month: 'short' }).format(day));
+        }
+        return [part('decimal'), part('group'), part('minusSign'), new Intl.NumberFormat(tag, { style: 'percent' }).format(0.25), digits, months.join('|'),
+            pattern({ month: 'short', day: 'numeric' }), pattern({ year: 'numeric', month: 'short' }), pattern({ year: 'numeric', month: 'short', day: 'numeric' })
+        ].join('\n');
+    })(tag)
+    """,
+)

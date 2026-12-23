@@ -11,14 +11,62 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 
-/** Month names for time labels. */
+/**
+ * Month names and the order of a date, for time labels.
+ *
+ * In a pattern, `d` is the day, `M` the month as a number, `MMM` its short name and `y` the year. Two letters, as in `dd`, write a
+ * number with two digits. Text between single quotes stays as it is: `d 'de' MMM`.
+ */
 public class CalendarNames(
     /** Short month names, January first. */
     public val shortMonths: List<String>,
+    /** A day of a year: `Apr 6`. */
+    public val monthDay: String = "MMM d",
+    /** A month of a year: `Apr 2026`. */
+    public val monthYear: String = "MMM y",
+    /** A whole date: `Apr 6, 2026`. */
+    public val date: String = "MMM d, y",
 ) {
     init {
         require(shortMonths.size == 12) { "there must be 12 month names, got ${shortMonths.size}" }
     }
+
+    /** Writes [t] with [pattern]. A letter with no meaning here, such as the one of an era, writes nothing. */
+    internal fun write(pattern: String, t: LocalDateTime): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < pattern.length) {
+            val c = pattern[i]
+            if (c == '\'') {
+                // Two quotes in a row are one quote, inside of quoted text and outside of it.
+                if (pattern.getOrNull(i + 1) == '\'') { out.append('\''); i += 2; continue }
+                i++
+                while (i < pattern.length) {
+                    if (pattern[i] != '\'') out.append(pattern[i++])
+                    else if (pattern.getOrNull(i + 1) == '\'') { out.append('\''); i += 2 }
+                    else break
+                }
+                i++
+                continue
+            }
+            var n = 1
+            while (i + n < pattern.length && pattern[i + n] == c) n++
+            when (c) {
+                'd' -> out.append(t.day.toString().padStart(minOf(n, 2), '0'))
+                'M', 'L' -> if (n >= 3) out.append(shortMonths[t.month.number - 1]) else out.append(t.month.number.toString().padStart(n, '0'))
+                'y', 'u' -> out.append(if (n == 2) (t.year % 100).toString().padStart(2, '0') else t.year.toString())
+                in 'a'..'z', in 'A'..'Z' -> Unit
+                else -> repeat(n) { out.append(c) }
+            }
+            i += n
+        }
+        return out.toString().trim()
+    }
+
+    override fun equals(other: Any?): Boolean = other is CalendarNames && other.shortMonths == shortMonths && other.monthDay == monthDay &&
+        other.monthYear == monthYear && other.date == date
+
+    override fun hashCode(): Int = shortMonths.hashCode() * 31 + date.hashCode()
 
     public companion object {
         public val English: CalendarNames =
@@ -40,7 +88,8 @@ public class TimeLabels(public val labels: List<String>, public val context: Str
 @OptIn(ExperimentalTime::class)
 public object TimeFormat {
     /** The labels of [ticks] on [scale]. */
-    public fun labels(ticks: TimeTicks, scale: TimeScale, names: CalendarNames = CalendarNames.English): TimeLabels {
+    public fun labels(ticks: TimeTicks, scale: TimeScale, locale: PlotLocale = PlotLocale.English): TimeLabels {
+        val names = locale.calendar
         val times = ticks.values.map { TimeTickGenerator.toInstant(it, scale.unit).toLocalDateTime(scale.zone) }
         val unit = ticks.step.unit
         val fractionDigits = when (unit) {
@@ -51,8 +100,15 @@ public object TimeFormat {
         }
         val labels = times.mapIndexed { i, t -> label(t, times.getOrNull(i - 1), unit, fractionDigits, names) }
         // A year that already stands under the first tick needs no second place.
-        return TimeLabels(trimFractions(labels, unit), context(times, unit, names).takeIf { it !in labels })
+        val isFraction = fractionDigits > 0
+        return TimeLabels(
+            trimFractions(labels, unit).map { inDigits(if (isFraction) it.replace(".", locale.numbers.decimal) else it, locale.numbers) },
+            context(times, unit, names).takeIf { it !in labels }?.let { inDigits(it, locale.numbers) },
+        )
     }
+
+    private fun inDigits(text: String, symbols: NumberSymbols): String =
+        if (symbols.digits == "0123456789") text else buildString { for (c in text) append(if (c in '0'..'9') symbols.digits[c - '0'] else c) }
 
     private fun label(t: LocalDateTime, before: LocalDateTime?, unit: TimeUnit, fractionDigits: Int, names: CalendarNames): String {
         val month = names.shortMonths[t.month.number - 1]
@@ -60,19 +116,20 @@ public object TimeFormat {
         val newMonth = t.day == 1 && t.hour == 0 && t.minute == 0
         val midnight = t.hour == 0 && t.minute == 0 && t.second == 0 && t.nanosecond == 0
         // Some days have no midnight, because the clock moves forward then.
-        val day = if (before != null && before.date != t.date) "$month ${t.day} " else ""
+        val monthDay = names.write(names.monthDay, t)
+        val day = if (before != null && before.date != t.date) "$monthDay " else ""
         return when (unit) {
             TimeUnit.Year -> t.year.toString()
             TimeUnit.Month -> if (t.month.number == 1) t.year.toString() else month
             TimeUnit.Week, TimeUnit.Day -> when {
                 newYear -> t.year.toString()
                 newMonth -> month
-                before != null && before.year != t.year -> "$month ${t.day}, ${t.year}"
-                before != null && before.month != t.month -> "$month ${t.day}"
+                before != null && before.year != t.year -> names.write(names.date, t)
+                before != null && before.month != t.month -> monthDay
                 else -> t.day.toString()
             }
-            TimeUnit.Hour, TimeUnit.Minute -> if (midnight) "$month ${t.day}" else day + hm(t)
-            TimeUnit.Second -> if (midnight) "$month ${t.day}" else day + hm(t) + ":" + two(t.second)
+            TimeUnit.Hour, TimeUnit.Minute -> if (midnight) monthDay else day + hm(t)
+            TimeUnit.Second -> if (midnight) monthDay else day + hm(t) + ":" + two(t.second)
             TimeUnit.Millisecond, TimeUnit.Microsecond, TimeUnit.Nanosecond ->
                 if (t.second == 0 && t.nanosecond == 0) hm(t)
                 else two(t.second) + "." + t.nanosecond.toString().padStart(9, '0').take(fractionDigits)
@@ -96,19 +153,19 @@ public object TimeFormat {
         val sameMonth = sameYear && times.all { it.month == first.month }
         val sameDay = sameMonth && times.all { it.day == first.day }
         val sameMinute = sameDay && times.all { it.hour == first.hour && it.minute == first.minute }
-        val month = names.shortMonths[first.month.number - 1]
-        val date = "$month ${first.day}, ${first.year}"
+        val monthYear = names.write(names.monthYear, first)
+        val date = names.write(names.date, first)
         return when (unit) {
             TimeUnit.Year -> null
             TimeUnit.Month -> if (sameYear) first.year.toString() else null
             TimeUnit.Week, TimeUnit.Day -> when {
-                sameMonth -> "$month ${first.year}"
+                sameMonth -> monthYear
                 sameYear -> first.year.toString()
                 else -> null
             }
             TimeUnit.Hour, TimeUnit.Minute, TimeUnit.Second -> when {
                 sameDay -> date
-                sameMonth -> "$month ${first.year}"
+                sameMonth -> monthYear
                 sameYear -> first.year.toString()
                 else -> null
             }

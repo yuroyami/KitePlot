@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
+import io.github.yuroyami.kiteplot.compose.currentPlotLocale
 import io.github.yuroyami.kiteplot.compose.PlotPopup
 import io.github.yuroyami.kiteplot.compose.PlotTooltip
 import io.github.yuroyami.kiteplot.compose.WheelZoom
@@ -73,12 +74,13 @@ public fun Plot3D(
     val density = LocalDensity.current
     val shaper = remember(measurer, density) { measurer.asTextShaper(density) }
     val theme = LocalPlotTheme.current ?: if (dark) Theme.KiteDark else Theme.KiteLight
+    val locale = currentPlotLocale()
     var isFocused by remember { mutableStateOf(false) }
     var pointed by remember(spec) { mutableStateOf<Pointed?>(null) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val onPoint = { at: Offset?, isTouch: Boolean ->
         val d = density.density
-        val hit = if (at == null || tooltip == null) null else spec.hitAt(at.x / d, at.y / d, size.width / d, size.height / d, state.view, theme, shaper)
+        val hit = if (at == null || tooltip == null) null else spec.hitAt(at.x / d, at.y / d, size.width / d, size.height / d, state.view, theme, shaper, locale = locale)
         // The same mark keeps its tooltip in place, but on a surface the values follow the pointer.
         if (hit?.key != pointed?.hit?.key || hit?.text != pointed?.hit?.text || pointed?.view != state.view) pointed = hit?.let { Pointed(it, state.view, isTouch) }
     }
@@ -95,12 +97,12 @@ public fun Plot3D(
                 }
                 .then(
                     if (interactive) Modifier.orbitInput(state, wheelZoom, animate && !isMotionReduced(), onFocus = { isFocused = it }, onPoint = onPoint) { w, h ->
-                        spec.panelIn(w / density.density, h / density.density, theme, shaper)
+                        spec.panelIn(w / density.density, h / density.density, theme, shaper, locale)
                     } else Modifier,
                 )
                 // The block runs again when the view or the size changes. A turn does not recompose the plot.
                 .drawWithCache {
-                    val scene = spec.toScene(this.size.width / this.density, this.size.height / this.density, state.view, theme, shaper)
+                    val scene = spec.toScene(this.size.width / this.density, this.size.height / this.density, state.view, theme, shaper, locale)
                     onDrawBehind {
                         drawScene(scene, measurer)
                         if (isFocused) {

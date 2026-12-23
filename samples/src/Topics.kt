@@ -13,6 +13,9 @@ import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DoubleColumn
 import io.github.yuroyami.kiteplot.figure
 import io.github.yuroyami.kiteplot.finance.Indicators
+import io.github.yuroyami.kiteplot.format.CalendarNames
+import io.github.yuroyami.kiteplot.format.NumberSymbols
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.hband
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
@@ -88,3 +91,19 @@ fun themedPlot(): PlotSpec = plot {
 // --8<-- [start:contrast]
 fun problemsOf(theme: Theme): List<String> = ThemeValidator.validate(theme).problems
 // --8<-- [end:contrast]
+
+// --8<-- [start:locale]
+val german = PlotLocale(
+    "de",
+    NumberSymbols(decimal = ",", group = ".", percent = "\u00a0%", shortens = false),
+    CalendarNames(
+        listOf("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."),
+        monthDay = "d. MMM", monthYear = "MMM y", date = "d. MMM y",
+    ),
+)
+
+fun germanPrices(): PlotSpec = plot {
+    locale = german
+    line(prices, x = { it.date }, y = { it.close })
+}
+// --8<-- [end:locale]

@@ -29,6 +29,7 @@ public final class io/github/yuroyami/kiteplot/three/MeshScope {
 
 public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
 	public final fun boxSize (DDD)V
+	public final fun getLocale ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun line (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
@@ -37,6 +38,7 @@ public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
 	public static synthetic fun mesh$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;[D[ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun point (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun point$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setLocale (Lio/github/yuroyami/kiteplot/format/PlotLocale;)V
 	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
 	public final fun setTitle (Ljava/lang/String;)V
 	public final fun surface (Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;)V
@@ -91,12 +93,12 @@ public final class io/github/yuroyami/kiteplot/three/Projection3D$Perspective : 
 }
 
 public final class io/github/yuroyami/kiteplot/three/SceneWriter3DKt {
-	public static final fun hitAt (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFFFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;F)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
-	public static synthetic fun hitAt$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFFFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
-	public static final fun panelIn (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
-	public static synthetic fun panelIn$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
-	public static final fun toScene (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;)Lio/github/yuroyami/kiteplot/scene/Scene;
-	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static final fun hitAt (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFFFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public static synthetic fun hitAt$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFFFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotHit;
+	public static final fun panelIn (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public static synthetic fun panelIn$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/SceneRect;
+	public static final fun toScene (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;FFLio/github/yuroyami/kiteplot/three/View3D;Lio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }
 
 public final class io/github/yuroyami/kiteplot/three/View3D {

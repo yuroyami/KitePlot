@@ -37,6 +37,9 @@ import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TimeScale
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scale.TimeUnit
+import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.NumberSymbols
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -46,7 +49,7 @@ import kotlin.math.floor
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
     class Keyed(val keys: KeyedColors, val levels: List<String>)
     /** Colors along [domain]. With [whole], every value is a whole number, and so is every label of the colorbar. */
-    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false)
+    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English)
 }
 
 /** The output of the build stage: layers with trained scales. */
@@ -64,9 +67,13 @@ internal class BuiltPlot(
     /** The second y scale, for layers with [LayerSpec.secondaryY]. */
     val y2: PositionScale? = null,
     val markers: MarkerScales = MarkerScales(),
+    val locale: PlotLocale = PlotLocale.English,
 ) {
+    /** A number for a tooltip or a label inside the plot, with [digits] digits. */
+    fun number(value: Double, digits: Int = 4): String = NumberFormat.significant(digits, locale.numbers).format(value)
+
     /** This plot as [layer] sees it: a secondary layer reads y from [y2]. */
-    fun forLayer(layer: BuiltLayer): BuiltPlot = if (layer.spec.secondaryY && y2 != null) BuiltPlot(spec, theme, layers, x, y2, color, diagnostics, hidden, selection, y2, markers) else this
+    fun forLayer(layer: BuiltLayer): BuiltPlot = if (layer.spec.secondaryY && y2 != null) BuiltPlot(spec, theme, layers, x, y2, color, diagnostics, hidden, selection, y2, markers, locale) else this
 
     /** Whether row [i] of [layer] belongs to a hidden series. */
     fun isHidden(layer: BuiltLayer, i: Int): Boolean = layer.isHidden(i, hidden)
@@ -91,12 +98,14 @@ internal class BuiltPlot(
     fun with(
         x: PositionScale = this.x, y: PositionScale = this.y, hidden: Set<String> = this.hidden, selection: Set<MarkKey> = this.selection,
         y2: PositionScale? = this.y2, layers: List<BuiltLayer> = this.layers,
-    ): BuiltPlot = BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection, y2, markers)
+    ): BuiltPlot = BuiltPlot(spec, theme, layers, x, y, color, diagnostics, hidden, selection, y2, markers, locale)
 }
 
 /** Runs the stages of a build: resolve the data, run the stats, place the groups, train the scales, paint the rows. */
 internal object Builder {
-    fun build(spec: PlotSpec, theme: Theme, live: LiveState? = null): BuiltPlot {
+    /** [locale] is the one of the host. The one of [spec] wins. */
+    fun build(spec: PlotSpec, theme: Theme, live: LiveState? = null, locale: PlotLocale = PlotLocale.English): BuiltPlot {
+        val locale = spec.locale ?: locale
         val diag = DiagnosticsCollector()
         val resolved = (live ?: LiveState()).apply(spec.layers.mapIndexed { i, layer -> BuiltLayer(layer, i, Resolver(spec, layer, diag).rows()) })
         checkKinds(resolved)
@@ -105,20 +114,20 @@ internal object Builder {
         checkKinds(placed)
 
         val polar = spec.coord as? CoordSpec.Polar
-        val x = trainPosition(spec.x, placed, diag, isX = true, polarRole(polar, isX = true))
+        val x = trainPosition(spec.x, placed, diag, isX = true, polarRole(polar, isX = true)).inLocale(locale)
         // Function layers sample over the trained x range, then y trains with their values.
         val layers = placed.map { if (it.spec.stat is StatSpec.Sample) it.with(rows = Stats.sample(it, x)) else it }
         val secondary = if (polar == null) layers.filter { it.spec.secondaryY } else emptyList()
         val primary = layers.filter { it !in secondary }
-        val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false))
-        val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null)
-        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange)
+        val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false)).inLocale(locale)
+        val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null).inLocale(locale)
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange, locale.numbers)
         val markers = spec.markers ?: trainMarkers(layers, color)
         checkTicks(spec.x, x, "x")
         checkTicks(spec.y, y, "y")
         if (y2 != null) checkTicks(spec.y2 ?: AxisSpec.Default, y2, "second y")
         checkMath(spec, diag)
-        return BuiltPlot(spec, theme, paint(layers, theme, color, markers, spec.seriesNames), x, y, color, diag.build(), y2 = y2, markers = markers)
+        return BuiltPlot(spec, theme, paint(layers, theme, color, markers, spec.seriesNames), x, y, color, diag.build(), y2 = y2, markers = markers, locale = locale)
     }
 
     // The layer with its groups stacked, or with the edges that its shape needs.
@@ -333,7 +342,7 @@ internal object Builder {
         return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()))
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?): ColorScales {
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?, symbols: NumberSymbols): ColorScales {
         val byKey = layers.filter { it.colorKeys?.kind == ScaleKind.Category }
         val byNumber = layers.filter { it.colorKeys?.kind == ScaleKind.Continuous }
         val keyed = if (byKey.isEmpty()) null else {
@@ -367,7 +376,7 @@ internal object Builder {
                 center != null -> Norm.twoSlope(lo, center, hi)
                 else -> Norm.linear(lo, hi)
             }
-            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole })
+            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole }, symbols)
         }
         return ColorScales(keyed, continuous)
     }

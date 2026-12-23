@@ -2,7 +2,6 @@
 
 package io.github.yuroyami.kiteplot.mark
 
-import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.scene.RasterImage
 import kotlin.math.ceil
@@ -37,7 +36,7 @@ internal object PointMark : Mark("scatter") {
     // The value behind the size, and the shape when the color does not name it already.
     override fun MarkFrame.text(i: Int): String {
         val shape = layer.rows.shapeKeys?.categories?.get(i) ?: ""
-        val size = layer.rows.sizeValues?.get(i)?.takeIf { it.isFinite() }?.let { "size ${NumberFormat.significant(4).format(it)}" } ?: ""
+        val size = layer.rows.sizeValues?.get(i)?.takeIf { it.isFinite() }?.let { "size ${plot.number(it)}" } ?: ""
         return sentence(groupText(i), if (shape == groupText(i)) "" else shape, xText(i), yText(i), size)
     }
 

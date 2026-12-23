@@ -67,3 +67,6 @@ First version. Nothing is published yet.
 - A selected bar, box or cell stands for the data rows in it, in a figure and in plots with a `PlotLink`. Before, the number of a bar selected an unrelated row in the other plots. `PlotFrame.rowIds` gives the rows in your own code.
 - The legend of a `Figure` hides, isolates and highlights a series in every panel, and the arrow keys move through the marks of all panels.
 - `legend = FigureLegend.PerPanel` in a figure gives each panel its own legend and its own colors.
+- `PlotLocale` sets how a plot writes numbers and dates. In Compose, a plot follows the language of the device, and `LocalPlotLocale` changes it. `platformLocale("de")` gives the locale of one language.
+- A `NumberFormat` without symbols follows the locale of the plot.
+- The gallery runs on Android and iOS too. It has a switch for the language and shows the speed of drawing.

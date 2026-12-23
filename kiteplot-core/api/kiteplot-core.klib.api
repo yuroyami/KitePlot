@@ -440,19 +440,20 @@ abstract class io.github.yuroyami.kiteplot.format/NumberFormat { // io.github.yu
     abstract fun format(io.github.yuroyami.kiteplot.format/Decimal): kotlin/String // io.github.yuroyami.kiteplot.format/NumberFormat.format|format(io.github.yuroyami.kiteplot.format.Decimal){}[0]
     final fun format(kotlin/Double): kotlin/String // io.github.yuroyami.kiteplot.format/NumberFormat.format|format(kotlin.Double){}[0]
     open fun formatAll(kotlin.collections/List<io.github.yuroyami.kiteplot.format/Decimal>): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.format/NumberFormat.formatAll|formatAll(kotlin.collections.List<io.github.yuroyami.kiteplot.format.Decimal>){}[0]
+    open fun inLocale(io.github.yuroyami.kiteplot.format/NumberSymbols): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.inLocale|inLocale(io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
 
     final object Companion { // io.github.yuroyami.kiteplot.format/NumberFormat.Companion|null[0]
-        final fun bytes(kotlin/Boolean = ..., io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.bytes|bytes(kotlin.Boolean;io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
-        final fun compact(io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.compact|compact(io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
-        final fun currency(kotlin/String, io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.currency|currency(kotlin.String;io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
-        final fun fixed(kotlin/Int? = ..., io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.fixed|fixed(kotlin.Int?;io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
+        final fun bytes(kotlin/Boolean = ..., io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.bytes|bytes(kotlin.Boolean;io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
+        final fun compact(io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.compact|compact(io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
+        final fun currency(kotlin/String, io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.currency|currency(kotlin.String;io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
+        final fun fixed(kotlin/Int? = ..., io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.fixed|fixed(kotlin.Int?;io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
         final fun offsetFor(kotlin.collections/List<io.github.yuroyami.kiteplot.format/Decimal>): io.github.yuroyami.kiteplot.format/Decimal? // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.offsetFor|offsetFor(kotlin.collections.List<io.github.yuroyami.kiteplot.format.Decimal>){}[0]
-        final fun ordinal(io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.ordinal|ordinal(io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
-        final fun percent(kotlin/Int? = ..., io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.percent|percent(kotlin.Int?;io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
+        final fun ordinal(io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.ordinal|ordinal(io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
+        final fun percent(kotlin/Int? = ..., io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.percent|percent(kotlin.Int?;io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
         final fun plain(io.github.yuroyami.kiteplot.format/Decimal): kotlin/String // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.plain|plain(io.github.yuroyami.kiteplot.format.Decimal){}[0]
-        final fun scientific(io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.scientific|scientific(io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
-        final fun si(io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.si|si(io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
-        final fun significant(kotlin/Int, io.github.yuroyami.kiteplot.format/NumberSymbols = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.significant|significant(kotlin.Int;io.github.yuroyami.kiteplot.format.NumberSymbols){}[0]
+        final fun scientific(io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.scientific|scientific(io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
+        final fun si(io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.si|si(io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
+        final fun significant(kotlin/Int, io.github.yuroyami.kiteplot.format/NumberSymbols? = ...): io.github.yuroyami.kiteplot.format/NumberFormat // io.github.yuroyami.kiteplot.format/NumberFormat.Companion.significant|significant(kotlin.Int;io.github.yuroyami.kiteplot.format.NumberSymbols?){}[0]
     }
 }
 
@@ -499,6 +500,9 @@ abstract class io.github.yuroyami.kiteplot/PlotScope { // io.github.yuroyami.kit
     final var legend // io.github.yuroyami.kiteplot/PlotScope.legend|{}legend[0]
         final fun <get-legend>(): io.github.yuroyami.kiteplot/LegendPosition // io.github.yuroyami.kiteplot/PlotScope.legend.<get-legend>|<get-legend>(){}[0]
         final fun <set-legend>(io.github.yuroyami.kiteplot/LegendPosition) // io.github.yuroyami.kiteplot/PlotScope.legend.<set-legend>|<set-legend>(io.github.yuroyami.kiteplot.LegendPosition){}[0]
+    final var locale // io.github.yuroyami.kiteplot/PlotScope.locale|{}locale[0]
+        final fun <get-locale>(): io.github.yuroyami.kiteplot.format/PlotLocale? // io.github.yuroyami.kiteplot/PlotScope.locale.<get-locale>|<get-locale>(){}[0]
+        final fun <set-locale>(io.github.yuroyami.kiteplot.format/PlotLocale?) // io.github.yuroyami.kiteplot/PlotScope.locale.<set-locale>|<set-locale>(io.github.yuroyami.kiteplot.format.PlotLocale?){}[0]
     final var subtitle // io.github.yuroyami.kiteplot/PlotScope.subtitle|{}subtitle[0]
         final fun <get-subtitle>(): kotlin/CharSequence? // io.github.yuroyami.kiteplot/PlotScope.subtitle.<get-subtitle>|<get-subtitle>(){}[0]
         final fun <set-subtitle>(kotlin/CharSequence?) // io.github.yuroyami.kiteplot/PlotScope.subtitle.<set-subtitle>|<set-subtitle>(kotlin.CharSequence?){}[0]
@@ -1047,10 +1051,19 @@ final class io.github.yuroyami.kiteplot.data/Validity { // io.github.yuroyami.ki
 }
 
 final class io.github.yuroyami.kiteplot.format/CalendarNames { // io.github.yuroyami.kiteplot.format/CalendarNames|null[0]
-    constructor <init>(kotlin.collections/List<kotlin/String>) // io.github.yuroyami.kiteplot.format/CalendarNames.<init>|<init>(kotlin.collections.List<kotlin.String>){}[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/String = ..., kotlin/String = ..., kotlin/String = ...) // io.github.yuroyami.kiteplot.format/CalendarNames.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.String;kotlin.String){}[0]
 
+    final val date // io.github.yuroyami.kiteplot.format/CalendarNames.date|{}date[0]
+        final fun <get-date>(): kotlin/String // io.github.yuroyami.kiteplot.format/CalendarNames.date.<get-date>|<get-date>(){}[0]
+    final val monthDay // io.github.yuroyami.kiteplot.format/CalendarNames.monthDay|{}monthDay[0]
+        final fun <get-monthDay>(): kotlin/String // io.github.yuroyami.kiteplot.format/CalendarNames.monthDay.<get-monthDay>|<get-monthDay>(){}[0]
+    final val monthYear // io.github.yuroyami.kiteplot.format/CalendarNames.monthYear|{}monthYear[0]
+        final fun <get-monthYear>(): kotlin/String // io.github.yuroyami.kiteplot.format/CalendarNames.monthYear.<get-monthYear>|<get-monthYear>(){}[0]
     final val shortMonths // io.github.yuroyami.kiteplot.format/CalendarNames.shortMonths|{}shortMonths[0]
         final fun <get-shortMonths>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.format/CalendarNames.shortMonths.<get-shortMonths>|<get-shortMonths>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/CalendarNames.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/CalendarNames.hashCode|hashCode(){}[0]
 
     final object Companion { // io.github.yuroyami.kiteplot.format/CalendarNames.Companion|null[0]
         final val English // io.github.yuroyami.kiteplot.format/CalendarNames.Companion.English|{}English[0]
@@ -1082,7 +1095,7 @@ final class io.github.yuroyami.kiteplot.format/Decimal : kotlin/Comparable<io.gi
 }
 
 final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuroyami.kiteplot.format/NumberSymbols|null[0]
-    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...) // io.github.yuroyami.kiteplot.format/NumberSymbols.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.format/NumberSymbols.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean){}[0]
 
     final val decimal // io.github.yuroyami.kiteplot.format/NumberSymbols.decimal|{}decimal[0]
         final fun <get-decimal>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.decimal.<get-decimal>|<get-decimal>(){}[0]
@@ -1094,6 +1107,8 @@ final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuro
         final fun <get-minus>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.minus.<get-minus>|<get-minus>(){}[0]
     final val percent // io.github.yuroyami.kiteplot.format/NumberSymbols.percent|{}percent[0]
         final fun <get-percent>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.percent.<get-percent>|<get-percent>(){}[0]
+    final val shortens // io.github.yuroyami.kiteplot.format/NumberSymbols.shortens|{}shortens[0]
+        final fun <get-shortens>(): kotlin/Boolean // io.github.yuroyami.kiteplot.format/NumberSymbols.shortens.<get-shortens>|<get-shortens>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/NumberSymbols.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/NumberSymbols.hashCode|hashCode(){}[0]
@@ -1103,6 +1118,26 @@ final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuro
             final fun <get-English>(): io.github.yuroyami.kiteplot.format/NumberSymbols // io.github.yuroyami.kiteplot.format/NumberSymbols.Companion.English.<get-English>|<get-English>(){}[0]
         final val Plain // io.github.yuroyami.kiteplot.format/NumberSymbols.Companion.Plain|{}Plain[0]
             final fun <get-Plain>(): io.github.yuroyami.kiteplot.format/NumberSymbols // io.github.yuroyami.kiteplot.format/NumberSymbols.Companion.Plain.<get-Plain>|<get-Plain>(){}[0]
+    }
+}
+
+final class io.github.yuroyami.kiteplot.format/PlotLocale { // io.github.yuroyami.kiteplot.format/PlotLocale|null[0]
+    constructor <init>(kotlin/String, io.github.yuroyami.kiteplot.format/NumberSymbols = ..., io.github.yuroyami.kiteplot.format/CalendarNames = ...) // io.github.yuroyami.kiteplot.format/PlotLocale.<init>|<init>(kotlin.String;io.github.yuroyami.kiteplot.format.NumberSymbols;io.github.yuroyami.kiteplot.format.CalendarNames){}[0]
+
+    final val calendar // io.github.yuroyami.kiteplot.format/PlotLocale.calendar|{}calendar[0]
+        final fun <get-calendar>(): io.github.yuroyami.kiteplot.format/CalendarNames // io.github.yuroyami.kiteplot.format/PlotLocale.calendar.<get-calendar>|<get-calendar>(){}[0]
+    final val numbers // io.github.yuroyami.kiteplot.format/PlotLocale.numbers|{}numbers[0]
+        final fun <get-numbers>(): io.github.yuroyami.kiteplot.format/NumberSymbols // io.github.yuroyami.kiteplot.format/PlotLocale.numbers.<get-numbers>|<get-numbers>(){}[0]
+    final val tag // io.github.yuroyami.kiteplot.format/PlotLocale.tag|{}tag[0]
+        final fun <get-tag>(): kotlin/String // io.github.yuroyami.kiteplot.format/PlotLocale.tag.<get-tag>|<get-tag>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/PlotLocale.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/PlotLocale.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.format/PlotLocale.toString|toString(){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.format/PlotLocale.Companion|null[0]
+        final val English // io.github.yuroyami.kiteplot.format/PlotLocale.Companion.English|{}English[0]
+            final fun <get-English>(): io.github.yuroyami.kiteplot.format/PlotLocale // io.github.yuroyami.kiteplot.format/PlotLocale.Companion.English.<get-English>|<get-English>(){}[0]
     }
 }
 
@@ -1298,7 +1333,7 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureHit { // io.github.yuroya
 final class io.github.yuroyami.kiteplot.pipeline/FigurePipeline { // io.github.yuroyami.kiteplot.pipeline/FigurePipeline|null[0]
     constructor <init>(io.github.yuroyami.kiteplot.text/TextShaper = ...) // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.<init>|<init>(io.github.yuroyami.kiteplot.text.TextShaper){}[0]
 
-    final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ..., io.github.yuroyami.kiteplot.interact/FigureView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?;io.github.yuroyami.kiteplot.interact.FigureView;io.github.yuroyami.kiteplot.interact.ViewRules){}[0]
+    final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ..., io.github.yuroyami.kiteplot.interact/FigureView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ..., io.github.yuroyami.kiteplot.format/PlotLocale = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?;io.github.yuroyami.kiteplot.interact.FigureView;io.github.yuroyami.kiteplot.interact.ViewRules;io.github.yuroyami.kiteplot.format.PlotLocale){}[0]
     final fun scene(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.scene|scene(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?){}[0]
 }
 
@@ -1406,6 +1441,9 @@ final class io.github.yuroyami.kiteplot.pipeline/PlotPipeline { // io.github.yur
 
     final var buildRuns // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.buildRuns|{}buildRuns[0]
         final fun <get-buildRuns>(): kotlin/Int // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.buildRuns.<get-buildRuns>|<get-buildRuns>(){}[0]
+    final var fallbackLocale // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.fallbackLocale|{}fallbackLocale[0]
+        final fun <get-fallbackLocale>(): io.github.yuroyami.kiteplot.format/PlotLocale // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.fallbackLocale.<get-fallbackLocale>|<get-fallbackLocale>(){}[0]
+        final fun <set-fallbackLocale>(io.github.yuroyami.kiteplot.format/PlotLocale) // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.fallbackLocale.<set-fallbackLocale>|<set-fallbackLocale>(io.github.yuroyami.kiteplot.format.PlotLocale){}[0]
     final var fallbackTheme // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.fallbackTheme|{}fallbackTheme[0]
         final fun <get-fallbackTheme>(): io.github.yuroyami.kiteplot.theme/Theme? // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.fallbackTheme.<get-fallbackTheme>|<get-fallbackTheme>(){}[0]
         final fun <set-fallbackTheme>(io.github.yuroyami.kiteplot.theme/Theme?) // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.fallbackTheme.<set-fallbackTheme>|<set-fallbackTheme>(io.github.yuroyami.kiteplot.theme.Theme?){}[0]
@@ -2483,6 +2521,8 @@ final class io.github.yuroyami.kiteplot/PlotSpec { // io.github.yuroyami.kiteplo
         final fun <get-layers>(): kotlin.collections/List<io.github.yuroyami.kiteplot/LayerSpec> // io.github.yuroyami.kiteplot/PlotSpec.layers.<get-layers>|<get-layers>(){}[0]
     final val legend // io.github.yuroyami.kiteplot/PlotSpec.legend|{}legend[0]
         final fun <get-legend>(): io.github.yuroyami.kiteplot/LegendPosition // io.github.yuroyami.kiteplot/PlotSpec.legend.<get-legend>|<get-legend>(){}[0]
+    final val locale // io.github.yuroyami.kiteplot/PlotSpec.locale|{}locale[0]
+        final fun <get-locale>(): io.github.yuroyami.kiteplot.format/PlotLocale? // io.github.yuroyami.kiteplot/PlotSpec.locale.<get-locale>|<get-locale>(){}[0]
     final val rowCount // io.github.yuroyami.kiteplot/PlotSpec.rowCount|{}rowCount[0]
         final fun <get-rowCount>(): kotlin/Int // io.github.yuroyami.kiteplot/PlotSpec.rowCount.<get-rowCount>|<get-rowCount>(){}[0]
     final val subtitle // io.github.yuroyami.kiteplot/PlotSpec.subtitle|{}subtitle[0]
@@ -3225,7 +3265,7 @@ final object io.github.yuroyami.kiteplot.data/Columns { // io.github.yuroyami.ki
 }
 
 final object io.github.yuroyami.kiteplot.format/TimeFormat { // io.github.yuroyami.kiteplot.format/TimeFormat|null[0]
-    final fun labels(io.github.yuroyami.kiteplot.scale/TimeTicks, io.github.yuroyami.kiteplot.scale/TimeScale, io.github.yuroyami.kiteplot.format/CalendarNames = ...): io.github.yuroyami.kiteplot.format/TimeLabels // io.github.yuroyami.kiteplot.format/TimeFormat.labels|labels(io.github.yuroyami.kiteplot.scale.TimeTicks;io.github.yuroyami.kiteplot.scale.TimeScale;io.github.yuroyami.kiteplot.format.CalendarNames){}[0]
+    final fun labels(io.github.yuroyami.kiteplot.scale/TimeTicks, io.github.yuroyami.kiteplot.scale/TimeScale, io.github.yuroyami.kiteplot.format/PlotLocale = ...): io.github.yuroyami.kiteplot.format/TimeLabels // io.github.yuroyami.kiteplot.format/TimeFormat.labels|labels(io.github.yuroyami.kiteplot.scale.TimeTicks;io.github.yuroyami.kiteplot.scale.TimeScale;io.github.yuroyami.kiteplot.format.PlotLocale){}[0]
 }
 
 final object io.github.yuroyami.kiteplot.interact/Motion { // io.github.yuroyami.kiteplot.interact/Motion|null[0]

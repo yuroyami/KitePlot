@@ -39,6 +39,7 @@ import io.github.yuroyami.kiteplot.pipeline.FigureHit
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -73,6 +74,7 @@ public fun Figure(
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val theme = LocalPlotTheme.current
+    val locale = currentPlotLocale()
     val density = LocalDensity.current
     val readout = remember { PlotReadout() }
     val host = remember(measurer, density) { FigureHost(measurer, density.density) }
@@ -81,6 +83,7 @@ public fun Figure(
         host.state = state
         host.dark = dark
         host.theme = theme
+        host.locale = locale
     }
     LaunchedEffect(host, readout) { host.follow(readout) }
     val ink = theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328)
@@ -122,13 +125,14 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
     var state: FigureState by mutableStateOf(FigureState())
     var dark: Boolean by mutableStateOf(false)
     var theme: Theme? by mutableStateOf(null)
+    var locale: PlotLocale by mutableStateOf(PlotLocale.English)
     var size: IntSize by mutableStateOf(IntSize.Zero)
 
     private val pipeline = FigurePipeline(ComposeTextShaper(measurer, density))
     val frame: FigureFrame? by derivedStateOf {
         val spec = spec
         if (spec == null || size.width <= 0 || size.height <= 0) null
-        else pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules)
+        else pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules, locale)
     }
 
     private var aimed = 0

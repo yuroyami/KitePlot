@@ -12,6 +12,7 @@ import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -67,6 +68,9 @@ public class PlotPipeline(
      * light or dark theme.
      */
     public var fallbackTheme: Theme? = null
+
+    /** The locale of specs that have none, for example the one of the device. */
+    public var fallbackLocale: PlotLocale = PlotLocale.English
 
     /** How many times each stage ran. Tests read it to check the caching. */
     public var buildRuns: Int = 0
@@ -204,24 +208,24 @@ public class PlotPipeline(
         // A stream spec stays equal while its ring fills, so the stamp of the rings decides when to build again.
         val stamp = if (spec.layers.any { it.stream != null }) live.stamp(spec.layers) else 0L
         // The same spec object is the common case, and finding it reads no data. Equal specs compare their rows.
-        val at = builds.indexOfFirst { it.spec === spec && it.theme == theme }.takeIf { it >= 0 }
-            ?: builds.indexOfFirst { it.theme == theme && it.spec == spec }
+        val at = builds.indexOfFirst { it.spec === spec && it.theme == theme && it.locale == fallbackLocale }.takeIf { it >= 0 }
+            ?: builds.indexOfFirst { it.theme == theme && it.locale == fallbackLocale && it.spec == spec }
         if (at >= 0) {
             val kept = builds.removeAt(at)
             if (kept.stamp == stamp) {
-                builds.addLast(CachedBuild(spec, theme, stamp, kept.plot))
+                builds.addLast(CachedBuild(spec, theme, fallbackLocale, stamp, kept.plot))
                 return kept.plot
             }
         }
-        val b = Builder.build(spec, theme, live)
+        val b = Builder.build(spec, theme, live, fallbackLocale)
         buildRuns++
-        builds.addLast(CachedBuild(spec, theme, stamp, b))
+        builds.addLast(CachedBuild(spec, theme, fallbackLocale, stamp, b))
         while (builds.size > 2) builds.removeFirst()
         return b
     }
 }
 
-private class CachedBuild(val spec: PlotSpec, val theme: Theme, val stamp: Long, val plot: BuiltPlot)
+private class CachedBuild(val spec: PlotSpec, val theme: Theme, val locale: PlotLocale, val stamp: Long, val plot: BuiltPlot)
 
 /** The scene of this spec, built once with a new [PlotPipeline]. */
 @ExperimentalKitePlotApi

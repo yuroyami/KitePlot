@@ -1,0 +1,44 @@
+# Languages
+
+A `PlotLocale` holds how a plot writes numbers and dates: the decimal mark, the group mark, the digits, the month names and the order of a date.
+
+## Which locale wins
+
+1. The `locale` that the spec sets.
+2. In Compose, the locale in `LocalPlotLocale`.
+3. In Compose, the language of the device.
+4. English. A plot that becomes a file has no device, so it has the same labels on every machine.
+
+## Choose a language
+
+`platformLocale("de")` in `kiteplot-compose` reads the marks and the month names of a language from the platform. Give it to every plot below a point of your app:
+
+```kotlin
+CompositionLocalProvider(LocalPlotLocale provides platformLocale("de")) {
+    Plot(spec)
+}
+```
+
+Two platforms can differ in small things, such as the dot after a short month name.
+
+!!! note "On the web"
+    Compose draws text with the fonts that your page loads, and its own font has Latin letters only. So the language of the device changes the marks and the order of a date there, but digits stay Latin, and a language with another script gets English month names. Load a font for that script and set `LocalPlotLocale` to get its own digits and names.
+
+A server has no Compose. Write the locale yourself there:
+
+```kotlin
+--8<-- "samples/src/Topics.kt:locale"
+```
+
+## Number formats
+
+A format such as `NumberFormat.percent()` follows the locale of the plot. With symbols of its own, `NumberFormat.percent(symbols = NumberSymbols.English)`, it stays the same in every language.
+
+On an axis, English shortens 1,500,000 to 1.5M. Other languages get the whole number, because the same letters mean other amounts there.
+
+## What stays in English
+
+- The summary and the actions for screen readers.
+- The date in a tooltip, which is written as 2026-04-06.
+- `NumberFormat.currency`, which puts the sign before the number, and `NumberFormat.ordinal`.
+- Groups of three digits. The groups of two that Hindi uses are not there.

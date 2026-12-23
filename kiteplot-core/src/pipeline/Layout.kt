@@ -305,7 +305,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 (3..8).firstNotNullOfOrNull { count -> Ticks.linear(sized.low, sized.high, count).filter { it.toDouble() in sized.low..sized.high }.takeIf { it.size >= 2 } }
                     ?: listOf(sized.low, sized.high).map { Decimal.significant(it, 3) }
             } else listOf(Decimal.significant(sized.low, 3))
-            for ((value, label) in values.zip(TickLabels.of(values))) {
+            for ((value, label) in values.zip(TickLabels.of(values, plot.locale.numbers))) {
                 entries += LegendEntry(label, ink, LegendKey.Dot, MarkerShape.Circle, null, theme.lineWidth, size = markers.sizeOf(value.toDouble(), theme))
             }
         }

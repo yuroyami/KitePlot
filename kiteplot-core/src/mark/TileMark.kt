@@ -2,7 +2,6 @@
 
 package io.github.yuroyami.kiteplot.mark
 
-import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.pipeline.PositionScale
 import io.github.yuroyami.kiteplot.pipeline.Rows
 import io.github.yuroyami.kiteplot.pipeline.Values
@@ -65,4 +64,4 @@ internal object TileMark : BoxMark("heatmap") {
 }
 
 /** The value behind the color of a cell, or an empty text. */
-internal fun MarkFrame.cellValue(i: Int): String = layer.colorKeys?.numbers?.get(i)?.takeIf { it.isFinite() }?.let { NumberFormat.significant(4).format(it) } ?: ""
+internal fun MarkFrame.cellValue(i: Int): String = layer.colorKeys?.numbers?.get(i)?.takeIf { it.isFinite() }?.let { plot.number(it) } ?: ""

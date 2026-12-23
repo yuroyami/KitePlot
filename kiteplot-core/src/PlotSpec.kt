@@ -12,6 +12,7 @@ import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TradingCalendar
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.stat.BinRule
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.sqrt
 import kotlin.reflect.KClass
@@ -498,12 +499,14 @@ public class PlotSpec internal constructor(
     /** In a figure: the shape levels and the size range of every panel, so a marker means the same in all of them. */
     internal val markers: MarkerScales? = null,
     internal val colorRange: ColorRange? = null,
+    /** How the labels write numbers and dates, or null to follow the host. */
+    public val locale: PlotLocale? = null,
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
         markers: MarkerScales? = this.markers,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange)
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale)
 
     /** The number of rows in all layers, before any stat. */
     public val rowCount: Int get() = layers.sumOf { it.data.size }
@@ -524,7 +527,7 @@ public class PlotSpec internal constructor(
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
         other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames && other.markers == markers &&
-        other.colorRange == colorRange
+        other.colorRange == colorRange && other.locale == locale
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"

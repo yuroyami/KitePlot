@@ -31,6 +31,7 @@ import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.max
 
@@ -169,41 +170,41 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     internal var buildRuns: Int = 0
         private set
 
-    /** The scene of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. */
+    /** The scene of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. [locale] writes the labels of a panel that has none. */
     @ExperimentalKitePlotApi
     public fun scene(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f, theme: Theme? = null): Scene =
         frame(figure, width, height, dark, pixelScale, theme).scene
 
-    /** The frame of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. */
+    /** The frame of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. [locale] writes the labels of a panel that has none. */
     public fun frame(
         figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f, theme: Theme? = null,
-        view: FigureView = FigureView.Initial, rules: ViewRules = ViewRules.Default,
+        view: FigureView = FigureView.Initial, rules: ViewRules = ViewRules.Default, locale: PlotLocale = PlotLocale.English,
     ): FigureFrame {
         require(width > 0f && height > 0f) { "a figure needs a positive size, got $width by $height" }
-        return draw(prepare(figure, figure.theme ?: theme ?: Theme.default(dark)), width, height, pixelScale, view, rules)
+        return draw(prepare(figure, figure.theme ?: theme ?: Theme.default(dark), locale), width, height, pixelScale, view, rules)
     }
 
     /** What a figure needs from its data, the same for every size and every view. The lists follow the grid panels. */
     private class Prepared(
-        val figure: FigureSpec, val theme: Theme, val grid: List<FigurePanel>, val gridIndex: List<Int>, val builts: List<BuiltPlot>,
+        val figure: FigureSpec, val theme: Theme, val locale: PlotLocale, val grid: List<FigurePanel>, val gridIndex: List<Int>, val builts: List<BuiltPlot>,
         val insets: Map<Int, BuiltPlot>, val withLegend: List<BuiltPlot>, val models: List<LegendModel>, val sharesX: List<List<Int>>, val sharesY: List<List<Int>>,
     )
 
-    private fun prepare(figure: FigureSpec, theme: Theme): Prepared {
-        prepared?.let { if (it.figure === figure && it.theme == theme) return it }
+    private fun prepare(figure: FigureSpec, theme: Theme, locale: PlotLocale): Prepared {
+        prepared?.let { if (it.figure === figure && it.theme == theme && it.locale == locale) return it }
         buildRuns++
         val grid = figure.panels.filter { !it.isInset }
         val gridIndex = figure.panels.indices.filter { !figure.panels[it].isInset }
         val joined = shared(figure, grid, theme)
         val hasOneLegend = figure.legend == FigureLegend.Shared
         val withLegend = (if (hasOneLegend) joined.specs else emptyList()).filter { it.legend != LegendPosition.None }.map { spec ->
-            spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme) }
+            spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme, locale = locale) }
         }
         val insets = figure.panels.withIndex().filter { it.value.isInset }
-            .associate { (k, p) -> k to Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme) }
+            .associate { (k, p) -> k to Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme, locale = locale) }
         fun others(groups: List<List<Int>?>) = groups.mapIndexed { i, group -> group.orEmpty().filter { it != i }.map { gridIndex[it] } }
         val made = Prepared(
-            figure, theme, grid, gridIndex, joined.specs.map { spec -> (if (hasOneLegend) spec.copy(legend = LegendPosition.None) else spec).let { Builder.build(it, it.theme ?: theme) } },
+            figure, theme, locale, grid, gridIndex, joined.specs.map { spec -> (if (hasOneLegend) spec.copy(legend = LegendPosition.None) else spec).let { Builder.build(it, it.theme ?: theme, locale = locale) } },
             insets, withLegend, withLegend.map { layoutEngine.legendOf(it) }, others(joined.xGroups), others(joined.yGroups),
         )
         // The rows of a stream change while its spec stays the same.

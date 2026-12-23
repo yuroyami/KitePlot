@@ -194,5 +194,5 @@ internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float): List<Pa
         return hi.let { if (abs(it) < (d.high - d.low) * 1e-12) 0.0 else it }
     }
     val ticks = Ticks.alongBar(d.low, d.high, count, bar.whole, ::valueAt) { norm.normalize(it) }
-    return ticks.map { it.toDouble() }.zip(TickLabels.of(ticks))
+    return ticks.map { it.toDouble() }.zip(TickLabels.of(ticks, bar.symbols))
 }

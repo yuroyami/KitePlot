@@ -14,6 +14,12 @@ internal expect fun reducedMotion(): Boolean
 @Composable
 public fun isMotionReduced(): Boolean = reducedMotion()
 
+/** False on the web, where Compose draws with the fonts of the page only. Its default font has Latin letters. */
+internal expect val hasSystemFonts: Boolean
+
+/** What the platform knows about the language [tag]. */
+internal expect fun localeData(tag: String): LocaleData
+
 /** True on Android and iOS, where a plot shows on a phone or tablet with less power than a desktop. */
 internal expect val isPhone: Boolean
 

@@ -4,7 +4,6 @@ package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.Curve
 import io.github.yuroyami.kiteplot.coord.Cartesian
-import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.scene.LineCap
 import io.github.yuroyami.kiteplot.scene.LineJoin
@@ -85,7 +84,7 @@ internal abstract class ConnectedMark(title: String) : Mark(title) {
             val level = layer.colorKeys?.numbers?.getOrNull(rows[0])
             val drawn = if (labels != null && level != null && level.isFinite()) {
                 val style = plot.theme.typography.tickLabel.let { TextStyle(it.size * 0.9f, color, it.weight, it.family) }
-                labels.cut(lines, NumberFormat.significant(3).format(level), style)
+                labels.cut(lines, plot.number(level, 3), style)
             } else {
                 lines
             }

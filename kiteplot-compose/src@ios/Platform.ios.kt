@@ -11,3 +11,5 @@ internal actual fun reducedMotion(): Boolean = UIAccessibilityIsReduceMotionEnab
 internal actual val isPhone: Boolean = true
 
 internal actual val hasBackgroundThreads: Boolean = true
+
+internal actual val hasSystemFonts: Boolean = true

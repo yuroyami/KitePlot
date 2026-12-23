@@ -97,6 +97,8 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  * A plot with more than 20,000 rows is computed on a background thread, on every platform that has one. It appears
  * when its first frame is ready, and it keeps showing the last frame while the next one is on its way.
  *
+ * Numbers and dates follow the language of the device, unless the spec has a locale or [LocalPlotLocale] gives one.
+ *
  * @param state the zoom, the selection and the hidden series, to read them or to change them from outside.
  * @param readout what the plot shows now, for [PlotLegend], [PlotDataTable] or your own content.
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
@@ -130,6 +132,7 @@ public fun Plot(
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
     val theme = LocalPlotTheme.current
+    val locale = currentPlotLocale()
     val audio = LocalPlotAudio.current
     val moves = animate && !reducedMotion()
     val host = remember(measurer, density) { PlotHost(measurer, density.density) }
@@ -137,6 +140,7 @@ public fun Plot(
         host.state = state
         host.dark = dark
         host.theme = theme
+        host.locale = locale
         host.moves = moves
         host.audio = audio
         host.hover = hover

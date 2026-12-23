@@ -532,6 +532,7 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getLegend ()Lio/github/yuroyami/kiteplot/LegendPosition;
+	public final fun getLocale ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
 	public final fun getSubtitle ()Ljava/lang/CharSequence;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getTitle ()Ljava/lang/CharSequence;
@@ -541,6 +542,7 @@ public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
 	public final fun setDescription (Ljava/lang/String;)V
 	public final fun setLegend (Lio/github/yuroyami/kiteplot/LegendPosition;)V
+	public final fun setLocale (Lio/github/yuroyami/kiteplot/format/PlotLocale;)V
 	public final fun setSubtitle (Ljava/lang/CharSequence;)V
 	public final fun setTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
 	public final fun setTitle (Ljava/lang/CharSequence;)V
@@ -566,6 +568,7 @@ public final class io/github/yuroyami/kiteplot/PlotSpec {
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getLayers ()Ljava/util/List;
 	public final fun getLegend ()Lio/github/yuroyami/kiteplot/LegendPosition;
+	public final fun getLocale ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
 	public final fun getRowCount ()I
 	public final fun getSubtitle ()Lio/github/yuroyami/kiteplot/Label;
 	public final fun getTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
@@ -1521,8 +1524,14 @@ public final class io/github/yuroyami/kiteplot/data/stream/TimeSeriesRing$Compan
 
 public final class io/github/yuroyami/kiteplot/format/CalendarNames {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/CalendarNames$Companion;
-	public fun <init> (Ljava/util/List;)V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDate ()Ljava/lang/String;
+	public final fun getMonthDay ()Ljava/lang/String;
+	public final fun getMonthYear ()Ljava/lang/String;
 	public final fun getShortMonths ()Ljava/util/List;
+	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/format/CalendarNames$Companion {
@@ -1556,6 +1565,7 @@ public abstract class io/github/yuroyami/kiteplot/format/NumberFormat {
 	public final fun format (D)Ljava/lang/String;
 	public abstract fun format (Lio/github/yuroyami/kiteplot/format/Decimal;)Ljava/lang/String;
 	public fun formatAll (Ljava/util/List;)Ljava/util/List;
+	public fun inLocale (Lio/github/yuroyami/kiteplot/format/NumberSymbols;)Lio/github/yuroyami/kiteplot/format/NumberFormat;
 }
 
 public final class io/github/yuroyami/kiteplot/format/NumberFormat$Companion {
@@ -1584,14 +1594,15 @@ public final class io/github/yuroyami/kiteplot/format/NumberFormat$Companion {
 public final class io/github/yuroyami/kiteplot/format/NumberSymbols {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/NumberSymbols$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDecimal ()Ljava/lang/String;
 	public final fun getDigits ()Ljava/lang/String;
 	public final fun getGroup ()Ljava/lang/String;
 	public final fun getMinus ()Ljava/lang/String;
 	public final fun getPercent ()Ljava/lang/String;
+	public final fun getShortens ()Z
 	public fun hashCode ()I
 }
 
@@ -1600,10 +1611,26 @@ public final class io/github/yuroyami/kiteplot/format/NumberSymbols$Companion {
 	public final fun getPlain ()Lio/github/yuroyami/kiteplot/format/NumberSymbols;
 }
 
+public final class io/github/yuroyami/kiteplot/format/PlotLocale {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/PlotLocale$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCalendar ()Lio/github/yuroyami/kiteplot/format/CalendarNames;
+	public final fun getNumbers ()Lio/github/yuroyami/kiteplot/format/NumberSymbols;
+	public final fun getTag ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/format/PlotLocale$Companion {
+	public final fun getEnglish ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
+}
+
 public final class io/github/yuroyami/kiteplot/format/TimeFormat {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/format/TimeFormat;
-	public final fun labels (Lio/github/yuroyami/kiteplot/scale/TimeTicks;Lio/github/yuroyami/kiteplot/scale/TimeScale;Lio/github/yuroyami/kiteplot/format/CalendarNames;)Lio/github/yuroyami/kiteplot/format/TimeLabels;
-	public static synthetic fun labels$default (Lio/github/yuroyami/kiteplot/format/TimeFormat;Lio/github/yuroyami/kiteplot/scale/TimeTicks;Lio/github/yuroyami/kiteplot/scale/TimeScale;Lio/github/yuroyami/kiteplot/format/CalendarNames;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/TimeLabels;
+	public final fun labels (Lio/github/yuroyami/kiteplot/scale/TimeTicks;Lio/github/yuroyami/kiteplot/scale/TimeScale;Lio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/format/TimeLabels;
+	public static synthetic fun labels$default (Lio/github/yuroyami/kiteplot/format/TimeFormat;Lio/github/yuroyami/kiteplot/scale/TimeTicks;Lio/github/yuroyami/kiteplot/scale/TimeScale;Lio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/format/TimeLabels;
 }
 
 public final class io/github/yuroyami/kiteplot/format/TimeLabels {
@@ -1846,8 +1873,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigurePipeline {
 	public fun <init> ()V
 	public fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun frame (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
-	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
+	public final fun frame (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Lio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
+	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Lio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
 	public final fun scene (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 }
@@ -1928,6 +1955,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun frame (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
 	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
 	public final fun getBuildRuns ()I
+	public final fun getFallbackLocale ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
 	public final fun getFallbackTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getLast ()Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
 	public final fun getLayoutRuns ()I
@@ -1938,6 +1966,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun remeasureText ()V
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun setFallbackLocale (Lio/github/yuroyami/kiteplot/format/PlotLocale;)V
 	public final fun setFallbackTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
 	public final fun setStreamAnimate (Z)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V

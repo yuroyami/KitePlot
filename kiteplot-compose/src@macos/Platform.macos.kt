@@ -12,3 +12,5 @@ internal actual fun reducedMotion(): Boolean = NSWorkspace.sharedWorkspace.acces
 internal actual val isPhone: Boolean = false
 
 internal actual val hasBackgroundThreads: Boolean = true
+
+internal actual val hasSystemFonts: Boolean = true

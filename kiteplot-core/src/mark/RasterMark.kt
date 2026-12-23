@@ -3,7 +3,6 @@
 package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.coord.Cartesian
-import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.pipeline.HitTester
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
@@ -59,14 +58,13 @@ internal object RasterMark : Mark("heatmap") {
         if (u !in 0.0..1.0 || v !in 0.0..1.0 || fx !in 0.0..1.0 || fy !in 0.0..1.0) return null
         val c = (fx * grid.columns).toInt().coerceAtMost(grid.columns - 1)
         val r = (fy * grid.rows).toInt().coerceAtMost(grid.rows - 1)
-        val f = NumberFormat.significant(4)
         val xs = layer.x!!.numbers!!
         val ys = layer.y!!.numbers!!
         val x = xs[0] + (xs[1] - xs[0]) * (c + 0.5) / grid.columns
         val y = ys[0] + (ys[1] - ys[0]) * (r + 0.5) / grid.rows
         val value = grid[c, r]
         val i = r * grid.columns + c
-        return PlotHit(MarkKey(spec.name, i), i, px, py, 0f, sentence(f.format(x), f.format(y), if (value.isNaN()) "missing" else f.format(value.toDouble())))
+        return PlotHit(MarkKey(spec.name, i), i, px, py, 0f, sentence(plot.number(x), plot.number(y), if (value.isNaN()) "missing" else plot.number(value.toDouble())))
     }
 
     // The positions of the grid edges: left and right, then bottom and top. Null when the grid has no area.

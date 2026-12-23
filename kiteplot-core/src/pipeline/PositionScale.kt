@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.TickRule
 import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.format.TimeFormat
 import io.github.yuroyami.kiteplot.guide.AxisTicks
@@ -90,22 +91,34 @@ internal sealed class PositionScale {
     open fun edgeOf(value: Double): Double = positionOf(value)
 
     /** [value] as text for a tooltip or a summary. */
-    open fun text(value: Double, digits: Int = 4): String = NumberFormat.significant(digits).format(value)
+    open fun text(value: Double, digits: Int = 4): String = NumberFormat.significant(digits, locale.numbers).format(value)
+
+    /** How this scale writes its numbers and dates. */
+    open val locale: PlotLocale get() = PlotLocale.English
+
+    /** This scale with the labels of [locale]. */
+    open fun inLocale(locale: PlotLocale): PositionScale = this
 
     protected fun turned(p: Double): Double = if (reversed) 1.0 - p else p
     protected fun target(length: Float, horizontal: Boolean, maxCount: Int, wanted: Int?): Int =
         minOf(maxCount, wanted ?: Ticks.targetCount(length.toDouble(), horizontal)).coerceAtLeast(2)
 
-    /** A number scale. [format] writes its labels, or null for the format that fits the ticks. */
-    /** A number scale. With [whole], every value is a whole number, and so is every tick. */
-    class Continuous(val scale: ContinuousScale, override val reversed: Boolean, val format: NumberFormat?, val whole: Boolean = false) : PositionScale() {
+    /**
+     * A number scale. [format] writes its labels, or null for the format that fits the ticks. With [whole], every value is a whole
+     * number, and so is every tick.
+     */
+    class Continuous(
+        val scale: ContinuousScale, override val reversed: Boolean, val format: NumberFormat?, val whole: Boolean = false,
+        override val locale: PlotLocale = PlotLocale.English,
+    ) : PositionScale() {
+        override fun inLocale(locale: PlotLocale): Continuous = Continuous(scale, reversed, format?.inLocale(locale.numbers), whole, locale)
         override val kind: ScaleKind get() = ScaleKind.Continuous
         override val isEven: Boolean get() = scale.transform === ScaleTransform.Linear
         override fun place(value: Double): Double = scale.map(value)
         override fun position(r: Values, i: Int): Double = positionOf(r.numbers!![i])
         override fun positionOfAny(value: Any?): Double? = (value as? Number)?.let { positionOf(it.toDouble()) }?.takeIf { it.isFinite() }
         override fun plainOf(value: Any): Double? = (value as? Number)?.toDouble()
-        override fun labelsOf(values: List<Double>): List<String> = values.map { Decimal.significant(it, 12) }.let { format?.formatAll(it) ?: TickLabels.of(it) }
+        override fun labelsOf(values: List<Double>): List<String> = values.map { Decimal.significant(it, 12) }.let { format?.formatAll(it) ?: TickLabels.of(it, locale.numbers) }
         override fun valueAt(position: Double): Double = scale.invert(turned(position))
 
         override fun edgeOf(value: Double): Double {
@@ -120,7 +133,7 @@ internal sealed class PositionScale {
         override fun text(value: Double, digits: Int): String =
             if (format == null || !value.isFinite()) super.text(value, digits) else format.format(Decimal.significant(value, 12))
 
-        fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format, whole)
+        fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format, whole, locale)
 
         // The search for round ticks can find more than the axis has room for. Then every k-th one stays.
         private fun atMost(ticks: List<Decimal>, count: Int): List<Decimal> {
@@ -153,7 +166,7 @@ internal sealed class PositionScale {
             val minors = scale.transform.minorTicks(majors, d.low, d.high).filter { it !in named && (!whole || it.isWhole) }.map { positionOf(it.toDouble()) }.filter { it in 0.0..1.0 }
             return AxisTicks(
                 DoubleArray(majors.size) { positionOf(majors[it].toDouble()) },
-                format?.formatAll(majors) ?: TickLabels.of(majors),
+                format?.formatAll(majors) ?: TickLabels.of(majors, locale.numbers),
                 minors.toDoubleArray(), null,
                 DoubleArray(majors.size) { majors[it].toDouble() },
             )
@@ -161,8 +174,11 @@ internal sealed class PositionScale {
     }
 
     /** A time scale. With [daily], every value is a whole day, so ticks are at least a day apart. */
-    class Time(val scale: TimeScale, override val reversed: Boolean, val daily: Boolean = false) : PositionScale() {
-        fun with(scale: TimeScale): Time = Time(scale, reversed, daily)
+    class Time(
+        val scale: TimeScale, override val reversed: Boolean, val daily: Boolean = false, override val locale: PlotLocale = PlotLocale.English,
+    ) : PositionScale() {
+        fun with(scale: TimeScale): Time = Time(scale, reversed, daily, locale)
+        override fun inLocale(locale: PlotLocale): Time = Time(scale, reversed, daily, locale)
 
         override val kind: ScaleKind get() = ScaleKind.Time
         override fun place(value: Double): Double = if (value.isFinite()) scale.map(timeOf(value, scale.unit)) else Double.NaN
@@ -188,7 +204,7 @@ internal sealed class PositionScale {
             // A zoom into one day has no two days to show, so it gets hours.
             val ticks = (if (daily) TimeTickGenerator.ticks(scale, count, TimeUnit.Day).takeIf { it.values.size > 1 } else null)
                 ?: TimeTickGenerator.ticks(scale, count)
-            val labels = TimeFormat.labels(ticks, scale)
+            val labels = TimeFormat.labels(ticks, scale, locale)
             val times = ticks.values
             return AxisTicks(
                 DoubleArray(times.size) { turned(scale.map(times[it])) }, labels.labels, DoubleArray(0), labels.context,

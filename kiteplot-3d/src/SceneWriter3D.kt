@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.three
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
@@ -41,7 +42,7 @@ import kotlin.math.sqrt
  * The marks are sorted from far to near, so every renderer can draw them. Two triangles that cross each other can not be sorted:
  * the one with the nearer center covers the other.
  *
- * A plot with its own theme does not use [theme]. [shaper] measures the text.
+ * A plot with its own theme does not use [theme], and one with its own locale does not use [locale]. [shaper] measures the text.
  */
 @ExperimentalKitePlotApi
 public fun Plot3DSpec.toScene(
@@ -50,7 +51,8 @@ public fun Plot3DSpec.toScene(
     view: View3D = View3D(),
     theme: Theme = Theme.KiteLight,
     shaper: TextShaper = TextShaper.Monospace,
-): Scene = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper).write()
+    locale: PlotLocale = PlotLocale.English,
+): Scene = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper, this.locale ?: locale).write()
 
 /**
  * The mark at the scene point ([x], [y]) of the scene that [toScene] makes with the same values, or null. A point or a line
@@ -66,16 +68,19 @@ public fun Plot3DSpec.hitAt(
     theme: Theme = Theme.KiteLight,
     shaper: TextShaper = TextShaper.Monospace,
     radius: Float = 16f,
-): PlotHit? = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper).hit(x, y, radius)
+    locale: PlotLocale = PlotLocale.English,
+): PlotHit? = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper, this.locale ?: locale).hit(x, y, radius)
 
 /**
  * The part of a plot of [width] by [height] that the axis box is fitted into, below the title. [View3D.panX] and [View3D.panY]
- * are parts of its size. Give it the [theme] and the [shaper] of [toScene].
+ * are parts of its size. Give it the [theme], the [shaper] and the [locale] of [toScene].
  */
 @ExperimentalKitePlotApi
-public fun Plot3DSpec.panelIn(width: Float, height: Float, theme: Theme = Theme.KiteLight, shaper: TextShaper = TextShaper.Monospace): SceneRect {
+public fun Plot3DSpec.panelIn(
+    width: Float, height: Float, theme: Theme = Theme.KiteLight, shaper: TextShaper = TextShaper.Monospace, locale: PlotLocale = PlotLocale.English,
+): SceneRect {
     val used = this.theme ?: theme
-    return Layout3D(this, width, height, used, shaper).panel
+    return Layout3D(this, width, height, used, shaper, (this.locale ?: locale).numbers).panel
 }
 
 private class SceneWriter3D(
@@ -85,9 +90,11 @@ private class SceneWriter3D(
     view: View3D,
     private val theme: Theme,
     private val shaper: TextShaper,
+    locale: PlotLocale,
 ) {
+    private val symbols = locale.numbers
     private val tickStyle = theme.typography.tickLabel
-    private val layout = Layout3D(spec, width, height, theme, shaper)
+    private val layout = Layout3D(spec, width, height, theme, shaper, symbols)
     private val panel = layout.panel
     private val size = spec.size
     private val projector = Projector(view, panel, size[0], size[1], size[2])
@@ -113,7 +120,7 @@ private class SceneWriter3D(
         val ticks = List(3) { val d = scales[it].domain; Ticks.linear(d.low, d.high, 5).filter { t -> t.toDouble() in d.low..d.high } }
         val places = List(3) { axis -> ticks[axis].map { (scales[axis].map(it.toDouble()) - 0.5) * size[axis] } }
         for (axis in 0 until 3) wall(axis, places, box)
-        for (axis in 0 until 3) labels(axis, places[axis], (spec.axes[axis].format ?: NumberFormat.fixed()).formatAll(ticks[axis]), text)
+        for (axis in 0 until 3) labels(axis, places[axis], (spec.axes[axis].format?.inLocale(symbols) ?: NumberFormat.fixed(symbols = symbols)).formatAll(ticks[axis]), text)
         val whole = SceneRect(0f, 0f, width, height)
         layout.legend(text)
         text += SemanticAnchor(whole, "plot", spec.summary)
@@ -298,8 +305,8 @@ private class SceneWriter3D(
 
     private fun describe(index: Int, row: Int, value: DoubleArray): String {
         val layer = spec.layers[index]
-        val parts = List(3) { axis -> "${spec.axes[axis].title ?: "xyz"[axis]} ${(spec.axes[axis].format ?: NumberFormat.significant(4)).format(value[axis])}" }
-        val extra = (layer as? Layer3D.Points)?.let { p -> p.levels?.get(row) ?: p.values?.get(row)?.let { NumberFormat.significant(4).format(it) } }
+        val parts = List(3) { axis -> "${spec.axes[axis].title ?: "xyz"[axis]} ${(spec.axes[axis].format?.inLocale(symbols) ?: NumberFormat.significant(4, symbols)).format(value[axis])}" }
+        val extra = (layer as? Layer3D.Points)?.let { p -> p.levels?.get(row) ?: p.values?.get(row)?.let { NumberFormat.significant(4, symbols).format(it) } }
         return listOfNotNull(layer.name, extra?.ifEmpty { null }).joinToString(" ").let { if (it.isEmpty()) "" else "$it: " } + parts.joinToString()
     }
 

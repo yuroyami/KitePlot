@@ -29,6 +29,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.text.TextMetrics
 import io.github.yuroyami.kiteplot.text.TextShaper
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -47,6 +48,7 @@ internal class FrameInputs(
     val pixelScale: Float,
     val dark: Boolean,
     val theme: Theme?,
+    val locale: PlotLocale,
     val view: PlotView,
     val rules: ViewRules,
     val pausedAt: Long?,
@@ -55,6 +57,7 @@ internal class FrameInputs(
 
 private fun PlotPipeline.frame(i: FrameInputs): PlotFrame {
     fallbackTheme = i.theme
+    fallbackLocale = i.locale
     streamPausedAt = i.pausedAt
     streamAnimate = i.moves
     return if (i.from == null) {
@@ -81,6 +84,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     var state: PlotState by mutableStateOf(PlotState())
     var dark: Boolean by mutableStateOf(false)
     var theme: Theme? by mutableStateOf(null)
+    var locale: PlotLocale by mutableStateOf(PlotLocale.English)
     var moves: Boolean by mutableStateOf(true)
     var audio: PlotAudio? = null
 
@@ -149,7 +153,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
         if (size.minDimension <= 0f) return null
         if (spec.isLive) clock.longValue
         return FrameInputs(
-            spec, from, if (from == null) 1.0 else progress.value.toDouble(), size.width / density, size.height / density, density, dark, theme,
+            spec, from, if (from == null) 1.0 else progress.value.toDouble(), size.width / density, size.height / density, density, dark, theme, locale,
             state.view, state.rules, state.streamPausedAt ?: pressPause, moves,
         )
     }

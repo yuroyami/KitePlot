@@ -51,7 +51,7 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
         }
         for (la in a.layers) if (la.spec.name !in newNames && fits(la)) layers += faded(la, 1 - t, layers.size)
         val y2 = if (a.y2 != null && b.y2 != null) scale(a.y2, b.y2, t) else b.y2
-        return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2, b.markers)
+        return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2, b.markers, b.locale)
     }
 
     // True when the axes of [b] can place the values of [layer], a layer of [a].

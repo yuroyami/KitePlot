@@ -12,26 +12,25 @@ import kotlin.math.abs
  * the digits they need: 0.01, 1, 100.
  */
 internal object TickLabels {
-    private val fixed = NumberFormat.fixed()
-    private val scientific = NumberFormat.scientific()
-
-    fun of(ticks: List<Decimal>): List<String> {
+    fun of(ticks: List<Decimal>, symbols: NumberSymbols = NumberSymbols.English): List<String> {
+        val fixed = NumberFormat.fixed(symbols = symbols)
+        val scientific = NumberFormat.scientific(symbols)
         val sizes = ticks.map { abs(it.toDouble()) }.filter { it > 0.0 }
         if (sizes.isEmpty()) return ticks.map { fixed.format(it) }
         // Powers of a base such as e have no short exact form.
-        if (ticks.any { it.digits.length > 15 }) return NumberFormat.significant(3).formatAll(ticks)
+        if (ticks.any { it.digits.length > 15 }) return NumberFormat.significant(3, symbols).formatAll(ticks)
         val even = Ticks.isEven(ticks)
         val big = sizes.max()
         // One label in powers of ten puts all of them in powers of ten. Even ticks go by the largest one.
         if (big >= 1e15 || (if (even) big else sizes.min()) < 1e-4) {
-            return if (!even && ticks.all { abs(it.mantissa) == 1L }) ticks.map { power(it) } else ticks.map { scientific.format(it) }
+            return if (!even && ticks.all { abs(it.mantissa) == 1L }) ticks.map { power(it, scientific, symbols) } else ticks.map { scientific.format(it) }
         }
-        if (big >= 1e5) short(ticks)?.let { return it }
+        if (big >= 1e5 && symbols.shortens) short(ticks, fixed)?.let { return it }
         return if (even) fixed.formatAll(ticks) else ticks.map { fixed.format(it) }
     }
 
     // 1.5M, 100.25K. Null when a label needs more than two decimals: then 1,001,500 is easier to read.
-    private fun short(ticks: List<Decimal>): List<String>? = ticks.map { t ->
+    private fun short(ticks: List<Decimal>, fixed: NumberFormat): List<String>? = ticks.map { t ->
         val (power, suffix) = suffixOf(t)
         val d = shift(t, -power)
         if (d.fractionDigits > 2 && power > 0) return null
@@ -39,5 +38,8 @@ internal object TickLabels {
     }
 
     // 10\u2075 instead of 1\u00d710\u2075.
-    private fun power(tick: Decimal): String = scientific.format(tick).replace("1\u00d710", "10")
+    private fun power(tick: Decimal, scientific: NumberFormat, symbols: NumberSymbols): String {
+        val one = symbols.digits[1]
+        return scientific.format(tick).replace("$one\u00d710", "10")
+    }
 }

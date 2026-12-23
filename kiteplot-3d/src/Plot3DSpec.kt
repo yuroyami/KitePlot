@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.ValueGrid
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /** A 3D plot: its marks, its axes and the shape of its axis box. Make one with [plot3D]. It never changes. */
@@ -16,6 +17,7 @@ public class Plot3DSpec internal constructor(
     internal val axes: List<Axis3D>,
     internal val size: DoubleArray,
     internal val layers: List<Layer3D>,
+    internal val locale: PlotLocale? = null,
 ) {
     /** The title, the marks and the range of each axis in words, for screen readers. */
     public val summary: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -75,6 +77,9 @@ public class Plot3DScope internal constructor() {
 
     /** The theme, or null for the one that the host gives. */
     public var theme: Theme? = null
+
+    /** How the labels write numbers, or null for the locale that the host gives. */
+    public var locale: PlotLocale? = null
 
     private val axes = List(3) { Axis3DScope() }
     private val layers = ArrayList<Layer3D>()
@@ -159,7 +164,7 @@ public class Plot3DScope internal constructor() {
         return out
     }
 
-    internal fun build() = Plot3DSpec(title, theme, axes.map { Axis3D(it.title, it.format) }, size, layers.toList())
+    internal fun build() = Plot3DSpec(title, theme, axes.map { Axis3D(it.title, it.format) }, size, layers.toList(), locale)
 }
 
 /** The settings of one axis of a 3D plot. */

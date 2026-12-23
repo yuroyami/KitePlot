@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.three
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
@@ -22,17 +23,17 @@ import io.github.yuroyami.kiteplot.text.TextShaper
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /** The colors of the marks, the legend on the right and the panel that is left for the axis box. */
-internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Float, private val theme: Theme, private val shaper: TextShaper) {
+internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Float, private val theme: Theme, private val shaper: TextShaper, private val symbols: NumberSymbols) {
     /** One row of the legend. */
     private class Entry(val text: String, val color: PlotColor, val layer: Layer3D)
 
-    private class Bar(val title: String?, val colormap: Colormap, scale: ContinuousScale, format: NumberFormat?) {
+    private class Bar(val title: String?, val colormap: Colormap, scale: ContinuousScale, format: NumberFormat?, symbols: NumberSymbols) {
         /** The place of each label from 0 to 1 with its text. */
         val labels: List<Pair<Double, String>>
 
         init {
             val ticks = Ticks.linear(scale.domain.low, scale.domain.high, 4).filter { scale.map(it.toDouble()) in -1e-9..1 + 1e-9 }
-            labels = ticks.map { scale.map(it.toDouble()) }.zip((format ?: NumberFormat.fixed()).formatAll(ticks))
+            labels = ticks.map { scale.map(it.toDouble()) }.zip((format?.inLocale(symbols) ?: NumberFormat.fixed(symbols = symbols)).formatAll(ticks))
         }
     }
 
@@ -73,11 +74,11 @@ internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Floa
                     }
                 }
                 val map = layer.colormap ?: theme.colormap
-                if (layer.values != null && bars.none { it.colormap == map }) bars += Bar(layer.name, map, values, null)
+                if (layer.values != null && bars.none { it.colormap == map }) bars += Bar(layer.name, map, values, null, symbols)
             }
             if (layer is Layer3D.Triangles && layer.colorbar && color == null) {
                 val z = spec.axes[2]
-                bars += Bar(layer.name ?: z.title, layer.colormap ?: theme.colormap, ContinuousScale(ScaleTransform.Linear, heights.build().domain), z.format)
+                bars += Bar(layer.name ?: z.title, layer.colormap ?: theme.colormap, ContinuousScale(ScaleTransform.Linear, heights.build().domain), z.format, symbols)
             }
         }
     }

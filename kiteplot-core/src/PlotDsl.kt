@@ -11,6 +11,7 @@ import io.github.yuroyami.kiteplot.data.InstantColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TradingCalendar
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -55,6 +56,9 @@ public abstract class PlotScope internal constructor() {
 
     /** The theme, or null to follow the light or dark mode of the host. */
     public var theme: Theme? = null
+
+    /** How the labels write numbers and dates, or null to follow the host: the language of the device in an app, and English elsewhere. */
+    public var locale: PlotLocale? = null
     public var legend: LegendPosition = LegendPosition.Auto
 
     /** The colormap of continuous color scales, or null for the one of the theme. */
@@ -161,7 +165,7 @@ public abstract class PlotScope internal constructor() {
     internal fun build(): PlotSpec = PlotSpec(
         title?.let { labelOf(it) }, subtitle?.let { labelOf(it) }, caption?.let { labelOf(it) }, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
         legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
-        hooks.toList(), colorRange = colorRange,
+        hooks.toList(), colorRange = colorRange, locale = locale,
     )
 }
 
