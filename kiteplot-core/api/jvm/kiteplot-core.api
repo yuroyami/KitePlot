@@ -1594,15 +1594,15 @@ public final class io/github/yuroyami/kiteplot/format/NumberFormat$Companion {
 public final class io/github/yuroyami/kiteplot/format/NumberSymbols {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/NumberSymbols$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDecimal ()Ljava/lang/String;
 	public final fun getDigits ()Ljava/lang/String;
 	public final fun getGroup ()Ljava/lang/String;
 	public final fun getMinus ()Ljava/lang/String;
 	public final fun getPercent ()Ljava/lang/String;
-	public final fun getShortens ()Z
+	public final fun getShortForms ()Ljava/util/List;
 	public fun hashCode ()I
 }
 
@@ -1625,6 +1625,21 @@ public final class io/github/yuroyami/kiteplot/format/PlotLocale {
 
 public final class io/github/yuroyami/kiteplot/format/PlotLocale$Companion {
 	public final fun getEnglish ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
+}
+
+public final class io/github/yuroyami/kiteplot/format/ShortForm {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/ShortForm$Companion;
+	public fun <init> (ILjava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPower ()I
+	public final fun getSuffix ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/format/ShortForm$Companion {
+	public final fun getEnglish ()Ljava/util/List;
+	public final fun of (Ljava/lang/String;)Ljava/util/List;
 }
 
 public final class io/github/yuroyami/kiteplot/format/TimeFormat {

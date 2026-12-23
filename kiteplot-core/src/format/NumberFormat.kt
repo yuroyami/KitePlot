@@ -16,15 +16,15 @@ public class NumberSymbols(
     public val percent: String = "%",
     /** The digits 0 to 9. Change them for locales with their own digits, for example Arabic-Indic. */
     public val digits: String = "0123456789",
-    /** True for a language that shortens numbers with K, M, B and T. Other languages get the number in full on an axis. */
-    public val shortens: Boolean = true,
+    /** What stands for a thousand, a million and so on: `1.5M`, or `1,5 Mio.` in German. With an empty list, numbers are written in full. */
+    public val shortForms: List<ShortForm> = ShortForm.English,
 ) {
     init {
         require(digits.length == 10) { "digits must hold the 10 digits 0 to 9, got '$digits'" }
     }
 
     override fun equals(other: Any?): Boolean = other is NumberSymbols && other.decimal == decimal && other.group == group &&
-        other.minus == minus && other.percent == percent && other.digits == digits && other.shortens == shortens
+        other.minus == minus && other.percent == percent && other.digits == digits && other.shortForms == shortForms
 
     override fun hashCode(): Int = listOf(decimal, group, minus, percent, digits).hashCode()
 
@@ -69,7 +69,7 @@ public abstract class NumberFormat {
         public fun significant(digits: Int, symbols: NumberSymbols? = null): NumberFormat =
             SignificantFormat(digits, symbols ?: NumberSymbols.English, symbols == null)
 
-        /** `1.2K`, `3.4M`, `5B`, `6T`. */
+        /** `1.2K`, `3.4M`, `5B`, `6T` in English, and the [short forms][NumberSymbols.shortForms] of the symbols in other languages. */
         public fun compact(symbols: NumberSymbols? = null): NumberFormat = CompactFormat(symbols ?: NumberSymbols.English, symbols == null)
 
         /** `1.2×10⁵` with a superscript exponent. */
@@ -158,16 +158,11 @@ internal data class SignificantFormat(private val digits: Int, private val symbo
         firstDistinct(values, digits) { d -> SignificantFormat(d, symbols).let { f -> values.map { f.format(it) } } }
 }
 
-/** The power of ten and the letter of a compact number. */
-internal fun suffixOf(value: Decimal): Pair<Int, String> {
+/** The power of ten and the suffix of a compact number. */
+internal fun suffixOf(value: Decimal, symbols: NumberSymbols): Pair<Int, String> {
     val a = abs(value.toDouble())
-    return when {
-        a >= 1e12 -> 12 to "T"
-        a >= 1e9 -> 9 to "B"
-        a >= 1e6 -> 6 to "M"
-        a >= 1e3 -> 3 to "K"
-        else -> 0 to ""
-    }
+    val form = symbols.shortForms.filter { a >= Decimal.pow10(it.power) }.maxByOrNull { it.power } ?: return 0 to ""
+    return form.power to form.suffix
 }
 
 internal data class CompactFormat(private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
@@ -178,7 +173,8 @@ internal data class CompactFormat(private val symbols: NumberSymbols, private va
 
     private fun write(values: List<Decimal>, digits: Int): List<String> {
         val parts = values.map { v ->
-            val (power, suffix) = suffixOf(v)
+            // 999,999 rounds to a million, so it takes the form of a million.
+            val (power, suffix) = suffixOf(roundSignificant(v, digits), symbols)
             roundSignificant(shift(v, -power), digits) to suffix
         }
         val shared = parts.maxOfOrNull { it.first.fractionDigits } ?: 0

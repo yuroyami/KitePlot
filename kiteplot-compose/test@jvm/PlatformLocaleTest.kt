@@ -8,13 +8,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalProvidableLocaleList
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,6 +42,25 @@ class PlatformLocaleTest {
     }
 
     @Test
+    fun theShortFormsAgreeWithTheOnesOfJava() {
+        val tags = "en en-IN de fr fr-CA es it pt-BR pt-PT nl sv da nb fi pl cs sk hu ro bg el ru uk be tr az ar he fa hi id ms vi th ja ko zh zh-TW hr sl lt lv et fil".split(" ")
+        // Java has it from version 12 on, and the tests compile against an older one.
+        val style = Class.forName("java.text.NumberFormat\$Style")
+        val make = java.text.NumberFormat::class.java.getMethod("getCompactNumberInstance", java.util.Locale::class.java, style)
+        val short = style.enumConstants.first { it.toString() == "SHORT" }
+        val differ = ArrayList<String>()
+        // Above that, some languages put two words together, such as 10 mil M. Java writes thousands in full in Italian.
+        for (tag in tags) for (power in (if (tag == "it") 6 else 3)..9) {
+            val value = 10.0.pow(power)
+            val theirs = (make.invoke(null, java.util.Locale.forLanguageTag("$tag-u-nu-latn"), short) as java.text.NumberFormat)
+                .format(value.toLong()).filter { it !in "\u200f\u200e" }.replace(Regex("(?<=\\d)[.,](?=\\d)"), "")
+            val ours = NumberFormat.compact(NumberSymbols(group = "", shortForms = ShortForm.of(tag))).format(value)
+            if (theirs != ours) differ += "$tag 10^$power: java '$theirs', ours '$ours'"
+        }
+        assertEquals(emptyList(), differ, differ.joinToString("\n"))
+    }
+
+    @Test
     fun theDatePartsStandInTheOrderOfTheLanguage() {
         assertEquals("MMM d", platformLocale("en-US").calendar.monthDay)
         assertEquals("d. MMM", platformLocale("de").calendar.monthDay)
@@ -51,6 +75,7 @@ class PlatformLocaleTest {
         assertEquals("0123456789", arabic.numbers.digits)
         assertEquals("Jan", arabic.calendar.shortMonths[0])
         assertEquals("Jan", latinLocale("ja").calendar.shortMonths[0])
+        assertEquals(emptyList(), arabic.numbers.shortForms)
         assertEquals(platformLocale("de"), latinLocale("de"))
         assertEquals(platformLocale("fr"), latinLocale("fr"))
     }
@@ -65,6 +90,20 @@ class PlatformLocaleTest {
         waitForIdle()
         assertEquals("0.25", state.frame!!.xText(0.25))
         locale = platformLocale("de")
+        waitForIdle()
+        assertEquals("0,25", state.frame!!.xText(0.25))
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aPlotFollowsAChangeOfTheDeviceLanguage() = runComposeUiTest {
+        var tag by mutableStateOf("en")
+        val state = PlotState()
+        val spec = plot { line(listOf(0.0, 1.0), x = { it }, y = { it }) }
+        setContent { CompositionLocalProvider(LocalProvidableLocaleList provides LocaleList(tag)) { Plot(spec, Modifier.size(300.dp, 200.dp), state, dark = false) } }
+        waitForIdle()
+        assertEquals("0.25", state.frame!!.xText(0.25))
+        tag = "de"
         waitForIdle()
         assertEquals("0,25", state.frame!!.xText(0.25))
     }

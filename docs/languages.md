@@ -22,7 +22,7 @@ CompositionLocalProvider(LocalPlotLocale provides platformLocale("de")) {
 Two platforms can differ in small things, such as the dot after a short month name.
 
 !!! note "On the web"
-    Compose draws text with the fonts that your page loads, and its own font has Latin letters only. So the language of the device changes the marks and the order of a date there, but digits stay Latin, and a language with another script gets English month names. Load a font for that script and set `LocalPlotLocale` to get its own digits and names.
+    Compose draws text with the fonts that your page loads, and its own font has Latin letters only. So the language of the device changes the marks and the order of a date there, but digits stay Latin, and a language with another script gets English month names and no short forms. Load a font for that script and set `LocalPlotLocale` to get its own digits and names.
 
 A server has no Compose. Write the locale yourself there:
 
@@ -34,7 +34,7 @@ A server has no Compose. Write the locale yourself there:
 
 A format such as `NumberFormat.percent()` follows the locale of the plot. With symbols of its own, `NumberFormat.percent(symbols = NumberSymbols.English)`, it stays the same in every language.
 
-On an axis, English shortens 1,500,000 to 1.5M. Other languages get the whole number, because the same letters mean other amounts there.
+On an axis, English shortens 1,500,000 to 1.5M. German writes 1,5 Mio., and Japanese counts in steps of ten thousand: 150万. `ShortForm.of("de")` gives these forms for about 50 languages, the same on every platform. Another language gets the whole number.
 
 ## What stays in English
 

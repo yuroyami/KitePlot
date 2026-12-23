@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.format.CalendarNames
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.pipeline.Builder
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.theme.Theme
@@ -26,7 +27,7 @@ import kotlinx.datetime.plus
 @OptIn(ExperimentalTime::class)
 class LocaleTest {
     private val german = PlotLocale(
-        "de", NumberSymbols(decimal = ",", group = ".", percent = "\u00a0%", shortens = false),
+        "de", NumberSymbols(decimal = ",", group = ".", percent = "\u00a0%", shortForms = ShortForm.of("de")),
         CalendarNames(listOf("Jan.", "Feb.", "M\u00e4rz", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."), "d. MMM", "MMM y", "d. MMM y"),
     )
     private val arabic = PlotLocale("ar-EG", NumberSymbols(decimal = "\u066b", group = "\u066c", percent = "\u066a", digits = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"))
@@ -41,12 +42,28 @@ class LocaleTest {
     fun theNumbersOfAnAxisFollowTheLocale() {
         fun labels(top: Double, locale: PlotLocale?, format: NumberFormat? = null) = y(top, locale, format).ticks(300f, false).labels
         assertEquals("0,5", labels(1.0, german).single { it.endsWith("5") })
-        assertTrue("1.000.000" in labels(2e6, german), "German does not shorten a million to 1M")
+        assertTrue(labels(2e6, german).containsAll(listOf("500.000", "1\u00a0Mio.", "1,5\u00a0Mio.")), "${labels(2e6, german)}")
+        val unknown = PlotLocale("xx", NumberSymbols(shortForms = ShortForm.of("xx")))
+        assertTrue("1,000,000" in labels(2e6, unknown), "a language with no known short forms gets its numbers in full")
         assertTrue("1M" in labels(2e6, null))
         assertEquals("\u0660", labels(100.0, arabic).first())
         assertEquals("100\u00a0%", labels(1.0, german, NumberFormat.percent()).last(), "a format without symbols follows the locale")
         assertEquals("100%", labels(1.0, german, NumberFormat.percent(symbols = NumberSymbols.English)).last(), "a format with symbols keeps them")
         assertEquals("1.234,5", y(2000.0, german).text(1234.5, 5))
+    }
+
+    @Test
+    fun largeNumbersTakeTheShortFormsOfTheLanguage() {
+        fun short(tag: String, value: Double) = NumberFormat.compact(NumberSymbols(shortForms = ShortForm.of(tag))).format(value)
+        assertEquals("1.5\u00a0Mrd.", short("de-AT", 1.5e9))
+        assertEquals("150\u4e07", short("ja", 1.5e6))
+        assertEquals("2\u5104", short("zh-Hant-TW", 2e8))
+        assertEquals("1.5Cr", short("en-IN", 1.5e7))
+        assertEquals(listOf("2\u00a0mil", "2\u00a0k"), listOf(short("es-ES", 2e3), short("es_MX", 2e3)))
+        assertEquals("2K", short("en-GB", 2e3))
+        // Rounded to three digits this is a million, not a thousand thousands.
+        assertEquals("1M", short("en", 999_999.0))
+        assertEquals(emptyList(), ShortForm.of("sw"))
     }
 
     @Test

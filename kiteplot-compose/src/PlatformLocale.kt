@@ -6,11 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalLocale
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.format.CalendarNames
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.ShortForm
 
 /**
  * How plots write numbers and dates when their spec has no locale. Null follows the language of the device. Set
@@ -28,7 +29,6 @@ public val LocalPlotLocale: ProvidableCompositionLocal<PlotLocale?> = staticComp
  */
 public fun platformLocale(tag: String): PlotLocale {
     val data = localeData(tag)
-    val isEnglish = tag.substringBefore('-').equals("en", ignoreCase = true)
     val months = data.months.map { it.trim() }.takeIf { it.size == 12 && it.none { name -> name.isEmpty() } }
     return PlotLocale(
         tag,
@@ -40,7 +40,7 @@ public fun platformLocale(tag: String): PlotLocale {
             // What follows the digits of a percentage: "25 %" gives " %". Some languages put the sign first.
             percent = data.percentSample.takeLastWhile { !it.isDigit() }.ifBlank { "%" },
             digits = data.digits.takeIf { it.length == 10 } ?: "0123456789",
-            shortens = isEnglish,
+            shortForms = ShortForm.of(tag),
         ),
         if (months == null) CalendarNames.English else CalendarNames(months, data.monthDay, data.monthYear, data.date),
     )
@@ -57,7 +57,7 @@ internal class LocaleData(
 @Composable
 public fun currentPlotLocale(): PlotLocale {
     val given = LocalPlotLocale.current
-    val tag = Locale.current.toLanguageTag()
+    val tag = LocalLocale.current.toLanguageTag()
     return given ?: remember(tag) { if (hasSystemFonts) platformLocale(tag) else latinLocale(tag) }
 }
 
@@ -65,7 +65,9 @@ public fun currentPlotLocale(): PlotLocale {
 internal fun latinLocale(tag: String, ask: (String) -> PlotLocale = ::platformLocale): PlotLocale {
     val full = ask(tag)
     fun isLatin(text: String) = text.all { it < '\u0250' || it in '\u2000'..'\u206f' }
-    val numbers = if (isLatin(full.numbers.digits)) full.numbers else ask(tag.substringBefore("-u-") + "-u-nu-latn").numbers
+    val own = if (isLatin(full.numbers.digits)) full.numbers else ask(tag.substringBefore("-u-") + "-u-nu-latn").numbers
+    val numbers = if (own.shortForms.all { isLatin(it.suffix) }) own
+    else NumberSymbols(own.decimal, own.group, own.minus, own.percent, own.digits, shortForms = emptyList())
     val c = full.calendar
     val hasLatinDates = c.shortMonths.all(::isLatin) && listOf(c.monthDay, c.monthYear, c.date).all(::isLatin)
     return PlotLocale(tag, numbers, if (hasLatinDates) c else CalendarNames.English)

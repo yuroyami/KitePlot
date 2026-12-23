@@ -16,6 +16,7 @@ import io.github.yuroyami.kiteplot.finance.Indicators
 import io.github.yuroyami.kiteplot.format.CalendarNames
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.hband
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
@@ -95,7 +96,7 @@ fun problemsOf(theme: Theme): List<String> = ThemeValidator.validate(theme).prob
 // --8<-- [start:locale]
 val german = PlotLocale(
     "de",
-    NumberSymbols(decimal = ",", group = ".", percent = "\u00a0%", shortens = false),
+    NumberSymbols(decimal = ",", group = ".", percent = "\u00a0%", shortForms = ShortForm.of("de")),
     CalendarNames(
         listOf("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."),
         monthDay = "d. MMM", monthYear = "MMM y", date = "d. MMM y",

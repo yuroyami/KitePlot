@@ -1095,7 +1095,7 @@ final class io.github.yuroyami.kiteplot.format/Decimal : kotlin/Comparable<io.gi
 }
 
 final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuroyami.kiteplot.format/NumberSymbols|null[0]
-    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.format/NumberSymbols.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<io.github.yuroyami.kiteplot.format/ShortForm> = ...) // io.github.yuroyami.kiteplot.format/NumberSymbols.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<io.github.yuroyami.kiteplot.format.ShortForm>){}[0]
 
     final val decimal // io.github.yuroyami.kiteplot.format/NumberSymbols.decimal|{}decimal[0]
         final fun <get-decimal>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.decimal.<get-decimal>|<get-decimal>(){}[0]
@@ -1107,8 +1107,8 @@ final class io.github.yuroyami.kiteplot.format/NumberSymbols { // io.github.yuro
         final fun <get-minus>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.minus.<get-minus>|<get-minus>(){}[0]
     final val percent // io.github.yuroyami.kiteplot.format/NumberSymbols.percent|{}percent[0]
         final fun <get-percent>(): kotlin/String // io.github.yuroyami.kiteplot.format/NumberSymbols.percent.<get-percent>|<get-percent>(){}[0]
-    final val shortens // io.github.yuroyami.kiteplot.format/NumberSymbols.shortens|{}shortens[0]
-        final fun <get-shortens>(): kotlin/Boolean // io.github.yuroyami.kiteplot.format/NumberSymbols.shortens.<get-shortens>|<get-shortens>(){}[0]
+    final val shortForms // io.github.yuroyami.kiteplot.format/NumberSymbols.shortForms|{}shortForms[0]
+        final fun <get-shortForms>(): kotlin.collections/List<io.github.yuroyami.kiteplot.format/ShortForm> // io.github.yuroyami.kiteplot.format/NumberSymbols.shortForms.<get-shortForms>|<get-shortForms>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/NumberSymbols.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/NumberSymbols.hashCode|hashCode(){}[0]
@@ -1138,6 +1138,26 @@ final class io.github.yuroyami.kiteplot.format/PlotLocale { // io.github.yuroyam
     final object Companion { // io.github.yuroyami.kiteplot.format/PlotLocale.Companion|null[0]
         final val English // io.github.yuroyami.kiteplot.format/PlotLocale.Companion.English|{}English[0]
             final fun <get-English>(): io.github.yuroyami.kiteplot.format/PlotLocale // io.github.yuroyami.kiteplot.format/PlotLocale.Companion.English.<get-English>|<get-English>(){}[0]
+    }
+}
+
+final class io.github.yuroyami.kiteplot.format/ShortForm { // io.github.yuroyami.kiteplot.format/ShortForm|null[0]
+    constructor <init>(kotlin/Int, kotlin/String) // io.github.yuroyami.kiteplot.format/ShortForm.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+
+    final val power // io.github.yuroyami.kiteplot.format/ShortForm.power|{}power[0]
+        final fun <get-power>(): kotlin/Int // io.github.yuroyami.kiteplot.format/ShortForm.power.<get-power>|<get-power>(){}[0]
+    final val suffix // io.github.yuroyami.kiteplot.format/ShortForm.suffix|{}suffix[0]
+        final fun <get-suffix>(): kotlin/String // io.github.yuroyami.kiteplot.format/ShortForm.suffix.<get-suffix>|<get-suffix>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.format/ShortForm.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.format/ShortForm.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.format/ShortForm.toString|toString(){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.format/ShortForm.Companion|null[0]
+        final val English // io.github.yuroyami.kiteplot.format/ShortForm.Companion.English|{}English[0]
+            final fun <get-English>(): kotlin.collections/List<io.github.yuroyami.kiteplot.format/ShortForm> // io.github.yuroyami.kiteplot.format/ShortForm.Companion.English.<get-English>|<get-English>(){}[0]
+
+        final fun of(kotlin/String): kotlin.collections/List<io.github.yuroyami.kiteplot.format/ShortForm> // io.github.yuroyami.kiteplot.format/ShortForm.Companion.of|of(kotlin.String){}[0]
     }
 }
 

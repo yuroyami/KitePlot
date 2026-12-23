@@ -25,13 +25,13 @@ internal object TickLabels {
         if (big >= 1e15 || (if (even) big else sizes.min()) < 1e-4) {
             return if (!even && ticks.all { abs(it.mantissa) == 1L }) ticks.map { power(it, scientific, symbols) } else ticks.map { scientific.format(it) }
         }
-        if (big >= 1e5 && symbols.shortens) short(ticks, fixed)?.let { return it }
+        if (big >= 1e5) short(ticks, fixed, symbols)?.let { return it }
         return if (even) fixed.formatAll(ticks) else ticks.map { fixed.format(it) }
     }
 
     // 1.5M, 100.25K. Null when a label needs more than two decimals: then 1,001,500 is easier to read.
-    private fun short(ticks: List<Decimal>, fixed: NumberFormat): List<String>? = ticks.map { t ->
-        val (power, suffix) = suffixOf(t)
+    private fun short(ticks: List<Decimal>, fixed: NumberFormat, symbols: NumberSymbols): List<String>? = ticks.map { t ->
+        val (power, suffix) = suffixOf(t, symbols)
         val d = shift(t, -power)
         if (d.fractionDigits > 2 && power > 0) return null
         fixed.format(d) + suffix
