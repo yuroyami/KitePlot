@@ -1,75 +1,75 @@
 scene 480x420
 layer figure-background version=0
   rects count=1 bounds=[0,0,480,420] fills=#ffffff
-layer panel-0/background transform=(1,0,0,1,85.2,0) version=0
-  rects count=1 bounds=[0,0,324.8,83.2] fills=#ffffff
-layer panel-0/grid transform=(1,0,0,1,85.2,0) version=0
-layer panel-0/marks clip=[62.2,8,308.8,75.2] transform=(1,0,0,1,85.2,0) version=0
-  path verbs=4 bounds=[267.7,65.88,295.1,75.2] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[185.5,61.59,212.9,75.2] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[240.3,57.18,281.4,75.2] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[158.1,57.85,199.2,75.2] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[103.3,61.15,130.7,75.2] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[178.65,13.44,260.85,57.85] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[75.9,56.7,117,75.2] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[96.45,10.58,219.75,56.7] stroke=#2c29e2 w=2
-layer panel-0/axes transform=(1,0,0,1,85.2,0) version=0
-layer panel-0/text transform=(1,0,0,1,85.2,0) version=0
-layer panel-0/semantics transform=(1,0,0,1,85.2,0) version=0
-  anchor role=shape label="2 rows join at 1.291" bounds=[267.7,65.88,295.1,75.2]
-  anchor role=shape label="2 rows join at 1.885" bounds=[185.5,61.59,212.9,75.2]
-  anchor role=shape label="3 rows join at 2.497" bounds=[240.3,57.18,281.4,75.2]
-  anchor role=shape label="3 rows join at 2.404" bounds=[158.1,57.85,199.2,75.2]
-  anchor role=shape label="2 rows join at 1.947" bounds=[103.3,61.15,130.7,75.2]
+layer panel-0/background transform=(1,0,0,1,86.64,0) version=0
+  rects count=1 bounds=[0,0,330.56,83.2] fills=#ffffff
+layer panel-0/grid transform=(1,0,0,1,86.64,0) version=0
+layer panel-0/marks clip=[62.2,8,314.56,75.2] transform=(1,0,0,1,86.64,0) version=0
+  path verbs=4 bounds=[272.5,65.88,300.54,75.2] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[188.38,61.59,216.42,75.2] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[244.46,57.18,286.52,75.2] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[160.34,57.85,202.4,75.2] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[104.26,61.15,132.3,75.2] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[181.37,13.44,265.49,57.85] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[76.22,56.7,118.28,75.2] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[97.25,10.58,223.43,56.7] stroke=#2c29e2 w=2
+layer panel-0/axes transform=(1,0,0,1,86.64,0) version=0
+layer panel-0/text transform=(1,0,0,1,86.64,0) version=0
+layer panel-0/semantics transform=(1,0,0,1,86.64,0) version=0
+  anchor role=shape label="2 rows join at 1.291" bounds=[272.5,65.88,300.54,75.2]
+  anchor role=shape label="2 rows join at 1.885" bounds=[188.38,61.59,216.42,75.2]
+  anchor role=shape label="3 rows join at 2.497" bounds=[244.46,57.18,286.52,75.2]
+  anchor role=shape label="3 rows join at 2.404" bounds=[160.34,57.85,202.4,75.2]
+  anchor role=shape label="2 rows join at 1.947" bounds=[104.26,61.15,132.3,75.2]
   anchors +3
 layer panel-1/background transform=(1,0,0,1,0,87.2) version=0
-  rects count=1 bounds=[0,0,81.2,332.8] fills=#ffffff
+  rects count=1 bounds=[0,0,82.64,332.8] fills=#ffffff
 layer panel-1/grid transform=(1,0,0,1,0,87.2) version=0
-layer panel-1/marks clip=[8,13.5,65.2,305.8] transform=(1,0,0,1,0,87.2) version=0
-  path verbs=4 bounds=[52.82,274.48,65.2,295.36] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[56.1,190.97,65.2,211.85] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[49.5,253.6,65.2,284.92] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[50.78,170.09,65.2,201.41] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[52.65,128.33,65.2,149.21] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[57.04,44.82,65.2,65.7] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[46.73,232.72,65.2,269.26] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[49.75,138.77,52.65,185.75] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[51.88,86.57,65.2,107.45] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[55.26,23.94,65.2,55.26] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[11.23,162.26,49.75,250.99] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[50.91,39.6,55.26,97.01] stroke=#2c29e2 w=2
-  path verbs=4 bounds=[10.2,68.31,50.91,206.63] stroke=#2c29e2 w=2
+layer panel-1/marks clip=[8,13.5,66.64,305.8] transform=(1,0,0,1,0,87.2) version=0
+  path verbs=4 bounds=[53.95,274.48,66.64,295.36] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[57.31,190.97,66.64,211.85] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[50.54,253.6,66.64,284.92] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[51.86,170.09,66.64,201.41] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[53.78,128.33,66.64,149.21] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[58.27,44.82,66.64,65.7] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[47.71,232.72,66.64,269.26] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[50.8,138.77,53.78,185.75] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[52.98,86.57,66.64,107.45] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[56.45,23.94,66.64,55.26] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[11.31,162.26,50.8,250.99] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[51.99,39.6,56.45,97.01] stroke=#2c29e2 w=2
+  path verbs=4 bounds=[10.26,68.31,51.99,206.63] stroke=#2c29e2 w=2
 layer panel-1/axes transform=(1,0,0,1,0,87.2) version=0
 layer panel-1/text transform=(1,0,0,1,0,87.2) version=0
 layer panel-1/semantics transform=(1,0,0,1,0,87.2) version=0
-  anchor role=shape label="2 rows join at 1.602" bounds=[52.82,274.48,65.2,295.36]
-  anchor role=shape label="2 rows join at 1.178" bounds=[56.1,190.97,65.2,211.85]
-  anchor role=shape label="3 rows join at 2.033" bounds=[49.5,253.6,65.2,284.92]
-  anchor role=shape label="3 rows join at 1.866" bounds=[50.78,170.09,65.2,201.41]
-  anchor role=shape label="2 rows join at 1.624" bounds=[52.65,128.33,65.2,149.21]
+  anchor role=shape label="2 rows join at 1.602" bounds=[53.95,274.48,66.64,295.36]
+  anchor role=shape label="2 rows join at 1.178" bounds=[57.31,190.97,66.64,211.85]
+  anchor role=shape label="3 rows join at 2.033" bounds=[50.54,253.6,66.64,284.92]
+  anchor role=shape label="3 rows join at 1.866" bounds=[51.86,170.09,66.64,201.41]
+  anchor role=shape label="2 rows join at 1.624" bounds=[53.78,128.33,66.64,149.21]
   anchors +8
-layer panel-2/background transform=(1,0,0,1,85.2,87.2) version=0
-  rects count=1 bounds=[0,0,324.8,332.8] fills=#ffffff
-layer panel-2/grid transform=(1,0,0,1,85.2,87.2) version=0
-  polylines lines=9 points=18 bounds=[75.5,13.5,295.5,305.8] stroke=#e6e8eb w=1
-  polylines lines=14 points=28 bounds=[62.2,23.5,308.8,295.5] stroke=#e6e8eb w=1
-layer panel-2/marks clip=[62.2,13.5,308.8,305.8] transform=(1,0,0,1,85.2,87.2) version=0
-  rects count=126 bounds=[62.2,13.5,308.8,305.8] fills=#62a7ce,#2b73b3,#2f79b5,#fae7dc+80
-layer panel-2/axes transform=(1,0,0,1,85.2,87.2) version=0
-  polylines lines=1 points=2 bounds=[62.2,305.5,308.8,305.5] stroke=#8c959f w=1
-  polylines lines=9 points=18 bounds=[75.5,305.8,295.5,309.8] stroke=#8c959f w=1
+layer panel-2/background transform=(1,0,0,1,86.64,87.2) version=0
+  rects count=1 bounds=[0,0,330.56,332.8] fills=#ffffff
+layer panel-2/grid transform=(1,0,0,1,86.64,87.2) version=0
+  polylines lines=9 points=18 bounds=[76.5,13.5,300.5,305.8] stroke=#e6e8eb w=1
+  polylines lines=14 points=28 bounds=[62.2,23.5,314.56,295.5] stroke=#e6e8eb w=1
+layer panel-2/marks clip=[62.2,13.5,314.56,305.8] transform=(1,0,0,1,86.64,87.2) version=0
+  rects count=126 bounds=[62.2,13.5,314.56,305.8] fills=#62a7ce,#2b73b3,#2f79b5,#fae7dc+80
+layer panel-2/axes transform=(1,0,0,1,86.64,87.2) version=0
+  polylines lines=1 points=2 bounds=[62.2,305.5,314.56,305.5] stroke=#8c959f w=1
+  polylines lines=9 points=18 bounds=[76.5,305.8,300.5,309.8] stroke=#8c959f w=1
   polylines lines=1 points=2 bounds=[62.5,13.5,62.5,305.8] stroke=#8c959f w=1
   polylines lines=14 points=28 bounds=[58.2,23.5,62.2,295.5] stroke=#8c959f w=1
-layer panel-2/text transform=(1,0,0,1,85.2,87.2) version=0
-  text "S7" at=75.9,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S1" at=103.3,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S4" at=130.7,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S6" at=158.1,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S0" at=185.5,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S3" at=212.9,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S2" at=240.3,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S5" at=267.7,321.6 align=Center width=13.2 size=11 color=#57606a
-  text "S8" at=295.1,321.6 align=Center width=13.2 size=11 color=#57606a
+layer panel-2/text transform=(1,0,0,1,86.64,87.2) version=0
+  text "S7" at=76.22,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S1" at=104.26,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S4" at=132.3,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S6" at=160.34,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S0" at=188.38,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S3" at=216.42,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S2" at=244.46,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S5" at=272.5,321.6 align=Center width=13.2 size=11 color=#57606a
+  text "S8" at=300.54,321.6 align=Center width=13.2 size=11 color=#57606a
   text "Gene 13" at=54.2,27.24 align=End width=46.2 size=11 color=#57606a
   text "Gene 1" at=54.2,48.12 align=End width=39.6 size=11 color=#57606a
   text "Gene 7" at=54.2,69 align=End width=39.6 size=11 color=#57606a
@@ -84,15 +84,15 @@ layer panel-2/text transform=(1,0,0,1,85.2,87.2) version=0
   text "Gene 8" at=54.2,256.9 align=End width=39.6 size=11 color=#57606a
   text "Gene 2" at=54.2,277.78 align=End width=39.6 size=11 color=#57606a
   text "Gene 5" at=54.2,298.66 align=End width=39.6 size=11 color=#57606a
-layer panel-2/semantics transform=(1,0,0,1,85.2,87.2) version=0
-  anchor role=bar label="Gene 13, S7: 1.43" bounds=[62.2,13.5,89.6,34.38]
-  anchor role=bar label="Gene 13, S1: 2.024" bounds=[89.6,13.5,117,34.38]
-  anchor role=bar label="Gene 13, S4: 1.95" bounds=[117,13.5,144.4,34.38]
-  anchor role=bar label="Gene 13, S6: −0.3131" bounds=[144.4,13.5,171.8,34.38]
-  anchor role=bar label="Gene 13, S0: −0.5507" bounds=[171.8,13.5,199.2,34.38]
+layer panel-2/semantics transform=(1,0,0,1,86.64,87.2) version=0
+  anchor role=bar label="Gene 13, S7: 1.43" bounds=[62.2,13.5,90.24,34.38]
+  anchor role=bar label="Gene 13, S1: 2.024" bounds=[90.24,13.5,118.28,34.38]
+  anchor role=bar label="Gene 13, S4: 1.95" bounds=[118.28,13.5,146.32,34.38]
+  anchor role=bar label="Gene 13, S6: −0.3131" bounds=[146.32,13.5,174.36,34.38]
+  anchor role=bar label="Gene 13, S0: −0.5507" bounds=[174.36,13.5,202.4,34.38]
   anchors +121
 layer legend version=0
-  image 1x64 into=[418,8,430,168] smooth
-  text "−2.73" at=436,171.6 align=Start width=36 size=12 color=#1f2328
-  text "0" at=436,91.6 align=Start width=7.2 size=12 color=#1f2328
-  text "2.73" at=436,11.6 align=Start width=28.8 size=12 color=#1f2328
+  image 1x64 into=[425.2,8,437.2,168] smooth
+  text "−2.5" at=443.2,164.75 align=Start width=28.8 size=12 color=#1f2328
+  text "0.0" at=443.2,91.6 align=Start width=21.6 size=12 color=#1f2328
+  text "2.5" at=443.2,18.45 align=Start width=21.6 size=12 color=#1f2328

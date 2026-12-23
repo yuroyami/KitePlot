@@ -13,6 +13,7 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 
 @OptIn(ExperimentalKitePlotApi::class)
 class TweenTest {
@@ -92,6 +93,24 @@ class TweenTest {
         assertEquals(0.7756, Motion.fastOutSlowIn(0.5), 1e-3)
         val samples = (0..100).map { Motion.fastOutSlowIn(it / 100.0) }
         assertTrue(samples.zipWithNext().all { (a, b) -> b >= a })
+    }
+
+    @Test
+    fun aPlotCanTurnIntoOneWithOtherKindsOfAxes() {
+        val day = kotlin.time.Instant.parse("2026-01-05T00:00:00Z")
+        val times = plot { line(listOf(0, 1, 2), x = { day + it.days }, y = { it * 2.0 }) { name = "old" } }
+        val numbers = plot { line(listOf(3.0, 4.0, 5.0), x = { it }, y = { it }) { name = "new" } }
+        val names = bars("a" to 2.0, "b" to 3.0)
+        val pie = polarPlot { bar(listOf("a", "b"), x = { it }, y = { 1.0 }) }
+        val kinds = listOf(times, numbers, names, pie)
+        val pipeline = PlotPipeline()
+        for (from in kinds) for (to in kinds) if (from !== to) {
+            val scene = pipeline.tween(from, to, 0.5, 400f, 300f).scene
+            assertTrue(scene.marks().isNotEmpty())
+        }
+        val labels = pipeline.tween(names, numbers, 0.5, 400f, 300f).scene.layers.first { it.id == "text" }.items
+            .filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().map { it.text }
+        assertTrue("a" !in labels && "b" !in labels, "names on a number axis: $labels")
     }
 
     @Test

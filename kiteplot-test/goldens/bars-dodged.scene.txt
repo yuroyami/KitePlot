@@ -33,9 +33,9 @@ layer legend version=0
   rects count=1 bounds=[334,47,348,59] fills=#8a0700 radii=2
   text "East" at=356,56.6 align=Start width=28.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="bar 1: North, Jan, 9.151" bounds=[34.62,70.39,46.09,243.45]
-  anchor role=bar label="bar 1: South, Jan, 11.52" bounds=[47.36,25.61,58.84,243.45]
-  anchor role=bar label="bar 1: East, Jan, 11.07" bounds=[60.11,34.15,71.58,243.45]
-  anchor role=bar label="bar 1: North, Feb, −0.4151" bounds=[82.42,243.45,93.89,251.3]
-  anchor role=bar label="bar 1: South, Feb, 2.081" bounds=[95.16,204.1,106.64,243.45]
+  anchor role=bar label="North, Jan, 9.151" bounds=[34.62,70.39,46.09,243.45]
+  anchor role=bar label="South, Jan, 11.52" bounds=[47.36,25.61,58.84,243.45]
+  anchor role=bar label="East, Jan, 11.07" bounds=[60.11,34.15,71.58,243.45]
+  anchor role=bar label="North, Feb, −0.4151" bounds=[82.42,243.45,93.89,251.3]
+  anchor role=bar label="South, Feb, 2.081" bounds=[95.16,204.1,106.64,243.45]
   anchors +16

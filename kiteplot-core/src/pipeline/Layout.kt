@@ -193,7 +193,11 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
                 panel = inside()
                 if (isSettled) break
             }
-            if ((plot.spec.coord as? CoordSpec.Cartesian)?.equalAspect == true) panel = equalAspect(panel, plot)
+            if ((plot.spec.coord as? CoordSpec.Cartesian)?.equalAspect == true) {
+                val fitted = equalAspect(panel, plot)
+                for (a in axes) a.shift = fitted.left - panel.left
+                panel = fitted
+            }
         }
         if (position == LegendPosition.Inside) {
             legend = PlacedLegend.of(model, this, t.legend, true, panel.width / 2, panel.height - 2 * s)

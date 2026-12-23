@@ -25,13 +25,13 @@ layer text version=0
   text "4" at=21.2,50.72 align=End width=6.6 size=11 color=#57606a
 layer legend version=0
   image 1x64 into=[352.4,8,364.4,168] smooth
-  text "1" at=370.4,171.6 align=Start width=7.2 size=12 color=#1f2328
-  text "303" at=370.4,91.6 align=Start width=21.6 size=12 color=#1f2328
-  text "605" at=370.4,11.6 align=Start width=21.6 size=12 color=#1f2328
+  text "200" at=370.4,118.88 align=Start width=21.6 size=12 color=#1f2328
+  text "400" at=370.4,65.9 align=Start width=21.6 size=12 color=#1f2328
+  text "600" at=370.4,12.92 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="hex 1: 0.0004016, 0.2189, 605" bounds=[178.8,212.46,186.8,220.46]
-  anchor role=point label="hex 1: 1.183, 1.584, 261" bounds=[265.2,151.45,273.2,159.45]
-  anchor role=point label="hex 1: 1.445, 1.584, 102" bounds=[284.4,151.45,292.4,159.45]
-  anchor role=point label="hex 1: −0.131, 0.4919, 487" bounds=[169.2,200.26,177.2,208.26]
-  anchor role=point label="hex 1: −0.9191, 1.038, 323" bounds=[111.6,175.86,119.6,183.86]
+  anchor role=point label="0.0004016, 0.2189, 605" bounds=[178.8,212.46,186.8,220.46]
+  anchor role=point label="1.183, 1.584, 261" bounds=[265.2,151.45,273.2,159.45]
+  anchor role=point label="1.445, 1.584, 102" bounds=[284.4,151.45,292.4,159.45]
+  anchor role=point label="−0.131, 0.4919, 487" bounds=[169.2,200.26,177.2,208.26]
+  anchor role=point label="−0.9191, 1.038, 323" bounds=[111.6,175.86,119.6,183.86]
   anchors +102

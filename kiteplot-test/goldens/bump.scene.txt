@@ -2,32 +2,29 @@ scene 400x300
 layer background version=0
   rects count=1 bounds=[0,0,400,300] fills=#ffffff
 layer grid version=0
-  polylines lines=5 points=10 bounds=[48.5,13.5,303.5,273] stroke=#e6e8eb w=1
-  polylines lines=7 points=14 bounds=[35.8,25.5,316,261.5] stroke=#e6e8eb w=1
-layer marks clip=[35.8,13.5,316,273] version=0
-  polylines lines=1 points=5 bounds=[48.54,25.3,303.26,182.57] stroke=#2c29e2 w=3 cap=Round
-  polylines lines=1 points=5 bounds=[48.54,25.3,303.26,261.2] stroke=#eb6c0e w=3 cap=Round
-  polylines lines=1 points=5 bounds=[48.54,103.93,303.26,182.57] stroke=#8a0700 w=3 cap=Round
-  polylines lines=1 points=5 bounds=[48.54,25.3,303.26,261.2] stroke=#a088cb w=3 cap=Round
-  points shape=circle count=20 bounds=[48.54,25.3,303.26,261.2] sizes=9 fills=#2c29e2,#eb6c0e,#8a0700,#a088cb
+  polylines lines=5 points=10 bounds=[35.5,13.5,302.5,273] stroke=#e6e8eb w=1
+  polylines lines=4 points=8 bounds=[22.6,25.5,316,261.5] stroke=#e6e8eb w=1
+layer marks clip=[22.6,13.5,316,273] version=0
+  polylines lines=1 points=5 bounds=[35.94,25.3,302.66,182.57] stroke=#2c29e2 w=3 cap=Round
+  polylines lines=1 points=5 bounds=[35.94,25.3,302.66,261.2] stroke=#eb6c0e w=3 cap=Round
+  polylines lines=1 points=5 bounds=[35.94,103.93,302.66,182.57] stroke=#8a0700 w=3 cap=Round
+  polylines lines=1 points=5 bounds=[35.94,25.3,302.66,261.2] stroke=#a088cb w=3 cap=Round
+  points shape=circle count=20 bounds=[35.94,25.3,302.66,261.2] sizes=9 fills=#2c29e2,#eb6c0e,#8a0700,#a088cb
 layer axes version=0
-  polylines lines=1 points=2 bounds=[35.8,273.5,316,273.5] stroke=#8c959f w=1
-  polylines lines=5 points=10 bounds=[48.5,273,303.5,277] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,273] stroke=#8c959f w=1
-  polylines lines=7 points=14 bounds=[31.8,25.5,35.8,261.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[22.6,273.5,316,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[35.5,273,302.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[22.5,13.5,22.5,273] stroke=#8c959f w=1
+  polylines lines=4 points=8 bounds=[18.6,25.5,22.6,261.5] stroke=#8c959f w=1
 layer text version=0
-  text "1" at=48.54,288.8 align=Center width=6.6 size=11 color=#57606a
-  text "2" at=112.22,288.8 align=Center width=6.6 size=11 color=#57606a
-  text "3" at=175.9,288.8 align=Center width=6.6 size=11 color=#57606a
-  text "4" at=239.58,288.8 align=Center width=6.6 size=11 color=#57606a
-  text "5" at=303.26,288.8 align=Center width=6.6 size=11 color=#57606a
-  text "1.0" at=27.8,28.6 align=End width=19.8 size=11 color=#57606a
-  text "1.5" at=27.8,67.91 align=End width=19.8 size=11 color=#57606a
-  text "2.0" at=27.8,107.23 align=End width=19.8 size=11 color=#57606a
-  text "2.5" at=27.8,146.55 align=End width=19.8 size=11 color=#57606a
-  text "3.0" at=27.8,185.87 align=End width=19.8 size=11 color=#57606a
-  text "3.5" at=27.8,225.19 align=End width=19.8 size=11 color=#57606a
-  text "4.0" at=27.8,264.5 align=End width=19.8 size=11 color=#57606a
+  text "1" at=35.94,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=102.62,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "3" at=169.3,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "4" at=235.98,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "5" at=302.66,288.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=14.6,28.6 align=End width=6.6 size=11 color=#57606a
+  text "2" at=14.6,107.23 align=End width=6.6 size=11 color=#57606a
+  text "3" at=14.6,185.87 align=End width=6.6 size=11 color=#57606a
+  text "4" at=14.6,264.5 align=End width=6.6 size=11 color=#57606a
 layer legend version=0
   polylines lines=1 points=2 bounds=[332,17,350,17] stroke=#2c29e2 w=3
   text "Ash" at=356,20.6 align=Start width=21.6 size=12 color=#1f2328
@@ -38,9 +35,9 @@ layer legend version=0
   polylines lines=1 points=2 bounds=[332,71,350,71] stroke=#a088cb w=3
   text "Elm" at=356,74.6 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="line 1: Ash, 1, 1" bounds=[42.54,19.3,54.54,31.3]
-  anchor role=point label="line 1: Ash, 2, 2" bounds=[106.22,97.93,118.22,109.93]
-  anchor role=point label="line 1: Ash, 3, 3" bounds=[169.9,176.57,181.9,188.57]
-  anchor role=point label="line 1: Ash, 4, 3" bounds=[233.58,176.57,245.58,188.57]
-  anchor role=point label="line 1: Ash, 5, 2" bounds=[297.26,97.93,309.26,109.93]
+  anchor role=point label="Ash, 1, 1" bounds=[29.94,19.3,41.94,31.3]
+  anchor role=point label="Ash, 2, 2" bounds=[96.62,97.93,108.62,109.93]
+  anchor role=point label="Ash, 3, 3" bounds=[163.3,176.57,175.3,188.57]
+  anchor role=point label="Ash, 4, 3" bounds=[229.98,176.57,241.98,188.57]
+  anchor role=point label="Ash, 5, 2" bounds=[296.66,97.93,308.66,109.93]
   anchors +39

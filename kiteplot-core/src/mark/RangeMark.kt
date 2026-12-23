@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.coord.Cartesian
 /** An error bar: a whisker over the interval of each row with a cap at both ends, and a dot at its value. */
 internal object RangeMark : Mark("error bar") {
     override val legendKey get() = LegendKey.Dot
+    override val padsX get() = true
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         if (isPolar) return

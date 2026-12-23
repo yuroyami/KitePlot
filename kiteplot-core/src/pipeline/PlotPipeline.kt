@@ -182,7 +182,7 @@ public class PlotPipeline(
         }
         val (la, lb) = tweenEnds!!
         val lay = layoutEngine.layout(mixed, width, height)
-            .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
+            .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.takeIf { it.scale?.kind == axis.scale?.kind }?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
         val marks = MarkFrame.all(mixed, lay)
         return PlotFrame(writer.write(mixed, lay, pixelScale, marks), view, b, mixed, lay, marks).also { last = it }
     }

@@ -32,9 +32,9 @@ layer legend version=0
   rects count=1 bounds=[305.2,119,319.2,131] fills=#ba480d radii=2
   text "Books" at=327.2,128.6 align=Start width=36 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="bar 1: Rent, 0.5783" bounds=[93.49,27,274.58,272.91]
-  anchor role=bar label="bar 1: Food, 0.2169" bounds=[28.65,115.55,151.6,258.41]
-  anchor role=bar label="bar 1: Transport, 0.08675" bounds=[33.52,59.32,151.6,150]
-  anchor role=bar label="bar 1: Fun, 0.07711" bounds=[68.49,31.05,151.6,150]
-  anchor role=bar label="bar 1: Phone, 0.01928" bounds=[120.29,28.14,151.6,150]
+  anchor role=bar label="Rent, 0.5783" bounds=[93.49,27,274.58,272.91]
+  anchor role=bar label="Food, 0.2169" bounds=[28.65,115.55,151.6,258.41]
+  anchor role=bar label="Transport, 0.08675" bounds=[33.52,59.32,151.6,150]
+  anchor role=bar label="Fun, 0.07711" bounds=[68.49,31.05,151.6,150]
+  anchor role=bar label="Phone, 0.01928" bounds=[120.29,28.14,151.6,150]
   anchors +9

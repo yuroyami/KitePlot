@@ -130,6 +130,7 @@ public abstract class PlotScope internal constructor() {
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
             secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade, ruleEnd = ruleEnd, shapes = shapes, keysInLegend = scope.showInLegend,
+            named = scope.name != null,
         )
     }
 

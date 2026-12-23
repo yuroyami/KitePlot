@@ -2,32 +2,32 @@ scene 400x300
 layer background version=0
   rects count=1 bounds=[0,0,400,300] fills=#ffffff
 layer grid version=0
-  polylines lines=7 points=14 bounds=[45.5,13.5,314.5,257] stroke=#e6e8eb w=1
-  polylines lines=7 points=14 bounds=[45.2,24.5,314.8,245.5] stroke=#e6e8eb w=1
-layer marks clip=[45.2,13.5,314.8,257] version=0
-  mesh triangles=24094 bounds=[46.7,26.41,313.3,244.09] colors=#440154,#482374,#3e4a89,#2e6d8e+5
-  polylines lines=1 points=37 bounds=[119.06,82.28,151.84,109.94] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=73 bounds=[102.96,68.96,166.14,123.21] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=107 bounds=[86.25,55.19,179.13,136.68] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=104 bounds=[98.68,26.41,231.51,244.09] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=123 bounds=[176.02,87.24,283.44,180.27] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=95 bounds=[187.04,98.6,269.46,168.75] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=71 bounds=[196.5,107.54,258.54,159.75] stroke=#66000000 w=0.8 cap=Round
-  polylines lines=1 points=47 bounds=[206.62,116.51,247.62,150.71] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=7 points=14 bounds=[45.5,13.5,329.5,257] stroke=#e6e8eb w=1
+  polylines lines=7 points=14 bounds=[45.2,24.5,329.2,245.5] stroke=#e6e8eb w=1
+layer marks clip=[45.2,13.5,329.2,257] version=0
+  mesh triangles=24094 bounds=[46.78,26.41,327.62,244.09] colors=#440154,#482374,#3e4a89,#2e6d8e+5
+  polylines lines=1 points=37 bounds=[123.01,82.28,157.54,109.94] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=73 bounds=[106.05,68.96,172.6,123.21] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=107 bounds=[88.45,55.19,186.28,136.68] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=104 bounds=[101.54,26.41,241.46,244.09] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=123 bounds=[183,87.24,296.16,180.27] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=95 bounds=[194.61,98.6,281.44,168.75] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=71 bounds=[204.58,107.54,269.93,159.75] stroke=#66000000 w=0.8 cap=Round
+  polylines lines=1 points=47 bounds=[215.24,116.51,258.43,150.71] stroke=#66000000 w=0.8 cap=Round
 layer axes version=0
-  polylines lines=1 points=2 bounds=[45.2,257.5,314.8,257.5] stroke=#8c959f w=1
-  polylines lines=7 points=14 bounds=[45.5,257,314.5,261] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[45.2,257.5,329.2,257.5] stroke=#8c959f w=1
+  polylines lines=7 points=14 bounds=[45.5,257,329.5,261] stroke=#8c959f w=1
   polylines lines=1 points=2 bounds=[45.5,13.5,45.5,257] stroke=#8c959f w=1
   polylines lines=7 points=14 bounds=[41.2,24.5,45.2,245.5] stroke=#8c959f w=1
 layer text version=0
   text "−3" at=45.2,272.8 align=Center width=13.2 size=11 color=#57606a
-  text "−2" at=90.13,272.8 align=Center width=13.2 size=11 color=#57606a
-  text "−1" at=135.07,272.8 align=Center width=13.2 size=11 color=#57606a
-  text "0" at=180,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "1" at=224.93,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "2" at=269.87,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "3" at=314.8,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "x" at=180,289.6 align=Center width=7.2 size=12 color=#57606a
+  text "−2" at=92.53,272.8 align=Center width=13.2 size=11 color=#57606a
+  text "−1" at=139.87,272.8 align=Center width=13.2 size=11 color=#57606a
+  text "0" at=187.2,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "1" at=234.53,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "2" at=281.87,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "3" at=329.2,272.8 align=Center width=6.6 size=11 color=#57606a
+  text "x" at=187.2,289.6 align=Center width=7.2 size=12 color=#57606a
   text "−3" at=37.2,249.23 align=End width=13.2 size=11 color=#57606a
   text "−2" at=37.2,212.34 align=End width=13.2 size=11 color=#57606a
   text "−1" at=37.2,175.44 align=End width=13.2 size=11 color=#57606a
@@ -37,14 +37,14 @@ layer text version=0
   text "3" at=37.2,27.87 align=End width=6.6 size=11 color=#57606a
   text "y" at=17.6,135.25 align=Center width=7.2 size=12 color=#57606a rotation=-90
 layer legend version=0
-  image 1x64 into=[330.8,8,342.8,168] smooth
-  text "−0.647" at=348.8,171.6 align=Start width=43.2 size=12 color=#1f2328
-  text "0.126" at=348.8,91.6 align=Start width=36 size=12 color=#1f2328
-  text "0.898" at=348.8,11.6 align=Start width=36 size=12 color=#1f2328
+  image 1x64 into=[345.2,8,357.2,168] smooth
+  text "−0.5" at=363.2,156.41 align=Start width=28.8 size=12 color=#1f2328
+  text "0.0" at=363.2,104.6 align=Start width=21.6 size=12 color=#1f2328
+  text "0.5" at=363.2,52.8 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="line 2: −1.167, 0.7267" bounds=[123.78,104.64,131.38,112.24]
-  anchor role=point label="line 2: −1.204, 0.75" bounds=[122.1,103.78,129.7,111.38]
-  anchor role=point label="line 2: −1.233, 0.775" bounds=[120.78,102.86,128.38,110.46]
-  anchor role=point label="line 2: −1.299, 0.85" bounds=[117.84,100.09,125.44,107.69]
-  anchor role=point label="line 2: −1.3, 0.8524" bounds=[117.79,100,125.39,107.6]
+  anchor role=point label="−1.167, 0.7267" bounds=[128.18,104.64,135.78,112.24]
+  anchor role=point label="−1.204, 0.75" bounds=[126.41,103.78,134.01,111.38]
+  anchor role=point label="−1.233, 0.775" bounds=[125.02,102.86,132.62,110.46]
+  anchor role=point label="−1.299, 0.85" bounds=[121.93,100.09,129.53,107.69]
+  anchor role=point label="−1.3, 0.8524" bounds=[121.87,100,129.47,107.6]
   anchors +652

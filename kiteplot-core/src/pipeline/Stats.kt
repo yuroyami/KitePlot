@@ -454,7 +454,7 @@ internal object Stats {
             y = Values(DoubleArray(k) { p.y0 + (keys[it] and 0xffffffffL).toInt().toDouble() / 2 * sy }),
             // The hexagons reach past the outer centers.
             extentX = doubleArrayOf(p.x0 - sx / 2, p.x1 + sx / 2), extentY = doubleArrayOf(p.y0 - sy / 3, p.y1 + sy / 3),
-            colorKeys = Values(DoubleArray(k) { counts.getValue(keys[it]).toDouble() }), exact = false, shapes = Shapes.Hexagons(sx, sy),
+            colorKeys = Values(DoubleArray(k) { counts.getValue(keys[it]).toDouble() }, whole = true), exact = false, shapes = Shapes.Hexagons(sx, sy),
         )
     }
 
@@ -479,7 +479,7 @@ internal object Stats {
             x = Values(DoubleArray(k) { p.x0 + (cells[it] % nx + 0.5) * wx }), y = Values(DoubleArray(k) { p.y0 + (cells[it] / nx + 0.5) * wy }),
             xStart = DoubleArray(k) { p.x0 + (cells[it] % nx) * wx }, xEnd = DoubleArray(k) { p.x0 + (cells[it] % nx + 1) * wx },
             yMin = DoubleArray(k) { p.y0 + (cells[it] / nx) * wy }, yMax = DoubleArray(k) { p.y0 + (cells[it] / nx + 1) * wy },
-            colorKeys = Values(DoubleArray(k) { counts[cells[it]].toDouble() }), exact = false,
+            colorKeys = Values(DoubleArray(k) { counts[cells[it]].toDouble() }, whole = true), exact = false,
         )
     }
 

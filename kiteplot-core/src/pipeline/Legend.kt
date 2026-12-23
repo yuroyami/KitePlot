@@ -6,10 +6,10 @@ import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.PanelDrawScope
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Coordinates
-import io.github.yuroyami.kiteplot.format.Decimal
-import io.github.yuroyami.kiteplot.format.NumberFormat
+import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.mark.LegendKey
 import io.github.yuroyami.kiteplot.mark.faded
+import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.scene.PointBatch
@@ -80,7 +80,7 @@ internal class PlacedLegend(
     }
 
     private fun colorbar(bar: ColorScales.Continuous, left: Float, top: Float, out: MutableList<SceneItem>) {
-        val labels = colorbarLabels(bar)
+        val labels = colorbarLabels(bar, if (isVertical) height else width)
         // Labels sit where the norm puts them, so they match the colors of a log or histogram norm.
         fun share(value: Double) = bar.scale.norm.normalize(value).toFloat()
         if (isVertical) {
@@ -91,13 +91,10 @@ internal class PlacedLegend(
         }
         val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map((it + 0.5) / BAR_STEPS).argb }
         out += RasterImage(pixels, BAR_STEPS, 1, SceneRect(left, top, left + width, top + BAR), smooth = true)
-        for ((k, pair) in labels.withIndex()) {
-            val side = when (k) {
-                0 -> TextAnchor.Horizontal.Start
-                labels.lastIndex -> TextAnchor.Horizontal.End
-                else -> TextAnchor.Horizontal.Center
-            }
-            out += text.place(pair.second, left + share(pair.first) * width, top + BAR + 4f, style, TextAnchor(side, TextAnchor.Vertical.Top))
+        for ((v, label) in labels) {
+            // A label near an end of the bar moves in, so it stays over the bar.
+            val half = min(text.w(label, style), width) / 2
+            out += text.place(label, left + (share(v) * width).coerceIn(half, width - half), top + BAR + 4f, style, TextAnchor.TopCenter)
         }
     }
 
@@ -138,9 +135,10 @@ internal class PlacedLegend(
             val line = max(text.legendLine(style), if (largest > 0f) largest + 2f else 0f)
             fun placed(width: Float, height: Float, rows: List<Row> = emptyList()) = PlacedLegend(model, vertical, width, height, rows, text, style, keyWidth, line)
             if (model.colorbar != null) {
-                val widest = colorbarLabels(model.colorbar).maxOf { text.w(it.second, style) }
+                val length = min(BAR_LENGTH, max(40f, maxHeight))
+                val widest = colorbarLabels(model.colorbar, length).maxOfOrNull { text.w(it.second, style) } ?: 0f
                 // At the top or bottom, the colorbar lies flat with its labels under it.
-                return if (vertical) placed(BAR + BAR_GAP + widest, min(BAR_LENGTH, max(40f, maxHeight))) else placed(min(maxWidth, 240f), BAR + 4f + text.h("0", style))
+                return if (vertical) placed(BAR + BAR_GAP + widest, length) else placed(min(maxWidth, 240f), BAR + 4f + text.h("0", style))
             }
             if (model.entries.isEmpty()) return placed(0f, 0f)
             val lines = max(1, floor(maxHeight / line + 0.01f).toInt())
@@ -179,18 +177,22 @@ internal class PlacedLegend(
     }
 }
 
-/** The low, middle and high label of a colorbar with their values. */
-internal fun colorbarLabels(bar: ColorScales.Continuous): List<Pair<Double, String>> {
+/** The round values along a colorbar of [length], with their labels. */
+internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float): List<Pair<Double, String>> {
     val d = bar.domain
-    // The middle label is the value at the middle color, found by bisection, so it fits any norm.
-    var lo = d.low
-    var hi = d.high
-    repeat(48) {
-        val m = (lo + hi) / 2
-        if (bar.scale.norm.normalize(m) < 0.5) lo = m else hi = m
+    val norm = bar.scale.norm
+    val count = (length / 36f).toInt().coerceIn(2, 5)
+    // The value at a share of the bar, found by bisection, so it fits any norm.
+    fun valueAt(share: Double): Double {
+        var lo = d.low
+        var hi = d.high
+        repeat(60) {
+            val m = (lo + hi) / 2
+            if (norm.normalize(m) < share) lo = m else hi = m
+        }
+        // The search ends next to zero, not on it.
+        return hi.let { if (abs(it) < (d.high - d.low) * 1e-12) 0.0 else it }
     }
-    // The search ends next to zero, not on it, when the range has two even sides.
-    val middle = ((lo + hi) / 2).let { if (d.low < 0 && d.high > 0 && abs(it) < (d.high - d.low) * 1e-9) 0.0 else it }
-    val values = listOf(d.low, middle, d.high)
-    return values.zip(NumberFormat.significant(3).formatAll(values.map { Decimal.of(it) }))
+    val ticks = Ticks.alongBar(d.low, d.high, count, bar.whole, ::valueAt) { norm.normalize(it) }
+    return ticks.map { it.toDouble() }.zip(TickLabels.of(ticks))
 }

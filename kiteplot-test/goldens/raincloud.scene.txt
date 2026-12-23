@@ -31,9 +31,9 @@ layer legend version=0
   rects count=1 bounds=[348.4,47,362.4,59] fills=#8a0700 radii=2
   text "Sep" at=370.4,56.6 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="area 1: Jan, −8.771, 2.121" bounds=[18.15,61.81,27.15,70.81]
-  anchor role=point label="area 1: Jan, −8.554, 2.121" bounds=[19.63,61.79,28.63,70.79]
-  anchor role=point label="area 1: Jan, −8.337, 2.121" bounds=[21.1,61.75,30.1,70.75]
-  anchor role=point label="area 1: Jan, −8.119, 2.122" bounds=[22.57,61.69,31.57,70.69]
-  anchor role=point label="area 1: Jan, −7.902, 2.123" bounds=[24.05,61.62,33.05,70.62]
+  anchor role=point label="Jan, −8.771, 2.121" bounds=[18.15,61.81,27.15,70.81]
+  anchor role=point label="Jan, −8.554, 2.121" bounds=[19.63,61.79,28.63,70.79]
+  anchor role=point label="Jan, −8.337, 2.121" bounds=[21.1,61.75,30.1,70.75]
+  anchor role=point label="Jan, −8.119, 2.122" bounds=[22.57,61.69,31.57,70.69]
+  anchor role=point label="Jan, −7.902, 2.123" bounds=[24.05,61.62,33.05,70.62]
   anchors +841

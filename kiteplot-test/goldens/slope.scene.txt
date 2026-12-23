@@ -35,9 +35,9 @@ layer legend version=0
   polylines lines=1 points=2 bounds=[332,71,350,71] stroke=#a088cb w=2
   text "West" at=356,74.6 align=Start width=28.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="line 1: North, 2015, 32" bounds=[95.9,88.79,105.9,98.79]
-  anchor role=point label="line 1: North, 2025, 41" bounds=[239.3,20.3,249.3,30.3]
-  anchor role=point label="line 1: South, 2015, 28" bounds=[95.9,119.23,105.9,129.23]
-  anchor role=point label="line 1: South, 2025, 22" bounds=[239.3,164.88,249.3,174.88]
-  anchor role=point label="line 1: East, 2015, 25" bounds=[95.9,142.05,105.9,152.05]
+  anchor role=point label="North, 2015, 32" bounds=[95.9,88.79,105.9,98.79]
+  anchor role=point label="North, 2025, 41" bounds=[239.3,20.3,249.3,30.3]
+  anchor role=point label="South, 2015, 28" bounds=[95.9,119.23,105.9,129.23]
+  anchor role=point label="South, 2025, 22" bounds=[239.3,164.88,249.3,174.88]
+  anchor role=point label="East, 2015, 25" bounds=[95.9,142.05,105.9,152.05]
   anchors +15

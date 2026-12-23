@@ -32,9 +32,9 @@ layer legend version=0
   rects count=1 bounds=[319.6,29,333.6,41] fills=#eb6c0e radii=2
   text "drug" at=341.6,38.6 align=Start width=28.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="violin 1: placebo, Control, median 4.537, quartiles 3.982 to 5.39, whiskers 2.192 to 7.261, 3 outliers" bounds=[40.75,106.06,72.13,261.2]
-  anchor role=bar label="violin 1: drug, Control, median 6.402, quartiles 5.884 to 7.205, whiskers 3.992 to 9.163, 3 outliers" bounds=[77.07,99.68,108.45,249.01]
-  anchor role=bar label="violin 1: placebo, Dose A, median 6.548, quartiles 4.94 to 7.818, whiskers 4.361 to 9.056, 2 outliers" bounds=[131.55,95.79,162.93,222.09]
-  anchor role=bar label="violin 1: drug, Dose A, median 8.314, quartiles 7.395 to 9.562, whiskers 6.232 to 11.1, 1 outlier" bounds=[167.87,25.3,199.25,196.5]
-  anchor role=bar label="violin 1: placebo, Dose B, median 8.053, quartiles 7.252 to 8.788, whiskers 4.967 to 10.2, 3 outliers" bounds=[222.35,87.4,253.73,219.97]
+  anchor role=bar label="placebo, Control, median 4.537, quartiles 3.982 to 5.39, whiskers 2.192 to 7.261, 3 outliers" bounds=[40.75,106.06,72.13,261.2]
+  anchor role=bar label="drug, Control, median 6.402, quartiles 5.884 to 7.205, whiskers 3.992 to 9.163, 3 outliers" bounds=[77.07,99.68,108.45,249.01]
+  anchor role=bar label="placebo, Dose A, median 6.548, quartiles 4.94 to 7.818, whiskers 4.361 to 9.056, 2 outliers" bounds=[131.55,95.79,162.93,222.09]
+  anchor role=bar label="drug, Dose A, median 8.314, quartiles 7.395 to 9.562, whiskers 6.232 to 11.1, 1 outlier" bounds=[167.87,25.3,199.25,196.5]
+  anchor role=bar label="placebo, Dose B, median 8.053, quartiles 7.252 to 8.788, whiskers 4.967 to 10.2, 3 outliers" bounds=[222.35,87.4,253.73,219.97]
   anchors +3

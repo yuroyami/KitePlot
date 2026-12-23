@@ -21,9 +21,9 @@ layer marks version=0
 layer axes version=0
 layer text version=0
 layer semantics version=0
-  anchor role=bar label="bar 1: Rent, 0.5783" bounds=[167.97,82.2,267.79,217.75]
-  anchor role=bar label="bar 1: Food, 0.2169" bounds=[132.31,131.01,200,209.76]
-  anchor role=bar label="bar 1: Transport, 0.08675" bounds=[134.91,100.02,200,150]
-  anchor role=bar label="bar 1: Fun, 0.07711" bounds=[154.19,84.43,200,150]
-  anchor role=bar label="bar 1: Phone, 0.01928" bounds=[182.74,82.83,200,150]
+  anchor role=bar label="Rent, 0.5783" bounds=[167.97,82.2,267.79,217.75]
+  anchor role=bar label="Food, 0.2169" bounds=[132.31,131.01,200,209.76]
+  anchor role=bar label="Transport, 0.08675" bounds=[134.91,100.02,200,150]
+  anchor role=bar label="Fun, 0.07711" bounds=[154.19,84.43,200,150]
+  anchor role=bar label="Phone, 0.01928" bounds=[182.74,82.83,200,150]
   anchors +2

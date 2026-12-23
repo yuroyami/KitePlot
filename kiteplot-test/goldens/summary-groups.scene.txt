@@ -30,9 +30,9 @@ layer legend version=0
   points shape=circle count=1 bounds=[326.6,35,326.6,35] sizes=7 fills=#eb6c0e
   text "drug" at=341.6,38.6 align=Start width=28.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="range 1: placebo, Control, 4.974, band 4.196 to 5.752" bounds=[46.44,222.01,66.44,242.01]
-  anchor role=point label="range 1: drug, Control, 6.499, band 5.75 to 7.248" bounds=[82.76,164.77,102.76,184.77]
-  anchor role=point label="range 1: placebo, Dose A, 6.819, band 6 to 7.637" bounds=[137.24,152.76,157.24,172.76]
-  anchor role=point label="range 1: drug, Dose A, 8.723, band 7.855 to 9.591" bounds=[173.56,81.29,193.56,101.29]
-  anchor role=point label="range 1: placebo, Dose B, 8.22, band 7.454 to 8.986" bounds=[228.04,100.19,248.04,120.19]
+  anchor role=point label="placebo, Control, 4.974, band 4.196 to 5.752" bounds=[46.44,222.01,66.44,242.01]
+  anchor role=point label="drug, Control, 6.499, band 5.75 to 7.248" bounds=[82.76,164.77,102.76,184.77]
+  anchor role=point label="placebo, Dose A, 6.819, band 6 to 7.637" bounds=[137.24,152.76,157.24,172.76]
+  anchor role=point label="drug, Dose A, 8.723, band 7.855 to 9.591" bounds=[173.56,81.29,193.56,101.29]
+  anchor role=point label="placebo, Dose B, 8.22, band 7.454 to 8.986" bounds=[228.04,100.19,248.04,120.19]
   anchors +3

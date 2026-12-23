@@ -369,16 +369,53 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         sink.append("<g>\n")
         item.forEachFlatRun { color, pts ->
             sink.append("<path d=\"")
-            for (k in pts.indices step 6) {
-                sink.append('M').append(num(pts[k])).append(',').append(num(pts[k + 1]))
-                sink.append('L').append(num(pts[k + 2])).append(',').append(num(pts[k + 3]))
-                sink.append('L').append(num(pts[k + 4])).append(',').append(num(pts[k + 5])).append('Z')
-            }
+            outline(pts)
             sink.append('"')
             fill(PlotColor(color))
             sink.append("/>\n")
         }
         sink.append("</g>\n")
+    }
+
+    /**
+     * Writes the outline of triangles with one color. All triangles turn the same way, so an edge inside the area runs once in each
+     * direction and drops out. A point keeps its winding number, so the nonzero fill covers the same area as the triangles.
+     */
+    private fun outline(pts: FloatArray) {
+        val next = LinkedHashMap<Pair<Float, Float>, ArrayList<Pair<Float, Float>>>()
+        fun edge(from: Pair<Float, Float>, to: Pair<Float, Float>) {
+            if (next[to]?.remove(from) != true) next.getOrPut(from) { ArrayList(2) } += to
+        }
+        // Adding 0 turns -0 into 0, which is another key.
+        fun point(k: Int) = (round(pts[k]) + 0f) to (round(pts[k + 1]) + 0f)
+        for (k in pts.indices step 6) {
+            val a = point(k)
+            val b = point(k + 2)
+            val c = point(k + 4)
+            val area = (b.first - a.first).toDouble() * (c.second - a.second) - (c.first - a.first).toDouble() * (b.second - a.second)
+            if (area == 0.0) continue
+            val (p, q) = if (area > 0) b to c else c to b
+            edge(a, p)
+            edge(p, q)
+            edge(q, a)
+        }
+        for ((start, ends) in next) while (ends.isNotEmpty()) {
+            sink.append('M').append(fmt(start.first)).append(',').append(fmt(start.second))
+            // Every point has as many edges in as out, so the walk ends where it started.
+            var at = ends.removeAt(ends.lastIndex)
+            var from = start
+            while (at != start) {
+                val to = next.getValue(at).let { it.removeAt(it.lastIndex) }
+                // A point in the middle of a straight side adds nothing.
+                val turn = (at.first - from.first).toDouble() * (to.second - at.second) - (to.first - at.first).toDouble() * (at.second - from.second)
+                if (turn != 0.0) {
+                    sink.append('L').append(fmt(at.first)).append(',').append(fmt(at.second))
+                    from = at
+                }
+                at = to
+            }
+            sink.append('Z')
+        }
     }
 
     private fun image(item: RasterImage) {

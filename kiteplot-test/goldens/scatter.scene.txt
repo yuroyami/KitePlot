@@ -34,9 +34,9 @@ layer legend version=0
   points shape=circle count=1 bounds=[341,53,341,53] sizes=7 fills=#8a0700
   text "North" at=356,56.6 align=Start width=36 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="point 1: East, 9.811, 8.789" bounds=[297.05,36.85,304.05,43.85]
-  anchor role=point label="point 1: South, 6.107, 4.766" bounds=[199.52,121.45,206.52,128.45]
-  anchor role=point label="point 1: North, 4.655, 2.435" bounds=[161.28,170.46,168.28,177.46]
-  anchor role=point label="point 1: North, 2.589, 0.1009" bounds=[106.89,219.54,113.89,226.54]
-  anchor role=point label="point 1: East, 0.0004815, −1.714" bounds=[38.74,257.7,45.74,264.7]
+  anchor role=point label="East, 9.811, 8.789" bounds=[297.05,36.85,304.05,43.85]
+  anchor role=point label="South, 6.107, 4.766" bounds=[199.52,121.45,206.52,128.45]
+  anchor role=point label="North, 4.655, 2.435" bounds=[161.28,170.46,168.28,177.46]
+  anchor role=point label="North, 2.589, 0.1009" bounds=[106.89,219.54,113.89,226.54]
+  anchor role=point label="East, 0.0004815, −1.714" bounds=[38.74,257.7,45.74,264.7]
   anchors +298

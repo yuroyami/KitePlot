@@ -93,6 +93,21 @@ public object Ticks {
         return if (out.size >= 2) out else even
     }
 
+    /**
+     * About [count] ticks inside [min] to [max] for a colorbar. [valueAt] gives the value at a share of the bar and [shareOf] turns it
+     * back. The [linear] ticks when the bar is even, else the roundest number in each of [count] equal parts of the bar.
+     */
+    internal fun alongBar(min: Double, max: Double, count: Int, whole: Boolean, valueAt: (Double) -> Double, shareOf: (Double) -> Double): List<Decimal> {
+        val isEven = (1..3).all { abs(shareOf(min + (max - min) * it / 4) - it / 4.0) < 1e-6 }
+        if (!isEven) {
+            val round = (0 until count).mapNotNull { k -> roundest(valueAt(k.toDouble() / count), valueAt((k + 1.0) / count)) }.distinctBy { it.toDouble() }
+            if (round.size >= 2) return round
+        }
+        fun inside(n: Int) = linear(min, max, n).filter { it.toDouble() in min..max }
+        if (whole) (count downTo 2).firstNotNullOfOrNull { n -> inside(n).takeIf { t -> t.size >= 2 && t.all { it.toDouble() == floor(it.toDouble()) } } }?.let { return it }
+        return (count..count + 6).firstNotNullOfOrNull { n -> inside(n).takeIf { it.size >= 2 } } ?: listOf(Decimal.significant(min, 3), Decimal.significant(max, 3))
+    }
+
     /** Ticks for an axis that is linear near zero and logarithmic beyond [threshold]: zero and powers of ten on both sides. */
     internal fun symmetricLog(transform: ScaleTransform, threshold: Double, min: Double, max: Double, count: Int): List<Decimal> {
         val axis = Axis(transform, min(min, max), max(min, max))

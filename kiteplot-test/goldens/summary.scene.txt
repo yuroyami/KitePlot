@@ -24,9 +24,9 @@ layer text version=0
   text "15" at=21.2,60.96 align=End width=13.2 size=11 color=#57606a
   text "18" at=21.2,17.68 align=End width=13.2 size=11 color=#57606a
 layer semantics version=0
-  anchor role=point label="point 1: Control, 9.515" bounds=[74.18,133.31,81.18,140.31]
-  anchor role=point label="point 1: Control, 4.787" bounds=[95.99,201.53,102.99,208.53]
-  anchor role=point label="point 1: Control, 4.549" bounds=[95.89,204.96,102.89,211.96]
-  anchor role=point label="point 1: Control, 5.727" bounds=[98.47,187.96,105.47,194.96]
-  anchor role=point label="point 1: Control, 3.812" bounds=[72.22,215.6,79.22,222.6]
+  anchor role=point label="Control, 9.515" bounds=[74.18,133.31,81.18,140.31]
+  anchor role=point label="Control, 4.787" bounds=[95.99,201.53,102.99,208.53]
+  anchor role=point label="Control, 4.549" bounds=[95.89,204.96,102.89,211.96]
+  anchor role=point label="Control, 5.727" bounds=[98.47,187.96,105.47,194.96]
+  anchor role=point label="Control, 3.812" bounds=[72.22,215.6,79.22,222.6]
   anchors +178

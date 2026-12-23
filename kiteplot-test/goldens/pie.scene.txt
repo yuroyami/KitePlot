@@ -16,9 +16,9 @@ layer legend version=0
   rects count=1 bounds=[334,47,348,59] fills=#8a0700 radii=2
   text "East" at=356,56.6 align=Start width=28.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="bar 1: North, 0.4835" bounds=[166,27,288.89,272.34]
-  anchor role=bar label="bar 1: South, 0.3045" bounds=[43,120.92,178.75,272.98]
-  anchor role=bar label="bar 1: East, 0.212" bounds=[46.49,27,166,134]
+  anchor role=bar label="North, 0.4835" bounds=[166,27,288.89,272.34]
+  anchor role=bar label="South, 0.3045" bounds=[43,120.92,178.75,272.98]
+  anchor role=bar label="East, 0.212" bounds=[46.49,27,166,134]
   anchor role=legend label="North" bounds=[332,8,392,26]
   anchor role=legend label="South" bounds=[332,26,392,44]
   anchors +1

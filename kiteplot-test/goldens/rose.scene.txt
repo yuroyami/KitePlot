@@ -46,9 +46,9 @@ layer legend version=0
   rects count=1 bounds=[326.8,47,340.8,59] fills=#8a0700 radii=2
   text "gale" at=348.8,56.6 align=Start width=28.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="bar 1: calm, N, 11.73" bounds=[162.4,64.79,220.29,150]
-  anchor role=bar label="bar 1: breeze, N, 8.5" bounds=[165.75,38.09,238.42,87.38]
-  anchor role=bar label="bar 1: gale, N, 9.711" bounds=[166.8,13.86,254.88,67.76]
-  anchor role=bar label="bar 1: calm, NE, 1.125" bounds=[162.4,132.07,188.79,150]
-  anchor role=bar label="bar 1: breeze, NE, 2.375" bounds=[181.8,118.38,208.95,148.96]
+  anchor role=bar label="calm, N, 11.73" bounds=[162.4,64.79,220.29,150]
+  anchor role=bar label="breeze, N, 8.5" bounds=[165.75,38.09,238.42,87.38]
+  anchor role=bar label="gale, N, 9.711" bounds=[166.8,13.86,254.88,67.76]
+  anchor role=bar label="calm, NE, 1.125" bounds=[162.4,132.07,188.79,150]
+  anchor role=bar label="breeze, NE, 2.375" bounds=[181.8,118.38,208.95,148.96]
   anchors +22

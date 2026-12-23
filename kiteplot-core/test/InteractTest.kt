@@ -151,6 +151,17 @@ class InteractTest {
     }
 
     @Test
+    fun aTooltipLeavesOutANameThatNobodyGave() {
+        fun text(name: String?): String {
+            val pipeline = PlotPipeline()
+            pipeline.scene(plot { point(listOf(2.0), x = { it }, y = { it }) { if (name != null) this.name = name } }, 400f, 300f)
+            return pipeline.last!!.nearest(200f, 150f, radius = 1_000f)!!.text
+        }
+        assertEquals("2, 2", text(null))
+        assertEquals("Rain: 2, 2", text("Rain"))
+    }
+
+    @Test
     fun theNearestMarkKeepsItsPlaceUntilAnotherIsClearlyCloser() {
         val spec = plot { point(listOf(1.0, 2.0, 3.0), x = { it }, y = { it }) }
         val pipeline = PlotPipeline()

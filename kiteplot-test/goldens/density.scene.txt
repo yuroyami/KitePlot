@@ -33,9 +33,9 @@ layer legend version=0
   polylines lines=1 points=2 bounds=[317.6,53,335.6,53] stroke=#8a0700 w=2
   text "Dose B" at=341.6,56.6 align=Start width=43.2 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="line 1: Control, −1.789, 0.00009491" bounds=[37.4,267.91,47.4,277.91]
-  anchor role=point label="line 1: Control, −1.721, 0.0001198" bounds=[38.2,267.89,48.2,277.89]
-  anchor role=point label="line 1: Control, −1.653, 0.0001504" bounds=[39,267.86,49,277.86]
-  anchor role=point label="line 1: Control, −1.585, 0.0001878" bounds=[39.8,267.82,49.8,277.82]
-  anchor role=point label="line 1: Control, −1.517, 0.0002334" bounds=[40.6,267.78,50.6,277.78]
+  anchor role=point label="Control, −1.789, 0.00009491" bounds=[37.4,267.91,47.4,277.91]
+  anchor role=point label="Control, −1.721, 0.0001198" bounds=[38.2,267.89,48.2,277.89]
+  anchor role=point label="Control, −1.653, 0.0001504" bounds=[39,267.86,49,277.86]
+  anchor role=point label="Control, −1.585, 0.0001878" bounds=[39.8,267.82,49.8,277.82]
+  anchor role=point label="Control, −1.517, 0.0002334" bounds=[40.6,267.78,50.6,277.78]
   anchors +766

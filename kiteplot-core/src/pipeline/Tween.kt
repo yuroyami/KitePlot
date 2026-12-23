@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.mark.Morph
@@ -17,6 +18,7 @@ import io.github.yuroyami.kiteplot.scale.TimeScale
  *
  * Rows match by key: the x value and the color level. A row only in the new plot fades in, and a row only in the
  * old plot fades out. A line morphs when both plots have the same keys, and cross-fades when they do not.
+ * A layer of the old plot leaves at once when the new axes have no place for its values, such as dates on a number axis.
  */
 internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
     private val old = a.layers.associateBy { it.spec.name }
@@ -42,14 +44,21 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
                 la == null -> layers += faded(nb, t, layers.size)
                 rows != null -> layers += morph(la, nb, rows, t, layers.size)
                 else -> {
-                    layers += faded(la, 1 - t, layers.size)
+                    if (fits(la)) layers += faded(la, 1 - t, layers.size)
                     layers += faded(nb, t, layers.size)
                 }
             }
         }
-        for (la in a.layers) if (la.spec.name !in newNames) layers += faded(la, 1 - t, layers.size)
+        for (la in a.layers) if (la.spec.name !in newNames && fits(la)) layers += faded(la, 1 - t, layers.size)
         val y2 = if (a.y2 != null && b.y2 != null) scale(a.y2, b.y2, t) else b.y2
         return BuiltPlot(b.spec, b.theme, layers, scale(a.x, b.x, t), scale(a.y, b.y, t), b.color, b.diagnostics, b.hidden, b.selection, y2, b.markers)
+    }
+
+    // True when the axes of [b] can place the values of [layer], a layer of [a].
+    private fun fits(layer: BuiltLayer): Boolean {
+        val before = a.forLayer(layer)
+        val after = b.forLayer(layer)
+        return before.x.kind == after.x.kind && before.y.kind == after.y.kind && (a.spec.coord is CoordSpec.Polar) == (b.spec.coord is CoordSpec.Polar)
     }
 
     // The rows of [a] and [b] that belong together, or null when the layer can only cross-fade.

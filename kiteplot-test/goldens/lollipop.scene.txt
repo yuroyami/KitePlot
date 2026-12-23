@@ -25,9 +25,9 @@ layer text version=0
   text "6" at=14.6,108.96 align=End width=6.6 size=11 color=#57606a
   text "8" at=14.6,57.11 align=End width=6.6 size=11 color=#57606a
 layer semantics version=0
-  anchor role=point label="range 1: Ada, 7.5, band 0 to 7.5" bounds=[42.72,56.77,62.72,76.77]
-  anchor role=point label="range 1: Bo, 4.2, band 0 to 4.2" bounds=[102.95,142.32,122.95,162.32]
-  anchor role=point label="range 1: Cy, 9.1, band 0 to 9.1" bounds=[163.18,15.3,183.18,35.3]
-  anchor role=point label="range 1: Di, 6, band 0 to 6" bounds=[223.42,95.66,243.42,115.66]
-  anchor role=point label="range 1: Ed, 3.3, band 0 to 3.3" bounds=[283.65,165.66,303.65,185.66]
+  anchor role=point label="Ada, 7.5, band 0 to 7.5" bounds=[42.72,56.77,62.72,76.77]
+  anchor role=point label="Bo, 4.2, band 0 to 4.2" bounds=[102.95,142.32,122.95,162.32]
+  anchor role=point label="Cy, 9.1, band 0 to 9.1" bounds=[163.18,15.3,183.18,35.3]
+  anchor role=point label="Di, 6, band 0 to 6" bounds=[223.42,95.66,243.42,115.66]
+  anchor role=point label="Ed, 3.3, band 0 to 3.3" bounds=[283.65,165.66,303.65,185.66]
   anchors +1

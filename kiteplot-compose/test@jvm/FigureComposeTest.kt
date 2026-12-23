@@ -3,7 +3,9 @@
 package io.github.yuroyami.kiteplot.compose
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -13,11 +15,14 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.facetWrap
 import io.github.yuroyami.kiteplot.math
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
+import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -37,6 +42,14 @@ class FigureComposeTest {
         assertTrue(colored > 50, "only $colored colored pixels")
         val text = node.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
         assertTrue("Rain" in text && "North" in text && "South" in text, "description: $text")
+    }
+
+    @Test
+    fun aFigureTakesTheThemeOfTheApp() = runComposeUiTest {
+        val paper = Theme.KiteLight.copy(background = PlotColor.rgb(0x204060))
+        val fig = facetWrap(listOf(1.0, 2.0), by = { it > 1 }) { part -> point(part, x = { it }, y = { it }) }
+        setContent { CompositionLocalProvider(LocalPlotTheme provides paper) { Figure(fig, Modifier.size(300.dp, 200.dp).testTag("figure"), dark = false) } }
+        assertEquals(Color(0xFF204060), onNodeWithTag("figure", useUnmergedTree = true).captureToImage().toPixelMap()[1, 1])
     }
 
     @Test

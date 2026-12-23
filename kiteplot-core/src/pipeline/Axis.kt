@@ -52,6 +52,9 @@ internal class Axis(
     private var most = Int.MAX_VALUE
     private var isTurned = false
 
+    /** How far the panel moved right after the layout, as with equal units on both axes. The title of a left axis moves with it. */
+    var shift: Float = 0f
+
     /** The ticks of the last [fit], or of an animation frame. */
     var ticks: AxisTicks = AxisTicks(DoubleArray(0), emptyList(), DoubleArray(0), null)
         private set
@@ -178,7 +181,7 @@ internal class Axis(
             }
             Side.Left -> {
                 shared?.let { out += text.place(it, max(panel.left - reach, text.w(it, style)), panel.top - line / 2 - 2f, style, BOTTOM_END) }
-                title?.let { upright(it, theme.spacing, -90f, panel, out) }
+                title?.let { upright(it, theme.spacing + shift, -90f, panel, out) }
             }
             Side.Right -> {
                 shared?.let { out += text.place(it, min(panel.right + reach, width - text.w(it, style)), panel.top - line / 2 - 2f, style, BOTTOM_START) }

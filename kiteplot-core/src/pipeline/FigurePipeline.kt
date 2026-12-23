@@ -46,15 +46,17 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private val text = CachingTextShaper(io.github.yuroyami.kiteplot.text.math.MathAwareShaper(shaper))
     private val layoutEngine = LayoutEngine(text)
 
-    /** The scene of [figure] at [width] by [height] scene units. [dark] picks the default theme when the figure has none. */
+    /** The scene of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. */
     @ExperimentalKitePlotApi
-    public fun scene(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): Scene =
-        frame(figure, width, height, dark, pixelScale).scene
+    public fun scene(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f, theme: Theme? = null): Scene =
+        frame(figure, width, height, dark, pixelScale, theme).scene
 
-    /** The frame of [figure] at [width] by [height] scene units. [dark] picks the default theme when the figure has none. */
-    public fun frame(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f): FigureFrame {
+    /** The frame of [figure] at [width] by [height] scene units. A figure without a theme takes [theme], or the default theme that [dark] picks. */
+    public fun frame(figure: FigureSpec, width: Float, height: Float, dark: Boolean = false, pixelScale: Float = 1f, theme: Theme? = null): FigureFrame =
+        draw(figure, width, height, pixelScale, figure.theme ?: theme ?: Theme.default(dark))
+
+    private fun draw(figure: FigureSpec, width: Float, height: Float, pixelScale: Float, theme: Theme): FigureFrame {
         require(width > 0f && height > 0f) { "a figure needs a positive size, got $width by $height" }
-        val theme = figure.theme ?: Theme.default(dark)
         val s = theme.spacing
         val grid = figure.panels.filter { !it.isInset }
         val specs = shared(figure, grid, theme)

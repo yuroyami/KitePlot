@@ -19,11 +19,11 @@ layer panel-0/text version=0
   text "5.0" at=27.8,111.59 align=End width=19.8 size=11 color=#57606a
   text "7.5" at=27.8,72.48 align=End width=19.8 size=11 color=#57606a
 layer panel-0/semantics version=0
-  anchor role=point label="point 1: oak, 7.958, 2.234" bounds=[192.77,149.57,196.77,153.57]
-  anchor role=point label="point 1: pine, 4.323, 2.713" bounds=[124.39,142.08,128.39,146.08]
-  anchor role=point label="point 1: birch, 6.505, 3.726" bounds=[165.44,126.23,169.44,130.23]
-  anchor role=point label="point 1: oak, 8.268, 3.052" bounds=[198.61,136.77,202.61,140.77]
-  anchor role=point label="point 1: pine, 3.721, 2.36" bounds=[113.06,147.59,117.06,151.59]
+  anchor role=point label="oak, 7.958, 2.234" bounds=[192.77,149.57,196.77,153.57]
+  anchor role=point label="pine, 4.323, 2.713" bounds=[124.39,142.08,128.39,146.08]
+  anchor role=point label="birch, 6.505, 3.726" bounds=[165.44,126.23,169.44,130.23]
+  anchor role=point label="oak, 8.268, 3.052" bounds=[198.61,136.77,202.61,140.77]
+  anchor role=point label="pine, 3.721, 2.36" bounds=[113.06,147.59,117.06,151.59]
   anchors +55
 layer panel-1/background transform=(1,0,0,1,266,0) version=0
   rects count=1 bounds=[0,0,258,196] fills=#ffffff
@@ -40,11 +40,11 @@ layer panel-1/axes transform=(1,0,0,1,266,0) version=0
 layer panel-1/text transform=(1,0,0,1,266,0) version=0
   text "Valley" at=8,18.4 align=Start width=46.8 size=13 color=#57606a
 layer panel-1/semantics transform=(1,0,0,1,266,0) version=0
-  anchor role=point label="point 1: oak, 1.422, 2.893" bounds=[53.47,139.26,57.47,143.26]
-  anchor role=point label="point 1: pine, 6.713, 5.381" bounds=[162.56,100.34,166.56,104.34]
-  anchor role=point label="point 1: birch, 2.187, 5.057" bounds=[69.25,105.41,73.25,109.41]
-  anchor role=point label="point 1: oak, 1.763, 4.475" bounds=[60.51,114.51,64.51,118.51]
-  anchor role=point label="point 1: pine, 6.359, 5.626" bounds=[155.26,96.5,159.26,100.5]
+  anchor role=point label="oak, 1.422, 2.893" bounds=[53.47,139.26,57.47,143.26]
+  anchor role=point label="pine, 6.713, 5.381" bounds=[162.56,100.34,166.56,104.34]
+  anchor role=point label="birch, 2.187, 5.057" bounds=[69.25,105.41,73.25,109.41]
+  anchor role=point label="oak, 1.763, 4.475" bounds=[60.51,114.51,64.51,118.51]
+  anchor role=point label="pine, 6.359, 5.626" bounds=[155.26,96.5,159.26,100.5]
   anchors +55
 layer panel-2/background transform=(1,0,0,1,0,204) version=0
   rects count=1 bounds=[0,0,258,196] fills=#ffffff
@@ -67,11 +67,11 @@ layer panel-2/text transform=(1,0,0,1,0,204) version=0
   text "5.0" at=27.8,105.87 align=End width=19.8 size=11 color=#57606a
   text "7.5" at=27.8,69.64 align=End width=19.8 size=11 color=#57606a
 layer panel-2/semantics transform=(1,0,0,1,0,204) version=0
-  anchor role=point label="point 1: oak, 5.2, 5.277" bounds=[140.88,96.55,144.88,100.55]
-  anchor role=point label="point 1: pine, 9.266, 7.324" bounds=[217.37,66.88,221.37,70.88]
-  anchor role=point label="point 1: birch, 9.171, 5.504" bounds=[215.6,93.27,219.6,97.27]
-  anchor role=point label="point 1: oak, 1.263, 4.357" bounds=[66.82,109.89,70.82,113.89]
-  anchor role=point label="point 1: pine, 5.487, 4.672" bounds=[146.28,105.33,150.28,109.33]
+  anchor role=point label="oak, 5.2, 5.277" bounds=[140.88,96.55,144.88,100.55]
+  anchor role=point label="pine, 9.266, 7.324" bounds=[217.37,66.88,221.37,70.88]
+  anchor role=point label="birch, 9.171, 5.504" bounds=[215.6,93.27,219.6,97.27]
+  anchor role=point label="oak, 1.263, 4.357" bounds=[66.82,109.89,70.82,113.89]
+  anchor role=point label="pine, 5.487, 4.672" bounds=[146.28,105.33,150.28,109.33]
   anchors +55
 layer panel-3/background transform=(1,0,0,1,266,204) version=0
   rects count=1 bounds=[0,0,258,196] fills=#ffffff
@@ -91,11 +91,11 @@ layer panel-3/text transform=(1,0,0,1,266,204) version=0
   text "5" at=129.24,184.8 align=Center width=6.6 size=11 color=#57606a
   text "10" at=232.34,184.8 align=Center width=13.2 size=11 color=#57606a
 layer panel-3/semantics transform=(1,0,0,1,266,204) version=0
-  anchor role=point label="point 1: oak, 6.743, 7.951" bounds=[163.18,57.8,167.18,61.8]
-  anchor role=point label="point 1: pine, 0.4608, 7.941" bounds=[33.65,57.94,37.65,61.94]
-  anchor role=point label="point 1: birch, 1.496, 9.245" bounds=[55,39.04,59,43.04]
-  anchor role=point label="point 1: oak, 5.126, 5.917" bounds=[129.84,87.28,133.84,91.28]
-  anchor role=point label="point 1: pine, 1.533, 6.332" bounds=[55.76,81.27,59.76,85.27]
+  anchor role=point label="oak, 6.743, 7.951" bounds=[163.18,57.8,167.18,61.8]
+  anchor role=point label="pine, 0.4608, 7.941" bounds=[33.65,57.94,37.65,61.94]
+  anchor role=point label="birch, 1.496, 9.245" bounds=[55,39.04,59,43.04]
+  anchor role=point label="oak, 5.126, 5.917" bounds=[129.84,87.28,133.84,91.28]
+  anchor role=point label="pine, 1.533, 6.332" bounds=[55.76,81.27,59.76,85.27]
   anchors +55
 layer legend version=0
   points shape=circle count=1 bounds=[541,17,541,17] sizes=7 fills=#2c29e2

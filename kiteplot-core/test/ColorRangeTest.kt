@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalKitePlotApi::class)
 class ColorRangeTest {
@@ -46,8 +47,10 @@ class ColorRangeTest {
     @Test
     fun theColorBarShowsTheRange() {
         fun texts(range: CartesianScope.() -> Unit) = PlotPipeline().scene(spec(listOf(0.2, 0.3), range), 300f, 200f).layers.first { it.id == "legend" }.items.filterIsInstance<TextRun>().map { it.text }
-        assertEquals(listOf("−1", "0", "1"), texts { colorRange(-1.0, 1.0) })
-        assertEquals(listOf("−1", "0", "4"), texts { colorRange(-1.0, 4.0, 0.0) })
+        assertEquals(listOf("−1.0", "−0.5", "0.0", "0.5", "1.0"), texts { colorRange(-1.0, 1.0) })
+        // Two slopes: the low end and the center each keep a label.
+        val uneven = texts { colorRange(-1.0, 4.0, 0.0) }.map { it.replace('−', '-').toDouble() }
+        assertTrue(-1.0 in uneven && 0.0 in uneven && uneven == uneven.sorted(), "$uneven")
     }
 
     @Test

@@ -28,7 +28,7 @@ layer text version=0
   text "1" at=76.43,121.19 align=End width=6.6 size=11 color=#57606a
   text "2" at=76.43,73.84 align=End width=6.6 size=11 color=#57606a
   text "3" at=76.43,26.48 align=End width=6.6 size=11 color=#57606a
-  text "Imaginary" at=17.6,165.25 align=Center width=64.8 size=12 color=#57606a rotation=-90
+  text "Imaginary" at=56.83,165.25 align=Center width=64.8 size=12 color=#57606a rotation=-90
 layer semantics version=0
   anchor role=point label="Response: 3.998, −0.12" bounds=[327.94,165.93,337.94,175.93]
   anchor role=point label="Response: 3.997, −0.1256" bounds=[327.92,166.2,337.92,176.2]

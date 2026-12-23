@@ -14,7 +14,7 @@ layer text version=0
   text "Trial" at=54.2,190.86 align=End width=33 size=11 color=#57606a
   text "Paid" at=54.2,260.49 align=End width=26.4 size=11 color=#57606a
 layer semantics version=0
-  anchor role=bar label="bar 1: Visit, 500" bounds=[76.83,20.46,369.37,76.16]
-  anchor role=bar label="bar 1: Sign up, 210" bounds=[161.67,90.09,284.53,145.79]
-  anchor role=bar label="bar 1: Trial, 130" bounds=[185.07,159.71,261.13,215.41]
-  anchor role=bar label="bar 1: Paid, 45" bounds=[209.94,229.34,236.26,285.04]
+  anchor role=bar label="Visit, 500" bounds=[76.83,20.46,369.37,76.16]
+  anchor role=bar label="Sign up, 210" bounds=[161.67,90.09,284.53,145.79]
+  anchor role=bar label="Trial, 130" bounds=[185.07,159.71,261.13,215.41]
+  anchor role=bar label="Paid, 45" bounds=[209.94,229.34,236.26,285.04]

@@ -26,6 +26,6 @@ layer text version=0
   text "15" at=21.2,60.96 align=End width=13.2 size=11 color=#57606a
   text "18" at=21.2,17.68 align=End width=13.2 size=11 color=#57606a
 layer semantics version=0
-  anchor role=bar label="violin 1: Control, median 4.65, quartiles 4.221 to 5.549, whiskers 2.492 to 7.261, 8 outliers" bounds=[50.49,88.82,126.18,261.2]
-  anchor role=bar label="violin 1: Dose A, median 6.765, quartiles 5.559 to 7.917, whiskers 4.361 to 9.598, 3 outliers" bounds=[168.75,25.3,244.45,211.17]
-  anchor role=bar label="violin 1: Dose B, median 8.171, quartiles 7.254 to 9.346, whiskers 4.516 to 11.2, 3 outliers" bounds=[287.02,69.14,362.71,208.93]
+  anchor role=bar label="Control, median 4.65, quartiles 4.221 to 5.549, whiskers 2.492 to 7.261, 8 outliers" bounds=[50.49,88.82,126.18,261.2]
+  anchor role=bar label="Dose A, median 6.765, quartiles 5.559 to 7.917, whiskers 4.361 to 9.598, 3 outliers" bounds=[168.75,25.3,244.45,211.17]
+  anchor role=bar label="Dose B, median 8.171, quartiles 7.254 to 9.346, whiskers 4.516 to 11.2, 3 outliers" bounds=[287.02,69.14,362.71,208.93]

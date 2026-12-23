@@ -29,11 +29,12 @@ import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 @Composable
 public fun Figure(spec: FigureSpec, modifier: Modifier = Modifier, dark: Boolean = isSystemInDarkTheme()) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
+    val theme = LocalPlotTheme.current
     val density = LocalDensity.current
     val pipeline = remember(measurer, density) { FigurePipeline(ComposeTextShaper(measurer, density.density)) }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val frame by remember(pipeline, spec, dark) {
-        derivedStateOf { if (size.width > 0 && size.height > 0) pipeline.frame(spec, size.width / density.density, size.height / density.density, dark, density.density) else null }
+    val frame by remember(pipeline, spec, dark, theme) {
+        derivedStateOf { if (size.width > 0 && size.height > 0) pipeline.frame(spec, size.width / density.density, size.height / density.density, dark, density.density, theme) else null }
     }
     Canvas(modifier.onSizeChanged { size = it }.semantics { contentDescription = frame?.summary.orEmpty() }) {
         frame?.let { drawScene(it.scene, measurer) }

@@ -45,7 +45,8 @@ import kotlin.math.floor
 /** The trained color scales: one for category colors and one for number colors. A plot can use both. */
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
     class Keyed(val keys: KeyedColors, val levels: List<String>)
-    class Continuous(val scale: ColorScale, val domain: Interval)
+    /** Colors along [domain]. With [whole], every value is a whole number, and so is every label of the colorbar. */
+    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false)
 }
 
 /** The output of the build stage: layers with trained scales. */
@@ -212,6 +213,7 @@ internal object Builder {
                     add(open.timeAt(floor(at.min() - half).toLong()))
                     add(open.timeAt(ceil(at.max() + half).toLong()))
                 }
+                if (isX) for (layer in layers) (layer.spec.stat as? StatSpec.Sample)?.let { s -> s.from?.let { add(timeOf(it, unit)) }; s.to?.let { add(timeOf(it, unit)) } }
                 for (v in ruleValues(layers, isX)) add(timeOf(plainTime(v, axis.zone) ?: throw wrongRule(v, isX, "times"), unit))
                 // Room for whole markers at both ends, as on a number axis.
                 if (role == null && axis.calendar == null && hi > lo && layers.none { it.spec.shape.fillsPanel } && layers.any { it.spec.shape.padsX }) {
@@ -249,6 +251,8 @@ internal object Builder {
                 if (isX && role == null && transform == ScaleTransform.Linear) {
                     for ((layer, r) in parts) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> builder.add(a); builder.add(b) }
                 }
+                // A function shows over the whole range that it names.
+                if (isX) for (layer in layers) (layer.spec.stat as? StatSpec.Sample)?.let { s -> s.from?.let { builder.add(it) }; s.to?.let { builder.add(it) } }
                 // Reference lines widen the domain so they stay in view.
                 for (v in ruleValues(layers, isX)) builder.add((v as? Number ?: throw wrongRule(v, isX, "numbers")).toDouble())
                 val fills = layers.any { it.fromZero }
@@ -349,7 +353,7 @@ internal object Builder {
                 center != null -> Norm.twoSlope(lo, center, hi)
                 else -> Norm.linear(lo, hi)
             }
-            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi))
+            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole })
         }
         return ColorScales(keyed, continuous)
     }

@@ -20,8 +20,8 @@ layer text version=0
   text "Apr" at=265.8,275.8 align=Center width=19.8 size=11 color=#57606a
   text "2026" at=384,289.8 align=End width=26.4 size=11 color=#57606a
 layer semantics version=0
-  anchor role=bar label="bar 1: Research, 2026-03-11" bounds=[68.8,18.43,127.9,57.87]
-  anchor role=bar label="bar 1: Design, 2026-03-20" bounds=[114.77,67.73,187,107.17]
-  anchor role=bar label="bar 1: Build, 2026-04-11" bounds=[160.73,117.03,331.47,156.47]
-  anchor role=bar label="bar 1: Test, 2026-04-16" bounds=[265.8,166.33,364.3,205.77]
-  anchor role=bar label="bar 1: Launch, 2026-04-19" bounds=[357.73,215.63,384,255.07]
+  anchor role=bar label="Research, 2026-03-11" bounds=[68.8,18.43,127.9,57.87]
+  anchor role=bar label="Design, 2026-03-20" bounds=[114.77,67.73,187,107.17]
+  anchor role=bar label="Build, 2026-04-11" bounds=[160.73,117.03,331.47,156.47]
+  anchor role=bar label="Test, 2026-04-16" bounds=[265.8,166.33,364.3,205.77]
+  anchor role=bar label="Launch, 2026-04-19" bounds=[357.73,215.63,384,255.07]

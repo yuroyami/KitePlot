@@ -42,3 +42,13 @@ First version. Nothing is published yet.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
 - `kiteplot-test` compares scenes and images with stored ones.
+- A function shows over the whole range from `from` to `to`, also when no other mark fills that range.
+- The first and the last error bar have room for their caps.
+- A bump chart has no ticks between two ranks.
+- A colorbar has round labels, about five of them, in place of the lowest, middle and highest value.
+- With `equalAspect`, the title of the y axis stays beside the panel.
+- An SVG draws neighbors of one color in a filled contour or a 3D surface as one outline, so the file is much smaller.
+- The gallery shows every chart with its code: as a page of the docs, as a desktop app and as a web page.
+- The `Figure` composable takes the theme in `LocalPlotTheme`, so it follows `MaterialPlotTheme`.
+- A plot can animate into a plot with other kinds of axes, such as from dates to numbers. Before, this stopped the app.
+- A tooltip shows the name of a layer only when you gave it one. Before, a line without a name read "line 1: ...".

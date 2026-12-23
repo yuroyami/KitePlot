@@ -37,13 +37,13 @@ layer text version=0
   text "y" at=17.6,135.25 align=Center width=7.2 size=12 color=#57606a rotation=-90
 layer legend version=0
   image 1x64 into=[345.2,8,357.2,168] smooth
-  text "−0.6" at=363.2,171.6 align=Start width=28.8 size=12 color=#1f2328
-  text "0.1" at=363.2,91.6 align=Start width=21.6 size=12 color=#1f2328
-  text "0.8" at=363.2,11.6 align=Start width=21.6 size=12 color=#1f2328
+  text "−0.5" at=363.2,160.17 align=Start width=28.8 size=12 color=#1f2328
+  text "0.0" at=363.2,103.03 align=Start width=21.6 size=12 color=#1f2328
+  text "0.5" at=363.2,45.89 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="line 1: −1.167, 0.7267" bounds=[126.98,103.44,136.98,113.44]
-  anchor role=point label="line 1: −1.204, 0.75" bounds=[125.21,102.58,135.21,112.58]
-  anchor role=point label="line 1: −1.233, 0.775" bounds=[123.82,101.66,133.82,111.66]
-  anchor role=point label="line 1: −1.299, 0.85" bounds=[120.73,98.89,130.73,108.89]
-  anchor role=point label="line 1: −1.3, 0.8524" bounds=[120.67,98.8,130.67,108.8]
+  anchor role=point label="−1.167, 0.7267" bounds=[126.98,103.44,136.98,113.44]
+  anchor role=point label="−1.204, 0.75" bounds=[125.21,102.58,135.21,112.58]
+  anchor role=point label="−1.233, 0.775" bounds=[123.82,101.66,133.82,111.66]
+  anchor role=point label="−1.299, 0.85" bounds=[120.73,98.89,130.73,108.89]
+  anchor role=point label="−1.3, 0.8524" bounds=[120.67,98.8,130.67,108.8]
   anchors +652

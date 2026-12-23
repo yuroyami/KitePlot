@@ -30,9 +30,9 @@ layer legend version=0
   rects count=1 bounds=[298,47,312,59] fills=#8a0700 radii=2
   text "virginica" at=320,56.6 align=Start width=64.8 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="point 2: setosa, 5.364, 3.702" bounds=[120.29,47.05,123.29,50.05]
-  anchor role=point label="point 2: versicolor, 5.993, 2.879" bounds=[161.27,150.1,164.27,153.1]
-  anchor role=point label="point 2: virginica, 7.232, 3.057" bounds=[241.89,127.82,244.89,130.82]
-  anchor role=point label="point 2: setosa, 5.169, 3.336" bounds=[107.64,92.83,110.64,95.83]
-  anchor role=point label="point 2: versicolor, 6.456, 3.634" bounds=[191.4,55.57,194.4,58.57]
+  anchor role=point label="setosa, 5.364, 3.702" bounds=[120.29,47.05,123.29,50.05]
+  anchor role=point label="versicolor, 5.993, 2.879" bounds=[161.27,150.1,164.27,153.1]
+  anchor role=point label="virginica, 7.232, 3.057" bounds=[241.89,127.82,244.89,130.82]
+  anchor role=point label="setosa, 5.169, 3.336" bounds=[107.64,92.83,110.64,95.83]
+  anchor role=point label="versicolor, 6.456, 3.634" bounds=[191.4,55.57,194.4,58.57]
   anchors +148

@@ -190,8 +190,12 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
     /** The color level of row [i], or an empty text. */
     fun groupText(i: Int): String = layer.colorKeys?.categories?.get(i) ?: ""
 
-    /** The name of the layer and the [parts] that are not empty. */
-    fun sentence(vararg parts: String): String = "${spec.name}: ${parts.filter { it.isNotEmpty() }.joinToString(", ")}"
+    /** The name that the user gave the layer, if any, and the [parts] that are not empty. */
+    fun sentence(vararg parts: String): String {
+        val text = parts.filter { it.isNotEmpty() }.joinToString(", ")
+        val name = if (spec.named) spec.name else spec.legendLabel?.toString() ?: return text
+        return "$name: $text"
+    }
 
     /** How far each row sits from its position, in shares of the panel. */
     class Offsets(val u: DoubleArray, val v: DoubleArray)

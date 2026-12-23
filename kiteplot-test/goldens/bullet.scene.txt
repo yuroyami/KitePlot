@@ -25,9 +25,9 @@ layer text version=0
   text "250" at=317.6,288.8 align=Center width=19.8 size=11 color=#57606a
   text "300" at=368.68,288.8 align=Center width=19.8 size=11 color=#57606a
 layer semantics version=0
-  anchor role=bar label="bar 1: Revenue, 300" bounds=[62.2,22.15,368.68,91.35]
-  anchor role=bar label="bar 1: Revenue, 225" bounds=[62.2,22.15,292.06,91.35]
-  anchor role=bar label="bar 1: Revenue, 150" bounds=[62.2,22.15,215.44,91.35]
-  anchor role=bar label="bar 1: Profit, 300" bounds=[62.2,108.65,368.68,177.85]
-  anchor role=bar label="bar 1: Profit, 225" bounds=[62.2,108.65,292.06,177.85]
+  anchor role=bar label="Revenue, 300" bounds=[62.2,22.15,368.68,91.35]
+  anchor role=bar label="Revenue, 225" bounds=[62.2,22.15,292.06,91.35]
+  anchor role=bar label="Revenue, 150" bounds=[62.2,22.15,215.44,91.35]
+  anchor role=bar label="Profit, 300" bounds=[62.2,108.65,368.68,177.85]
+  anchor role=bar label="Profit, 225" bounds=[62.2,108.65,292.06,177.85]
   anchors +7

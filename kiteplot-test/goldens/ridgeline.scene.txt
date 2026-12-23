@@ -39,9 +39,9 @@ layer legend version=0
   rects count=1 bounds=[348.4,101,362.4,113] fills=#5b2c82 radii=2
   text "Nov" at=370.4,110.6 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=point label="area 1: Jan, −10.35, 5" bounds=[3.5,73.45,12.5,82.45]
-  anchor role=point label="area 1: Jan, −10.12, 5" bounds=[5.12,73.45,14.12,82.45]
-  anchor role=point label="area 1: Jan, −9.897, 5" bounds=[6.74,73.45,15.74,82.45]
-  anchor role=point label="area 1: Jan, −9.672, 5" bounds=[8.36,73.44,17.36,82.44]
-  anchor role=point label="area 1: Jan, −9.447, 5" bounds=[9.98,73.43,18.98,82.43]
+  anchor role=point label="Jan, −10.35, 5" bounds=[3.5,73.45,12.5,82.45]
+  anchor role=point label="Jan, −10.12, 5" bounds=[5.12,73.45,14.12,82.45]
+  anchor role=point label="Jan, −9.897, 5" bounds=[6.74,73.45,15.74,82.45]
+  anchor role=point label="Jan, −9.672, 5" bounds=[8.36,73.44,17.36,82.44]
+  anchor role=point label="Jan, −9.447, 5" bounds=[9.98,73.43,18.98,82.43]
   anchors +1201

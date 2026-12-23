@@ -26,13 +26,12 @@ layer text version=0
   text "1.50" at=34.4,30.86 align=End width=26.4 size=11 color=#57606a
 layer legend version=0
   image 1x64 into=[352.4,8,364.4,168] smooth
-  text "1" at=370.4,171.6 align=Start width=7.2 size=12 color=#1f2328
-  text "116" at=370.4,91.6 align=Start width=21.6 size=12 color=#1f2328
-  text "232" at=370.4,11.6 align=Start width=21.6 size=12 color=#1f2328
+  text "100" at=370.4,103.03 align=Start width=21.6 size=12 color=#1f2328
+  text "200" at=370.4,33.76 align=Start width=21.6 size=12 color=#1f2328
 layer semantics version=0
-  anchor role=bar label="tile 1: −0.3827, −0.06896, 4" bounds=[137.95,266.51,145.3,273]
-  anchor role=bar label="tile 1: −0.3235, −0.06896, 29" bounds=[145.3,266.51,152.65,273]
-  anchor role=bar label="tile 1: −0.2642, −0.06896, 72" bounds=[152.65,266.51,160,273]
-  anchor role=bar label="tile 1: −0.2049, −0.06896, 97" bounds=[160,266.51,167.35,273]
-  anchor role=bar label="tile 1: −0.1457, −0.06896, 153" bounds=[167.35,266.51,174.7,273]
+  anchor role=bar label="−0.3827, −0.06896, 4" bounds=[137.95,266.51,145.3,273]
+  anchor role=bar label="−0.3235, −0.06896, 29" bounds=[145.3,266.51,152.65,273]
+  anchor role=bar label="−0.2642, −0.06896, 72" bounds=[152.65,266.51,160,273]
+  anchor role=bar label="−0.2049, −0.06896, 97" bounds=[160,266.51,167.35,273]
+  anchor role=bar label="−0.1457, −0.06896, 153" bounds=[167.35,266.51,174.7,273]
   anchors +1221
