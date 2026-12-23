@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpo4thxe-title kpo4thxe-desc">
+<title id="kpo4thxe-title">Who writes to whom</title>
+<desc id="kpo4thxe-desc">Plot plot: Who writes to whom. 2 series. x from −2.667 to 2.266. y from −2.486 to 1.448. Shape 1: lowest −2.486 at −1.765, highest 1.417 at −0.6213. Point 2: lowest −2.486 at −1.765, highest 1.448 at −0.6213.</desc>
+<defs>
+<clipPath id="kpo4thxe-clip-0"><rect x="134" y="28" width="364" height="364"/></clipPath>
+<circle id="kpo4thxe-m-circle" r="0.5"/>
+<clipPath id="kpo4thxe-clip-1"><rect x="134" y="28" width="364" height="364"/></clipPath>
+</defs>
+<g id="kpo4thxe-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kpo4thxe-grid">
+</g>
+<g id="kpo4thxe-marks" clip-path="url(#kpo4thxe-clip-0)">
+<path d="M267.38 275.68l70.84-83.32" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M396.48 194.83l29.51 84.23" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M256.51 320.04l80.55 16.78" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M454.07 206.89l-28.08 72.17" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M338.22 192.36l58.26 2.47" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M271.79 201.65l6.35-79.9" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M153.5 276.93l113.88-1.25" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M396.48 194.83l-28.95 75.68" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M396.48 194.83l-62.36-71.2" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M454.07 206.89l-28.08 72.17" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M454.07 206.89l-115.85-14.53" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M338.22 192.36l-60.08-70.61" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M337.06 336.82l-69.68-61.14" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M208.45 361.48l58.93-85.8" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M338.22 192.36l-66.43 9.29" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M208.45 361.48l58.93-85.8" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M367.53 270.51l-100.15 5.17" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M271.79 201.65l62.33-78.02" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M278.14 121.75l55.98 1.88" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M256.51 320.04l15.28-118.39" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M208.45 361.48l48.06-41.44" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M396.48 194.83l-28.95 75.68" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M367.53 270.51l58.46 8.55" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M425.99 279.06l-88.93 57.76" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M267.38 275.68l4.41-74.03" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M256.51 320.04l80.55 16.78" fill="none" stroke="#808691" stroke-opacity="0.59" stroke-width="1.2" stroke-linejoin="round"/>
+<g>
+<use href="#kpo4thxe-m-circle" transform="translate(267.38 275.68)scale(21)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(338.22 192.36)scale(20.02)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(396.48 194.83)scale(17.51)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(425.99 279.06)scale(14.03)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(256.51 320.04)scale(16.53)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(337.06 336.82)scale(14.9)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(454.07 206.89)scale(9.6)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(271.79 201.65)scale(19.02)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(278.14 121.75)scale(17.35)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(153.5 276.93)scale(4.2)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(367.53 270.51)scale(14.85)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(334.12 123.63)scale(15.1)" fill="#2c29e2"/>
+<use href="#kpo4thxe-m-circle" transform="translate(208.45 361.48)scale(15.58)" fill="#2c29e2"/>
+</g>
+</g>
+<g id="kpo4thxe-above" clip-path="url(#kpo4thxe-clip-1)">
+<text x="267.38" y="259.98" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Hal</text>
+<text x="338.22" y="177.15" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Nia</text>
+<text x="396.48" y="180.87" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Ivy</text>
+<text x="425.99" y="266.85" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Lea</text>
+<text x="256.51" y="306.58" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Max</text>
+<text x="337.06" y="324.17" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Ada</text>
+<text x="454.07" y="196.89" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Kai</text>
+<text x="271.79" y="186.93" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Ben</text>
+<text x="278.14" y="107.87" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Cy</text>
+<text x="153.5" y="269.63" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Gus</text>
+<text x="367.53" y="257.88" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Jo</text>
+<text x="334.12" y="110.87" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Dee</text>
+<text x="208.45" y="348.49" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Eli</text>
+</g>
+<g id="kpo4thxe-axes">
+</g>
+<g id="kpo4thxe-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Who writes to whom</text>
+</g>
+<g id="kpo4thxe-semantics">
+</g>
+</svg>

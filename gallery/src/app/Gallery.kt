@@ -45,8 +45,11 @@ import io.github.yuroyami.kiteplot.color.Cvd
 import io.github.yuroyami.kiteplot.color.CvdType
 import io.github.yuroyami.kiteplot.color.Palette
 import io.github.yuroyami.kiteplot.compose.Figure
+import io.github.yuroyami.kiteplot.compose.FigureState
 import io.github.yuroyami.kiteplot.compose.LocalPlotTheme
 import io.github.yuroyami.kiteplot.compose.Plot
+import io.github.yuroyami.kiteplot.compose.PlotState
+import io.github.yuroyami.kiteplot.compose.three.Plot3D
 import io.github.yuroyami.kiteplot.theme.Theme
 
 private class Look(val dark: Boolean) {
@@ -132,12 +135,15 @@ private fun Chart(entry: Entry, look: Look, vision: Vision, modifier: Modifier, 
             Button(vision.label, look, onVision)
             Button(if (look.dark) "Light" else "Dark", look, onDark)
         }
+        // Each chart starts in full, also after a zoom into the one before it.
         val plot = remember(entry) { entry.plot?.invoke() }
         val figure = remember(entry) { entry.figure?.invoke() }
+        val space = remember(entry) { entry.plot3D?.invoke() }
         val theme = remember(vision, look.dark) { vision.theme(look.dark) }
         CompositionLocalProvider(LocalPlotTheme provides theme) {
-            if (plot != null) Plot(plot, Modifier.fillMaxWidth().height(440.dp), dark = look.dark)
-            if (figure != null) Figure(figure, Modifier.fillMaxWidth().height(440.dp), dark = look.dark)
+            if (plot != null) Plot(plot, Modifier.fillMaxWidth().height(440.dp), remember(entry) { PlotState() }, dark = look.dark)
+            if (figure != null) Figure(figure, Modifier.fillMaxWidth().height(440.dp), remember(entry) { FigureState() }, dark = look.dark)
+            if (space != null) Plot3D(space, Modifier.fillMaxWidth().height(440.dp), dark = look.dark)
         }
         SelectionContainer {
             BasicText(

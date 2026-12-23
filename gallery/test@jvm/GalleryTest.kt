@@ -2,19 +2,23 @@
 
 package io.github.yuroyami.kiteplot.gallery
 
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.render.svg.SvgRenderer
 import io.github.yuroyami.kiteplot.render.svg.toSvg
+import io.github.yuroyami.kiteplot.three.toScene
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Keeps the code view, the pictures and the docs page of the gallery in step with src/entries. KITEPLOT_RECORD_GOLDENS=1 writes them. */
+@OptIn(ExperimentalKitePlotApi::class)
 class GalleryTest {
     private val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "gallery/src/entries").exists() }
 
     /** The code of each entry function by its name. An entry starts at `fun name()` and ends before the next top level line. */
     private val code: Map<String, String> = File(root, "gallery/src/entries").listFiles()!!.sorted().flatMap { file ->
-        Regex("""^fun (\w+)\(\): (?:PlotSpec|FigureSpec).*?(?=\n\n(?=\S)|\Z)""", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
+        Regex("""^fun (\w+)\(\): (?:PlotSpec|FigureSpec|Plot3DSpec).*?(?=\n\n(?=\S)|\Z)""", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
             .findAll(file.readText()).map { it.groupValues[1] to it.value.trimEnd() }
     }.toMap()
 
@@ -45,7 +49,8 @@ class GalleryTest {
     @Test
     fun thePicturesShowWhatTheLibraryDraws() {
         for (entry in entries) {
-            val svg = entry.plot?.invoke()?.toSvg(640f, 400f) ?: entry.figure!!().toSvg(640f, 400f)
+            val svg = entry.plot?.invoke()?.toSvg(640f, 400f) ?: entry.figure?.invoke()?.toSvg(640f, 400f)
+                ?: SvgRenderer.render(entry.plot3D!!().toScene(640f, 400f))
             check("docs/gallery/${entry.id}.svg", svg)
         }
     }

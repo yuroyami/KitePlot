@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpmbpzeo-title kpmbpzeo-desc">
+<title id="kpmbpzeo-title">Penguins of a similar size</title>
+<desc id="kpmbpzeo-desc">Shape plot: Penguins of a similar size. 1 series. x from 0 to 13. y from 0 to 20.37. Shape 1: lowest 0 at 13, highest 20.37 at 1.625.</desc>
+<defs>
+<clipPath id="kpmbpzeo-clip-0"><rect x="29.2" y="33.5" width="594.8" height="339.5"/></clipPath>
+</defs>
+<g id="kpmbpzeo-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="400"/>
+</g>
+</g>
+<g id="kpmbpzeo-grid">
+<path d="M49.5 33.5l 0 339.5M128.5 33.5l 0 339.5M207.5 33.5l 0 339.5M286.5 33.5l 0 339.5M366.5 33.5l 0 339.5M445.5 33.5l 0 339.5M524.5 33.5l 0 339.5M604.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.2 373.5l 594.8 0M29.2 313.5l 594.8 0M29.2 254.5l 594.8 0M29.2 195.5l 594.8 0M29.2 136.5l 594.8 0M29.2 77.5l 594.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpmbpzeo-marks" clip-path="url(#kpmbpzeo-clip-0)">
+<path d="M564.52 373l0-5.76l39.65 0l0 5.76" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M247.29 373l0-21.55l39.66 0l0 21.55" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M128.33 373l0-15.48l39.66 0l0 15.48" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M524.87 373l0-14.34l59.48 0l0 8.58" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M445.56 373l0-10.23l39.65 0l0 10.23" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M366.25 373l0-25.49l39.66 0l0 25.49" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M207.64 373l0-38.24l59.48 0l0 16.69" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M88.68 373l0-30.44l59.48 0l0 14.96" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M465.39 362.77l0-66.18l89.22 0l0 62.07" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M326.6 373l0-36.28l59.48 0l0 10.79" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M118.42 342.56l0-61.77l118.96 0l0 53.97" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M356.34 336.72l0-130.48l153.66 0l0 90.35" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M49.03 373l0-120.37l128.87 0l0 28.16" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M113.46 252.63l0-206.07l319.71 0l0 159.68" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="kpmbpzeo-axes">
+<path d="M29.2 373.5l 594.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M49.5 373l 0 4M128.5 373l 0 4M207.5 373l 0 4M286.5 373l 0 4M366.5 373l 0 4M445.5 373l 0 4M524.5 373l 0 4M604.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.2 373.5l 4 0M25.2 313.5l 4 0M25.2 254.5l 4 0M25.2 195.5l 4 0M25.2 136.5l 4 0M25.2 77.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpmbpzeo-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Penguins of a similar size</text>
+<text x="49.03" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Ade 0</text>
+<text x="128.33" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Ade 1</text>
+<text x="207.64" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Chi 5</text>
+<text x="286.95" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Chi 7</text>
+<text x="366.25" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Gen 12</text>
+<text x="445.56" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Chi 8</text>
+<text x="524.87" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Gen 11</text>
+<text x="604.17" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Gen 13</text>
+<text x="21.2" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="21.2" y="317.22" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
+<text x="21.2" y="258.14" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">20</text>
+<text x="21.2" y="199.06" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">30</text>
+<text x="21.2" y="139.98" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">40</text>
+<text x="21.2" y="80.89" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">50</text>
+</g>
+<g id="kpmbpzeo-semantics">
+</g>
+</svg>

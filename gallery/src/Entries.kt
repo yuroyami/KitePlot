@@ -4,12 +4,17 @@ package io.github.yuroyami.kiteplot.gallery
 
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.three.Plot3DSpec
 
 /** One chart of the gallery. [id] is the name of its function in src/entries, and of its code in [sources]. */
-class Entry private constructor(val id: String, val group: String, val name: String, val plot: (() -> PlotSpec)?, val figure: (() -> FigureSpec)?) {
+class Entry private constructor(
+    val id: String, val group: String, val name: String,
+    val plot: (() -> PlotSpec)? = null, val figure: (() -> FigureSpec)? = null, val plot3D: (() -> Plot3DSpec)? = null,
+) {
     companion object {
-        fun plot(id: String, group: String, name: String, spec: () -> PlotSpec): Entry = Entry(id, group, name, spec, null)
-        fun figure(id: String, group: String, name: String, spec: () -> FigureSpec): Entry = Entry(id, group, name, null, spec)
+        fun plot(id: String, group: String, name: String, spec: () -> PlotSpec): Entry = Entry(id, group, name, plot = spec)
+        fun figure(id: String, group: String, name: String, spec: () -> FigureSpec): Entry = Entry(id, group, name, figure = spec)
+        fun plot3D(id: String, group: String, name: String, spec: () -> Plot3DSpec): Entry = Entry(id, group, name, plot3D = spec)
     }
 }
 
@@ -69,4 +74,29 @@ val entries: List<Entry> = listOf(
     Entry.plot("ternaryPlot", "Science", "Ternary plot", ::ternaryPlot),
     Entry.plot("smithPlot", "Science", "Smith chart", ::smithPlot),
     Entry.figure("bodeDiagram", "Science", "Bode diagram", ::bodeDiagram),
+    Entry.plot("bollingerBands", "Finance", "Bollinger bands", ::bollingerBands),
+    Entry.plot("renkoBricks", "Finance", "Renko", ::renkoBricks),
+    Entry.plot("kagiLines", "Finance", "Kagi", ::kagiLines),
+    Entry.plot("pointAndFigurePlot", "Finance", "Point and figure", ::pointAndFigurePlot),
+    Entry.plot("volumeAtPrice", "Finance", "Volume profile", ::volumeAtPrice),
+    Entry.plot("orderBook", "Finance", "Market depth", ::orderBook),
+    Entry.plot("treemap", "Trees and networks", "Treemap", ::treemap),
+    Entry.plot("sunburst", "Trees and networks", "Sunburst", ::sunburst),
+    Entry.plot("icicle", "Trees and networks", "Icicle", ::icicle),
+    Entry.plot("circlePacking", "Trees and networks", "Circle packing", ::circlePacking),
+    Entry.plot("clusterTree", "Trees and networks", "Dendrogram", ::clusterTree),
+    Entry.figure("geneClusters", "Trees and networks", "Clustered heatmap", ::geneClusters),
+    Entry.plot("sankeyDiagram", "Trees and networks", "Sankey", ::sankeyDiagram),
+    Entry.plot("chordDiagram", "Trees and networks", "Chord", ::chordDiagram),
+    Entry.plot("alluvialDiagram", "Trees and networks", "Alluvial", ::alluvialDiagram),
+    Entry.plot("friendNetwork", "Trees and networks", "Network", ::friendNetwork),
+    Entry.plot("friendArcs", "Trees and networks", "Arc diagram", ::friendArcs),
+    Entry.plot("vennChart", "Trees and networks", "Venn", ::vennChart),
+    Entry.plot("choropleth", "Maps", "Choropleth", ::choropleth),
+    Entry.plot("flightRoutes", "Maps", "Routes", ::flightRoutes),
+    Entry.plot("globe", "Maps", "Globe", ::globe),
+    Entry.plot3D("rippleSurface", "3D", "Surface", ::rippleSurface),
+    Entry.plot3D("penguinCloud", "3D", "3D scatter", ::penguinCloud),
+    Entry.plot3D("lorenzAttractor", "3D", "3D line", ::lorenzAttractor),
+    Entry.plot3D("torus", "3D", "Mesh", ::torus),
 )

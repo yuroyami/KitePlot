@@ -816,3 +816,355 @@ fun bodeDiagram(): FigureSpec {
     return bodePlot(response, title = "Low-pass filter")
 }
 ```
+
+## Finance
+
+### Bollinger bands
+
+![Bollinger bands](gallery/bollingerBands.svg)
+
+```kotlin
+fun bollingerBands(): PlotSpec {
+    val bands = Indicators.bollinger(prices)
+    val days = prices.indices.toList()
+    return plot {
+        title = "Price with Bollinger bands"
+        area(days, x = { day(it) }, y = { bands.upper[it] }) { yMin { bands.lower[it] }; name = "Two deviations"; alpha(0.3f) }
+        line(days, x = { day(it) }, y = { bands.middle[it] }) { name = "Mean of 20 days" }
+        line(days, x = { day(it) }, y = { prices[it] }) { name = "Price" }
+        yAxis { includeZero = false }
+    }
+}
+```
+
+### Renko
+
+![Renko](gallery/renkoBricks.svg)
+
+```kotlin
+fun renkoBricks(): PlotSpec = plot {
+    title = "Renko, one brick for each 3 points"
+    renkoChart(prices, size = 3.0)
+}
+```
+
+### Kagi
+
+![Kagi](gallery/kagiLines.svg)
+
+```kotlin
+fun kagiLines(): PlotSpec = plot {
+    title = "Kagi, a turn after 5 points"
+    kagiChart(prices, reversal = 5.0)
+}
+```
+
+### Point and figure
+
+![Point and figure](gallery/pointAndFigurePlot.svg)
+
+```kotlin
+fun pointAndFigurePlot(): PlotSpec = plot {
+    title = "Point and figure"
+    pointAndFigureChart(prices, box = 1.5)
+}
+```
+
+### Volume profile
+
+![Volume profile](gallery/volumeAtPrice.svg)
+
+```kotlin
+fun volumeAtPrice(): PlotSpec {
+    val random = Random(12)
+    return plot {
+        title = "Volume at each price"
+        volumeProfileChart(prices, DoubleArray(prices.size) { random.nextDouble(10.0, 100.0) })
+    }
+}
+```
+
+### Market depth
+
+![Market depth](gallery/orderBook.svg)
+
+```kotlin
+fun orderBook(): PlotSpec {
+    val random = Random(4)
+    val bids = List(40) { Order(price = 100 - 0.1 * (it + 1), size = random.nextDouble(1.0, 9.0)) }
+    val asks = List(40) { Order(price = 100 + 0.1 * (it + 1), size = random.nextDouble(1.0, 9.0)) }
+    return plot {
+        title = "Order book"
+        depthChart(bids, asks)
+    }
+}
+```
+
+## Trees and networks
+
+### Treemap
+
+![Treemap](gallery/treemap.svg)
+
+```kotlin
+fun treemap(): PlotSpec = plot {
+    title = "Files on a disk"
+    treemapChart(disk, name = { it.name }, padding = 0.01)
+}
+```
+
+### Sunburst
+
+![Sunburst](gallery/sunburst.svg)
+
+```kotlin
+fun sunburst(): PlotSpec = plot {
+    title = "Files on a disk"
+    sunburstChart(disk, name = { it.name })
+}
+```
+
+### Icicle
+
+![Icicle](gallery/icicle.svg)
+
+```kotlin
+fun icicle(): PlotSpec = plot {
+    title = "Files on a disk"
+    icicleChart(disk, name = { it.name })
+}
+```
+
+### Circle packing
+
+![Circle packing](gallery/circlePacking.svg)
+
+```kotlin
+fun circlePacking(): PlotSpec = plot {
+    title = "Files on a disk"
+    circlePackingChart(disk, name = { it.name })
+}
+```
+
+### Dendrogram
+
+![Dendrogram](gallery/clusterTree.svg)
+
+```kotlin
+fun clusterTree(): PlotSpec {
+    val some = penguins.filterIndexed { i, _ -> i % 12 == 0 }
+    val rows = some.map { doubleArrayOf(it.flipper, it.bill) }
+    return plot {
+        title = "Penguins of a similar size"
+        dendrogram(cluster(distances(rows), Linkage.Ward), name = { row -> some[row].species.take(3) + " $row" })
+    }
+}
+```
+
+### Clustered heatmap
+
+![Clustered heatmap](gallery/geneClusters.svg)
+
+```kotlin
+fun geneClusters(): FigureSpec {
+    val random = Random(8)
+    val genes = List(14) { i -> DoubleArray(9) { j -> (if (i % 3 == j % 3) 2.0 else -0.7) + random.normal(0.0, 0.5) } }
+    return clusteredHeatmap(genes, List(14) { "Gene $it" }, List(9) { "S$it" }, title = "Genes in nine samples", center = 0.0)
+}
+```
+
+### Sankey
+
+![Sankey](gallery/sankeyDiagram.svg)
+
+```kotlin
+fun sankeyDiagram(): PlotSpec = plot {
+    title = "From source to use (TWh)"
+    sankeyChart(energy)
+}
+```
+
+### Chord
+
+![Chord](gallery/chordDiagram.svg)
+
+```kotlin
+fun chordDiagram(): PlotSpec = plot {
+    title = "Energy between sectors"
+    chordChart(energy)
+}
+```
+
+### Alluvial
+
+![Alluvial](gallery/alluvialDiagram.svg)
+
+```kotlin
+fun alluvialDiagram(): PlotSpec {
+    val stages = listOf(Stage<Penguin>("Island") { it.island }, Stage("Species") { it.species }, Stage("Mass") { if (it.mass > 4200) "Heavy" else "Light" })
+    return plot {
+        title = "Penguins by island, species and mass"
+        alluvialChart(penguins, stages)
+    }
+}
+```
+
+### Network
+
+![Network](gallery/friendNetwork.svg)
+
+```kotlin
+fun friendNetwork(): PlotSpec = plot {
+    title = "Who writes to whom"
+    networkGraph(messages)
+}
+```
+
+### Arc diagram
+
+![Arc diagram](gallery/friendArcs.svg)
+
+```kotlin
+fun friendArcs(): PlotSpec = plot {
+    title = "Who writes to whom"
+    arcDiagram(messages)
+}
+```
+
+### Venn
+
+![Venn](gallery/vennChart.svg)
+
+```kotlin
+fun vennChart(): PlotSpec = plot {
+    title = "Languages that developers use"
+    vennDiagram(mapOf("Kotlin" to (0 until 60).toSet(), "Swift" to (40 until 85).toSet(), "Rust" to ((52 until 66) + (80 until 100)).toSet()))
+}
+```
+
+## Maps
+
+### Choropleth
+
+![Choropleth](gallery/choropleth.svg)
+
+```kotlin
+fun choropleth(): PlotSpec = plot {
+    title = "Rain on invented islands (cm)"
+    geoMap(Projection.equalEarth()) {
+        sphere()
+        graticule()
+        regions(islands) { colorBy { it.properties["rain"] as Double } }
+    }
+}
+```
+
+### Routes
+
+![Routes](gallery/flightRoutes.svg)
+
+```kotlin
+fun flightRoutes(): PlotSpec = plot {
+    title = "Flights from Port Ada"
+    val red = PlotColor.rgb(0xC62828)
+    val home = ports.first()
+    geoMap(Projection.naturalEarth()) {
+        sphere()
+        regions(islands) { color(PlotColor.rgb(0xB8C4B0)) }
+        routes(ports.drop(1), path = { greatCirclePath(home.longitude, home.latitude, it.longitude, it.latitude) }) { color(red) }
+        symbols(ports, longitude = { it.longitude }, latitude = { it.latitude }) { sizeBy { it.flights }; color(red) }
+    }
+}
+```
+
+### Globe
+
+![Globe](gallery/globe.svg)
+
+```kotlin
+fun globe(): PlotSpec = plot {
+    title = "The same islands from space"
+    geoMap(Projection.orthographic(20.0, 25.0)) {
+        sphere()
+        graticule(15.0)
+        regions(islands) { colorBy { it.properties["name"] as String }; showInLegend = false }
+    }
+}
+```
+
+## 3D
+
+### Surface
+
+![Surface](gallery/rippleSurface.svg)
+
+```kotlin
+fun rippleSurface(): Plot3DSpec = plot3D {
+    title = "Ripple"
+    zAxis { title = "Height" }
+    val ripple = ValueGrid.of(41, 41) { c, r -> hypot((c - 20) * 0.4, (r - 20) * 0.4).let { sin(it) / max(it, 0.01) } }
+    surface(ripple, x = -8.0..8.0, y = -8.0..8.0) { colorbar = true }
+}
+```
+
+### 3D scatter
+
+![3D scatter](gallery/penguinCloud.svg)
+
+```kotlin
+fun penguinCloud(): Plot3DSpec = plot3D {
+    title = "Three sizes of penguins"
+    xAxis { title = "Flipper (mm)" }
+    yAxis { title = "Bill (mm)" }
+    zAxis { title = "Mass (g)" }
+    point(penguins, x = { it.flipper }, y = { it.bill }, z = { it.mass }) { colorBy { it.species } }
+}
+```
+
+### 3D line
+
+![3D line](gallery/lorenzAttractor.svg)
+
+```kotlin
+fun lorenzAttractor(): Plot3DSpec {
+    // Each step follows the three Lorenz equations for a short time.
+    val path = generateSequence(Triple(1.0, 1.0, 20.0)) { (x, y, z) ->
+        val dt = 0.008
+        Triple(x + dt * 10 * (y - x), y + dt * (x * (28 - z) - y), z + dt * (x * y - 8.0 / 3 * z))
+    }.take(5_000).toList()
+    return plot3D {
+        title = "Lorenz attractor"
+        line(path, x = { it.first }, y = { it.second }, z = { it.third }) { width = 0.8f }
+    }
+}
+```
+
+### Mesh
+
+![Mesh](gallery/torus.svg)
+
+```kotlin
+fun torus(): Plot3DSpec {
+    val around = 48
+    val across = 24
+    val points = DoubleArray(around * across * 3)
+    val triangles = ArrayList<Int>()
+    for (i in 0 until around) for (j in 0 until across) {
+        val a = i * 2 * PI / around
+        val b = j * 2 * PI / across
+        val at = i * across + j
+        points[at * 3] = (3 + cos(b)) * cos(a)
+        points[at * 3 + 1] = (3 + cos(b)) * sin(a)
+        points[at * 3 + 2] = sin(b)
+        val right = (i + 1) % around * across + j
+        val up = i * across + (j + 1) % across
+        val both = (i + 1) % around * across + (j + 1) % across
+        triangles += listOf(at, right, both, at, both, up)
+    }
+    return plot3D {
+        title = "Torus"
+        boxSize(8.0, 8.0, 2.0)
+        mesh(points, triangles.toIntArray())
+    }
+}
+```
