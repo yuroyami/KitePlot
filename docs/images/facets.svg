@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1k8hucb-desc">
+<desc id="kp1k8hucb-desc">Figure, 3 panels. North: Bar plot. 1 series. x: Tea, Coffee. y from 40 to 65. Bar 1: lowest 40 at Tea, highest 65 at Coffee. South: Bar plot. 1 series. x: Tea, Coffee. y from 52 to 68. Bar 1: lowest 52 at Tea, highest 68 at Coffee. West: Bar plot. 1 series. x: Tea, Coffee. y from 64 to 71. Bar 1: lowest 64 at Tea, highest 71 at Coffee.</desc>
+<defs>
+<clipPath id="kp1k8hucb-clip-0"><rect x="29.2" y="30.5" width="270.8" height="98.5"/></clipPath>
+<clipPath id="kp1k8hucb-clip-1"><rect x="16" y="30.5" width="284" height="98.5"/></clipPath>
+<clipPath id="kp1k8hucb-clip-2"><rect x="29.2" y="30.5" width="270.8" height="98.5"/></clipPath>
+</defs>
+<g id="kp1k8hucb-figure-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="320"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-0/background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="316" height="156"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-0/grid">
+<path d="M96.5 30.5l 0 98.5M232.5 30.5l 0 98.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.2 129.5l 270.8 0M29.2 76.5l 270.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1k8hucb-panel-0/marks" clip-path="url(#kp1k8hucb-clip-0)">
+<g fill="#2c29e2">
+<rect x="42.74" y="76.15" width="108.32" height="52.85"/>
+<rect x="178.14" y="43.12" width="108.32" height="85.88"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-0/axes">
+<path d="M29.2 129.5l 270.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M96.5 129l 0 4M232.5 129l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.5 30.5l 0 98.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.2 129.5l 4 0M25.2 76.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1k8hucb-panel-0/text">
+<text x="8" y="18.4" font-size="13" font-family="sans-serif" fill="#57606a">North</text>
+<text x="21.2" y="132.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="21.2" y="79.45" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">40</text>
+</g>
+<g id="kp1k8hucb-panel-0/semantics">
+</g>
+<g id="kp1k8hucb-panel-1/background" transform="matrix(1 0 0 1 324 0)">
+<g fill="#ffffff">
+<rect x="0" y="0" width="316" height="156"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-1/grid" transform="matrix(1 0 0 1 324 0)">
+<path d="M87.5 30.5l 0 98.5M229.5 30.5l 0 98.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M16 129.5l 284 0M16 76.5l 284 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1k8hucb-panel-1/marks" clip-path="url(#kp1k8hucb-clip-1)" transform="matrix(1 0 0 1 324 0)">
+<g fill="#2c29e2">
+<rect x="30.2" y="60.29" width="113.6" height="68.71"/>
+<rect x="172.2" y="39.15" width="113.6" height="89.85"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-1/axes" transform="matrix(1 0 0 1 324 0)">
+<path d="M16 129.5l 284 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M87.5 129l 0 4M229.5 129l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M16.5 30.5l 0 98.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M12 129.5l 4 0M12 76.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1k8hucb-panel-1/text" transform="matrix(1 0 0 1 324 0)">
+<text x="8" y="18.4" font-size="13" font-family="sans-serif" fill="#57606a">South</text>
+<text x="87" y="144.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Tea</text>
+<text x="229" y="144.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Coffee</text>
+</g>
+<g id="kp1k8hucb-panel-1/semantics" transform="matrix(1 0 0 1 324 0)">
+</g>
+<g id="kp1k8hucb-panel-2/background" transform="matrix(1 0 0 1 0 164)">
+<g fill="#ffffff">
+<rect x="0" y="0" width="316" height="156"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-2/grid" transform="matrix(1 0 0 1 0 164)">
+<path d="M96.5 30.5l 0 98.5M232.5 30.5l 0 98.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.2 129.5l 270.8 0M29.2 76.5l 270.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1k8hucb-panel-2/marks" clip-path="url(#kp1k8hucb-clip-2)" transform="matrix(1 0 0 1 0 164)">
+<g fill="#2c29e2">
+<rect x="42.74" y="44.44" width="108.32" height="84.56"/>
+<rect x="178.14" y="35.19" width="108.32" height="93.81"/>
+</g>
+</g>
+<g id="kp1k8hucb-panel-2/axes" transform="matrix(1 0 0 1 0 164)">
+<path d="M29.2 129.5l 270.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M96.5 129l 0 4M232.5 129l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.5 30.5l 0 98.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.2 129.5l 4 0M25.2 76.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1k8hucb-panel-2/text" transform="matrix(1 0 0 1 0 164)">
+<text x="8" y="18.4" font-size="13" font-family="sans-serif" fill="#57606a">West</text>
+<text x="96.9" y="144.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Tea</text>
+<text x="232.3" y="144.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Coffee</text>
+<text x="21.2" y="132.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
+<text x="21.2" y="79.45" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">40</text>
+</g>
+<g id="kp1k8hucb-panel-2/semantics" transform="matrix(1 0 0 1 0 164)">
+</g>
+</svg>

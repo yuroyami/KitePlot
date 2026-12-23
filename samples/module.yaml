@@ -1,0 +1,17 @@
+# The code of the docs. The pages in docs/ include these functions, and a test draws the picture of each one.
+# Not published.
+product: jvm/lib
+
+dependencies:
+  - //kiteplot-core: exported
+  - //kiteplot-3d
+  - //kiteplot-render-raster
+  - //kiteplot-render-svg
+  - $libs.kotlinx.datetime
+
+settings:
+  kotlin:
+    version: 2.5.0
+  jvm:
+    jdk:
+      version: 25

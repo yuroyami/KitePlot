@@ -34,7 +34,10 @@ First version. Nothing is published yet.
 - `PlotAnimation` writes a moving plot as a GIF, APNG or WebP file.
 - `kiteplot-dataframe` turns a Kotlin DataFrame into a table for a plot.
 - `kiteplot-notebook` shows plots in Kotlin Notebook and Jupyter.
-- An axis of whole days has no ticks for hours.
+- An axis of whole days has no ticks for hours, and an axis of counts or whole numbers has no fractions.
+- Points on a time axis have room at both ends.
+- A live line draws a slope as a straight line.
+- `toPng` writes a plot or a figure as a PNG file in one call.
 - `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
 - `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
 - `kiteplot-test` compares scenes and images with stored ones.

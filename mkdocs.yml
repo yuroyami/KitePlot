@@ -55,7 +55,8 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.inlinehilite
-  - pymdownx.snippets
+  - pymdownx.snippets:
+      check_paths: true
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.highlight:
@@ -70,5 +71,14 @@ plugins:
 
 nav:
   - Home: index.md
+  - Get started: get-started.md
+  - Concepts: concepts.md
+  - Guides:
+      - Time and live data: time.md
+      - Many plots at once: figures.md
+      - Files and animations: export.md
+      - Custom marks: custom-marks.md
+      - Accessibility: accessibility.md
+      - Notebooks: notebook.md
   - Reference:
       - API reference: https://yuroyami.github.io/KitePlot/api/

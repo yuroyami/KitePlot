@@ -1,0 +1,24 @@
+# KitePlot
+
+> A 2D and 3D plotting library for Kotlin Multiplatform. A plot is a value built with `plot { }`. It draws the same on screen with Compose, in SVG and in PNG.
+
+Facts that are easy to get wrong:
+
+- Marks take a list of your own objects and lambdas: `line(rows, x = { it.date }, y = { it.steps })`. There is no model or producer to fill.
+- A second form reads a `DataTable` by column name: `line(table, x = "date", y = "steps")`.
+- The type of a value picks the scale: numbers, `Instant`, `LocalDate` and `LocalDateTime`, or categories.
+- `color(...)` in a mark block sets a color as it is, with no legend. `colorBy { }` maps a value and adds a legend.
+- Two layers of one plot can not have the same `name`.
+- `Plot(spec)` is the composable in `kiteplot-compose`. `spec.toSvg(width, height)` and `spec.toPng(width, height)` make files.
+- Nothing is published to Maven Central yet.
+
+## Pages
+
+- [Get started](https://yuroyami.github.io/KitePlot/get-started/)
+- [Concepts](https://yuroyami.github.io/KitePlot/concepts/)
+- [Time and live data](https://yuroyami.github.io/KitePlot/time/)
+- [Many plots at once](https://yuroyami.github.io/KitePlot/figures/)
+- [Files and animations](https://yuroyami.github.io/KitePlot/export/)
+- [Custom marks](https://yuroyami.github.io/KitePlot/custom-marks/)
+- [Accessibility](https://yuroyami.github.io/KitePlot/accessibility/)
+- [Notebooks](https://yuroyami.github.io/KitePlot/notebook/)

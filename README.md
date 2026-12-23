@@ -20,7 +20,7 @@ val spec = plot {
     title = "Steps per day"
     line(days, x = { it.date }, y = { it.steps })
 }
-val png = RasterRenderer.renderToPng(spec.toScene(640f, 400f))
+val png = spec.toPng(640f, 400f)
 ```
 
 The marks are point, line, area, bar, histogram, density, 2D density, ECDF, Q-Q, box plot, violin, summary with error bars, contour lines and filled contours, 2D histogram, hexagon histogram, polygon, trail, segment, link, image, vector field, candlestick, OHLC, fit line with a confidence band, polynomial fit, LOESS curve, rolling mean, time resample, running total, rebased index, text, function, reference lines and bands, pie and radar. Recipes build common charts from these marks: lollipop, dumbbell, slope, bump, strip, waterfall, funnel, Gantt, slope field, parametric curve, implicit curve, error ellipse, calendar heatmap, ridgeline, raincloud, bullet, gauge and rose. Heatmaps come in
