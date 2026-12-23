@@ -22,7 +22,8 @@ public class ShortForm(public val power: Int, public val suffix: String) {
          */
         public fun of(tag: String): List<ShortForm> {
             val parts = tag.replace('_', '-').substringBefore("-u-").split('-')
-            val language = parts[0].lowercase()
+            // Java and Android can still give the old codes of Hebrew, Indonesian and Filipino.
+            val language = parts[0].lowercase().let { mapOf("iw" to "he", "in" to "id", "tl" to "fil")[it] ?: it }
             val region = parts.drop(1).firstOrNull { it.length == 2 }?.uppercase()
             val script = parts.drop(1).firstOrNull { it.length == 4 }?.lowercase()?.replaceFirstChar { it.uppercase() }
             val nearest = when {

@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-locale-cldr>
+final val io.github.yuroyami.kiteplot.locale/cldrLocaleTags // io.github.yuroyami.kiteplot.locale/cldrLocaleTags|{}cldrLocaleTags[0]
+    final fun <get-cldrLocaleTags>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.locale/cldrLocaleTags.<get-cldrLocaleTags>|<get-cldrLocaleTags>(){}[0]
+
+final fun io.github.yuroyami.kiteplot.locale/cldrLocale(kotlin/String): io.github.yuroyami.kiteplot.format/PlotLocale? // io.github.yuroyami.kiteplot.locale/cldrLocale|cldrLocale(kotlin.String){}[0]

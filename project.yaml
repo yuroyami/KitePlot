@@ -8,6 +8,7 @@ modules:
   - kiteplot-hierarchy
   - kiteplot-network
   - kiteplot-sonify
+  - kiteplot-locale-cldr
   - kiteplot-render-raster
   - kiteplot-render-svg
   - kiteplot-test

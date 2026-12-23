@@ -6,6 +6,7 @@ dependencies:
   - //kiteplot-core: exported
   - //kiteplot-3d
   - //kiteplot-finance
+  - //kiteplot-locale-cldr
   - //kiteplot-render-raster
   - //kiteplot-render-svg
   - $libs.kotlinx.datetime

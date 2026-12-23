@@ -56,6 +56,7 @@ class LocaleTest {
     fun largeNumbersTakeTheShortFormsOfTheLanguage() {
         fun short(tag: String, value: Double) = NumberFormat.compact(NumberSymbols(shortForms = ShortForm.of(tag))).format(value)
         assertEquals("1.5\u00a0Mrd.", short("de-AT", 1.5e9))
+        assertEquals(listOf("2M", "2\u00a0jt", "2M"), listOf("iw", "in-ID", "tl").map { short(it, 2e6) }, "the old codes of he, id and fil")
         assertEquals("150\u4e07", short("ja", 1.5e6))
         assertEquals("2\u5104", short("zh-Hant-TW", 2e8))
         assertEquals("1.5Cr", short("en-IN", 1.5e7))

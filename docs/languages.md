@@ -19,12 +19,27 @@ CompositionLocalProvider(LocalPlotLocale provides platformLocale("de")) {
 }
 ```
 
-Two platforms can differ in small things, such as the dot after a short month name.
+Two platforms can differ in small things, such as the dot after a short month name. The next section has labels that never differ.
 
 !!! note "On the web"
     Compose draws text with the fonts that your page loads, and its own font has Latin letters only. So the language of the device changes the marks and the order of a date there, but digits stay Latin, and a language with another script gets English month names and no short forms. Load a font for that script and set `LocalPlotLocale` to get its own digits and names.
 
-A server has no Compose. Write the locale yourself there:
+## The same labels on every platform
+
+`cldrLocale` in the module `kiteplot-locale-cldr` holds the data itself, so a server, a phone and a web page write the same labels. It needs no Compose. The data is from the Unicode CLDR, the public collection of language data.
+
+```kotlin
+--8<-- "samples/src/Topics.kt:cldr"
+```
+
+- The module has 76 languages with their regions, such as `de-CH` and `ar-JO`. `cldrLocaleTags` lists them.
+- For a language that it does not have, `cldrLocale` returns null, and the plot then follows its host.
+- `ar-EG-u-nu-latn` keeps the digits 0 to 9.
+- In Compose, give it to `LocalPlotLocale`. On the web, load a font for the script first.
+
+## Write a locale yourself
+
+A locale of your own needs no extra module:
 
 ```kotlin
 --8<-- "samples/src/Topics.kt:locale"

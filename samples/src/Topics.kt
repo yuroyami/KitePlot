@@ -20,6 +20,7 @@ import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.hband
 import io.github.yuroyami.kiteplot.line
+import io.github.yuroyami.kiteplot.locale.cldrLocale
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.theme.Theme
@@ -109,6 +110,13 @@ fun germanPrices(): PlotSpec = plot {
     line(prices, x = { it.date }, y = { it.close })
 }
 // --8<-- [end:locale]
+
+// --8<-- [start:cldr]
+fun polishPrices(): PlotSpec = plot {
+    locale = cldrLocale("pl")
+    line(prices, x = { it.date }, y = { it.close })
+}
+// --8<-- [end:cldr]
 
 // --8<-- [start:units]
 class Hike(val hour: Double, val meters: Double)

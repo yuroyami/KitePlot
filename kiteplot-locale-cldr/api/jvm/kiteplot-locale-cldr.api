@@ -1,0 +1,5 @@
+public final class io/github/yuroyami/kiteplot/locale/CldrLocaleKt {
+	public static final fun cldrLocale (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/format/PlotLocale;
+	public static final fun getCldrLocaleTags ()Ljava/util/List;
+}
+
