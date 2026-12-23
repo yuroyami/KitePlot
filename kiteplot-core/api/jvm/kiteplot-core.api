@@ -1615,18 +1615,73 @@ public final class io/github/yuroyami/kiteplot/format/NumberSymbols$Companion {
 
 public final class io/github/yuroyami/kiteplot/format/PlotLocale {
 	public static final field Companion Lio/github/yuroyami/kiteplot/format/PlotLocale$Companion;
-	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;Lio/github/yuroyami/kiteplot/format/PlotWords;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/yuroyami/kiteplot/format/NumberSymbols;Lio/github/yuroyami/kiteplot/format/CalendarNames;Lio/github/yuroyami/kiteplot/format/PlotWords;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCalendar ()Lio/github/yuroyami/kiteplot/format/CalendarNames;
 	public final fun getNumbers ()Lio/github/yuroyami/kiteplot/format/NumberSymbols;
 	public final fun getTag ()Ljava/lang/String;
+	public final fun getWords ()Lio/github/yuroyami/kiteplot/format/PlotWords;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+	public final fun withWords (Lio/github/yuroyami/kiteplot/format/PlotWords;)Lio/github/yuroyami/kiteplot/format/PlotLocale;
 }
 
 public final class io/github/yuroyami/kiteplot/format/PlotLocale$Companion {
 	public final fun getEnglish ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
+}
+
+public class io/github/yuroyami/kiteplot/format/PlotWords {
+	public static final field Companion Lio/github/yuroyami/kiteplot/format/PlotWords$Companion;
+	public fun <init> ()V
+	public fun band (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun categories (Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun close (Ljava/lang/String;)Ljava/lang/String;
+	public fun getFalling ()Ljava/lang/String;
+	public fun getFigure ()Ljava/lang/String;
+	public fun getFlat ()Ljava/lang/String;
+	public fun getLivePlot ()Ljava/lang/String;
+	public fun getLoading ()Ljava/lang/String;
+	public fun getMissing ()Ljava/lang/String;
+	public fun getNoClearTrend ()Ljava/lang/String;
+	public fun getNoData ()Ljava/lang/String;
+	public fun getPlaySound ()Ljava/lang/String;
+	public fun getResetView ()Ljava/lang/String;
+	public fun getRising ()Ljava/lang/String;
+	public fun getShowOnlyThis ()Ljava/lang/String;
+	public fun getStopSound ()Ljava/lang/String;
+	public fun getTurnLeft ()Ljava/lang/String;
+	public fun getTurnRight ()Ljava/lang/String;
+	public fun hide (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun hide$default (Lio/github/yuroyami/kiteplot/format/PlotWords;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public fun high (Ljava/lang/String;)Ljava/lang/String;
+	public fun highest (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun last (Ljava/lang/String;)Ljava/lang/String;
+	public fun low (Ljava/lang/String;)Ljava/lang/String;
+	public fun lowest (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun median (Ljava/lang/String;)Ljava/lang/String;
+	public fun notShown (Ljava/util/Map;)Ljava/lang/String;
+	public fun open (Ljava/lang/String;)Ljava/lang/String;
+	public fun outliers (I)Ljava/lang/String;
+	public fun panel (I)Ljava/lang/String;
+	public fun panels (I)Ljava/lang/String;
+	public fun plot3D (III)Ljava/lang/String;
+	public fun plotOf (Ljava/lang/String;)Ljava/lang/String;
+	public fun position (II)Ljava/lang/String;
+	public fun quartiles (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun range (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun series (ILjava/util/List;)Ljava/lang/String;
+	public static synthetic fun series$default (Lio/github/yuroyami/kiteplot/format/PlotWords;ILjava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+	public fun show (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun show$default (Lio/github/yuroyami/kiteplot/format/PlotWords;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public fun showOnly (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun showOnly$default (Lio/github/yuroyami/kiteplot/format/PlotWords;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public fun size (Ljava/lang/String;)Ljava/lang/String;
+	public fun whiskers (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/format/PlotWords$Companion {
+	public final fun getEnglish ()Lio/github/yuroyami/kiteplot/format/PlotWords;
 }
 
 public final class io/github/yuroyami/kiteplot/format/ShortForm {
@@ -1919,7 +1974,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotDiagnostics {
 	public final fun getDropped ()Ljava/util/List;
 	public final fun getDroppedCount ()I
 	public final fun getWarnings ()Ljava/util/List;
-	public final fun summary ()Ljava/lang/String;
+	public final fun summary (Lio/github/yuroyami/kiteplot/format/PlotWords;)Ljava/lang/String;
+	public static synthetic fun summary$default (Lio/github/yuroyami/kiteplot/pipeline/PlotDiagnostics;Lio/github/yuroyami/kiteplot/format/PlotWords;ILjava/lang/Object;)Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 

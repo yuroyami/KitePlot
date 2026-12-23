@@ -36,7 +36,7 @@ internal object PointMark : Mark("scatter") {
     // The value behind the size, and the shape when the color does not name it already.
     override fun MarkFrame.text(i: Int): String {
         val shape = layer.rows.shapeKeys?.categories?.get(i) ?: ""
-        val size = layer.rows.sizeValues?.get(i)?.takeIf { it.isFinite() }?.let { "size ${plot.number(it)}" } ?: ""
+        val size = layer.rows.sizeValues?.get(i)?.takeIf { it.isFinite() }?.let { plot.locale.words.size(plot.number(it)) } ?: ""
         return sentence(groupText(i), if (shape == groupText(i)) "" else shape, xText(i), yText(i), size)
     }
 

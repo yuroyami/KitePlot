@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.format.PlotWords
+
 /** Why a value was not drawn. */
 public enum class DropReason(internal val text: String) {
     /** The value was null or NaN. */
@@ -38,14 +40,8 @@ public class PlotDiagnostics(
     public val droppedCount: Int get() = dropped.sumOf { it.count }
 
     /** A short sentence for readers, for example "3 missing values not shown". Null when nothing was dropped. */
-    public fun summary(): String? {
-        if (dropped.isEmpty()) return null
-        val byReason = dropped.groupBy { it.reason }.map { (reason, list) ->
-            val n = list.sumOf { it.count }
-            "$n ${reason.text} ${if (n == 1) "value" else "values"}"
-        }
-        return byReason.joinToString(", ") + " not shown"
-    }
+    public fun summary(words: PlotWords = PlotWords.English): String? =
+        if (dropped.isEmpty()) null else words.notShown(dropped.groupBy { it.reason }.mapValues { (_, list) -> list.sumOf { it.count } })
 
     override fun toString(): String = summary() ?: "PlotDiagnostics(none)"
 

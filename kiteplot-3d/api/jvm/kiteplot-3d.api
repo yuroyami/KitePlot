@@ -49,7 +49,9 @@ public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
 }
 
 public final class io/github/yuroyami/kiteplot/three/Plot3DSpec {
+	public final fun getLocale ()Lio/github/yuroyami/kiteplot/format/PlotLocale;
 	public final fun getSummary ()Ljava/lang/String;
+	public final fun summaryIn (Lio/github/yuroyami/kiteplot/format/PlotLocale;)Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
 

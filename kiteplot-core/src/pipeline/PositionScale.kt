@@ -234,7 +234,10 @@ internal sealed class PositionScale {
     }
 
     /** A band scale. [window] is the visible part of the band range, for zoom. */
-    class Category(val band: BandScale, override val reversed: Boolean, val window: Interval = FULL) : PositionScale() {
+    class Category(
+        val band: BandScale, override val reversed: Boolean, val window: Interval = FULL, override val locale: PlotLocale = PlotLocale.English,
+    ) : PositionScale() {
+        override fun inLocale(locale: PlotLocale): Category = Category(band, reversed, window, locale)
         override val kind: ScaleKind get() = ScaleKind.Category
         private val index = band.levels.withIndex().associate { it.value to it.index }
         fun indexOf(level: String?): Int = level?.let { index[it] } ?: -1

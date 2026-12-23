@@ -378,6 +378,6 @@ private fun moveFocus(host: InputTarget, readout: PlotReadout, series: Int = 0, 
     readout.focusedMark = mark.key
     readout.hitsFromTouch = false
     readout.hits = listOf(mark)
-    readout.announcement = (if (isNewPlace && run.place != null) "${run.place}: " else "") + "${mark.text}, ${m + 1} of ${run.marks.size}"
+    readout.announcement = (if (isNewPlace && run.place != null) "${run.place}: " else "") + "${mark.text}, ${host.words.position(m + 1, run.marks.size)}"
     host.play(mark)
 }

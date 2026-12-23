@@ -84,9 +84,12 @@ final class io.github.yuroyami.kiteplot.three/Plot3DScope { // io.github.yuroyam
 }
 
 final class io.github.yuroyami.kiteplot.three/Plot3DSpec { // io.github.yuroyami.kiteplot.three/Plot3DSpec|null[0]
+    final val locale // io.github.yuroyami.kiteplot.three/Plot3DSpec.locale|{}locale[0]
+        final fun <get-locale>(): io.github.yuroyami.kiteplot.format/PlotLocale? // io.github.yuroyami.kiteplot.three/Plot3DSpec.locale.<get-locale>|<get-locale>(){}[0]
     final val summary // io.github.yuroyami.kiteplot.three/Plot3DSpec.summary|{}summary[0]
         final fun <get-summary>(): kotlin/String // io.github.yuroyami.kiteplot.three/Plot3DSpec.summary.<get-summary>|<get-summary>(){}[0]
 
+    final fun summaryIn(io.github.yuroyami.kiteplot.format/PlotLocale): kotlin/String // io.github.yuroyami.kiteplot.three/Plot3DSpec.summaryIn|summaryIn(io.github.yuroyami.kiteplot.format.PlotLocale){}[0]
     final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/Plot3DSpec.toString|toString(){}[0]
 }
 

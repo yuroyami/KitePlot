@@ -17,14 +17,19 @@ public class Plot3DSpec internal constructor(
     internal val axes: List<Axis3D>,
     internal val size: DoubleArray,
     internal val layers: List<Layer3D>,
-    internal val locale: PlotLocale? = null,
+    public val locale: PlotLocale? = null,
 ) {
     /** The title, the marks and the range of each axis in words, for screen readers. */
-    public val summary: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    public val summary: String by lazy(LazyThreadSafetyMode.PUBLICATION) { summaryIn(PlotLocale.English) }
+
+    /** The [summary] with the words and numbers of [locale]. A plot with its own locale does not use it. */
+    public fun summaryIn(locale: PlotLocale): String {
+        val used = this.locale ?: locale
         val parts = ArrayList<String>()
         title?.let { parts += it }
-        val marks = layers.groupingBy { if (it is Layer3D.Triangles) "surface" else if (it is Layer3D.Points) "point layer" else "line" }.eachCount()
-        parts += if (marks.isEmpty()) "Empty 3D plot" else "3D plot with " + marks.entries.joinToString { (name, n) -> if (n == 1) "1 $name" else "$n ${name}s" }
+        val surfaces = layers.count { it is Layer3D.Triangles }
+        val points = layers.count { it is Layer3D.Points }
+        parts += used.words.plot3D(surfaces, lines = layers.size - surfaces - points, pointLayers = points)
         axes.forEachIndexed { axis, a ->
             var low = Double.POSITIVE_INFINITY
             var high = Double.NEGATIVE_INFINITY
@@ -32,10 +37,10 @@ public class Plot3DSpec internal constructor(
                 val v = layer.points[i]
                 if (v.isFinite()) { low = minOf(low, v); high = maxOf(high, v) }
             }
-            val format = a.format ?: NumberFormat.significant(3)
-            if (low <= high) parts += "${a.title ?: "xyz"[axis]} from ${format.format(low)} to ${format.format(high)}"
+            val format = a.format?.inLocale(used.numbers) ?: NumberFormat.significant(3, used.numbers)
+            if (low <= high) parts += used.words.range(a.title ?: "xyz"[axis].toString(), format.format(low), format.format(high))
         }
-        parts.joinToString(". ")
+        return parts.joinToString(". ")
     }
 
     override fun toString(): String = "Plot3DSpec(${title ?: "untitled"}, ${layers.size} layers)"

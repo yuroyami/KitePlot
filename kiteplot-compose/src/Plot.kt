@@ -133,6 +133,7 @@ public fun Plot(
     val density = LocalDensity.current
     val theme = LocalPlotTheme.current
     val locale = currentPlotLocale()
+    val words = (spec.locale ?: locale).words
     val audio = LocalPlotAudio.current
     val moves = animate && !reducedMotion()
     val host = remember(measurer, density) { PlotHost(measurer, density.density) }
@@ -161,12 +162,12 @@ public fun Plot(
                 .semantics {
                     contentDescription = host.summary
                     if (interactive) customActions = buildList {
-                        add(CustomAccessibilityAction("Reset view") { host.dispatch(PlotAction.Reset); true })
-                        if (audio != null) add(CustomAccessibilityAction(if (audio.isPlaying) "Stop sound" else "Play sound") { host.toggleSound() })
+                        add(CustomAccessibilityAction(words.resetView) { host.dispatch(PlotAction.Reset); true })
+                        if (audio != null) add(CustomAccessibilityAction(if (audio.isPlaying) words.stopSound else words.playSound) { host.toggleSound() })
                         for (item in readout.legend) {
-                            val verb = if (item.hidden) "Show" else "Hide"
-                            add(CustomAccessibilityAction("$verb ${item.label}") { state.hide(item.series, !item.hidden); true })
-                            if (readout.legend.size > 1) add(CustomAccessibilityAction("Show only ${item.label}") { state.isolate(item.series, readout.legend); true })
+                            val label = item.label.toString()
+                            add(CustomAccessibilityAction(if (item.hidden) words.show(label) else words.hide(label)) { state.hide(item.series, !item.hidden); true })
+                            if (readout.legend.size > 1) add(CustomAccessibilityAction(words.showOnly(label)) { state.isolate(item.series, readout.legend); true })
                         }
                     }
                 }
@@ -339,7 +340,7 @@ private fun Crosshair(host: PlotHost, measurer: TextMeasurer, modifier: Modifier
 public fun PlotLoading(dark: Boolean = isSystemInDarkTheme()) {
     val color = LocalPlotTheme.current?.typography?.caption?.color?.toColor() ?: if (dark) Color(0xFFA0A0A0) else Color(0xFF6B6B6B)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        BasicText("Loading", Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = TextStyle(color = color, fontSize = 13.sp))
+        BasicText(currentPlotLocale().words.loading, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = TextStyle(color = color, fontSize = 13.sp))
     }
 }
 
@@ -348,7 +349,7 @@ public fun PlotLoading(dark: Boolean = isSystemInDarkTheme()) {
 public fun PlotEmpty(dark: Boolean = isSystemInDarkTheme()) {
     val color = LocalPlotTheme.current?.typography?.caption?.color?.toColor() ?: if (dark) Color(0xFFA0A0A0) else Color(0xFF6B6B6B)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        BasicText("No data", style = TextStyle(color = color, fontSize = 13.sp))
+        BasicText(currentPlotLocale().words.noData, style = TextStyle(color = color, fontSize = 13.sp))
     }
 }
 

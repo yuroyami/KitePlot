@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -9,13 +10,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalProvidableLocaleList
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
@@ -122,5 +128,30 @@ class PlatformLocaleTest {
         tag = "de"
         waitForIdle()
         assertEquals("0,25", state.frame!!.xText(0.25))
+    }
+
+    private object Loud : PlotWords() {
+        override val resetView get() = "RESET"
+        override fun hide(series: String, panel: String?) = "HIDE $series"
+        override fun position(number: Int, count: Int) = "$number/$count"
+        override val noData get() = "NOTHING"
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun theActionsAndTheEmptyStateUseTheWordsOfTheLocale() = runComposeUiTest {
+        val spec = plot { for (n in listOf("A", "B")) line(listOf(0.0, 1.0), x = { it }, y = { it }) { name = n } }
+        setContent {
+            CompositionLocalProvider(LocalPlotLocale provides PlotLocale.English.withWords(Loud)) {
+                Column {
+                    Plot(spec, Modifier.size(300.dp, 200.dp).testTag("plot"), dark = false, animate = false)
+                    Plot(plot { line(emptyList<Double>(), x = { it }, y = { it }) }, Modifier.size(300.dp, 100.dp), dark = false)
+                }
+            }
+        }
+        waitForIdle()
+        val labels = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes().first().config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("RESET", "HIDE A", "Show only A", "HIDE B", "Show only B"), labels)
+        onNodeWithText("NOTHING").assertExists()
     }
 }

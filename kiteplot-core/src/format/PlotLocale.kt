@@ -13,8 +13,14 @@ public class PlotLocale(
     public val tag: String,
     public val numbers: NumberSymbols = NumberSymbols.English,
     public val calendar: CalendarNames = CalendarNames.English,
+    /** What the plot says to screen readers and in tooltips. */
+    public val words: PlotWords = PlotWords.English,
 ) {
-    override fun equals(other: Any?): Boolean = other is PlotLocale && other.tag == tag && other.numbers == numbers && other.calendar == calendar
+    /** This locale with other [words]. */
+    public fun withWords(words: PlotWords): PlotLocale = PlotLocale(tag, numbers, calendar, words)
+
+    override fun equals(other: Any?): Boolean = other is PlotLocale && other.tag == tag && other.numbers == numbers && other.calendar == calendar &&
+        other.words == words
     override fun hashCode(): Int = tag.hashCode()
     override fun toString(): String = "PlotLocale($tag)"
 

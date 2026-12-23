@@ -75,6 +75,7 @@ public fun Plot3D(
     val shaper = remember(measurer, density) { measurer.asTextShaper(density) }
     val theme = LocalPlotTheme.current ?: if (dark) Theme.KiteDark else Theme.KiteLight
     val locale = currentPlotLocale()
+    val words = (spec.locale ?: locale).words
     var isFocused by remember { mutableStateOf(false) }
     var pointed by remember(spec) { mutableStateOf<Pointed?>(null) }
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -88,11 +89,11 @@ public fun Plot3D(
         Spacer(
             Modifier.matchParentSize()
                 .semantics {
-                    contentDescription = spec.summary
+                    contentDescription = spec.summaryIn(locale)
                     if (interactive) customActions = listOf(
-                        action("Turn left") { state.view = state.view.orbited(KEY_ACTION, 0.0) },
-                        action("Turn right") { state.view = state.view.orbited(-KEY_ACTION, 0.0) },
-                        action("Reset view") { state.reset() },
+                        action(words.turnLeft) { state.view = state.view.orbited(KEY_ACTION, 0.0) },
+                        action(words.turnRight) { state.view = state.view.orbited(-KEY_ACTION, 0.0) },
+                        action(words.resetView) { state.reset() },
                     )
                 }
                 .then(

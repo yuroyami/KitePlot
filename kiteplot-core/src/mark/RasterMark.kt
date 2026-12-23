@@ -64,7 +64,7 @@ internal object RasterMark : Mark("heatmap") {
         val y = ys[0] + (ys[1] - ys[0]) * (r + 0.5) / grid.rows
         val value = grid[c, r]
         val i = r * grid.columns + c
-        return PlotHit(MarkKey(spec.name, i), i, px, py, 0f, sentence(plot.number(x), plot.number(y), if (value.isNaN()) "missing" else plot.number(value.toDouble())))
+        return PlotHit(MarkKey(spec.name, i), i, px, py, 0f, sentence(plot.number(x), plot.number(y), if (value.isNaN()) plot.locale.words.missing else plot.number(value.toDouble())))
     }
 
     // The positions of the grid edges: left and right, then bottom and top. Null when the grid has no area.

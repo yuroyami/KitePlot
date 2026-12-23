@@ -306,9 +306,9 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         if (title.isNotEmpty()) layers += Layer("figure-title", title)
         legendLayer?.let { layers += it }
         val summary = buildString {
-            append((figure.title ?: "Figure").toString()).append(", ").append(figure.panels.size).append(if (figure.panels.size == 1) " panel." else " panels.")
+            append((figure.title ?: plan.locale.words.figure).toString()).append(", ").append(plan.locale.words.panels(figure.panels.size)).append(".")
             for ((i, b) in plots.filterNotNull().withIndex()) {
-                val name = (b.spec.title ?: b.spec.subtitle ?: "Panel ${i + 1}").toString()
+                val name = (b.spec.title ?: b.spec.subtitle ?: plan.locale.words.panel(i + 1)).toString()
                 append(' ').append(name).append(": ").append(Summary.of(b))
             }
         }

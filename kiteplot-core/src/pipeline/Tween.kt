@@ -112,7 +112,7 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
         a is PositionScale.Category && b is PositionScale.Category && a.band.levels != b.band.levels -> {
             // Levels that leave stay on the band until the end, after the new levels.
             val levels = b.band.levels + a.band.levels.filter { it !in b.band.levels }
-            PositionScale.Category(BandScale(levels, b.band.paddingInner, b.band.paddingOuter), b.reversed, b.window)
+            PositionScale.Category(BandScale(levels, b.band.paddingInner, b.band.paddingOuter), b.reversed, b.window, b.locale)
         }
         else -> b
     }

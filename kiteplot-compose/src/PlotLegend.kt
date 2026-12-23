@@ -39,13 +39,14 @@ import androidx.compose.ui.unit.sp
 @Composable
 public fun PlotLegend(state: PlotState, readout: PlotReadout, modifier: Modifier = Modifier, vertical: Boolean = true, dark: Boolean = isSystemInDarkTheme()) {
     val ink = ink(dark)
+    val onlyThis = currentPlotLocale().words.showOnlyThis
     val entries: @Composable () -> Unit = {
         for (item in readout.legend) {
             val alpha = if (item.hidden) 0.35f else 1f
             Row(
                 Modifier
                     .semantics { toggleableState = ToggleableState(!item.hidden) }
-                    .combinedClickable(role = Role.Checkbox, onLongClickLabel = "Show only this", onLongClick = { state.isolate(item.series, readout.legend) }) {
+                    .combinedClickable(role = Role.Checkbox, onLongClickLabel = onlyThis, onLongClick = { state.isolate(item.series, readout.legend) }) {
                         state.hide(item.series, !item.hidden)
                     }
                     .padding(horizontal = 6.dp, vertical = 4.dp),

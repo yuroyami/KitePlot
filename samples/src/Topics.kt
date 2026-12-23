@@ -16,6 +16,7 @@ import io.github.yuroyami.kiteplot.finance.Indicators
 import io.github.yuroyami.kiteplot.format.CalendarNames
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.hband
 import io.github.yuroyami.kiteplot.line
@@ -108,3 +109,14 @@ fun germanPrices(): PlotSpec = plot {
     line(prices, x = { it.date }, y = { it.close })
 }
 // --8<-- [end:locale]
+
+// --8<-- [start:words]
+object GermanWords : PlotWords() {
+    override fun plotOf(mark: String?) = if (mark == "line") "Liniendiagramm" else "Diagramm"
+    override fun range(axis: String, from: String, to: String) = "$axis von $from bis $to"
+    override fun hide(series: String, panel: String?) = "$series ausblenden"
+    override val resetView get() = "Ansicht zurücksetzen"
+}
+
+val spokenGerman = german.withWords(GermanWords)
+// --8<-- [end:words]

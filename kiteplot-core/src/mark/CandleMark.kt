@@ -62,9 +62,10 @@ internal object CandleMark : BoxMark("candlestick") {
 
     override fun MarkFrame.text(i: Int): String {
         fun price(v: Double?) = plot.y.text(v ?: Double.NaN, digits = 5)
+        val words = plot.locale.words
         return sentence(
-            xText(i), "open ${price(layer.opens?.get(i))}", "high ${price(layer.yMax?.get(i))}",
-            "low ${price(layer.yMin?.get(i))}", "close ${price(layer.y?.numbers?.get(i))}",
+            xText(i), words.open(price(layer.opens?.get(i))), words.high(price(layer.yMax?.get(i))),
+            words.low(price(layer.yMin?.get(i))), words.close(price(layer.y?.numbers?.get(i))),
         )
     }
 }

@@ -30,6 +30,7 @@ import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.text.TextMetrics
 import io.github.yuroyami.kiteplot.text.TextShaper
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -85,6 +86,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     var dark: Boolean by mutableStateOf(false)
     var theme: Theme? by mutableStateOf(null)
     var locale: PlotLocale by mutableStateOf(PlotLocale.English)
+    override val words: PlotWords get() = (spec?.locale ?: locale).words
     var moves: Boolean by mutableStateOf(true)
     var audio: PlotAudio? = null
 

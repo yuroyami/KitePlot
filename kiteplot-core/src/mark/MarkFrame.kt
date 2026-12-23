@@ -184,7 +184,7 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
     fun bandText(i: Int): String {
         val lower = layer.yMin?.get(i) ?: return ""
         val upper = layer.yMax?.get(i) ?: return ""
-        return if (lower.isFinite() && upper.isFinite()) "band ${plot.y.text(lower)} to ${plot.y.text(upper)}" else ""
+        return if (lower.isFinite() && upper.isFinite()) plot.locale.words.band(plot.y.text(lower), plot.y.text(upper)) else ""
     }
 
     /** The color level of row [i], or an empty text. */

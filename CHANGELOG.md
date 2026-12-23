@@ -70,6 +70,7 @@ First version. Nothing is published yet.
 - `PlotLocale` sets how a plot writes numbers and dates. In Compose, a plot follows the language of the device, and `LocalPlotLocale` changes it. `platformLocale("de")` gives the locale of one language.
 - Large numbers take the short form of the language: `1.5M`, `1,5 Mio.` in German. `ShortForm.of` knows about 50 languages.
 - The currency sign stands where the language puts it, and Hindi numbers have groups of two digits.
+- `PlotWords` holds every word that a plot says to screen readers and in tooltips. Extend it to say them in another language.
 - Dates in tooltips and summaries follow the locale too: `Apr 6, 2026` in English. The crosshair of a time axis shows a date. Before, it showed a number of milliseconds.
 - A `NumberFormat` without symbols follows the locale of the plot.
 - The gallery runs on Android and iOS too. It has a switch for the language and shows the speed of drawing.

@@ -111,9 +111,10 @@ internal object BoxPlotMark : BoxMark("box") {
 internal fun MarkFrame.boxText(i: Int): String {
     val b = layer.boxes!![i]
     val y = plot.y
-    val outliers = if (b.outliers.isEmpty()) "" else "${b.outliers.size} outlier" + (if (b.outliers.size > 1) "s" else "")
+    val words = plot.locale.words
+    val outliers = if (b.outliers.isEmpty()) "" else words.outliers(b.outliers.size)
     return sentence(
-        groupText(i), xText(i), "median ${y.text(b.median)}", "quartiles ${y.text(b.q1)} to ${y.text(b.q3)}",
-        "whiskers ${y.text(b.low)} to ${y.text(b.high)}", outliers,
+        groupText(i), xText(i), words.median(y.text(b.median)), words.quartiles(y.text(b.q1), y.text(b.q3)),
+        words.whiskers(y.text(b.low), y.text(b.high)), outliers,
     )
 }

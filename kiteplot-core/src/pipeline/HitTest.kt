@@ -197,12 +197,12 @@ internal class HitTester(private val frames: List<MarkFrame>) {
     }
 }
 
-/** The value of row [i] of [r] as text: a number, a date, a category or "missing". */
+/** The value of row [i] of [r] as text: a number, a date, a category or the word for a missing one. */
 @OptIn(ExperimentalTime::class)
 internal fun valueText(r: Values?, scale: PositionScale, i: Int): String = when (r?.kind) {
-    ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) "missing" else scale.text(it) }
-    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) "missing" else timeText(t, r.unit, scale.zone, scale.locale) }
-    ScaleKind.Category -> r.categories!![i] ?: "missing"
+    ScaleKind.Continuous -> r.numbers!![i].let { if (it.isNaN()) scale.locale.words.missing else scale.text(it) }
+    ScaleKind.Time -> r.times!![i].let { t -> if (t == MISSING_TIME) scale.locale.words.missing else timeText(t, r.unit, scale.zone, scale.locale) }
+    ScaleKind.Category -> r.categories!![i] ?: scale.locale.words.missing
     null -> ""
 }
 

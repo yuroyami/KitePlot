@@ -40,6 +40,7 @@ import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -75,6 +76,7 @@ public fun Figure(
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val theme = LocalPlotTheme.current
     val locale = currentPlotLocale()
+    val words = locale.words
     val density = LocalDensity.current
     val readout = remember { PlotReadout() }
     val host = remember(measurer, density) { FigureHost(measurer, density.density) }
@@ -91,15 +93,15 @@ public fun Figure(
         modifier.onSizeChanged { host.size = it }.semantics {
             contentDescription = host.frame?.summary.orEmpty()
             if (interactive) customActions = buildList {
-                add(CustomAccessibilityAction("Reset view") { state.reset(); true })
+                add(CustomAccessibilityAction(words.resetView) { state.reset(); true })
                 val isShared = spec.legend == FigureLegend.Shared
                 for (panel in if (isShared) listOf(0) else spec.panels.indices.toList()) {
                     val legend = host.frame?.legendOf(panel).orEmpty()
-                    val where = if (isShared) "" else " in ${host.nameOf(panel)}"
+                    val where = if (isShared) null else host.nameOf(panel)
                     for (item in legend) {
-                        val verb = if (item.hidden) "Show" else "Hide"
-                        add(CustomAccessibilityAction("$verb ${item.label}$where") { host.useLegend(panel); host.dispatch(PlotAction.ToggleSeries(item.series)); true })
-                        if (legend.size > 1) add(CustomAccessibilityAction("Show only ${item.label}$where") { host.useLegend(panel); host.isolate(item.series); true })
+                        val label = item.label.toString()
+                        add(CustomAccessibilityAction(if (item.hidden) words.show(label, where) else words.hide(label, where)) { host.useLegend(panel); host.dispatch(PlotAction.ToggleSeries(item.series)); true })
+                        if (legend.size > 1) add(CustomAccessibilityAction(words.showOnly(label, where)) { host.useLegend(panel); host.isolate(item.series); true })
                     }
                 }
             }
@@ -126,6 +128,7 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
     var dark: Boolean by mutableStateOf(false)
     var theme: Theme? by mutableStateOf(null)
     var locale: PlotLocale by mutableStateOf(PlotLocale.English)
+    override val words: PlotWords get() = locale.words
     var size: IntSize by mutableStateOf(IntSize.Zero)
 
     private val pipeline = FigurePipeline(ComposeTextShaper(measurer, density))
@@ -164,7 +167,7 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
     }
 
     /** The name of a panel for screen readers. */
-    fun nameOf(panel: Int): String = spec?.panels?.get(panel)?.spec.let { (it?.title ?: it?.subtitle ?: "Panel ${panel + 1}").toString() }
+    fun nameOf(panel: Int): String = spec?.panels?.get(panel)?.spec.let { (it?.title ?: it?.subtitle ?: locale.words.panel(panel + 1)).toString() }
 
     override fun reset() = state.reset()
 

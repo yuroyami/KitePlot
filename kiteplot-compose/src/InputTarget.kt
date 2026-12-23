@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import io.github.yuroyami.kiteplot.format.PlotWords
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -20,6 +21,9 @@ import io.github.yuroyami.kiteplot.scene.SceneRect
 internal interface InputTarget {
     /** Pixels per scene unit. */
     val density: Float
+
+    /** The words for announcements. */
+    val words: PlotWords
 
     /** Picks the panel at the pixel [at] for the gesture that starts there. */
     fun aim(at: Offset) {}

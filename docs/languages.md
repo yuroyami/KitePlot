@@ -38,8 +38,18 @@ On an axis, English shortens 1,500,000 to 1.5M. German writes 1,5 Mio., and Japa
 
 `NumberFormat.currency("EUR")` puts the sign where the language wants it: €1.50, and 1,50 € in German. Hindi and Indian English group by two digits: 1,23,45,678.
 
+## Words for screen readers and tooltips
+
+A plot says a few words on its own: "Line plot", "rising", "median", "Reset view". They are English until you give your own. Extend `PlotWords` and override what you need:
+
+```kotlin
+--8<-- "samples/src/Topics.kt:words"
+```
+
+In Compose, `platformLocale("de").withWords(GermanWords)` goes into `LocalPlotLocale`. KitePlot has no translations of its own.
+
 ## What stays in English
 
-- The words of the summary and of the actions for screen readers. Their numbers and dates follow the locale.
 - A date that is the name of a category, such as a bar of `countBar`. It is written as 2026-04-06.
 - `NumberFormat.ordinal`.
+- The tooltips of the recipes for ternary plots, Smith charts and parallel coordinates, and of `kiteplot-geo`. `describe { }` replaces them.
