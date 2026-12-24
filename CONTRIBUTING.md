@@ -42,6 +42,13 @@ The klib dump covers the native and web platforms. Compile each platform first, 
 - Kotlin Toolchain: `kotlin_cli_version` in the `kotlin` script. Change it with `./kotlin update`.
 - Libraries: `libs.versions.toml`.
 
+## CI and releases
+
+- `.github/workflows/ci.yml` runs on pull requests and on version tags, and by hand. A push to `main` starts nothing.
+- `.github/workflows/publish.yml` uploads all modules and the BOM when a GitHub release is published.
+- `tools/bom.py` writes `kiteplot-bom` from `project.yaml` and the platforms of each module, so a new module needs no other change.
+- `tools/compile-klibs.sh` compiles every native and web target, one at a time. It needs a Mac.
+
 ## Commits
 
 - Write the commit message in lower case.

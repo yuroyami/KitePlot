@@ -1,0 +1,80 @@
+name: CI
+
+# Tests every module, builds every target and checks the public API. A push to a branch starts nothing.
+
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KOTLIN_CLI_NO_WELCOME_BANNER: 1
+
+jobs:
+  test:
+    name: Tests, JVM API, Android and docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the Android SDK platform
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"'
+
+      # These tests also compare the golden images and the memory of each frame with benchmarks/allocations.txt.
+      - name: JVM tests
+        run: ./kotlin test -p jvm
+
+      - name: Check the JVM API against the dumps
+        run: ./kotlin check abi
+
+      - name: Core tests in a browser
+        run: ./kotlin test -p wasmJs -m kiteplot-core
+
+      - name: Build for Android
+        run: ./kotlin build -p android
+
+      - name: Check that the BOM can be written
+        run: xmllint --noout "$(python3 tools/bom.py write "$RUNNER_TEMP/bom")"
+
+      - name: Build the docs
+        run: |
+          python3 -m venv "$RUNNER_TEMP/docs"
+          "$RUNNER_TEMP/docs/bin/pip" install -q -r docs/requirements.txt
+          "$RUNNER_TEMP/docs/bin/mkdocs" build --strict -q -d "$RUNNER_TEMP/site"
+
+      - name: Keep the failed golden images
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: golden-images
+          path: |
+            **/*.actual.png
+            **/*.diff.png
+          if-no-files-found: ignore
+
+  targets:
+    name: Native and web targets
+    # Only a Mac builds every target.
+    runs-on: macos-26
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Compile every native and web target
+        run: tools/compile-klibs.sh
+
+      - name: Check the native and web API against the dumps
+        run: ./kotlin check klibAbi
