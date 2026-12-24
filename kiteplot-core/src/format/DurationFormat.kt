@@ -8,7 +8,7 @@ import kotlin.math.round
 import kotlin.time.DurationUnit
 
 /** Writes a number of [unit] as a duration, such as `1h 30m`. The parts with a zero are left out. */
-internal data class DurationFormat(private val unit: DurationUnit, private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class DurationFormat(val unit: DurationUnit, val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
 
     // One value on its own keeps the digits that a reader can use: 1m 23.3s, and 2h 5m 12s.

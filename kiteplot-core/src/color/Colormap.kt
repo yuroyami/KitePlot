@@ -12,7 +12,7 @@ import kotlin.math.floor
  */
 public class Colormap private constructor(
     public val name: String,
-    private val table: IntArray,
+    internal val table: IntArray,
     public val under: PlotColor,
     public val over: PlotColor,
     public val bad: PlotColor,
@@ -109,6 +109,13 @@ public class Colormap private constructor(
             }
             return Colormap(name, table, PlotColor(table.first()), PlotColor(table.last()), PlotColor.Transparent)
         }
+
+        /** The colormaps of this file by name. */
+        internal val named: Map<String, Colormap> by lazy {
+            listOf(Viridis, Cividis, Magma, Inferno, Plasma, Twilight, Turbo, Blues, Greens, Greys, Reds, YlOrRd, YlGnBu, RdBu, PuOr, BrBG, PiYG, RdYlBu, Spectral, CoolWarm).associateBy { it.name }
+        }
+
+        internal fun ofTable(name: String, table: IntArray, under: PlotColor, over: PlotColor, bad: PlotColor): Colormap = Colormap(name, table, under, over, bad)
 
         private fun fromHex(name: String, hex: String): Colormap {
             val table = IntArray(hex.length / 6) { i -> hex.substring(i * 6, i * 6 + 6).toInt(16) or (0xFF shl 24) }

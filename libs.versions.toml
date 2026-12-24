@@ -6,6 +6,9 @@ kotlinxDatetime = "0.9.1"
 # The time zone data for tests. The second part is the version of kotlinx-datetime.
 kotlinxDatetimeZoneinfo = "2026f-spi.0.9.1"
 
+# The JSON format of plots in kiteplot-core.
+kotlinxSerialization = "1.13.0"
+
 # Files for golden images in the test kit.
 kotlinxIo = "0.9.3"
 
@@ -35,6 +38,7 @@ kotlinJupyter = "0.19.0-958"
 [libraries] ######################################################################################
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-datetime-zoneinfo = { module = "org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo", version.ref = "kotlinxDatetimeZoneinfo" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinxIo" }
 kitecanvas-vector = { module = "io.github.yuroyami:kitecanvas-vector", version.ref = "kitecanvas" }
 dataframe-core = { module = "org.jetbrains.kotlinx:dataframe-core", version.ref = "dataframe" }

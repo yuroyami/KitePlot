@@ -113,9 +113,9 @@ public fun CartesianScope.candlestick(
     table: DataTable, x: String, open: String, high: String, low: String, close: String,
     up: PlotColor = PlotColor.rgb(0x26A69A), down: PlotColor = PlotColor.rgb(0xEF5350), style: SeriesScope<TableRow>.() -> Unit = {},
 ) {
-    candleLayer(null, table, columnChannel(table, x), columnChannel(table, open, ScaleKind.Continuous), columnChannel(table, high, ScaleKind.Continuous),
+    candles(null, table, columnChannel(table, x), columnChannel(table, open, ScaleKind.Continuous), columnChannel(table, high, ScaleKind.Continuous),
         columnChannel(table, low, ScaleKind.Continuous), columnChannel(table, close, ScaleKind.Continuous),
-        { it.number(close) >= it.number(open) }, up, down, SeriesScope<TableRow>(table), style)
+        ChannelSpec.Literal(Formula.Rising(open, close, up, down)), SeriesScope<TableRow>(table), style)
 }
 
 /** An OHLC bar for each row of [table]. */
@@ -123,9 +123,9 @@ public fun CartesianScope.ohlc(
     table: DataTable, x: String, open: String, high: String, low: String, close: String,
     up: PlotColor = PlotColor.rgb(0x26A69A), down: PlotColor = PlotColor.rgb(0xEF5350), style: StrokeScope<TableRow>.() -> Unit = {},
 ) {
-    candleLayer(null, table, columnChannel(table, x), columnChannel(table, open, ScaleKind.Continuous), columnChannel(table, high, ScaleKind.Continuous),
+    candles(null, table, columnChannel(table, x), columnChannel(table, open, ScaleKind.Continuous), columnChannel(table, high, ScaleKind.Continuous),
         columnChannel(table, low, ScaleKind.Continuous), columnChannel(table, close, ScaleKind.Continuous),
-        { it.number(close) >= it.number(open) }, up, down, StrokeScope<TableRow>(table).also { it.ohlc = true }, style)
+        ChannelSpec.Literal(Formula.Rising(open, close, up, down)), StrokeScope<TableRow>(table).also { it.ohlc = true }, style)
 }
 
 /** A straight line from ([x], [y]) to ([xEnd], [yEnd]) for each row of [table]. */
@@ -158,8 +158,8 @@ public fun CartesianScope.vector(
     // The check of the columns happens here, because the arrow ends are computed.
     for (column in listOf(dx, dy)) columnChannel(table, column, ScaleKind.Continuous)
     addLayer(MarkKind.Segment, null, table, columnChannel(table, x, ScaleKind.Continuous), columnChannel(table, y, ScaleKind.Continuous), SegmentScope<TableRow>(table).apply {
-        setScaled(Aes.XEnd, { it.number(x) + it.number(dx) * scale }, ScaleKind.Continuous)
-        setScaled(Aes.YEnd, { it.number(y) + it.number(dy) * scale }, ScaleKind.Continuous)
+        channels[Aes.XEnd] = ChannelSpec.Scaled(Formula.Plus(x, dx, scale), ScaleKind.Continuous)
+        channels[Aes.YEnd] = ChannelSpec.Scaled(Formula.Plus(y, dy, scale), ScaleKind.Continuous)
         arrow = true
         style()
     })
@@ -243,4 +243,4 @@ public fun PolarScope.pie(
     pieLayer(null, table, columnChannel(table, value, ScaleKind.Continuous), columnChannel(table, category, ScaleKind.Category), maxSlices, other, labels, style)
 }
 
-private fun TableRow.number(column: String): Double = (get(column) as? Number)?.toDouble() ?: Double.NaN
+internal fun TableRow.number(column: String): Double = (get(column) as? Number)?.toDouble() ?: Double.NaN

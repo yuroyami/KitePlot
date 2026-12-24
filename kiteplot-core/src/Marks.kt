@@ -247,14 +247,22 @@ public inline fun <T, reified X, reified V : Number> CartesianScope.candlestick(
 }
 
 @PublishedApi
+@Suppress("UNCHECKED_CAST")
 internal fun <T, S : SeriesScope<T>> CartesianScope.candleLayer(
     data: List<T>?, table: DataTable?, x: ChannelSpec, open: ChannelSpec, high: ChannelSpec, low: ChannelSpec, close: ChannelSpec,
     rising: (T) -> Boolean, up: PlotColor, down: PlotColor, scope: S, style: S.() -> Unit,
 ) {
+    candles(data, table, x, open, high, low, close, ChannelSpec.Literal({ if (rising(it as T)) up else down }), scope, style)
+}
+
+internal fun <T, S : SeriesScope<T>> CartesianScope.candles(
+    data: List<T>?, table: DataTable?, x: ChannelSpec, open: ChannelSpec, high: ChannelSpec, low: ChannelSpec, close: ChannelSpec,
+    color: ChannelSpec, scope: S, style: S.() -> Unit,
+) {
     scope.channels[Aes.Open] = open
     scope.channels[Aes.YMin] = low
     scope.channels[Aes.YMax] = high
-    scope.color { if (rising(it)) up else down }
+    scope.channels[Aes.Color] = color
     scope.showInLegend = false
     scope.style()
     addLayer(MarkKind.Candle, data, table, x, close, scope)
@@ -397,8 +405,8 @@ public fun CartesianScope.function(
  * a text size, and stays inside the panel. The place is a value of each axis: a number, a duration, a time, a date or a category.
  */
 public fun CartesianScope.callout(x: Any, y: Any, text: CharSequence, right: Float = 36f, up: Float = 28f, style: TextScope<CharSequence>.() -> Unit = {}) {
-    addLayer(MarkKind.Text, listOf(text), null, rowChannel<Any?>({ x }, scaleKindOf(x::class)), rowChannel<Any?>({ y }, scaleKindOf(y::class)), TextScope<CharSequence>().apply {
-        label { it }
+    addLayer(MarkKind.Text, listOf<CharSequence>(labelOf(text)), null, ChannelSpec.Constant(x), ChannelSpec.Constant(y), TextScope<CharSequence>().apply {
+        channels[Aes.Label] = ChannelSpec.Literal(Formula.Itself)
         nudge(right, up)
         leader()
         style()

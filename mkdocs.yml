@@ -86,6 +86,7 @@ nav:
       - Theming: theming.md
       - Languages: languages.md
       - Files and animations: export.md
+      - Plots as JSON: json.md
       - Custom marks: custom-marks.md
       - Accessibility: accessibility.md
       - Notebooks: notebook.md

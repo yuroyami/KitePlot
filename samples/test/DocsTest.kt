@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot.samples
 
+import io.github.yuroyami.kiteplot.data.DataTable
+import io.github.yuroyami.kiteplot.data.DoubleColumn
+import io.github.yuroyami.kiteplot.data.StringColumn
 import io.github.yuroyami.kiteplot.render.svg.toSvg
 import java.io.File
 import kotlin.test.Test
@@ -48,6 +51,13 @@ class DocsTest {
             if (System.getenv("KITEPLOT_RECORD_GOLDENS") == "1") file.writeText(svg)
             assertEquals(file.readText(), svg, "docs/images/$name.svg is old. Run the tests with KITEPLOT_RECORD_GOLDENS=1.")
         }
+    }
+
+    @Test
+    fun theJsonOfTheDocsIsWhatThePlotWrites() {
+        val sales = DataTable.of("region" to StringColumn(listOf("North", "South")), "total" to DoubleColumn(doubleArrayOf(4200.0, 3100.0)))
+        assertEquals(salesJson, salesAsJson(sales))
+        assertEquals("Sales by region", salesFromJson(salesJson, sales).title.toString())
     }
 
     @Test

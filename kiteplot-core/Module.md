@@ -3,7 +3,7 @@
 The core of KitePlot, a 2D and 3D plotting library for Kotlin Multiplatform. It is plain Kotlin with no
 Compose dependency, so it runs on every target and on servers.
 
-The plot grammar and the Compose host are not written yet. The core holds the parts that they build on.
+A plot starts with `plot { }`, `polarPlot { }` or `figure { }`. The other modules draw what they return.
 
 # Package io.github.yuroyami.kiteplot
 
@@ -37,3 +37,7 @@ experimental.
 # Package io.github.yuroyami.kiteplot.text
 
 Text measuring. Layout measures every label through one `TextShaper`.
+
+# Package io.github.yuroyami.kiteplot.json
+
+Plots as JSON. `PlotJson` writes and reads a plot that names its data by column.

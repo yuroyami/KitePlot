@@ -27,6 +27,8 @@ apply:
 dependencies:
   # Time zones and civil dates for time scales and time labels.
   - $libs.kotlinx.datetime: exported
+  # The JSON tree and its parser for PlotJson. No type of it is in the public API.
+  - $libs.kotlinx.serialization.json
 
 test-dependencies:
   # Named time zones for the tests. A browser has none of its own.

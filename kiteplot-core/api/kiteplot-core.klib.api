@@ -3307,8 +3307,11 @@ sealed class io.github.yuroyami.kiteplot/ChannelSpec { // io.github.yuroyami.kit
     }
 
     final class Literal : io.github.yuroyami.kiteplot/ChannelSpec { // io.github.yuroyami.kiteplot/ChannelSpec.Literal|null[0]
-        constructor <init>(kotlin/Function1<kotlin/Any?, kotlin/Any?>) // io.github.yuroyami.kiteplot/ChannelSpec.Literal.<init>|<init>(kotlin.Function1<kotlin.Any?,kotlin.Any?>){}[0]
+        constructor <init>(io.github.yuroyami.kiteplot/Formula) // io.github.yuroyami.kiteplot/ChannelSpec.Literal.<init>|<init>(io.github.yuroyami.kiteplot.Formula){}[0]
+        constructor <init>(kotlin/Function1<kotlin/Any?, kotlin/Any?>, io.github.yuroyami.kiteplot/Formula? = ...) // io.github.yuroyami.kiteplot/ChannelSpec.Literal.<init>|<init>(kotlin.Function1<kotlin.Any?,kotlin.Any?>;io.github.yuroyami.kiteplot.Formula?){}[0]
 
+        final val formula // io.github.yuroyami.kiteplot/ChannelSpec.Literal.formula|{}formula[0]
+            final fun <get-formula>(): io.github.yuroyami.kiteplot/Formula? // io.github.yuroyami.kiteplot/ChannelSpec.Literal.formula.<get-formula>|<get-formula>(){}[0]
         final val read // io.github.yuroyami.kiteplot/ChannelSpec.Literal.read|{}read[0]
             final fun <get-read>(): kotlin/Function1<kotlin/Any?, kotlin/Any?> // io.github.yuroyami.kiteplot/ChannelSpec.Literal.read.<get-read>|<get-read>(){}[0]
 
@@ -3317,10 +3320,13 @@ sealed class io.github.yuroyami.kiteplot/ChannelSpec { // io.github.yuroyami.kit
     }
 
     final class Scaled : io.github.yuroyami.kiteplot/ChannelSpec { // io.github.yuroyami.kiteplot/ChannelSpec.Scaled|null[0]
-        constructor <init>(kotlin/Function1<kotlin/Any?, kotlin/Any?>?, kotlin/String?, io.github.yuroyami.kiteplot/ScaleKind?) // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.<init>|<init>(kotlin.Function1<kotlin.Any?,kotlin.Any?>?;kotlin.String?;io.github.yuroyami.kiteplot.ScaleKind?){}[0]
+        constructor <init>(io.github.yuroyami.kiteplot/Formula, io.github.yuroyami.kiteplot/ScaleKind) // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.<init>|<init>(io.github.yuroyami.kiteplot.Formula;io.github.yuroyami.kiteplot.ScaleKind){}[0]
+        constructor <init>(kotlin/Function1<kotlin/Any?, kotlin/Any?>?, kotlin/String?, io.github.yuroyami.kiteplot/ScaleKind?, io.github.yuroyami.kiteplot/Formula? = ...) // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.<init>|<init>(kotlin.Function1<kotlin.Any?,kotlin.Any?>?;kotlin.String?;io.github.yuroyami.kiteplot.ScaleKind?;io.github.yuroyami.kiteplot.Formula?){}[0]
 
         final val column // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.column|{}column[0]
             final fun <get-column>(): kotlin/String? // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.column.<get-column>|<get-column>(){}[0]
+        final val formula // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.formula|{}formula[0]
+            final fun <get-formula>(): io.github.yuroyami.kiteplot/Formula? // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.formula.<get-formula>|<get-formula>(){}[0]
         final val kind // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.kind|{}kind[0]
             final fun <get-kind>(): io.github.yuroyami.kiteplot/ScaleKind? // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.kind.<get-kind>|<get-kind>(){}[0]
         final val read // io.github.yuroyami.kiteplot/ChannelSpec.Scaled.read|{}read[0]
@@ -3590,6 +3596,15 @@ final object io.github.yuroyami.kiteplot.interact/Motion { // io.github.yuroyami
         final fun <get-MAX_STAGGER_MILLIS>(): kotlin/Int // io.github.yuroyami.kiteplot.interact/Motion.MAX_STAGGER_MILLIS.<get-MAX_STAGGER_MILLIS>|<get-MAX_STAGGER_MILLIS>(){}[0]
 
     final fun fastOutSlowIn(kotlin/Double): kotlin/Double // io.github.yuroyami.kiteplot.interact/Motion.fastOutSlowIn|fastOutSlowIn(kotlin.Double){}[0]
+}
+
+final object io.github.yuroyami.kiteplot.json/PlotJson { // io.github.yuroyami.kiteplot.json/PlotJson|null[0]
+    final const val VERSION // io.github.yuroyami.kiteplot.json/PlotJson.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/Int // io.github.yuroyami.kiteplot.json/PlotJson.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+
+    final fun read(kotlin/String, io.github.yuroyami.kiteplot.data/DataTable): io.github.yuroyami.kiteplot/PlotSpec // io.github.yuroyami.kiteplot.json/PlotJson.read|read(kotlin.String;io.github.yuroyami.kiteplot.data.DataTable){}[0]
+    final fun read(kotlin/String, kotlin.collections/Map<kotlin/String, io.github.yuroyami.kiteplot.data/DataTable>, kotlin/Function1<kotlin/String, io.github.yuroyami.kiteplot.format/PlotLocale?> = ...): io.github.yuroyami.kiteplot/PlotSpec // io.github.yuroyami.kiteplot.json/PlotJson.read|read(kotlin.String;kotlin.collections.Map<kotlin.String,io.github.yuroyami.kiteplot.data.DataTable>;kotlin.Function1<kotlin.String,io.github.yuroyami.kiteplot.format.PlotLocale?>){}[0]
+    final fun write(io.github.yuroyami.kiteplot/PlotSpec, kotlin.collections/Map<kotlin/String, io.github.yuroyami.kiteplot.data/DataTable> = ..., kotlin/Boolean = ...): kotlin/String // io.github.yuroyami.kiteplot.json/PlotJson.write|write(io.github.yuroyami.kiteplot.PlotSpec;kotlin.collections.Map<kotlin.String,io.github.yuroyami.kiteplot.data.DataTable>;kotlin.Boolean){}[0]
 }
 
 final object io.github.yuroyami.kiteplot.lod/M4 { // io.github.yuroyami.kiteplot.lod/M4|null[0]

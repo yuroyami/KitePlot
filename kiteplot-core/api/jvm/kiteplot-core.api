@@ -163,16 +163,22 @@ public final class io/github/yuroyami/kiteplot/ChannelSpec$Constant : io/github/
 }
 
 public final class io/github/yuroyami/kiteplot/ChannelSpec$Literal : io/github/yuroyami/kiteplot/ChannelSpec {
-	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/Formula;)V
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/Formula;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/Formula;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFormula ()Lio/github/yuroyami/kiteplot/Formula;
 	public final fun getRead ()Lkotlin/jvm/functions/Function1;
 	public fun hashCode ()I
 }
 
 public final class io/github/yuroyami/kiteplot/ChannelSpec$Scaled : io/github/yuroyami/kiteplot/ChannelSpec {
-	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lio/github/yuroyami/kiteplot/ScaleKind;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/Formula;Lio/github/yuroyami/kiteplot/ScaleKind;)V
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lio/github/yuroyami/kiteplot/ScaleKind;Lio/github/yuroyami/kiteplot/Formula;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lio/github/yuroyami/kiteplot/ScaleKind;Lio/github/yuroyami/kiteplot/Formula;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColumn ()Ljava/lang/String;
+	public final fun getFormula ()Lio/github/yuroyami/kiteplot/Formula;
 	public final fun getKind ()Lio/github/yuroyami/kiteplot/ScaleKind;
 	public final fun getRead ()Lkotlin/jvm/functions/Function1;
 	public fun hashCode ()I
@@ -2039,6 +2045,16 @@ public final class io/github/yuroyami/kiteplot/interact/ZoomAxes : java/lang/Enu
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
 	public static fun values ()[Lio/github/yuroyami/kiteplot/interact/ZoomAxes;
+}
+
+public final class io/github/yuroyami/kiteplot/json/PlotJson {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/json/PlotJson;
+	public static final field VERSION I
+	public final fun read (Ljava/lang/String;Lio/github/yuroyami/kiteplot/data/DataTable;)Lio/github/yuroyami/kiteplot/PlotSpec;
+	public final fun read (Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Lio/github/yuroyami/kiteplot/PlotSpec;
+	public static synthetic fun read$default (Lio/github/yuroyami/kiteplot/json/PlotJson;Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/PlotSpec;
+	public final fun write (Lio/github/yuroyami/kiteplot/PlotSpec;Ljava/util/Map;Z)Ljava/lang/String;
+	public static synthetic fun write$default (Lio/github/yuroyami/kiteplot/json/PlotJson;Lio/github/yuroyami/kiteplot/PlotSpec;Ljava/util/Map;ZILjava/lang/Object;)Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/lod/M4 {

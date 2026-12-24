@@ -91,6 +91,9 @@ public class Palette(public val name: String, public val colors: List<PlotColor>
         /** ColorBrewer Dark2. */
         public val Dark2: Palette = of("Dark2", 0x1B9E77, 0xD95F02, 0x7570B3, 0xE7298A, 0x66A61E, 0xE6AB02, 0xA6761D, 0x666666)
 
+        /** The palettes of this file by name. */
+        internal val named: Map<String, Palette> by lazy { listOf(Kite10, Kite10Dark, OkabeIto, TolBright, TolMuted, TolHighContrast, TolVibrant, Set2, Dark2).associateBy { it.name } }
+
         private fun of(name: String, vararg rgb: Int): Palette = Palette(name, rgb.map { PlotColor.rgb(it) })
     }
 }

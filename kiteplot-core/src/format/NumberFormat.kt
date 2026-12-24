@@ -141,7 +141,7 @@ private inline fun firstDistinct(values: List<Decimal>, from: Int, write: (Int) 
     return labels
 }
 
-internal data class FixedFormat(private val fractionDigits: Int?, private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class FixedFormat(val fractionDigits: Int?, val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     override fun format(value: Decimal): String =
         writeFixed(round(value), fractionDigits ?: value.fractionDigits, symbols)
@@ -157,7 +157,7 @@ internal data class FixedFormat(private val fractionDigits: Int?, private val sy
         else Decimal.rounded(value.toDouble(), fractionDigits)
 }
 
-internal data class SignificantFormat(private val digits: Int, private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class SignificantFormat(val digits: Int, val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     init {
         require(digits >= 1) { "digits must be 1 or more, got $digits" }
@@ -180,7 +180,7 @@ internal fun suffixOf(value: Decimal, symbols: NumberSymbols): Pair<Int, String>
     return form.power to form.suffix
 }
 
-internal data class CompactFormat(private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class CompactFormat(val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     override fun format(value: Decimal): String = formatAll(listOf(value)).single()
 
@@ -197,7 +197,7 @@ internal data class CompactFormat(private val symbols: NumberSymbols, private va
     }
 }
 
-internal data class ScientificFormat(private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class ScientificFormat(val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     override fun format(value: Decimal): String {
         if (value.mantissa == 0L) return symbols.digits[0].toString()
@@ -218,7 +218,7 @@ internal val SI_PREFIXES: Map<Int, String> = mapOf(
 /** The power of the prefix that leaves one to three digits before the decimal point of [value], which is not zero. */
 internal fun siPower(value: Decimal): Int = (DecimalMath.floorDivInt(value.exponent + value.digits.length - 1, 3) * 3).coerceIn(-24, 24)
 
-internal data class SiFormat(private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class SiFormat(val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
 
     override fun format(value: Decimal): String {
@@ -230,7 +230,7 @@ internal data class SiFormat(private val symbols: NumberSymbols, private val fol
     }
 }
 
-internal data class PercentFormat(private val fractionDigits: Int?, private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class PercentFormat(val fractionDigits: Int?, val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     private val fixed = FixedFormat(fractionDigits, symbols)
     override fun format(value: Decimal): String = fixed.format(shift(value, 2)) + symbols.percent
@@ -238,7 +238,7 @@ internal data class PercentFormat(private val fractionDigits: Int?, private val 
         fixed.formatAll(values.map { shift(it, 2) }).map { it + symbols.percent }
 }
 
-internal data class CurrencyFormat(private val code: String, private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class CurrencyFormat(val code: String, val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     private val upper = code.uppercase()
     private val sign: String? = mapOf("USD" to "$", "EUR" to "\u20ac", "GBP" to "\u00a3", "JPY" to "\u00a5", "INR" to "\u20b9")[upper]
@@ -259,7 +259,7 @@ internal data class CurrencyFormat(private val code: String, private val symbols
     }
 }
 
-internal data class BytesFormat(private val binary: Boolean, private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class BytesFormat(val binary: Boolean, val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     private val units = if (binary) listOf("B", "KiB", "MiB", "GiB", "TiB", "PiB") else listOf("B", "kB", "MB", "GB", "TB", "PB")
 
@@ -276,7 +276,7 @@ internal data class BytesFormat(private val binary: Boolean, private val symbols
     }
 }
 
-internal data class OrdinalFormat(private val symbols: NumberSymbols, private val follows: Boolean = false) : NumberFormat() {
+internal data class OrdinalFormat(val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
     override fun format(value: Decimal): String {
         val n = floor(value.toDouble()).toLong()

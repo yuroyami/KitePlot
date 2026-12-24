@@ -82,17 +82,41 @@ internal sealed class ChannelSpec {
     }
 
     /** A value per row, used as it is, with no scale and no legend. */
-    class Literal(val read: (Any?) -> Any?) : ChannelSpec() {
-        override fun equals(other: Any?): Boolean = other is Literal && other.read == read
-        override fun hashCode(): Int = read.hashCode()
+    class Literal(val read: (Any?) -> Any?, val formula: Formula? = null) : ChannelSpec() {
+        constructor(formula: Formula) : this(formula::of, formula)
+
+        override fun equals(other: Any?): Boolean = other is Literal && other.formula == formula && (formula != null || other.read == read)
+        override fun hashCode(): Int = formula?.hashCode() ?: read.hashCode()
     }
 
     /** A value per row that goes through a scale of [kind]. [column] names the column in the table form. */
-    class Scaled(val read: ((Any?) -> Any?)?, val column: String?, val kind: ScaleKind?) : ChannelSpec() {
-        override fun equals(other: Any?): Boolean =
-            other is Scaled && other.read == read && other.column == column && other.kind == kind
+    class Scaled(val read: ((Any?) -> Any?)?, val column: String?, val kind: ScaleKind?, val formula: Formula? = null) : ChannelSpec() {
+        constructor(formula: Formula, kind: ScaleKind) : this(formula::of, null, kind, formula)
 
-        override fun hashCode(): Int = (read?.hashCode() ?: 0) * 31 + (column?.hashCode() ?: 0)
+        override fun equals(other: Any?): Boolean =
+            other is Scaled && other.formula == formula && (formula != null || other.read == read) && other.column == column && other.kind == kind
+
+        override fun hashCode(): Int = (formula?.hashCode() ?: read?.hashCode() ?: 0) * 31 + (column?.hashCode() ?: 0)
+    }
+}
+
+/** A value that a mark computes from a row. It is data and not a lambda, so two plots can compare it and [io.github.yuroyami.kiteplot.json.PlotJson] can write it. */
+internal sealed class Formula {
+    abstract fun of(row: Any?): Any?
+
+    /** The row of the layer, for a layer that holds its own texts. */
+    data object Itself : Formula() {
+        override fun of(row: Any?): Any? = row
+    }
+
+    /** [column] plus [scale] times [plus]. */
+    data class Plus(val column: String, val plus: String, val scale: Double) : Formula() {
+        override fun of(row: Any?): Any = (row as TableRow).let { it.number(column) + it.number(plus) * scale }
+    }
+
+    /** [up] when [close] is at [open] or above it, and [down] when not. */
+    data class Rising(val open: String, val close: String, val up: PlotColor, val down: PlotColor) : Formula() {
+        override fun of(row: Any?): Any = (row as TableRow).let { if (it.number(close) >= it.number(open)) up else down }
     }
 }
 

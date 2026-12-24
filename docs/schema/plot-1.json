@@ -1,0 +1,1858 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://yuroyami.github.io/KitePlot/schema/plot-1.json",
+ "title": "KitePlot plot, version 1",
+ "description": "A plot that names its data by column. The data is not in the file. A setting that is missing has its default.",
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "kiteplot": {
+   "const": 1,
+   "description": "The version of the format."
+  },
+  "title": {
+   "$ref": "#/$defs/label"
+  },
+  "subtitle": {
+   "$ref": "#/$defs/label"
+  },
+  "caption": {
+   "$ref": "#/$defs/label"
+  },
+  "description": {
+   "type": "string",
+   "description": "A text for screen readers."
+  },
+  "coordinates": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "cartesian"
+      },
+      "flip": {
+       "type": "boolean"
+      },
+      "equalAspect": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "polar"
+      },
+      "startAngle": {
+       "type": "number"
+      },
+      "clockwise": {
+       "type": "boolean"
+      },
+      "innerRadius": {
+       "type": "number"
+      },
+      "thetaFromY": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "x": {
+   "$ref": "#/$defs/axis"
+  },
+  "y": {
+   "$ref": "#/$defs/axis"
+  },
+  "y2": {
+   "$ref": "#/$defs/axis"
+  },
+  "legend": {
+   "enum": [
+    "auto",
+    "right",
+    "left",
+    "bottom",
+    "top",
+    "inside",
+    "none"
+   ]
+  },
+  "theme": {
+   "$ref": "#/$defs/theme"
+  },
+  "locale": {
+   "type": "string",
+   "description": "A language tag, such as de."
+  },
+  "colormap": {
+   "$ref": "#/$defs/colormap"
+  },
+  "colorRange": {
+   "type": "object",
+   "properties": {
+    "min": {
+     "type": "number"
+    },
+    "max": {
+     "type": "number"
+    },
+    "center": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "colorSteps": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "count": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "count"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "quantiles": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "quantiles"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "edges": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2
+      }
+     },
+     "required": [
+      "edges"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "categoryColors": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/color"
+   }
+  },
+  "colorUnit": {
+   "$ref": "#/$defs/unit"
+  },
+  "sizeUnit": {
+   "$ref": "#/$defs/unit"
+  },
+  "layers": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/layer"
+   }
+  }
+ },
+ "required": [
+  "kiteplot",
+  "layers"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "color": {
+   "type": "string",
+   "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+   "description": "#RGB, #RRGGBB or #AARRGGBB."
+  },
+  "label": {
+   "description": "A text, or a list of texts and math in TeX.",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "math": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "math"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "value": {
+   "description": "A value of an axis. A time or a number type is an object that names it.",
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "string"
+    },
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "date": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "date"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "dateTime": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "dateTime"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "instant": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "instant"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "duration": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "duration"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "long": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "long"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "short": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "short"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "byte": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "byte"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "float": {
+       "type": [
+        "number",
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "float"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "double": {
+       "type": [
+        "number",
+        "string"
+       ]
+      }
+     },
+     "required": [
+      "double"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "unit": {
+   "type": "object",
+   "properties": {
+    "symbol": {
+     "type": "string"
+    },
+    "prefix": {
+     "type": "boolean",
+     "description": "True shows the SI multiple that fits, such as km for m."
+    }
+   },
+   "required": [
+    "symbol"
+   ],
+   "additionalProperties": false
+  },
+  "colormap": {
+   "description": "The name of a colormap of KitePlot, or its colors.",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "colors": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/color"
+       },
+       "minItems": 1
+      },
+      "under": {
+       "$ref": "#/$defs/color"
+      },
+      "over": {
+       "$ref": "#/$defs/color"
+      },
+      "bad": {
+       "$ref": "#/$defs/color"
+      }
+     },
+     "required": [
+      "name",
+      "colors"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "palette": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "colors": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/color"
+       },
+       "minItems": 1
+      }
+     },
+     "required": [
+      "name",
+      "colors"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "transform": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "linear"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "logit"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "reciprocal"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "log"
+      },
+      "base": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "symlog"
+      },
+      "threshold": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "asinh"
+      },
+      "width": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "power"
+      },
+      "exponent": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "exponent"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "breaks"
+      },
+      "gaps": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      }
+     },
+     "required": [
+      "type",
+      "gaps"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "symbols": {
+   "type": "object",
+   "properties": {
+    "decimal": {
+     "type": "string"
+    },
+    "group": {
+     "type": "string"
+    },
+    "minus": {
+     "type": "string"
+    },
+    "percent": {
+     "type": "string"
+    },
+    "digits": {
+     "type": "string"
+    },
+    "currency": {
+     "type": "string"
+    },
+    "groupsByTwo": {
+     "type": "boolean"
+    },
+    "shortForms": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "power": {
+        "type": "integer"
+       },
+       "suffix": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "power",
+       "suffix"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "format": {
+   "description": "How an axis writes its numbers. Without symbols, the format follows the locale.",
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "fixed"
+      },
+      "digits": {
+       "type": "integer"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "significant"
+      },
+      "digits": {
+       "type": "integer"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type",
+      "digits"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "compact"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "scientific"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "si"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "percent"
+      },
+      "digits": {
+       "type": "integer"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "currency"
+      },
+      "code": {
+       "type": "string"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type",
+      "code"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "bytes"
+      },
+      "binary": {
+       "type": "boolean"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "duration"
+      },
+      "unit": {
+       "enum": [
+        "nanoseconds",
+        "microseconds",
+        "milliseconds",
+        "seconds",
+        "minutes",
+        "hours",
+        "days"
+       ]
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type",
+      "unit"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ordinal"
+      },
+      "symbols": {
+       "$ref": "#/$defs/symbols"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "axis": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "$ref": "#/$defs/label"
+    },
+    "transform": {
+     "$ref": "#/$defs/transform"
+    },
+    "min": {
+     "type": "number"
+    },
+    "max": {
+     "type": "number"
+    },
+    "includeZero": {
+     "type": "boolean"
+    },
+    "reversed": {
+     "type": "boolean"
+    },
+    "visible": {
+     "type": "boolean"
+    },
+    "order": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Categories that come first, in this order."
+    },
+    "naturalOrder": {
+     "type": "boolean"
+    },
+    "labels": {
+     "type": "boolean"
+    },
+    "timeZone": {
+     "type": "string",
+     "description": "An IANA name, such as Europe/Paris."
+    },
+    "calendar": {
+     "type": "object",
+     "properties": {
+      "days": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "monday",
+         "tuesday",
+         "wednesday",
+         "thursday",
+         "friday",
+         "saturday",
+         "sunday"
+        ]
+       }
+      },
+      "open": {
+       "type": "string"
+      },
+      "close": {
+       "type": "string"
+      },
+      "holidays": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "format": {
+     "$ref": "#/$defs/format"
+    },
+    "unit": {
+     "$ref": "#/$defs/unit"
+    },
+    "offset": {
+     "type": "boolean"
+    },
+    "grid": {
+     "type": "boolean"
+    },
+    "ticks": {
+     "type": "object",
+     "properties": {
+      "count": {
+       "type": "integer"
+      },
+      "values": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/value"
+       }
+      },
+      "labels": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "minor": {
+       "type": "integer"
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "textStyle": {
+   "type": "object",
+   "properties": {
+    "size": {
+     "type": "number"
+    },
+    "color": {
+     "$ref": "#/$defs/color"
+    },
+    "weight": {
+     "type": "integer"
+    },
+    "family": {
+     "type": "string"
+    },
+    "italic": {
+     "type": "boolean"
+    },
+    "tabularFigures": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "size",
+    "color"
+   ],
+   "additionalProperties": false
+  },
+  "lineStyle": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "$ref": "#/$defs/color"
+    },
+    "width": {
+     "type": "number"
+    },
+    "dash": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "required": [
+    "color",
+    "width"
+   ],
+   "additionalProperties": false
+  },
+  "theme": {
+   "description": "KiteLight, KiteDark, Minimal, Presentation, or a theme in full.",
+   "anyOf": [
+    {
+     "enum": [
+      "KiteLight",
+      "KiteDark",
+      "Minimal",
+      "Presentation"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "background": {
+       "$ref": "#/$defs/color"
+      },
+      "panelBackground": {
+       "$ref": "#/$defs/color"
+      },
+      "typography": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "subtitle": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "caption": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "axisTitle": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "tickLabel": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "legend": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "dataLabel": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "annotation": {
+         "$ref": "#/$defs/textStyle"
+        },
+        "tooltip": {
+         "$ref": "#/$defs/textStyle"
+        }
+       },
+       "required": [
+        "title",
+        "subtitle",
+        "caption",
+        "axisTitle",
+        "tickLabel",
+        "legend",
+        "dataLabel",
+        "annotation",
+        "tooltip"
+       ],
+       "additionalProperties": false
+      },
+      "axisLine": {
+       "$ref": "#/$defs/lineStyle"
+      },
+      "tick": {
+       "$ref": "#/$defs/lineStyle"
+      },
+      "tickLength": {
+       "type": "number"
+      },
+      "gridMajor": {
+       "$ref": "#/$defs/lineStyle"
+      },
+      "gridMinor": {
+       "$ref": "#/$defs/lineStyle"
+      },
+      "palette": {
+       "$ref": "#/$defs/palette"
+      },
+      "colormap": {
+       "$ref": "#/$defs/colormap"
+      },
+      "shapes": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "lineWidth": {
+       "type": "number"
+      },
+      "pointSize": {
+       "type": "number"
+      },
+      "spacing": {
+       "type": "number"
+      },
+      "dark": {
+       "type": "boolean"
+      },
+      "accent": {
+       "$ref": "#/$defs/color"
+      },
+      "axisLabels": {
+       "type": "boolean"
+      },
+      "unselectedAlpha": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "name",
+      "background",
+      "panelBackground",
+      "typography",
+      "axisLine",
+      "tick",
+      "tickLength",
+      "gridMajor",
+      "gridMinor",
+      "palette",
+      "colormap",
+      "shapes",
+      "lineWidth",
+      "pointSize",
+      "spacing",
+      "dark"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "channel": {
+   "description": "A column by name, one value for all rows, or a value computed from columns.",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "column": {
+       "type": "string"
+      },
+      "scale": {
+       "enum": [
+        "continuous",
+        "time",
+        "category"
+       ]
+      }
+     },
+     "required": [
+      "column"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "#/$defs/value"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "formula": {
+       "const": "text"
+      }
+     },
+     "required": [
+      "formula"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "formula": {
+       "const": "plus"
+      },
+      "column": {
+       "type": "string"
+      },
+      "plus": {
+       "type": "string"
+      },
+      "times": {
+       "type": "number"
+      },
+      "scale": {
+       "enum": [
+        "continuous",
+        "time",
+        "category"
+       ]
+      }
+     },
+     "required": [
+      "formula",
+      "column",
+      "plus"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "formula": {
+       "const": "rising"
+      },
+      "open": {
+       "type": "string"
+      },
+      "close": {
+       "type": "string"
+      },
+      "up": {
+       "$ref": "#/$defs/color"
+      },
+      "down": {
+       "$ref": "#/$defs/color"
+      }
+     },
+     "required": [
+      "formula",
+      "open",
+      "close",
+      "up",
+      "down"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "stat": {
+   "description": "What a layer computes from its rows before it draws.",
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "inOrder"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "count"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "cumulative"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ecdf"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "bin"
+      },
+      "bins": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "width": {
+       "type": "number"
+      },
+      "edges": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      },
+      "rule": {
+       "enum": [
+        "freedmanDiaconis",
+        "sturges",
+        "scott"
+       ]
+      },
+      "output": {
+       "enum": [
+        "count",
+        "density",
+        "probability"
+       ]
+      },
+      "cumulative": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "density"
+      },
+      "bandwidth": {
+       "type": "number"
+      },
+      "points": {
+       "type": "integer",
+       "minimum": 2
+      }
+     },
+     "required": [
+      "type",
+      "points"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "violin"
+      },
+      "bandwidth": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "smooth"
+      },
+      "method": {
+       "enum": [
+        "linear",
+        "loess",
+        "polynomial"
+       ]
+      },
+      "level": {
+       "type": "number"
+      },
+      "points": {
+       "type": "integer",
+       "minimum": 2
+      },
+      "span": {
+       "type": "number"
+      },
+      "degree": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "type",
+      "points"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "bin2d"
+      },
+      "binsX": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "binsY": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "type",
+      "binsX",
+      "binsY"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "topN"
+      },
+      "max": {
+       "type": "integer",
+       "minimum": 2
+      },
+      "other": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "max",
+      "other"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "qq"
+      },
+      "line": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "summary"
+      },
+      "interval": {
+       "enum": [
+        "confidenceInterval",
+        "standardError",
+        "standardDeviation",
+        "quartiles"
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "interval"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "hex"
+      },
+      "bins": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "type",
+      "bins"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "resample"
+      },
+      "every": {
+       "type": "string",
+       "description": "An ISO 8601 duration, such as PT15M."
+      },
+      "months": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "using": {
+       "enum": [
+        "mean",
+        "sum",
+        "count",
+        "min",
+        "max",
+        "first",
+        "last"
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "using"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "density2d"
+      },
+      "levels": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "filled": {
+       "type": "boolean"
+      },
+      "size": {
+       "type": "integer",
+       "minimum": 8
+      }
+     },
+     "required": [
+      "type",
+      "levels",
+      "size"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "rebase"
+      },
+      "base": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "base"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "rolling"
+      },
+      "window": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "required": [
+      "type",
+      "window"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "box"
+      },
+      "whisker": {
+       "type": "number"
+      },
+      "notch": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type",
+      "whisker"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "position": {
+   "description": "How marks of different groups share space.",
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "stack"
+      },
+      "normalize": {
+       "type": "boolean"
+      },
+      "centered": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "dodge"
+      },
+      "padding": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "padding"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "nudge"
+      },
+      "right": {
+       "type": "number"
+      },
+      "up": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "right",
+      "up"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "swarm"
+      },
+      "gap": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "gap"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "jitter"
+      },
+      "width": {
+       "type": "number"
+      },
+      "height": {
+       "type": "number"
+      },
+      "seed": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "type",
+      "width",
+      "height",
+      "seed"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "layer": {
+   "type": "object",
+   "properties": {
+    "mark": {
+     "enum": [
+      "point",
+      "line",
+      "area",
+      "bar",
+      "hRule",
+      "vRule",
+      "slopeRule",
+      "hBand",
+      "vBand",
+      "text",
+      "tile",
+      "box",
+      "violin",
+      "range",
+      "hex",
+      "mesh",
+      "polygon",
+      "candle",
+      "segment",
+      "trail"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "description": "The key of the series. No two layers share one."
+    },
+    "named": {
+     "type": "boolean",
+     "description": "False when the name comes from the mark. Tooltips leave it out."
+    },
+    "data": {
+     "type": "string",
+     "description": "The name of the table."
+    },
+    "texts": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/label"
+     },
+     "description": "The texts of a callout, in place of a table."
+    },
+    "channels": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "$ref": "#/$defs/channel"
+      },
+      "y": {
+       "$ref": "#/$defs/channel"
+      },
+      "yMin": {
+       "$ref": "#/$defs/channel"
+      },
+      "yMax": {
+       "$ref": "#/$defs/channel"
+      },
+      "open": {
+       "$ref": "#/$defs/channel"
+      },
+      "xEnd": {
+       "$ref": "#/$defs/channel"
+      },
+      "yEnd": {
+       "$ref": "#/$defs/channel"
+      },
+      "color": {
+       "$ref": "#/$defs/channel"
+      },
+      "size": {
+       "$ref": "#/$defs/channel"
+      },
+      "shape": {
+       "$ref": "#/$defs/channel"
+      },
+      "alpha": {
+       "$ref": "#/$defs/channel"
+      },
+      "label": {
+       "$ref": "#/$defs/channel"
+      },
+      "group": {
+       "$ref": "#/$defs/channel"
+      },
+      "key": {
+       "$ref": "#/$defs/channel"
+      },
+      "text": {
+       "$ref": "#/$defs/channel"
+      }
+     },
+     "additionalProperties": false
+    },
+    "stat": {
+     "$ref": "#/$defs/stat"
+    },
+    "position": {
+     "$ref": "#/$defs/position"
+    },
+    "curve": {
+     "enum": [
+      "linear",
+      "monotone",
+      "catmullRom",
+      "natural",
+      "stepAfter",
+      "stepMiddle",
+      "stepBefore"
+     ]
+    },
+    "lineWidth": {
+     "type": "number"
+    },
+    "dash": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "cornerRadius": {
+     "type": "number"
+    },
+    "showInLegend": {
+     "type": "boolean"
+    },
+    "keysInLegend": {
+     "type": "boolean"
+    },
+    "legendLabel": {
+     "$ref": "#/$defs/label"
+    },
+    "at": {
+     "$ref": "#/$defs/value",
+     "description": "Where a rule or a band starts. The slope of a slopeRule."
+    },
+    "to": {
+     "$ref": "#/$defs/value",
+     "description": "Where a band ends. The intercept of a slopeRule."
+    },
+    "arrow": {
+     "type": "boolean"
+    },
+    "pieLabels": {
+     "enum": [
+      "none",
+      "inside",
+      "outside"
+     ]
+    },
+    "lineLabels": {
+     "type": "boolean"
+    },
+    "ohlc": {
+     "type": "boolean"
+    },
+    "link": {
+     "enum": [
+      "horizontal",
+      "vertical",
+      "arc"
+     ]
+    },
+    "capWidth": {
+     "type": "number"
+    },
+    "secondaryY": {
+     "type": "boolean"
+    },
+    "fade": {
+     "type": "number"
+    },
+    "sharesColor": {
+     "type": "boolean"
+    },
+    "densityNorm": {
+     "enum": [
+      "linear",
+      "log",
+      "equalHistogram"
+     ]
+    }
+   },
+   "required": [
+    "mark",
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ }
+}
