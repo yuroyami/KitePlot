@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.network
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.round
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -71,8 +72,10 @@ public fun forceLayout(links: List<Link>, nodes: List<String> = emptyList(), ite
     val value = DoubleArray(n)
     for (l in shown) { value[index.getValue(l.from)] += l.value; if (l.from != l.to) value[index.getValue(l.to)] += l.value }
     // A sunflower spiral: no two nodes start at the same place, and no line of them is straight.
-    val x = DoubleArray(n) { sqrt(it + 0.5) * cos(it * PI * (3 - sqrt(5.0))) }
-    val y = DoubleArray(n) { sqrt(it + 0.5) * sin(it * PI * (3 - sqrt(5.0))) }
+    // Rounded, because sin and cos can differ in the last bit between two processors, and the steps below make that grow.
+    fun start(v: Double) = round(v * 1e6) / 1e6
+    val x = DoubleArray(n) { start(sqrt(it + 0.5) * cos(it * PI * (3 - sqrt(5.0)))) }
+    val y = DoubleArray(n) { start(sqrt(it + 0.5) * sin(it * PI * (3 - sqrt(5.0)))) }
     // Two links between the same nodes pull once.
     val pairs = shown.map { index.getValue(it.from) to index.getValue(it.to) }.filter { it.first != it.second }.map { (a, b) -> minOf(a, b) to maxOf(a, b) }.distinct()
     val dx = DoubleArray(n)

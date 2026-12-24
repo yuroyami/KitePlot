@@ -4,7 +4,6 @@ package io.github.yuroyami.kiteplot.format
 
 import kotlin.math.abs
 import kotlin.math.floor
-import kotlin.math.log10
 import kotlin.time.DurationUnit
 
 /** The characters a number format writes for one locale. */
@@ -123,7 +122,7 @@ public abstract class NumberFormat {
             if (span <= 0.0) return null
             val magnitude = maxOf(abs(lo), abs(hi))
             if (magnitude / span < 1e4) return null
-            val p = floor(log10(span)).toInt() + 1
+            val p = Decimal.floorLog10(span) + 1
             val unit = Decimal.of(1L, p)
             val n = floor(lo / unit.toDouble()).toLong()
             return Decimal.of(n, p)

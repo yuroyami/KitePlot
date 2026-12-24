@@ -4,8 +4,6 @@ package io.github.yuroyami.kiteplot.format
 
 import kotlin.math.abs
 import kotlin.math.floor
-import kotlin.math.log10
-import kotlin.math.pow
 import kotlin.math.round
 import kotlin.time.DurationUnit
 
@@ -19,7 +17,7 @@ internal data class DurationFormat(private val unit: DurationUnit, private val s
         val size = abs(seconds)
         val step = when {
             size == 0.0 -> 1.0
-            size < 60.0 -> 10.0.pow(floor(log10(size)).toInt() - 3)
+            size < 60.0 -> Decimal.pow10(Decimal.floorLog10(size) - 3)
             size < 3_600.0 -> 0.1
             size < DAY -> 1.0
             else -> 60.0

@@ -75,7 +75,7 @@ public object Ticks {
     public fun logMinor(min: Double, max: Double): List<Decimal> {
         val lo = min(min, max)
         val hi = max(min, max)
-        val powers = floor(log10(lo)).toInt()..ceil(log10(hi)).toInt()
+        val powers = Decimal.floorLog10(lo)..Decimal.ceilLog10(hi)
         val steps = if (powers.last - powers.first > 11) 1L..1L else 2L..9L
         return powers.flatMap { p -> steps.map { Decimal.of(it, p) } }.filter { it.toDouble() in lo..hi }
     }
@@ -174,9 +174,9 @@ public object Ticks {
         if (lo <= 0.0 && hi >= 0.0) return Decimal.of(0L)
         val m0 = min(abs(lo), abs(hi))
         val m1 = max(abs(lo), abs(hi))
-        val top = floor(log10(m1)).toInt()
+        val top = Decimal.floorLog10(m1)
         for (p in top downTo top - 15) {
-            val step = 10.0.pow(p)
+            val step = Decimal.pow10(p)
             val digits = ceil(m0 / step - 1e-9).toLong()..floor(m1 / step + 1e-9).toLong()
             if (digits.isEmpty()) continue
             val middle = (m0 + m1) / 2 / step
@@ -259,10 +259,10 @@ public object Ticks {
                     val dm = densityMax(k, m)
                     if (W_SIMPLICITY * sm + W_COVERAGE + W_DENSITY * dm + W_LEGIBILITY < bestScore) break
                     val delta = (dmax - dmin) / (k + 1) / j / q
-                    var z = ceil(log10(delta)).toInt()
+                    var z = Decimal.ceilLog10(delta)
                     var zSteps = 0
                     while (zSteps++ < 40) {
-                        val step = j * q * 10.0.pow(z)
+                        val step = j * q * Decimal.pow10(z)
                         val cm = coverageMax(dmin, dmax, step * (k - 1))
                         if (W_SIMPLICITY * sm + W_COVERAGE * cm + W_DENSITY * dm + W_LEGIBILITY < bestScore) break
                         val minStart = floor(dmax / step).toLong() * j - (k - 1) * j
@@ -301,14 +301,17 @@ public object Ticks {
 
     private fun coverage(dmin: Double, dmax: Double, lmin: Double, lmax: Double): Double {
         val range = dmax - dmin
-        return 1.0 - 0.5 * ((dmax - lmax).pow(2) + (dmin - lmin).pow(2)) / (0.1 * range).pow(2)
+        return 1.0 - 0.5 * (square(dmax - lmax) + square(dmin - lmin)) / square(0.1 * range)
     }
+
+    // `pow(2)` can differ in the last bit between two processors. A product never does.
+    private fun square(v: Double): Double = v * v
 
     private fun coverageMax(dmin: Double, dmax: Double, span: Double): Double {
         val range = dmax - dmin
         if (span <= range) return 1.0
         val half = (span - range) / 2
-        return 1.0 - 0.5 * (2 * half * half) / (0.1 * range).pow(2)
+        return 1.0 - 0.5 * (2 * half * half) / square(0.1 * range)
     }
 
     private fun density(k: Int, m: Int, dmin: Double, dmax: Double, lmin: Double, lmax: Double): Double {

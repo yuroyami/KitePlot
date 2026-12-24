@@ -24,7 +24,6 @@ import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import io.github.yuroyami.kiteplot.scale.TimeUnit
 import kotlin.math.abs
 import kotlin.math.floor
-import kotlin.math.log10
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.ExperimentalTransitionHandlerApi
@@ -103,7 +102,7 @@ internal sealed class PositionScale {
     /** [values] as texts with one number of decimals: as many as the largest needs for [digits] digits. A value that is not finite gives an empty text. */
     fun texts(values: List<Double>, digits: Int): List<String> {
         val largest = values.filter { it.isFinite() }.maxOfOrNull { abs(it) } ?: return values.map { "" }
-        val room = if (largest == 0.0) 0 else (digits - 1 - floor(log10(largest)).toInt()).coerceAtLeast(0)
+        val room = if (largest == 0.0) 0 else (digits - 1 - Decimal.floorLog10(largest)).coerceAtLeast(0)
         val rounded = values.map { v -> if (v.isFinite()) Decimal.rounded(v, room) else null }
         val decimals = rounded.maxOf { it?.fractionDigits ?: 0 }
         val plain = NumberFormat.fixed(decimals, locale.numbers)

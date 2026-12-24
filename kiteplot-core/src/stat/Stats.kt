@@ -24,7 +24,7 @@ public enum class BinRule {
     /** log2(n) + 1 bins. */
     Sturges,
 
-    /** Bin width 3.49 × σ × n^(-1/3). */
+    /** Bin width 3.4908 × σ × n^(-1/3). */
     Scott,
 }
 
@@ -44,7 +44,7 @@ public object Bins {
         val n = finite.size
         val width = when (rule) {
             BinRule.FreedmanDiaconis -> 2.0 * (quantile(finite, 0.75) - quantile(finite, 0.25)) * n.toDouble().pow(-1.0 / 3)
-            BinRule.Scott -> 3.49 * std(finite) * n.toDouble().pow(-1.0 / 3)
+            BinRule.Scott -> SCOTT * std(finite) * n.toDouble().pow(-1.0 / 3)
             BinRule.Sturges -> (hi - lo) / (ln(n.toDouble()) / ln(2.0) + 1)
         }
         // The width is zero when all values between the quartiles are equal. Sturges then sets the count.
@@ -123,6 +123,9 @@ public object Bins {
     }
 
     private const val MAX_BINS = 100_000
+
+    // The cube root of 24 times the square root of pi, as in NumPy.
+    private const val SCOTT = 3.490830212250248
 
     /** True when every finite value is a whole number. */
     public fun allIntegers(values: DoubleArray): Boolean = values.all { !it.isFinite() || it == floor(it) }

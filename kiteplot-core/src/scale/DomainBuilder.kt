@@ -2,13 +2,12 @@
 
 package io.github.yuroyami.kiteplot.scale
 
+import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.data.NumericColumn
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.log10
 import kotlin.math.max
-import kotlin.math.pow
 
 /** How a scale turns the extent of its data into a domain. */
 public class DomainPolicy(
@@ -134,7 +133,7 @@ public class DomainBuilder(public val transform: ScaleTransform = ScaleTransform
         /** The 1, 2 or 5 times a power of ten that splits [span] into about [count] steps. */
         fun niceStep(span: Double, count: Int): Double {
             val raw = span / count
-            val power = 10.0.pow(floor(log10(raw)))
+            val power = Decimal.pow10(Decimal.floorLog10(raw))
             val error = raw / power
             return power * when {
                 error >= 7.07 -> 10.0

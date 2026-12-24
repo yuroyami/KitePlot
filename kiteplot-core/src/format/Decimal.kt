@@ -3,7 +3,8 @@
 package io.github.yuroyami.kiteplot.format
 
 import kotlin.math.abs
-import kotlin.math.pow
+import kotlin.math.floor
+import kotlin.math.log10
 
 /**
  * An exact decimal number: [mantissa] times ten to the power [exponent].
@@ -107,7 +108,31 @@ public class Decimal private constructor(public val mantissa: Long, public val e
             for (i in 1 until 23) p[i] = p[i - 1] * 10.0
         }
 
-        internal fun pow10(n: Int): Double = if (n < POW10.size) POW10[n] else 10.0.pow(n)
+        /**
+         * The double nearest to ten to the power [n]. `10.0.pow(n)` can differ in the last bit between two processors, and one bit
+         * is enough to pick other ticks.
+         */
+        internal fun pow10(n: Int): Double = when (n) {
+            in 0..22 -> POW10[n]
+            in -22..-1 -> 1.0 / POW10[-n]
+            else -> "1e$n".toDouble()
+        }
+
+        /** The largest whole number that ten to its power is [value] or less. The same on every platform. */
+        internal fun floorLog10(value: Double): Int {
+            val guess = floor(log10(value))
+            if (!guess.isFinite()) return guess.toInt()
+            var e = guess.toInt()
+            while (pow10(e + 1) <= value) e++
+            while (pow10(e) > value) e--
+            return e
+        }
+
+        /** The smallest whole number that ten to its power is [value] or more. The same on every platform. */
+        internal fun ceilLog10(value: Double): Int {
+            val e = floorLog10(value)
+            return if (value > 0.0 && value.isFinite() && pow10(e) < value) e + 1 else e
+        }
 
         private fun Long.sign(): Int = if (this > 0) 1 else if (this < 0) -1 else 0
     }

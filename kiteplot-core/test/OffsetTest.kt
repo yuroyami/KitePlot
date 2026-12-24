@@ -10,7 +10,6 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.theme.Theme
-import kotlin.math.pow
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,7 +59,7 @@ class OffsetTest {
         val random = Random(20)
         var hash = -0x340d631b7bdddcdbL
         repeat(10_000) {
-            val size = 10.0.pow(random.nextInt(-9, 13))
+            val size = "1e${random.nextInt(-9, 13)}".toDouble()
             val from = random.nextDouble(-1.0, 1.0) * size
             val ticks = Ticks.linear(from, from + random.nextDouble(1e-3, 3.0) * size, random.nextInt(2, 12))
             val labels = TickLabels.of(ticks) + NumberFormat.compact().formatAll(ticks) + NumberFormat.duration().formatAll(ticks)
@@ -70,6 +69,6 @@ class OffsetTest {
                 for (c in label) hash = (hash xor c.code.toLong()) * 0x100000001b3L
             }
         }
-        assertEquals(3069435559655942858L, hash)
+        assertEquals(-4057821524683530670L, hash)
     }
 }
