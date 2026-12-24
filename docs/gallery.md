@@ -1168,3 +1168,31 @@ fun torus(): Plot3DSpec {
     }
 }
 ```
+
+### Volume
+
+![Volume](gallery/electronCloud.svg)
+
+```kotlin
+fun electronCloud(): Plot3DSpec {
+    // Where the electron of a hydrogen atom is likely to be, in the state 3d.
+    val cloud = ValueCube.of(48, 48, 48) { c, r, l ->
+        val x = (c - 23.5) * 0.9
+        val y = (r - 23.5) * 0.9
+        val z = (l - 23.5) * 0.9
+        val far = sqrt(x * x + y * y + z * z)
+        val wave = (3 * z * z - far * far) * exp(-far / 3)
+        wave * wave
+    }
+    return plot3D {
+        title = "Electron cloud"
+        boxSize(1.0, 1.0, 1.0)
+        volume(cloud, x = -21.0..21.0, y = -21.0..21.0, z = -21.0..21.0) {
+            name = "Chance"
+            colorbar = true
+            range = 0.0..40.0
+            opacity { 1 - (1 - it).pow(20) }
+        }
+    }
+}
+```

@@ -99,4 +99,5 @@ val entries: List<Entry> = listOf(
     Entry.plot3D("penguinCloud", "3D", "3D scatter", ::penguinCloud),
     Entry.plot3D("lorenzAttractor", "3D", "3D line", ::lorenzAttractor),
     Entry.plot3D("torus", "3D", "Mesh", ::torus),
+    Entry.plot3D("electronCloud", "3D", "Volume", ::electronCloud),
 )

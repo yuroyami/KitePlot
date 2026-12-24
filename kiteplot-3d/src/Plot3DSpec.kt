@@ -40,6 +40,9 @@ public class Plot3DSpec internal constructor(
     /** The shapes for a [Renderer3D] and the theme that gave them their colors. Two threads can make them twice, which does no harm. */
     internal var shapes: Pair<Theme, Shapes3D>? = null
 
+    /** Where the marks are in the view that a pointer looked at last. */
+    internal var hits: HitIndex? = null
+
     /** The title, the marks and the range of each axis in words, for screen readers. */
     public val summary: String by lazy(LazyThreadSafetyMode.PUBLICATION) { summaryIn(PlotLocale.English) }
 
@@ -50,7 +53,8 @@ public class Plot3DSpec internal constructor(
         title?.let { parts += it }
         val surfaces = layers.count { it is Layer3D.Triangles }
         val points = layers.count { it is Layer3D.Points }
-        parts += used.words.plot3D(surfaces, lines = layers.size - surfaces - points, pointLayers = points)
+        val volumes = layers.count { it is Layer3D.Volume }
+        parts += used.words.plot3D(surfaces, lines = layers.size - surfaces - points - volumes, pointLayers = points, volumes = volumes)
         axes.forEachIndexed { axis, a ->
             var low = Double.POSITIVE_INFINITY
             var high = Double.NEGATIVE_INFINITY
@@ -91,6 +95,11 @@ internal sealed class Layer3D(val points: DoubleArray, val name: String?) {
     /** [values] or [levels] gives each point the value that its color stands for. */
     class Points(
         points: DoubleArray, name: String?, val color: PlotColor?, val size: Float?, val values: DoubleArray?, val levels: List<String?>?, val colormap: Colormap?,
+    ) : Layer3D(points, name)
+
+    /** [points] holds two opposite corners. [values] go from 0 at [low] to 1 at [high]. */
+    class Volume(
+        points: DoubleArray, name: String?, val cube: ValueCube, val low: Double, val high: Double, val colormap: Colormap?, val colorbar: Boolean, val opacity: (Double) -> Double,
     ) : Layer3D(points, name)
 
     class Line(points: DoubleArray, name: String?, val color: PlotColor?, val width: Float?) : Layer3D(points, name)
@@ -175,6 +184,29 @@ public class Plot3DScope internal constructor() {
         layers += Layer3D.Line(read(rows, x, y, z), s.name, s.color, s.width)
     }
 
+    /**
+     * A cloud whose colors come from the values of [cube]. Its columns spread evenly over [x], its rows over [y] and its layers
+     * over [z]. A value that is not finite is empty space.
+     *
+     * An SVG or a PNG of the plot holds all its marks as one image. A tooltip does not read the values of a volume.
+     */
+    public fun volume(
+        cube: ValueCube,
+        x: ClosedFloatingPointRange<Double> = 0.0..(cube.columns - 1).toDouble(),
+        y: ClosedFloatingPointRange<Double> = 0.0..(cube.rows - 1).toDouble(),
+        z: ClosedFloatingPointRange<Double> = 0.0..(cube.layers - 1).toDouble(),
+        block: VolumeScope.() -> Unit = {},
+    ) {
+        val s = VolumeScope().apply(block)
+        val found = DomainBuilder()
+        if (s.range == null) for (v in cube.values) found.add(v.toDouble())
+        val range = s.range ?: found.build().domain.let { it.low..it.high }
+        require(range.start < range.endInclusive) { "the range of a volume must not be empty, got $range" }
+        val corners = doubleArrayOf(x.start, y.start, z.start, x.endInclusive, y.endInclusive, z.endInclusive)
+        require(corners.all { it.isFinite() } && !x.isEmpty() && !y.isEmpty() && !z.isEmpty()) { "a volume needs finite ranges, got $x, $y, $z" }
+        layers += Layer3D.Volume(corners, s.name, cube, range.start, range.endInclusive, s.colormap, s.colorbar, s.opacity)
+    }
+
     private fun add(points: DoubleArray, indices: IntArray, block: MeshScope.() -> Unit) {
         val s = MeshScope().apply(block)
         layers += Layer3D.Triangles(points, s.name, indices, s.color, s.colormap, s.lighting, s.colorbar)
@@ -219,6 +251,32 @@ public class MeshScope internal constructor() {
 
     /** True to show the colors of the z values in a colorbar next to the plot. */
     public var colorbar: Boolean = false
+}
+
+/** The look of a volume. */
+@KitePlotDsl
+public class VolumeScope internal constructor() {
+    /** The title of the colorbar, or null for none. */
+    public var name: String? = null
+
+    /** The colors of the values, or null for the colormap of the theme. */
+    public var colormap: Colormap? = null
+
+    /** The values of the first and the last color, or null for the lowest and the highest value. Values outside take the nearest color. */
+    public var range: ClosedFloatingPointRange<Double>? = null
+
+    /** True to show the colors of the values in a colorbar next to the plot. */
+    public var colorbar: Boolean = false
+
+    internal var opacity: (Double) -> Double = { it * it }
+
+    /**
+     * How much of what is behind a volume it covers, from 0 to 1, when all of it has one value. [read] gets the place of that
+     * value in the range, from 0 to 1. The default is the square of the place, so low values are clear.
+     */
+    public fun opacity(read: (place: Double) -> Double) {
+        opacity = read
+    }
 }
 
 /** The look of 3D points. */

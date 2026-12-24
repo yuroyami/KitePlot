@@ -191,4 +191,22 @@ class Plot3DTest {
         assertEquals("Slope: x 1, y 1, z 10", spec.hitAt(x, y, 400f, 300f, View3D.Top)!!.text)
         assertEquals("Under", spec.hitAt(x, y, 400f, 300f, View3D(azimuth = -90.0, elevation = -90.0))!!.series)
     }
+
+    @Test
+    fun theHitFollowsTheViewAndAgreesWithTheHeightEverywhere() {
+        // Seen from above, the place under the pointer gives x and y, so the height is known.
+        val spec = plot3D { surface(ValueGrid.of(60, 60) { c, r -> c + 2 * r }) { name = "Slope" } }
+        for (view in listOf(View3D(azimuth = -90.0, elevation = 90.0), View3D(azimuth = -90.0, elevation = 90.0, zoom = 6.0, panX = 0.3))) {
+            var found = 0
+            for (x in 5 until 400 step 13) for (y in 5 until 300 step 11) {
+                val hit = spec.hitAt(x.toFloat(), y.toFloat(), 400f, 300f, view) ?: continue
+                val (a, b, c) = Regex("[xyz] ([0-9.]+)").findAll(hit.text).map { it.groupValues[1].toDouble() }.toList()
+                assertEquals(a + 2 * b, c, 0.2, hit.text)
+                found++
+            }
+            assertTrue(found > 100, "$found")
+        }
+        assertNull(spec.hitAt(2f, 2f, 400f, 300f, View3D.Top))
+        assertNull(plot3D { }.hitAt(100f, 100f, 400f, 300f))
+    }
 }

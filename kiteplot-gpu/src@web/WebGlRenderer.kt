@@ -26,7 +26,7 @@ internal object WebGlRenderer : Renderer3D {
             gl = null
         }
         if (gl == null && !hasFailed) {
-            gl = newGl(MESH_VERTEX, CAPSULE_VERTEX, FRAGMENT, SCREEN_VERTEX, SCREEN_FRAGMENT)
+            gl = newGl(MESH_VERTEX, CAPSULE_VERTEX, FRAGMENT, SCREEN_VERTEX, SCREEN_FRAGMENT, CLOUD_FRAGMENT)
             hasFailed = gl == null
         }
         return gl != null
@@ -35,11 +35,12 @@ internal object WebGlRenderer : Renderer3D {
     override fun render(frame: Frame3D): IntArray? {
         if (!isReady()) return null
         val gl = gl ?: return null
+        if (frame.shapes.volumes.any { maxOf(it.columns, it.rows, it.layers) > mostNodes(gl) }) return null
         val at = held.indexOfFirst { it.first === frame.shapes }
         val shapes = if (at >= 0) held.removeAt(at) else frame.shapes to upload(gl, frame.shapes)
         held += shapes
         if (held.size > MOST_HELD) free(gl, held.removeAt(0).second)
-        val pixels = draw(gl, shapes.second, frame.width, frame.height, frame.pixelScale, frame.matrix.toJs(), frame.toward.toJs(), Frame3D.NEARER) ?: return null
+        val pixels = draw(gl, shapes.second, frame.width, frame.height, frame.pixelScale, frame.matrix.toJs(), frame.toward.toJs(), Frame3D.NEARER, frame.inverse.toJs()) ?: return null
         return IntArray(frame.width * frame.height) { read(pixels, it) }
     }
 
@@ -58,6 +59,17 @@ internal object WebGlRenderer : Renderer3D {
             val colors = IntArray(l.positions.size / 6) { l.color }
             addCapsules(gl, out, l.positions.toJs(), colors.toJs(), l.width, l.color ushr 24 == 255, l.color ushr 24 < 255)
         }
+        for (v in shapes.volumes) {
+            // Empty space is a value of zero with a weight of zero, so a mix of both kinds of nodes can leave it out.
+            val nodes = newFloats(v.places.size * 2)
+            v.places.forEachIndexed { i, place -> if (!place.isNaN()) { write(nodes, i * 2, place); write(nodes, i * 2 + 1, 1f) } }
+            val table = newFloats(256 * 4)
+            for (i in 0 until 256) {
+                for (k in 0 until 3) write(table, i * 4 + k, (v.colors[i] ushr (16 - k * 8) and 255) / 255f)
+                write(table, i * 4 + 3, v.opacities[i])
+            }
+            addVolume(gl, out, nodes, v.columns, v.rows, v.layers, table, v.low.toJs(), v.high.toJs(), v.step)
+        }
         return out
     }
 
@@ -73,6 +85,7 @@ private fun newList(): JsAny = js("[]")
 private fun write(array: JsAny, at: Int, value: Float): Unit = js("{ array[at] = value; }")
 private fun write(array: JsAny, at: Int, value: Int): Unit = js("{ array[at] = value; }")
 private fun read(array: JsAny, at: Int): Int = js("array[at]")
+private fun mostNodes(gl: JsAny): Int = js("gl.getParameter(gl.MAX_3D_TEXTURE_SIZE)")
 private fun isLost(gl: JsAny): Boolean = js("gl.isContextLost()")
 
 // The colors are ARGB numbers. In the memory of every browser their bytes are blue, green, red, alpha.
@@ -151,12 +164,18 @@ precision highp float;
 uniform sampler2D solid;
 uniform sampler2D sum;
 uniform sampler2D weight;
+uniform sampler2D cloud;
+uniform bool hasCloud;
 uniform bool mixes;
 uniform int height;
 out vec4 result;
 void main() {
     ivec2 at = ivec2(int(gl_FragCoord.x), height - 1 - int(gl_FragCoord.y));
     vec4 c = texelFetch(solid, at, 0);
+    if (hasCloud) {
+        vec4 n = texelFetch(cloud, at, 0);
+        c = n + c * (1.0 - n.a);
+    }
     if (mixes) {
         vec4 s = texelFetch(sum, at, 0);
         float w = texelFetch(weight, at, 0).r;
@@ -167,12 +186,58 @@ void main() {
     result = vec4(straight.bgr, c.a);
 }"""
 
+// A ray from the viewer to the nearest solid mark, with premultiplied alpha.
+private const val CLOUD_FRAGMENT = """#version 300 es
+precision highp float;
+precision highp sampler3D;
+uniform sampler3D nodes;
+uniform sampler2D table;
+uniform sampler2D depth;
+uniform mat4 inverse;
+uniform vec3 low;
+uniform vec3 high;
+uniform vec3 count;
+uniform vec2 size;
+uniform float stride;
+out vec4 result;
+vec3 place(vec3 at) {
+    vec4 p = inverse * vec4(at, 1.0);
+    return p.xyz / p.w;
+}
+void main() {
+    vec2 at = gl_FragCoord.xy / size * 2.0 - 1.0;
+    vec3 start = place(vec3(at, -1.0));
+    vec3 way = place(vec3(at, texelFetch(depth, ivec2(gl_FragCoord.xy), 0).r * 2.0 - 1.0)) - start;
+    way += vec3(lessThan(abs(way), vec3(1e-9))) * 1e-9;
+    vec3 a = (low - start) / way;
+    vec3 b = (high - start) / way;
+    vec3 near = min(a, b);
+    vec3 far = max(a, b);
+    float from = max(max(near.x, near.y), max(near.z, 0.0));
+    float to = min(min(far.x, far.y), min(far.z, 1.0));
+    float part = stride / length(way);
+    vec3 sum = vec3(0.0);
+    float clear = 1.0;
+    float t = from + part / 2.0;
+    for (int i = 0; i < 2048; i++) {
+        if (t >= to || clear < 0.01) break;
+        vec3 p = (start + way * t - low) / (high - low);
+        vec2 v = texture(nodes, (p * (count - 1.0) + 0.5) / count).rg;
+        t += part;
+        if (v.g < 0.5) continue;
+        vec4 c = texelFetch(table, ivec2(int(min(v.r / v.g, 1.0) * 255.0 + 0.5), 0), 0);
+        sum += c.rgb * c.a * clear;
+        clear *= 1.0 - c.a;
+    }
+    result = vec4(sum, 1.0 - clear);
+}"""
+
 // The functions inside have other names than their Kotlin ones: Kotlin/JS gives a name that both use a new name on the outside only.
 
 /** A context with its programs, or null without WebGL 2. */
-private fun newGl(meshVertex: String, capsuleVertex: String, fragment: String, screenVertex: String, screenFragment: String): JsAny? = js(
+private fun newGl(meshVertex: String, capsuleVertex: String, fragment: String, screenVertex: String, screenFragment: String, cloudFragment: String): JsAny? = js(
     """
-    (function(meshCode, capsuleCode, markCode, coverCode, mixCode) {
+    (function(meshCode, capsuleCode, markCode, coverCode, mixCode, cloudCode) {
         var canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : typeof document !== 'undefined' ? document.createElement('canvas') : null;
         var gl = canvas && canvas.getContext('webgl2', { antialias: false, depth: false, alpha: true });
         if (!gl) return null;
@@ -202,7 +267,8 @@ private fun newGl(meshVertex: String, capsuleVertex: String, fragment: String, s
         gl.kiteMesh = program(meshCode, markCode);
         gl.kiteCapsule = program(capsuleCode, markCode);
         gl.kiteScreen = program(coverCode, mixCode);
-        if (!gl.kiteMesh || !gl.kiteCapsule || !gl.kiteScreen) return null;
+        gl.kiteCloud = program(coverCode, cloudCode);
+        if (!gl.kiteCloud || !gl.kiteMesh || !gl.kiteCapsule || !gl.kiteScreen) return null;
         gl.kiteMixes = !!gl.getExtension('EXT_color_buffer_float');
         // The left half of the circle belongs to the start of a line and the right half to its end.
         var half = 16;
@@ -219,7 +285,7 @@ private fun newGl(meshVertex: String, capsuleVertex: String, fragment: String, s
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners), gl.STATIC_DRAW);
         gl.kiteEmpty = gl.createVertexArray();
         return gl;
-    })(meshVertex, capsuleVertex, fragment, screenVertex, screenFragment)
+    })(meshVertex, capsuleVertex, fragment, screenVertex, screenFragment, cloudFragment)
     """,
 )
 
@@ -280,21 +346,45 @@ private fun addCapsules(gl: JsAny, list: JsAny, ends: JsAny, colors: JsAny, widt
     """,
 )
 
+private fun addVolume(gl: JsAny, list: JsAny, nodes: JsAny, columns: Int, rows: Int, layers: Int, table: JsAny, low: JsAny, high: JsAny, step: Float): Unit = js(
+    """
+    {
+        var cube = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_3D, cube);
+        gl.texImage3D(gl.TEXTURE_3D, 0, gl.RG16F, columns, rows, layers, 0, gl.RG, gl.FLOAT, nodes);
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R].forEach(function(way) { gl.texParameteri(gl.TEXTURE_3D, way, gl.CLAMP_TO_EDGE); });
+        gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        var paint = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, paint);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, 1, 0, gl.RGBA, gl.FLOAT, table);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        list.push({ cube: cube, paint: paint, nodeCount: [columns, rows, layers], low: low, high: high, stride: step, buffers: [], array: null });
+    }
+    """,
+)
+
 private fun free(gl: JsAny, list: JsAny): Unit = js(
     """
     {
         list.forEach(function(s) {
             gl.deleteVertexArray(s.array);
             s.buffers.forEach(function(b) { gl.deleteBuffer(b); });
+            if (s.cube) {
+                gl.deleteTexture(s.cube);
+                gl.deleteTexture(s.paint);
+            }
         });
     }
     """,
 )
 
 /** The pixels as an Int32Array, or null when the picture is too large or the context is gone. */
-private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: Float, matrix: JsAny, toward: JsAny, nearer: Float): JsAny? = js(
+private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: Float, matrix: JsAny, toward: JsAny, nearer: Float, inverse: JsAny): JsAny? = js(
     """
-    (function(g, marks, columns, rows, scale, clip, light, lift) {
+    (function(g, marks, columns, rows, scale, clip, light, lift, back) {
         var most = Math.min(g.getParameter(g.MAX_RENDERBUFFER_SIZE), g.getParameter(g.MAX_TEXTURE_SIZE));
         if (columns > most || rows > most) return null;
         var t = g.kiteTargets;
@@ -338,6 +428,13 @@ private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: 
             };
             var depth = layer(g.DEPTH_COMPONENT24);
             t.solid = pair(g.RGBA8, depth);
+            // The ray of a cloud ends at the depth of the solid marks.
+            t.depth = texture(g.DEPTH_COMPONENT24);
+            g.bindFramebuffer(g.FRAMEBUFFER, t.solid.resolved);
+            g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, t.depth, 0);
+            t.cloudPicture = texture(g.RGBA8);
+            t.cloud = frame();
+            g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t.cloudPicture, 0);
             if (g.kiteMixes) {
                 t.sum = pair(g.RGBA16F, null);
                 t.weight = pair(g.R16F, null);
@@ -369,7 +466,7 @@ private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: 
             g.uniform2f(g.kiteCapsule.at.halfSize, columns / 2, rows / 2);
             g.uniform1f(g.kiteCapsule.at.nearer, lift);
             marks.forEach(function(s) {
-                if (!(part === 0 ? s.solid : s.clear)) return;
+                if (s.cube || !(part === 0 ? s.solid : s.clear)) return;
                 g.bindVertexArray(s.array);
                 if (s.indices) {
                     g.useProgram(g.kiteMesh.program);
@@ -384,7 +481,7 @@ private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: 
         var resolve = function(p) {
             g.bindFramebuffer(g.READ_FRAMEBUFFER, p.drawn);
             g.bindFramebuffer(g.DRAW_FRAMEBUFFER, p.resolved);
-            g.blitFramebuffer(0, 0, columns, rows, 0, 0, columns, rows, g.COLOR_BUFFER_BIT, g.NEAREST);
+            g.blitFramebuffer(0, 0, columns, rows, 0, 0, columns, rows, p === t.solid ? g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT : g.COLOR_BUFFER_BIT, g.NEAREST);
         };
         var hasClear = marks.some(function(s) { return s.clear; });
         g.viewport(0, 0, columns, rows);
@@ -416,17 +513,49 @@ private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: 
         }
         resolve(t.solid);
         g.disable(g.DEPTH_TEST);
+        var volumes = marks.filter(function(s) { return s.cube; });
+        if (volumes.length) {
+            var cloud = g.kiteCloud;
+            g.bindFramebuffer(g.FRAMEBUFFER, t.cloud);
+            g.clearColor(0, 0, 0, 0);
+            g.clear(g.COLOR_BUFFER_BIT);
+            g.enable(g.BLEND);
+            g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+            g.useProgram(cloud.program);
+            g.bindVertexArray(g.kiteEmpty);
+            g.uniform1i(cloud.at.nodes, 0);
+            g.uniform1i(cloud.at.table, 1);
+            g.uniform1i(cloud.at.depth, 2);
+            g.uniformMatrix4fv(cloud.at.inverse, false, back);
+            g.uniform2f(cloud.at.size, columns, rows);
+            g.activeTexture(g.TEXTURE2);
+            g.bindTexture(g.TEXTURE_2D, t.depth);
+            volumes.forEach(function(s) {
+                g.activeTexture(g.TEXTURE1);
+                g.bindTexture(g.TEXTURE_2D, s.paint);
+                g.activeTexture(g.TEXTURE0);
+                g.bindTexture(g.TEXTURE_3D, s.cube);
+                g.uniform3fv(cloud.at.low, s.low);
+                g.uniform3fv(cloud.at.high, s.high);
+                g.uniform3fv(cloud.at.count, s.nodeCount);
+                g.uniform1f(cloud.at.stride, s.stride);
+                g.drawArrays(g.TRIANGLES, 0, 3);
+            });
+            g.disable(g.BLEND);
+        }
         g.bindFramebuffer(g.FRAMEBUFFER, t.result);
         var screen = g.kiteScreen;
         g.useProgram(screen.program);
-        [t.solid, t.sum || t.solid, t.weight || t.solid].forEach(function(p, i) {
+        [t.solid.texture, (t.sum || t.solid).texture, (t.weight || t.solid).texture, t.cloudPicture].forEach(function(picture, i) {
             g.activeTexture(g.TEXTURE0 + i);
-            g.bindTexture(g.TEXTURE_2D, p.texture);
+            g.bindTexture(g.TEXTURE_2D, picture);
         });
         g.activeTexture(g.TEXTURE0);
         g.uniform1i(screen.at.solid, 0);
         g.uniform1i(screen.at.sum, 1);
         g.uniform1i(screen.at.weight, 2);
+        g.uniform1i(screen.at.cloud, 3);
+        g.uniform1i(screen.at.hasCloud, volumes.length ? 1 : 0);
         g.uniform1i(screen.at.mixes, hasClear && t.both ? 1 : 0);
         g.uniform1i(screen.at.height, rows);
         g.bindVertexArray(g.kiteEmpty);
@@ -434,6 +563,6 @@ private fun draw(gl: JsAny, shapes: JsAny, width: Int, height: Int, pixelScale: 
         g.bindVertexArray(null);
         g.readPixels(0, 0, columns, rows, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(t.pixels.buffer));
         return g.getError() === g.NO_ERROR && !g.isContextLost() ? t.pixels : null;
-    })(gl, shapes, width, height, pixelScale, matrix, toward, nearer)
+    })(gl, shapes, width, height, pixelScale, matrix, toward, nearer, inverse)
     """,
 )

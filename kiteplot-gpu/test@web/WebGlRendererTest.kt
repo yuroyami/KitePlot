@@ -3,13 +3,16 @@
 package io.github.yuroyami.kiteplot.gpu
 
 import io.github.yuroyami.kiteplot.ValueGrid
+import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.scene.RasterImage
 import io.github.yuroyami.kiteplot.three.Plot3DScope
+import io.github.yuroyami.kiteplot.three.ValueCube
 import io.github.yuroyami.kiteplot.three.View3D
 import io.github.yuroyami.kiteplot.three.plot3D
 import io.github.yuroyami.kiteplot.three.toScene
 import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -109,5 +112,36 @@ class WebGlRendererTest {
             val image = spec.toScene(200f, 160f, View3D(elevation = 90.0), renderer = gpuRenderer()).layers.first { it.id == "marks" }.items.single() as RasterImage
             assertTrue(if (i % 2 == 0) image.isRed(100, 80) else image.isBlue(100, 80), "plot $i in round $round")
         }
+    }
+
+    /** A ball that is full inside [radius] and empty outside, in a cube of 21 nodes. */
+    private fun Plot3DScope.ball(radius: Double, tint: PlotColor, share: Double) = volume(
+        ValueCube.of(21, 21, 21) { c, r, l -> if (sqrt((c - 10.0) * (c - 10.0) + (r - 10.0) * (r - 10.0) + (l - 10.0) * (l - 10.0)) <= radius) 1 else Double.NaN },
+        x = 0.0..1.0, y = 0.0..1.0, z = 0.0..1.0,
+    ) { range = 0.0..1.0; colormap = Colormap.of("one", listOf(tint, tint)); opacity { share } }
+
+    @Test
+    fun aVolumeCoversAsMuchAsItSaysAndLetsTheWallBehindShow() {
+        // The whole way through the cube covers half, in every direction along an edge.
+        fun full(view: View3D, block: Plot3DScope.() -> Unit = {}) = picture(view) {
+            boxSize(1.0, 1.0, 1.0)
+            volume(ValueCube.of(5, 5, 5) { _, _, _ -> 1 }, 0.0..1.0, 0.0..1.0, 0.0..1.0) { range = 0.0..1.0; colormap = Colormap.of("one", listOf(red, red)); opacity { 0.5 } }
+            block()
+        }
+        for (view in listOf(front, View3D(azimuth = 90.0, elevation = 0.0), View3D.Top)) full(view).at(100, 66).let { assertTrue(abs(it.alpha - 128) <= 3 && it.red > 250 && it.blue == 0, "$it") }
+        full(front) { wall(0.0, 0.0, blue) }.at(100, 66).let { assertTrue(it.alpha == 255 && abs(it.red - 128) <= 3 && abs(it.blue - 127) <= 3, "$it") }
+        // Half of the way ends at a wall in the middle: it covers 1 - sqrt(0.5).
+        full(front) { wall(0.5, 0.5, blue) }.at(100, 66).let { assertTrue(it.alpha == 255 && abs(it.red - 75) <= 4, "$it") }
+        full(front) { wall(1.0, 1.0, blue) }.at(100, 66).let { assertTrue(it.red < 6 && it.blue > 250, "$it") }
+    }
+
+    @Test
+    fun emptySpaceInAVolumeIsClear() {
+        val p = picture { boxSize(1.0, 1.0, 1.0); ball(5.0, red, 0.99) }
+        assertTrue(p.at(100, 66).alpha > 180, "${p.at(100, 66)}")
+        val filled = (0 until p.pixelWidth).count { p.at(it, 66).alpha > 40 }
+        val box = (0 until 1).map { picture { boxSize(1.0, 1.0, 1.0); ball(100.0, red, 0.99) } }.single().let { b -> (0 until b.pixelWidth).count { b.at(it, 66).alpha > 40 } }
+        // The ball is ten and a half to eleven nodes wide of twenty.
+        assertTrue(filled.toDouble() / box in 0.45..0.6, "$filled of $box")
     }
 }

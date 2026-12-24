@@ -128,7 +128,7 @@ private class SceneWriter3D(
         layout.legend(text)
         text += SemanticAnchor(whole, "plot", spec.summary)
         val ground = PathItem(rect(whole), theme.background)
-        return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", renderer?.let { rendered(it, pixelScale) } ?: marks()), Layer("labels", text)))
+        return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", renderer?.let { rendered(it, pixelScale) } ?: marks(pixelScale)), Layer("labels", text)))
     }
 
     /** The wall across [axis], with a grid line at each tick of the two other axes. */
@@ -233,13 +233,16 @@ private class SceneWriter3D(
 
     private fun Layer3D.isPlaced(i: Int) = points[i * 3].isFinite() && points[i * 3 + 1].isFinite() && points[i * 3 + 2].isFinite()
 
-    private fun marks(): List<SceneItem> {
+    private fun marks(pixelScale: Float): List<SceneItem> {
+        // Nothing else in a scene can show a cloud.
+        if (spec.layers.any { it is Layer3D.Volume }) return rendered(SoftwareRenderer3D(), pixelScale).orEmpty()
         val shapes = ArrayList<Shape>()
         for ((index, layer) in spec.layers.withIndex()) {
             val n = layer.points.size / 3
             val box = boxed(layer)
             val at = projected(box)
             when (layer) {
+                is Layer3D.Volume -> {}
                 is Layer3D.Triangles -> triangles(layer, box, at, { layer.isPlaced(it) }, shapes)
                 is Layer3D.Points -> for (i in 0 until n) if (layer.isPlaced(i)) {
                     val corner = floatArrayOf(at[i * 3].toFloat(), at[i * 3 + 1].toFloat())
@@ -267,7 +270,7 @@ private class SceneWriter3D(
         // The picture ends on a whole pixel, which can be a little outside of the scene.
         val matrix = projector.clipMatrix(w / pixelScale, h / pixelScale)
         val pixels = renderer.render(Frame3D(shapes, w, h, pixelScale, matrix, FloatArray(3) { toward[it].toFloat() })) ?: return null
-        return listOf(RasterImage(pixels, w, h, SceneRect(0f, 0f, w / pixelScale, h / pixelScale), smooth = false))
+        return listOf(RasterImage(pixels, w, h, SceneRect(0f, 0f, w / pixelScale, h / pixelScale), smooth = true))
     }
 
     /** The marks with their data in box units, for a [Renderer3D]. They do not depend on the view. */
@@ -275,10 +278,12 @@ private class SceneWriter3D(
         val meshes = ArrayList<Mesh3D>()
         val points = ArrayList<Points3D>()
         val lines = ArrayList<Segments3D>()
+        val volumes = ArrayList<Volume3D>()
         for ((index, layer) in spec.layers.withIndex()) {
             val n = layer.points.size / 3
             val box = boxed(layer)
             when (layer) {
+                is Layer3D.Volume -> volumes += volume(layer, box)
                 is Layer3D.Triangles -> {
                     val map = layer.colormap ?: theme.colormap
                     val isWhole = (0 until n).all { layer.isPlaced(it) }
@@ -308,49 +313,65 @@ private class SceneWriter3D(
                 }
             }
         }
-        return Shapes3D(meshes, points, lines)
+        return Shapes3D(meshes, points, lines, volumes)
+    }
+
+    private fun volume(layer: Layer3D.Volume, box: DoubleArray): Volume3D {
+        val cube = layer.cube
+        val map = layer.colormap ?: theme.colormap
+        // Three steps for two cells of the longest side, and never so few that the steps show.
+        val steps = (maxOf(cube.columns, cube.rows, cube.layers) * 3 / 2).coerceIn(96, 512)
+        val opacities = FloatArray(256) { i ->
+            val whole = layer.opacity(i / 255.0)
+            require(whole in 0.0..1.0) { "the opacity of a volume must be from 0 to 1, got $whole" }
+            (1 - (1 - whole).pow(1.0 / steps)).toFloat()
+        }
+        return Volume3D(
+            FloatArray(3) { box[it].toFloat() }, FloatArray(3) { box[it + 3].toFloat() }, cube.columns, cube.rows, cube.layers,
+            FloatArray(cube.values.size) { i -> cube.values[i].let { if (it.isFinite()) ((it - layer.low) / (layer.high - layer.low)).toFloat().coerceIn(0f, 1f) else Float.NaN } },
+            IntArray(256) { map.map(it / 255.0).argb }, opacities, ((0 until 3).maxOf { box[it + 3] - box[it] } / steps).toFloat(),
+        )
     }
 
     fun hit(px: Float, py: Float, radius: Float): PlotHit? {
-        val placed = spec.layers.map { projected(boxed(it)) }
+        val index = spec.hits?.takeIf { it.view == projector.view && it.panel == panel }
+            ?: HitIndex(projector.view, panel, spec.layers, spec.layers.map { projected(boxed(it)) }) { layer, i -> layer.isPlaced(i) }.also { spec.hits = it }
+        val placed = index.placed
         var cover = Double.POSITIVE_INFINITY
         var hit: PlotHit? = null
-        for ((index, layer) in spec.layers.withIndex()) {
-            if (layer !is Layer3D.Triangles) continue
-            val at = placed[index]
-            for (t in layer.indices.indices step 3) {
-                val a = layer.indices[t]; val b = layer.indices[t + 1]; val c = layer.indices[t + 2]
-                if (!layer.isPlaced(a) || !layer.isPlaced(b) || !layer.isPlaced(c)) continue
-                // The shares of the three corners at the pointer. All are positive inside the triangle.
-                val ax = at[a * 3]; val ay = at[a * 3 + 1]
-                val ux = at[b * 3] - ax; val uy = at[b * 3 + 1] - ay
-                val vx = at[c * 3] - ax; val vy = at[c * 3 + 1] - ay
-                val area = ux * vy - uy * vx
-                if (abs(area) < 1e-9) continue
-                val wb = ((px - ax) * vy - (py - ay) * vx) / area
-                val wc = (ux * (py - ay) - uy * (px - ax)) / area
-                val wa = 1 - wb - wc
-                // The small slack keeps a pointer exactly on a shared edge from falling between two triangles.
-                if (wa < -1e-6 || wb < -1e-6 || wc < -1e-6) continue
-                val depth = wa * at[a * 3 + 2] + wb * at[b * 3 + 2] + wc * at[c * 3 + 2]
-                if (depth >= cover) continue
-                cover = depth
-                val value = DoubleArray(3) { wa * layer.points[a * 3 + it] + wb * layer.points[b * 3 + it] + wc * layer.points[c * 3 + it] }
-                val row = if (wa >= wb && wa >= wc) a else if (wb >= wc) b else c
-                hit = PlotHit(MarkKey(nameOf(index), row.toString()), row, px, py, 0f, describe(index, row, value))
-            }
+        index.near(px, py) { l, t ->
+            val layer = spec.layers[l] as Layer3D.Triangles
+            val at = placed[l]
+            val a = layer.indices[t]; val b = layer.indices[t + 1]; val c = layer.indices[t + 2]
+            // The shares of the three corners at the pointer. All are positive inside the triangle.
+            val ax = at[a * 3]; val ay = at[a * 3 + 1]
+            val ux = at[b * 3] - ax; val uy = at[b * 3 + 1] - ay
+            val vx = at[c * 3] - ax; val vy = at[c * 3 + 1] - ay
+            val area = ux * vy - uy * vx
+            if (abs(area) < 1e-9) return@near
+            val wb = ((px - ax) * vy - (py - ay) * vx) / area
+            val wc = (ux * (py - ay) - uy * (px - ax)) / area
+            val wa = 1 - wb - wc
+            // The small slack keeps a pointer exactly on a shared edge from falling between two triangles.
+            if (wa < -1e-6 || wb < -1e-6 || wc < -1e-6) return@near
+            val depth = wa * at[a * 3 + 2] + wb * at[b * 3 + 2] + wc * at[c * 3 + 2]
+            if (depth >= cover) return@near
+            cover = depth
+            val value = DoubleArray(3) { wa * layer.points[a * 3 + it] + wb * layer.points[b * 3 + it] + wc * layer.points[c * 3 + it] }
+            val row = if (wa >= wb && wa >= wc) a else if (wb >= wc) b else c
+            hit = PlotHit(MarkKey(nameOf(l), row.toString()), row, px, py, 0f, describe(l, row, value))
         }
         var nearest = radius
-        for ((index, layer) in spec.layers.withIndex()) {
-            if (layer is Layer3D.Triangles) continue
-            val at = placed[index]
+        for ((l, layer) in spec.layers.withIndex()) {
+            if (layer is Layer3D.Triangles || layer is Layer3D.Volume) continue
+            val at = placed[l]
             for (i in 0 until layer.points.size / 3) {
                 if (!layer.isPlaced(i)) continue
                 val d = hypot(at[i * 3].toFloat() - px, at[i * 3 + 1].toFloat() - py)
                 if (d > nearest || at[i * 3 + 2] - NEARER > cover) continue
                 nearest = d
-                val text = describe(index, i, DoubleArray(3) { layer.points[i * 3 + it] })
-                hit = PlotHit(MarkKey(nameOf(index), i.toString()), i, at[i * 3].toFloat(), at[i * 3 + 1].toFloat(), d, text)
+                val text = describe(l, i, DoubleArray(3) { layer.points[i * 3 + it] })
+                hit = PlotHit(MarkKey(nameOf(l), i.toString()), i, at[i * 3].toFloat(), at[i * 3 + 1].toFloat(), d, text)
             }
         }
         return hit

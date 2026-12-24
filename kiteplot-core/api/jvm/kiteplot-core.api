@@ -1784,7 +1784,8 @@ public class io/github/yuroyami/kiteplot/format/PlotWords {
 	public fun outliers (I)Ljava/lang/String;
 	public fun panel (I)Ljava/lang/String;
 	public fun panels (I)Ljava/lang/String;
-	public fun plot3D (III)Ljava/lang/String;
+	public fun plot3D (IIII)Ljava/lang/String;
+	public static synthetic fun plot3D$default (Lio/github/yuroyami/kiteplot/format/PlotWords;IIIIILjava/lang/Object;)Ljava/lang/String;
 	public fun plotOf (Ljava/lang/String;)Ljava/lang/String;
 	public fun position (II)Ljava/lang/String;
 	public fun quartiles (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;

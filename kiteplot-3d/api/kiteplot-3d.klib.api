@@ -39,6 +39,8 @@ final class io.github.yuroyami.kiteplot.three/Axis3DScope { // io.github.yuroyam
 final class io.github.yuroyami.kiteplot.three/Frame3D { // io.github.yuroyami.kiteplot.three/Frame3D|null[0]
     final val height // io.github.yuroyami.kiteplot.three/Frame3D.height|{}height[0]
         final fun <get-height>(): kotlin/Int // io.github.yuroyami.kiteplot.three/Frame3D.height.<get-height>|<get-height>(){}[0]
+    final val inverse // io.github.yuroyami.kiteplot.three/Frame3D.inverse|{}inverse[0]
+        final fun <get-inverse>(): kotlin/FloatArray // io.github.yuroyami.kiteplot.three/Frame3D.inverse.<get-inverse>|<get-inverse>(){}[0]
     final val matrix // io.github.yuroyami.kiteplot.three/Frame3D.matrix|{}matrix[0]
         final fun <get-matrix>(): kotlin/FloatArray // io.github.yuroyami.kiteplot.three/Frame3D.matrix.<get-matrix>|<get-matrix>(){}[0]
     final val pixelScale // io.github.yuroyami.kiteplot.three/Frame3D.pixelScale|{}pixelScale[0]
@@ -113,6 +115,7 @@ final class io.github.yuroyami.kiteplot.three/Plot3DScope { // io.github.yuroyam
     final fun boxSize(kotlin/Double, kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.three/Plot3DScope.boxSize|boxSize(kotlin.Double;kotlin.Double;kotlin.Double){}[0]
     final fun mesh(kotlin/DoubleArray, kotlin/IntArray, kotlin/Function1<io.github.yuroyami.kiteplot.three/MeshScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.mesh|mesh(kotlin.DoubleArray;kotlin.IntArray;kotlin.Function1<io.github.yuroyami.kiteplot.three.MeshScope,kotlin.Unit>){}[0]
     final fun surface(io.github.yuroyami.kiteplot/ValueGrid, kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin/Function1<io.github.yuroyami.kiteplot.three/MeshScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.surface|surface(io.github.yuroyami.kiteplot.ValueGrid;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.Function1<io.github.yuroyami.kiteplot.three.MeshScope,kotlin.Unit>){}[0]
+    final fun volume(io.github.yuroyami.kiteplot.three/ValueCube, kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin.ranges/ClosedFloatingPointRange<kotlin/Double> = ..., kotlin/Function1<io.github.yuroyami.kiteplot.three/VolumeScope, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.three/Plot3DScope.volume|volume(io.github.yuroyami.kiteplot.three.ValueCube;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>;kotlin.Function1<io.github.yuroyami.kiteplot.three.VolumeScope,kotlin.Unit>){}[0]
     final fun xAxis(kotlin/Function1<io.github.yuroyami.kiteplot.three/Axis3DScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.three/Plot3DScope.xAxis|xAxis(kotlin.Function1<io.github.yuroyami.kiteplot.three.Axis3DScope,kotlin.Unit>){}[0]
     final fun yAxis(kotlin/Function1<io.github.yuroyami.kiteplot.three/Axis3DScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.three/Plot3DScope.yAxis|yAxis(kotlin.Function1<io.github.yuroyami.kiteplot.three.Axis3DScope,kotlin.Unit>){}[0]
     final fun zAxis(kotlin/Function1<io.github.yuroyami.kiteplot.three/Axis3DScope, kotlin/Unit>) // io.github.yuroyami.kiteplot.three/Plot3DScope.zAxis|zAxis(kotlin.Function1<io.github.yuroyami.kiteplot.three.Axis3DScope,kotlin.Unit>){}[0]
@@ -153,6 +156,32 @@ final class io.github.yuroyami.kiteplot.three/Shapes3D { // io.github.yuroyami.k
         final fun <get-meshes>(): kotlin.collections/List<io.github.yuroyami.kiteplot.three/Mesh3D> // io.github.yuroyami.kiteplot.three/Shapes3D.meshes.<get-meshes>|<get-meshes>(){}[0]
     final val points // io.github.yuroyami.kiteplot.three/Shapes3D.points|{}points[0]
         final fun <get-points>(): kotlin.collections/List<io.github.yuroyami.kiteplot.three/Points3D> // io.github.yuroyami.kiteplot.three/Shapes3D.points.<get-points>|<get-points>(){}[0]
+    final val volumes // io.github.yuroyami.kiteplot.three/Shapes3D.volumes|{}volumes[0]
+        final fun <get-volumes>(): kotlin.collections/List<io.github.yuroyami.kiteplot.three/Volume3D> // io.github.yuroyami.kiteplot.three/Shapes3D.volumes.<get-volumes>|<get-volumes>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/SoftwareRenderer3D : io.github.yuroyami.kiteplot.three/Renderer3D { // io.github.yuroyami.kiteplot.three/SoftwareRenderer3D|null[0]
+    constructor <init>(kotlin/Int = ...) // io.github.yuroyami.kiteplot.three/SoftwareRenderer3D.<init>|<init>(kotlin.Int){}[0]
+
+    final fun render(io.github.yuroyami.kiteplot.three/Frame3D): kotlin/IntArray // io.github.yuroyami.kiteplot.three/SoftwareRenderer3D.render|render(io.github.yuroyami.kiteplot.three.Frame3D){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/ValueCube { // io.github.yuroyami.kiteplot.three/ValueCube|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/FloatArray) // io.github.yuroyami.kiteplot.three/ValueCube.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.FloatArray){}[0]
+
+    final val columns // io.github.yuroyami.kiteplot.three/ValueCube.columns|{}columns[0]
+        final fun <get-columns>(): kotlin/Int // io.github.yuroyami.kiteplot.three/ValueCube.columns.<get-columns>|<get-columns>(){}[0]
+    final val layers // io.github.yuroyami.kiteplot.three/ValueCube.layers|{}layers[0]
+        final fun <get-layers>(): kotlin/Int // io.github.yuroyami.kiteplot.three/ValueCube.layers.<get-layers>|<get-layers>(){}[0]
+    final val rows // io.github.yuroyami.kiteplot.three/ValueCube.rows|{}rows[0]
+        final fun <get-rows>(): kotlin/Int // io.github.yuroyami.kiteplot.three/ValueCube.rows.<get-rows>|<get-rows>(){}[0]
+
+    final fun get(kotlin/Int, kotlin/Int, kotlin/Int): kotlin/Float // io.github.yuroyami.kiteplot.three/ValueCube.get|get(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.three/ValueCube.toString|toString(){}[0]
+
+    final object Companion { // io.github.yuroyami.kiteplot.three/ValueCube.Companion|null[0]
+        final inline fun of(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Function3<kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Number>): io.github.yuroyami.kiteplot.three/ValueCube // io.github.yuroyami.kiteplot.three/ValueCube.Companion.of|of(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Function3<kotlin.Int,kotlin.Int,kotlin.Int,kotlin.Number>){}[0]
+    }
 }
 
 final class io.github.yuroyami.kiteplot.three/View3D { // io.github.yuroyami.kiteplot.three/View3D|null[0]
@@ -195,6 +224,44 @@ final class io.github.yuroyami.kiteplot.three/View3D { // io.github.yuroyami.kit
         final val Top // io.github.yuroyami.kiteplot.three/View3D.Companion.Top|{}Top[0]
             final fun <get-Top>(): io.github.yuroyami.kiteplot.three/View3D // io.github.yuroyami.kiteplot.three/View3D.Companion.Top.<get-Top>|<get-Top>(){}[0]
     }
+}
+
+final class io.github.yuroyami.kiteplot.three/Volume3D { // io.github.yuroyami.kiteplot.three/Volume3D|null[0]
+    final val colors // io.github.yuroyami.kiteplot.three/Volume3D.colors|{}colors[0]
+        final fun <get-colors>(): kotlin/IntArray // io.github.yuroyami.kiteplot.three/Volume3D.colors.<get-colors>|<get-colors>(){}[0]
+    final val columns // io.github.yuroyami.kiteplot.three/Volume3D.columns|{}columns[0]
+        final fun <get-columns>(): kotlin/Int // io.github.yuroyami.kiteplot.three/Volume3D.columns.<get-columns>|<get-columns>(){}[0]
+    final val high // io.github.yuroyami.kiteplot.three/Volume3D.high|{}high[0]
+        final fun <get-high>(): kotlin/FloatArray // io.github.yuroyami.kiteplot.three/Volume3D.high.<get-high>|<get-high>(){}[0]
+    final val layers // io.github.yuroyami.kiteplot.three/Volume3D.layers|{}layers[0]
+        final fun <get-layers>(): kotlin/Int // io.github.yuroyami.kiteplot.three/Volume3D.layers.<get-layers>|<get-layers>(){}[0]
+    final val low // io.github.yuroyami.kiteplot.three/Volume3D.low|{}low[0]
+        final fun <get-low>(): kotlin/FloatArray // io.github.yuroyami.kiteplot.three/Volume3D.low.<get-low>|<get-low>(){}[0]
+    final val opacities // io.github.yuroyami.kiteplot.three/Volume3D.opacities|{}opacities[0]
+        final fun <get-opacities>(): kotlin/FloatArray // io.github.yuroyami.kiteplot.three/Volume3D.opacities.<get-opacities>|<get-opacities>(){}[0]
+    final val places // io.github.yuroyami.kiteplot.three/Volume3D.places|{}places[0]
+        final fun <get-places>(): kotlin/FloatArray // io.github.yuroyami.kiteplot.three/Volume3D.places.<get-places>|<get-places>(){}[0]
+    final val rows // io.github.yuroyami.kiteplot.three/Volume3D.rows|{}rows[0]
+        final fun <get-rows>(): kotlin/Int // io.github.yuroyami.kiteplot.three/Volume3D.rows.<get-rows>|<get-rows>(){}[0]
+    final val step // io.github.yuroyami.kiteplot.three/Volume3D.step|{}step[0]
+        final fun <get-step>(): kotlin/Float // io.github.yuroyami.kiteplot.three/Volume3D.step.<get-step>|<get-step>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.three/VolumeScope { // io.github.yuroyami.kiteplot.three/VolumeScope|null[0]
+    final var colorbar // io.github.yuroyami.kiteplot.three/VolumeScope.colorbar|{}colorbar[0]
+        final fun <get-colorbar>(): kotlin/Boolean // io.github.yuroyami.kiteplot.three/VolumeScope.colorbar.<get-colorbar>|<get-colorbar>(){}[0]
+        final fun <set-colorbar>(kotlin/Boolean) // io.github.yuroyami.kiteplot.three/VolumeScope.colorbar.<set-colorbar>|<set-colorbar>(kotlin.Boolean){}[0]
+    final var colormap // io.github.yuroyami.kiteplot.three/VolumeScope.colormap|{}colormap[0]
+        final fun <get-colormap>(): io.github.yuroyami.kiteplot.color/Colormap? // io.github.yuroyami.kiteplot.three/VolumeScope.colormap.<get-colormap>|<get-colormap>(){}[0]
+        final fun <set-colormap>(io.github.yuroyami.kiteplot.color/Colormap?) // io.github.yuroyami.kiteplot.three/VolumeScope.colormap.<set-colormap>|<set-colormap>(io.github.yuroyami.kiteplot.color.Colormap?){}[0]
+    final var name // io.github.yuroyami.kiteplot.three/VolumeScope.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // io.github.yuroyami.kiteplot.three/VolumeScope.name.<get-name>|<get-name>(){}[0]
+        final fun <set-name>(kotlin/String?) // io.github.yuroyami.kiteplot.three/VolumeScope.name.<set-name>|<set-name>(kotlin.String?){}[0]
+    final var range // io.github.yuroyami.kiteplot.three/VolumeScope.range|{}range[0]
+        final fun <get-range>(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Double>? // io.github.yuroyami.kiteplot.three/VolumeScope.range.<get-range>|<get-range>(){}[0]
+        final fun <set-range>(kotlin.ranges/ClosedFloatingPointRange<kotlin/Double>?) // io.github.yuroyami.kiteplot.three/VolumeScope.range.<set-range>|<set-range>(kotlin.ranges.ClosedFloatingPointRange<kotlin.Double>?){}[0]
+
+    final fun opacity(kotlin/Function1<kotlin/Double, kotlin/Double>) // io.github.yuroyami.kiteplot.three/VolumeScope.opacity|opacity(kotlin.Function1<kotlin.Double,kotlin.Double>){}[0]
 }
 
 sealed class io.github.yuroyami.kiteplot.three/Projection3D { // io.github.yuroyami.kiteplot.three/Projection3D|null[0]

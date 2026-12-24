@@ -6,11 +6,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -41,10 +43,14 @@ import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.three.Plot3DSpec
 import io.github.yuroyami.kiteplot.three.Renderer3D
+import io.github.yuroyami.kiteplot.three.SoftwareRenderer3D
 import io.github.yuroyami.kiteplot.three.View3D
 import io.github.yuroyami.kiteplot.three.hitAt
 import io.github.yuroyami.kiteplot.three.panelIn
 import io.github.yuroyami.kiteplot.three.toScene
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 
 /**
  * Shows [spec]. It fills the space that its parent offers. In a scrolling column it is 320 dp high by default.
@@ -58,8 +64,8 @@ import io.github.yuroyami.kiteplot.three.toScene
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param wheelZoom when the mouse wheel zooms. Use [WheelZoom.WithModifier] for a plot in a scrolling page.
  * @param animate true keeps the plot turning for a moment after a quick drag. The system setting for less motion turns this off too.
- * @param renderer draws the marks with a depth buffer, for example `gpuRenderer()` of the module `kiteplot-gpu`. Without one,
- * the plot sorts its triangles, which is slow for a large surface and wrong where two surfaces cross.
+ * @param renderer draws the marks, for example `gpuRenderer()` of the module `kiteplot-gpu`. Null uses a [SoftwareRenderer3D],
+ * which draws coarser pixels on a dense screen while the view moves, and sharp ones shortly after.
  * @param tooltip the content of the tooltip, or null for none. A tap or the mouse shows it for the mark at that place.
  */
 @Composable
@@ -75,6 +81,18 @@ public fun Plot3D(
     tooltip: (@Composable (hit: PlotHit) -> Unit)? = { PlotTooltip(listOf(it), dark) },
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 64)
+    val quick = remember { SoftwareRenderer3D(samples = 1) }
+    val pixelsPerDp = LocalDensity.current.density
+    // From three pixels per dp on, a step at an edge is too small to see, and four samples for each pixel cost too much.
+    val fine = remember(pixelsPerDp < 3f) { SoftwareRenderer3D(samples = if (pixelsPerDp < 3f) 2 else 1) }
+    var isMoving by remember(state) { mutableStateOf(false) }
+    LaunchedEffect(state) {
+        snapshotFlow { state.view }.drop(1).collectLatest {
+            isMoving = true
+            delay(REST_MILLIS)
+            isMoving = false
+        }
+    }
     val density = LocalDensity.current
     val shaper = remember(measurer, density) { measurer.asTextShaper(density) }
     val theme = LocalPlotTheme.current ?: if (dark) Theme.KiteDark else Theme.KiteLight
@@ -107,7 +125,10 @@ public fun Plot3D(
                 )
                 // The block runs again when the view or the size changes. A turn does not recompose the plot.
                 .drawWithCache {
-                    val scene = spec.toScene(this.size.width / this.density, this.size.height / this.density, state.view, theme, shaper, locale, renderer, this.density)
+                    val scene = spec.toScene(
+                        this.size.width / this.density, this.size.height / this.density, state.view, theme, shaper, locale, renderer ?: if (isMoving) quick else fine,
+                        pixelScale = if (isMoving && renderer == null) minOf(this.density, 1f) else this.density,
+                    )
                     onDrawBehind {
                         drawScene(scene, measurer)
                         if (isFocused) {
@@ -130,6 +151,8 @@ public fun Plot3D(
 /** The mark under the pointer, in the view that it was found in. */
 private class Pointed(val hit: PlotHit, val view: View3D, val isTouch: Boolean)
 
+// How long the view rests before the plot draws all pixels again.
+private const val REST_MILLIS = 150L
 private const val KEY_ACTION = 30.0
 
 private fun action(label: String, block: () -> Unit) = CustomAccessibilityAction(label) { block(); true }

@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.three
 
+import io.github.yuroyami.kite3d.math.Matrix4
 import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 
 /**
@@ -32,6 +33,12 @@ public class Frame3D internal constructor(
     /** The unit vector from the plot to the viewer, where the light is. */
     public val toward: FloatArray,
 ) {
+    /** The way back from clip space to a position, column by column. */
+    public val inverse: FloatArray by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val m = Matrix4().fromArray(DoubleArray(16) { matrix[it].toDouble() }, 0).invert().elements
+        FloatArray(16) { m[it].toFloat() }
+    }
+
     public companion object {
         /** How far points and lines move toward the viewer in clip space, so a surface that they lie on does not cover them. */
         public const val NEARER: Float = 0.01f
@@ -40,7 +47,7 @@ public class Frame3D internal constructor(
 
 /** The marks of a plot. The arrays belong to the plot: do not change them. */
 @KitePlotExtensionApi
-public class Shapes3D internal constructor(public val meshes: List<Mesh3D>, public val points: List<Points3D>, public val lines: List<Segments3D>)
+public class Shapes3D internal constructor(public val meshes: List<Mesh3D>, public val points: List<Points3D>, public val lines: List<Segments3D>, public val volumes: List<Volume3D>)
 
 /** Triangles. [positions] holds x, y and z of each vertex, [colors] its ARGB color and [indices] three vertices for each triangle. */
 @KitePlotExtensionApi
@@ -59,3 +66,21 @@ public class Points3D internal constructor(public val positions: FloatArray, pub
 /** Straight lines with round ends. [positions] holds x, y and z of both ends of each line. */
 @KitePlotExtensionApi
 public class Segments3D internal constructor(public val positions: FloatArray, public val color: Int, public val width: Float)
+
+/** A cloud in the box from [low] to [high]. A ray through it takes a color and an opacity every [step] and mixes them from near to far. */
+@KitePlotExtensionApi
+public class Volume3D internal constructor(
+    public val low: FloatArray,
+    public val high: FloatArray,
+    /** The number of nodes along x, y and z. The first and the last ones lie on the faces of the box. */
+    public val columns: Int,
+    public val rows: Int,
+    public val layers: Int,
+    /** The place in [colors] of each node from 0 to 1, along x first and then along y. NaN is empty space. */
+    public val places: FloatArray,
+    /** 256 opaque colors. */
+    public val colors: IntArray,
+    /** For each color, how much one step covers, from 0 to 1. */
+    public val opacities: FloatArray,
+    public val step: Float,
+)

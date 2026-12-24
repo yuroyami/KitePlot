@@ -9,6 +9,7 @@ public final class io/github/yuroyami/kiteplot/three/Frame3D {
 	public static final field Companion Lio/github/yuroyami/kiteplot/three/Frame3D$Companion;
 	public static final field NEARER F
 	public final fun getHeight ()I
+	public final fun getInverse ()[F
 	public final fun getMatrix ()[F
 	public final fun getPixelScale ()F
 	public final fun getShapes ()Lio/github/yuroyami/kiteplot/three/Shapes3D;
@@ -64,6 +65,8 @@ public final class io/github/yuroyami/kiteplot/three/Plot3DScope {
 	public final fun setTitle (Ljava/lang/String;)V
 	public final fun surface (Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun surface$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun volume (Lio/github/yuroyami/kiteplot/three/ValueCube;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun volume$default (Lio/github/yuroyami/kiteplot/three/Plot3DScope;Lio/github/yuroyami/kiteplot/three/ValueCube;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun xAxis (Lkotlin/jvm/functions/Function1;)V
 	public final fun yAxis (Lkotlin/jvm/functions/Function1;)V
 	public final fun zAxis (Lkotlin/jvm/functions/Function1;)V
@@ -144,6 +147,28 @@ public final class io/github/yuroyami/kiteplot/three/Shapes3D {
 	public final fun getLines ()Ljava/util/List;
 	public final fun getMeshes ()Ljava/util/List;
 	public final fun getPoints ()Ljava/util/List;
+	public final fun getVolumes ()Ljava/util/List;
+}
+
+public final class io/github/yuroyami/kiteplot/three/SoftwareRenderer3D : io/github/yuroyami/kiteplot/three/Renderer3D {
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun render (Lio/github/yuroyami/kiteplot/three/Frame3D;)[I
+}
+
+public final class io/github/yuroyami/kiteplot/three/ValueCube {
+	public static final field Companion Lio/github/yuroyami/kiteplot/three/ValueCube$Companion;
+	public fun <init> (III[F)V
+	public final fun get (III)F
+	public final fun getColumns ()I
+	public final fun getLayers ()I
+	public final fun getRows ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/three/ValueCube$Companion {
+	public final fun of (IIILkotlin/jvm/functions/Function3;)Lio/github/yuroyami/kiteplot/three/ValueCube;
 }
 
 public final class io/github/yuroyami/kiteplot/three/View3D {
@@ -180,5 +205,29 @@ public final class io/github/yuroyami/kiteplot/three/View3D$Companion {
 	public final fun getIsometric ()Lio/github/yuroyami/kiteplot/three/View3D;
 	public final fun getSide ()Lio/github/yuroyami/kiteplot/three/View3D;
 	public final fun getTop ()Lio/github/yuroyami/kiteplot/three/View3D;
+}
+
+public final class io/github/yuroyami/kiteplot/three/Volume3D {
+	public final fun getColors ()[I
+	public final fun getColumns ()I
+	public final fun getHigh ()[F
+	public final fun getLayers ()I
+	public final fun getLow ()[F
+	public final fun getOpacities ()[F
+	public final fun getPlaces ()[F
+	public final fun getRows ()I
+	public final fun getStep ()F
+}
+
+public final class io/github/yuroyami/kiteplot/three/VolumeScope {
+	public final fun getColorbar ()Z
+	public final fun getColormap ()Lio/github/yuroyami/kiteplot/color/Colormap;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRange ()Lkotlin/ranges/ClosedFloatingPointRange;
+	public final fun opacity (Lkotlin/jvm/functions/Function1;)V
+	public final fun setColorbar (Z)V
+	public final fun setColormap (Lio/github/yuroyami/kiteplot/color/Colormap;)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setRange (Lkotlin/ranges/ClosedFloatingPointRange;)V
 }
 

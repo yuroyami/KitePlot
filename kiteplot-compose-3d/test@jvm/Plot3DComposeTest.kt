@@ -67,6 +67,26 @@ class Plot3DComposeTest {
     }
 
     @Test
+    fun aMovingPlotIsCoarseAndGetsSharpAtRest() = runComposeUiTest {
+        val state = Plot3DState()
+        setContent { CompositionLocalProvider(LocalDensity provides Density(2f)) { Plot3D(spec, Modifier.size(150.dp).testTag("plot"), state, dark = false) } }
+        fun picture() = onNodeWithTag("plot").captureToImage().toPixelMap().let { p -> List(p.width * p.height) { p[it % p.width, it / p.width] } }
+        val first = picture()
+        mainClock.autoAdvance = false
+        state.view = state.home.orbited(1.0, 0.0)
+        mainClock.advanceTimeBy(50)
+        val moving = picture()
+        assertNotEquals(first, moving)
+        mainClock.advanceTimeBy(500)
+        val rest = picture()
+        assertNotEquals(moving, rest)
+        // Back at the first view and at rest, the picture is the first one.
+        state.view = state.home
+        mainClock.advanceTimeBy(500)
+        assertEquals(first, picture())
+    }
+
+    @Test
     fun aRendererDrawsTheMarksAtThePixelsOfTheScreen() = runComposeUiTest {
         val state = Plot3DState()
         val sizes = ArrayList<Pair<Int, Int>>()

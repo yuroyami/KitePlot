@@ -46,8 +46,8 @@ public open class PlotWords {
     public open fun panel(number: Int): String = "Panel $number"
 
     /** A 3D plot with this many marks of each kind. */
-    public open fun plot3D(surfaces: Int, lines: Int, pointLayers: Int): String {
-        val marks = listOf("surface" to surfaces, "line" to lines, "point layer" to pointLayers).filter { it.second > 0 }
+    public open fun plot3D(surfaces: Int, lines: Int, pointLayers: Int, volumes: Int = 0): String {
+        val marks = listOf("surface" to surfaces, "line" to lines, "point layer" to pointLayers, "volume" to volumes).filter { it.second > 0 }
         return if (marks.isEmpty()) "Empty 3D plot" else "3D plot with " + marks.joinToString { (name, n) -> if (n == 1) "1 $name" else "$n ${name}s" }
     }
 

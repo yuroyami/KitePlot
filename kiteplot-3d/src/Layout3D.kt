@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
+import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.MarkerShape
@@ -53,6 +54,7 @@ internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Floa
         plain = spec.layers.map { layer ->
             when (layer) {
                 is Layer3D.Triangles -> layer.color
+                is Layer3D.Volume -> null
                 is Layer3D.Line -> layer.color ?: theme.palette[series++]
                 is Layer3D.Points -> if (layer.values != null || layer.levels != null) null else layer.color ?: theme.palette[series++]
             }
@@ -70,6 +72,10 @@ internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Floa
                 }
                 val map = layer.colormap ?: theme.colormap
                 if (layer.values != null && bars.none { it.colormap == map }) bars += Bar(layer.name, map, values, null, symbols)
+            }
+            if (layer is Layer3D.Volume && layer.colorbar) {
+                val range = ContinuousScale(ScaleTransform.Linear, Interval(layer.low, layer.high))
+                bars += Bar(layer.name, layer.colormap ?: theme.colormap, range, null, symbols)
             }
             if (layer is Layer3D.Triangles && layer.colorbar && color == null) {
                 val z = spec.axes[2]
@@ -116,7 +122,7 @@ internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Floa
             items += when (val layer = e.layer) {
                 is Layer3D.Points -> PointBatch(MarkerShape.Circle, floatArrayOf(legendLeft + KEY / 2, cy), floatArrayOf(minOf(layer.size ?: theme.pointSize, 12f)), intArrayOf(e.color.argb))
                 is Layer3D.Line -> PolylineBatch(floatArrayOf(legendLeft, cy, legendLeft + KEY, cy), intArrayOf(0), Stroke(e.color, minOf(layer.width ?: theme.lineWidth, 4f)))
-                is Layer3D.Triangles -> RectBatch(floatArrayOf(legendLeft + 2f, cy - 6f, legendLeft + KEY - 2f, cy + 6f), intArrayOf(e.color.argb), floatArrayOf(2f))
+                is Layer3D.Triangles, is Layer3D.Volume -> RectBatch(floatArrayOf(legendLeft + 2f, cy - 6f, legendLeft + KEY - 2f, cy + 6f), intArrayOf(e.color.argb), floatArrayOf(2f))
             }
             items += text(e.text, legendLeft + KEY + GAP, cy)
             y += line + 4f

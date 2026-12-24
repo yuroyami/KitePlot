@@ -3079,7 +3079,7 @@ open class io.github.yuroyami.kiteplot.format/PlotWords { // io.github.yuroyami.
     open fun outliers(kotlin/Int): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.outliers|outliers(kotlin.Int){}[0]
     open fun panel(kotlin/Int): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.panel|panel(kotlin.Int){}[0]
     open fun panels(kotlin/Int): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.panels|panels(kotlin.Int){}[0]
-    open fun plot3D(kotlin/Int, kotlin/Int, kotlin/Int): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.plot3D|plot3D(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    open fun plot3D(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int = ...): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.plot3D|plot3D(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
     open fun plotOf(kotlin/String?): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.plotOf|plotOf(kotlin.String?){}[0]
     open fun position(kotlin/Int, kotlin/Int): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.position|position(kotlin.Int;kotlin.Int){}[0]
     open fun quartiles(kotlin/String, kotlin/String): kotlin/String // io.github.yuroyami.kiteplot.format/PlotWords.quartiles|quartiles(kotlin.String;kotlin.String){}[0]
