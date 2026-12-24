@@ -242,8 +242,8 @@ internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float, isVertic
         val shown = edges.filterIndexed { i, _ -> i % every == 0 }
         // Edges such as quantiles have many digits. As many stay as it takes to tell the edges apart.
         val exact = shown.map { Decimal.significant(it, 12) }
-        val values = if (exact.all { it.digits.length <= 5 }) exact
-            else (3..12).map { n -> shown.map { Decimal.significant(it, n) } }.first { it.distinct().size == shown.size || it.any { d -> d.digits.length >= 12 } }
+        val values = if (exact.all { it.digitCount <= 5 }) exact
+            else (3..12).map { n -> shown.map { Decimal.significant(it, n) } }.first { it.distinct().size == shown.size || it.any { d -> d.digitCount >= 12 } }
         return shown.zip(bar.format?.formatAll(values) ?: TickLabels.of(values, bar.symbols))
     }
     val d = bar.domain

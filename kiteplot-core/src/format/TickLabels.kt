@@ -18,7 +18,7 @@ internal object TickLabels {
         val sizes = ticks.map { abs(it.toDouble()) }.filter { it > 0.0 }
         if (sizes.isEmpty()) return ticks.map { fixed.format(it) }
         // Powers of a base such as e have no short exact form.
-        if (ticks.any { it.digits.length > 15 }) return NumberFormat.significant(3, symbols).formatAll(ticks)
+        if (ticks.any { it.digitCount > 15 }) return NumberFormat.significant(3, symbols).formatAll(ticks)
         val even = Ticks.isEven(ticks)
         val big = sizes.max()
         // One label in powers of ten puts all of them in powers of ten. Even ticks go by the largest one.

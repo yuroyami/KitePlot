@@ -216,7 +216,7 @@ internal val SI_PREFIXES: Map<Int, String> = mapOf(
 )
 
 /** The power of the prefix that leaves one to three digits before the decimal point of [value], which is not zero. */
-internal fun siPower(value: Decimal): Int = (DecimalMath.floorDivInt(value.exponent + value.digits.length - 1, 3) * 3).coerceIn(-24, 24)
+internal fun siPower(value: Decimal): Int = (DecimalMath.floorDivInt(value.exponent + value.digitCount - 1, 3) * 3).coerceIn(-24, 24)
 
 internal data class SiFormat(val symbols: NumberSymbols, val follows: Boolean = false) : NumberFormat() {
     override fun inLocale(symbols: NumberSymbols): NumberFormat = if (follows) copy(symbols = symbols) else this
@@ -297,7 +297,7 @@ internal fun shift(value: Decimal, places: Int): Decimal = Decimal.of(value.mant
 
 internal fun roundSignificant(value: Decimal, digits: Int): Decimal {
     if (value.mantissa == 0L) return value
-    val length = value.digits.length
+    val length = value.digitCount
     if (length <= digits) return value
     val magnitude = value.exponent + length
     return Decimal.rounded(value.toDouble(), maxOf(0, digits - magnitude)).let { r ->

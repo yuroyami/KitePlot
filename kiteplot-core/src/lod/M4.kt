@@ -2,6 +2,11 @@
 
 package io.github.yuroyami.kiteplot.lod
 
+/** Gives the position of a row. Its number is a primitive on every platform, so a search over many rows makes no objects. */
+public fun interface RowPosition {
+    public fun of(row: Int): Double
+}
+
 /**
  * M4 reduction of a line with sorted x (Jugel and others, PVLDB 2014). For each pixel column it keeps the first,
  * the last, the lowest and the highest point. A line through these points covers the same pixels as the full
@@ -18,7 +23,7 @@ public object M4 {
      * the pixel columns of the output. A row with a NaN y is kept as the first NaN of its column, so a gap in the
      * data stays a gap. One row on each side of the visible range is kept as well.
      */
-    public fun select(count: Int, x: (Int) -> Double, index: MinMaxIndex, firstEdge: Double, step: Double): IntArray {
+    public fun select(count: Int, x: RowPosition, index: MinMaxIndex, firstEdge: Double, step: Double): IntArray {
         require(step > 0.0) { "step must be positive, got $step" }
         if (count == 0) return IntArray(0)
         val out = IntArrayList((5 / step).coerceIn(16.0, 1e5).toInt())
@@ -43,23 +48,23 @@ public object M4 {
     }
 
     // The first row with x >= target. Rows with a NaN x sort to the end.
-    private fun firstAtOrAfter(count: Int, x: (Int) -> Double, target: Double): Int {
+    private fun firstAtOrAfter(count: Int, x: RowPosition, target: Double): Int {
         var lo = 0
         var hi = count
         while (lo < hi) {
             val mid = (lo + hi) ushr 1
-            val v = x(mid)
+            val v = x.of(mid)
             if (v < target) lo = mid + 1 else hi = mid
         }
         return lo
     }
 
-    private fun firstAfter(count: Int, x: (Int) -> Double, target: Double): Int {
+    private fun firstAfter(count: Int, x: RowPosition, target: Double): Int {
         var lo = 0
         var hi = count
         while (lo < hi) {
             val mid = (lo + hi) ushr 1
-            val v = x(mid)
+            val v = x.of(mid)
             if (v <= target) lo = mid + 1 else hi = mid
         }
         return lo

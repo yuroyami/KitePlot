@@ -20,6 +20,8 @@ First version. Nothing is published yet.
 - `toSvg`, `toPng`, `toWebp` and `toJpeg` take a `view`, so a file can show the zoom and the drawings of the screen.
 - `kiteplot-export-video` writes a moving plot as an MP4 file, one frame at a time, so it can be as long as you want.
 - `dashBy` works on segments, links and arrows too, with a dash for each row.
+- A pan of a line with a million points makes about 400 KB of new objects, also where the compiler does not remove boxed numbers. It was 2.6 MB there.
+- PNG, WebP and JPEG files take about a fifth less time, because the background no longer goes through the path renderer.
 - `PlotJson` writes a plot with column names as versioned JSON and reads it back. A JSON Schema describes the format.
 - On the web, a plot with more than 20,000 rows reads its data in slices of about 4 ms, so the page keeps moving. Large figures do so on every platform. `PlotPipeline.prepare` does the same outside of Compose.
 - `streamRaster` draws a live grid of colors from a `TimeSeriesRing`, such as a waterfall of spectra.

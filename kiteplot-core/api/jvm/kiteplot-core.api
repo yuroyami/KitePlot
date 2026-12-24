@@ -2068,7 +2068,7 @@ public final class io/github/yuroyami/kiteplot/json/PlotJson {
 public final class io/github/yuroyami/kiteplot/lod/M4 {
 	public static final field INSTANCE Lio/github/yuroyami/kiteplot/lod/M4;
 	public static final field THRESHOLD I
-	public final fun select (ILkotlin/jvm/functions/Function1;Lio/github/yuroyami/kiteplot/lod/MinMaxIndex;DD)[I
+	public final fun select (ILio/github/yuroyami/kiteplot/lod/RowPosition;Lio/github/yuroyami/kiteplot/lod/MinMaxIndex;DD)[I
 }
 
 public final class io/github/yuroyami/kiteplot/lod/MinMaxIndex {
@@ -2091,6 +2091,10 @@ public final class io/github/yuroyami/kiteplot/lod/PointIndex {
 }
 
 public final class io/github/yuroyami/kiteplot/lod/PointIndex$Companion {
+}
+
+public abstract interface class io/github/yuroyami/kiteplot/lod/RowPosition {
+	public abstract fun of (I)D
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/DrawingDrag {

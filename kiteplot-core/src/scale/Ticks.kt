@@ -214,7 +214,7 @@ public object Ticks {
             return out
         }
 
-        private fun roughness(d: Decimal): Int = if (d.mantissa == 0L) 0 else d.digits.length * 10 + (if (d.digits.last() == '1' && d.digits.length == 1) 0 else 1)
+        private fun roughness(d: Decimal): Int = if (d.mantissa == 0L) 0 else d.digitCount * 10 + (if (abs(d.mantissa) == 1L) 0 else 1)
     }
 
     /**
@@ -226,7 +226,7 @@ public object Ticks {
         if (majors.size < 2) return emptyList()
         // Zero has no exponent of its own. Two more digits leave room for the subdivisions.
         val e = (majors.filter { it.mantissa != 0L }.minOfOrNull { it.exponent } ?: return emptyList()) - 2
-        if (majors.any { it.mantissa != 0L && it.digits.length + it.exponent - e > 18 }) return emptyList()
+        if (majors.any { it.mantissa != 0L && it.digitCount + it.exponent - e > 18 }) return emptyList()
         val out = ArrayList<Decimal>()
         for (i in 0 until majors.size - 1) {
             val a = scaled(majors[i], e)

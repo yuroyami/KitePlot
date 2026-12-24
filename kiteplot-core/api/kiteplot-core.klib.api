@@ -394,6 +394,10 @@ final enum class io.github.yuroyami.kiteplot/SummaryInterval : kotlin/Enum<io.gi
     final fun values(): kotlin/Array<io.github.yuroyami.kiteplot/SummaryInterval> // io.github.yuroyami.kiteplot/SummaryInterval.values|values#static(){}[0]
 }
 
+abstract fun interface io.github.yuroyami.kiteplot.lod/RowPosition { // io.github.yuroyami.kiteplot.lod/RowPosition|null[0]
+    abstract fun of(kotlin/Int): kotlin/Double // io.github.yuroyami.kiteplot.lod/RowPosition.of|of(kotlin.Int){}[0]
+}
+
 abstract fun interface io.github.yuroyami.kiteplot/Stat { // io.github.yuroyami.kiteplot/Stat|null[0]
     open val name // io.github.yuroyami.kiteplot/Stat.name|{}name[0]
         open fun <get-name>(): kotlin/String // io.github.yuroyami.kiteplot/Stat.name.<get-name>|<get-name>(){}[0]
@@ -3617,7 +3621,7 @@ final object io.github.yuroyami.kiteplot.lod/M4 { // io.github.yuroyami.kiteplot
     final const val THRESHOLD // io.github.yuroyami.kiteplot.lod/M4.THRESHOLD|{}THRESHOLD[0]
         final fun <get-THRESHOLD>(): kotlin/Int // io.github.yuroyami.kiteplot.lod/M4.THRESHOLD.<get-THRESHOLD>|<get-THRESHOLD>(){}[0]
 
-    final fun select(kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Double>, io.github.yuroyami.kiteplot.lod/MinMaxIndex, kotlin/Double, kotlin/Double): kotlin/IntArray // io.github.yuroyami.kiteplot.lod/M4.select|select(kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Double>;io.github.yuroyami.kiteplot.lod.MinMaxIndex;kotlin.Double;kotlin.Double){}[0]
+    final fun select(kotlin/Int, io.github.yuroyami.kiteplot.lod/RowPosition, io.github.yuroyami.kiteplot.lod/MinMaxIndex, kotlin/Double, kotlin/Double): kotlin/IntArray // io.github.yuroyami.kiteplot.lod/M4.select|select(kotlin.Int;io.github.yuroyami.kiteplot.lod.RowPosition;io.github.yuroyami.kiteplot.lod.MinMaxIndex;kotlin.Double;kotlin.Double){}[0]
 }
 
 final object io.github.yuroyami.kiteplot.scale/Ticks { // io.github.yuroyami.kiteplot.scale/Ticks|null[0]

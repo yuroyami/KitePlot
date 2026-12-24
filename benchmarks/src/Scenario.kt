@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.benchmarks
 import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.TableRow
+import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DoubleColumn
@@ -19,6 +20,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.render.raster.RasterRenderer
+import io.github.yuroyami.kiteplot.render.raster.toPng
 import io.github.yuroyami.kiteplot.signal
 import io.github.yuroyami.kiteplot.stream
 import kotlin.math.sin
@@ -67,6 +69,13 @@ fun scenarios(): List<Scenario> {
     val batchPipe = PlotPipeline()
     val smallPipe = PlotPipeline(); val scatterPipe = PlotPipeline(); val millionPipe = PlotPipeline(); val livePipe = PlotPipeline(); val tweenPipe = PlotPipeline()
     val still = PlotPipeline().frame(plot { line(thousand, x = { it.x }, y = { sin(it.x / 50) }) }, 800f, 400f).scene
+    val report = plot {
+        title = "Sales"
+        val days = rows(60)
+        bar(days, x = { it.x }, y = { 2 + it.y })
+        line(days, x = { it.x }, y = { 3 + sin(it.x / 9) })
+        point(days, x = { it.x }, y = { 3 + sin(it.x / 9) })
+    }
     return listOf(
         Scenario("first frame of a line with 1,000 points", 100) { PlotPipeline().frame(small(), 800f, 400f) },
         Scenario("pan of a line with 1,000 points", 200) { smallPipe.frame(smallSpec, 800f, 400f, view = panned(it, 1_000)) },
@@ -79,5 +88,6 @@ fun scenarios(): List<Scenario> {
         Scenario("live frame of 8 channels at 10 kHz", 200) { push(166); livePipe.frame(live, 800f, 400f) },
         Scenario("frame between two lines with 1,000 points", 100) { tweenPipe.tween(smallSpec, changed, (it % 98 + 1) / 100.0, 800f, 400f) },
         Scenario("pixels of a smooth line with 1,000 points", 20) { RasterRenderer.renderToPixelBuffer(still) },
+        Scenario("PNG file of 800 by 600 pixels", 20) { report.toPng(800f, 600f) },
     )
 }

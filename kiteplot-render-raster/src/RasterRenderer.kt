@@ -132,16 +132,21 @@ internal class Painter(private val surface: RasterSurface) {
     val skipped = LinkedHashMap<String, Int>()
     private val markers = HashMap<String, KitePath>()
 
+    /** The number of clips and layers around the item. */
+    private var depth = 0
+
     fun group(items: List<SceneItem>, matrix: KiteMatrix, clip: Clip?, opacity: Float, blend: BlendMode) {
         val layered = opacity != 1f || blend != BlendMode.Normal
         if (blend == BlendMode.Plus) skip("blend Plus (drawn as Screen)")
         if (layered) surface.pushLayer(alpha = opacity.toDouble(), blendMode = blendOf(blend))
+        if (clip != null || layered) depth++
         when (clip) {
             null -> Unit
             is Clip.Rect -> surface.pushClip(rect(clip.rect), matrix)
             is Clip.Shape -> surface.pushClip(path(clip.path), matrix)
         }
         for (item in items) draw(item, matrix)
+        if (clip != null || layered) depth--
         if (clip != null) surface.popClip()
         if (layered) surface.popLayer()
     }
@@ -191,6 +196,10 @@ internal class Painter(private val surface: RasterSurface) {
                     minOf(item.rects[i * 4], item.rects[i * 4 + 2]), minOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3]),
                     maxOf(item.rects[i * 4], item.rects[i * 4 + 2]), maxOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3]),
                 )
+                if (hidesAll(item, i, r, m)) {
+                    surface.clear(item.fillAt(i).argb)
+                    continue
+                }
                 val radius = item.radii?.let { if (it.size == 1) it[0] else it[i] } ?: 0f
                 val path = if (radius > 0f) roundRect(r, radius) else rect(r)
                 // A turned rectangle has no edge along the pixels.
@@ -224,6 +233,11 @@ internal class Painter(private val surface: RasterSurface) {
             is SemanticAnchor -> Unit
         }
     }
+
+    /** Whether [r] paints over every pixel, as the background of a theme does. Then a clear gives the same pixels much faster. */
+    private fun hidesAll(item: RectBatch, i: Int, r: SceneRect, m: KiteMatrix): Boolean =
+        depth == 0 && item.radii == null && item.stroke == null && item.fillAt(i).alpha == 255 && m.b == 0.0 && m.c == 0.0 && m.a > 0 && m.d > 0 &&
+            m.a * r.left + m.e <= 0 && m.d * r.top + m.f <= 0 && m.a * r.right + m.e >= surface.width && m.d * r.bottom + m.f >= surface.height
 
     private fun paint(fill: Fill): Paint = when (fill) {
         is Fill.Solid -> Paint.Solid(fill.color.argb)

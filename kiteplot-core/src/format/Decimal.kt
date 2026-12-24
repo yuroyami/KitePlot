@@ -31,6 +31,18 @@ public class Decimal private constructor(public val mantissa: Long, public val e
     /** The digits of the absolute value of the mantissa. */
     internal val digits: String get() = abs(mantissa).toString()
 
+    /** The length of [digits], with no text made for it. */
+    internal val digitCount: Int
+        get() {
+            var n = 1
+            var rest = mantissa / 10
+            while (rest != 0L) {
+                n++
+                rest /= 10
+            }
+            return n
+        }
+
     override fun compareTo(other: Decimal): Int {
         if (mantissa.sign() != other.mantissa.sign()) return mantissa.sign().compareTo(other.mantissa.sign())
         return toDouble().compareTo(other.toDouble())
