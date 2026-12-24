@@ -57,3 +57,8 @@ public final class io/github/yuroyami/kiteplot/render/raster/RasterResult {
 	public final fun getSkipped ()Ljava/util/Map;
 }
 
+public final class io/github/yuroyami/kiteplot/render/raster/RasterizedLayersKt {
+	public static final fun rasterized (Lio/github/yuroyami/kiteplot/scene/Scene;FI)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public static synthetic fun rasterized$default (Lio/github/yuroyami/kiteplot/scene/Scene;FIILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+}
+

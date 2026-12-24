@@ -128,7 +128,7 @@ public object RasterRenderer {
         KiteMatrix(t.a.toDouble(), t.b.toDouble(), t.c.toDouble(), t.d.toDouble(), t.e.toDouble(), t.f.toDouble())
 }
 
-private class Painter(private val surface: RasterSurface) {
+internal class Painter(private val surface: RasterSurface) {
     val skipped = LinkedHashMap<String, Int>()
     private val markers = HashMap<String, KitePath>()
 

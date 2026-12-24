@@ -22,6 +22,9 @@ dependencies:
 
 test-dependencies@jvm:
   - //kiteplot-render-svg
+  - //kiteplot-render-raster
+  # Another SVG reader, to check that the SVG and the raster output show the same.
+  - $libs.kitepdf.svg
 
 settings@android:
   android:
