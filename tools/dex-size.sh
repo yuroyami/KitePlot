@@ -1,11 +1,12 @@
 #!/bin/bash
-# The size of kiteplot-core and kiteplot-compose as Android code after R8, with the whole public API kept. Fails above 1.5 MB.
+# The size of kiteplot-core and kiteplot-compose as Android code after R8, with the whole public API kept.
+# The goal is 1.5 MB. R8 does not see Compose and the other libraries here, and that makes the result about 12% smaller, so the limit is 1.3 MB.
 # It reads the JVM jars, so it needs no Android SDK: build them first with `./kotlin build -p jvm -m kiteplot-compose`.
 # The few files that differ on Android do not change the size in a way that matters here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=8.13.19
-limit=1500000
+limit=1300000
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 r8=${R8_JAR:-$work/r8.jar}

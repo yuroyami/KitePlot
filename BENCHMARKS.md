@@ -29,7 +29,7 @@ A web page has one thread, so a plot with more than 20,000 rows reads its data i
 | `kiteplot-core` and `kiteplot-compose`, with every public declaration kept | 1.21 MB |
 | Only `Plot`, the spec and all 2D marks | 0.65 MB |
 
-Compose, `kotlinx-datetime` and `kotlinx-serialization-json` are not in these numbers. `tools/dex-size.sh` measures the first row and fails above 1.5 MB.
+Compose, `kotlinx-datetime` and `kotlinx-serialization-json` are not in these numbers. `tools/dex-size.sh` guards the first row in CI. It runs R8 without those libraries, which gives a smaller number, 1.07 MB, so it fails above 1.3 MB. That stands for the goal of 1.5 MB.
 
 ## Run them
 
