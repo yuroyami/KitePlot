@@ -1,0 +1,28 @@
+scene 280x280
+layer background version=0
+  rects count=1 bounds=[0,0,280,280] fills=#ffffff
+layer grid version=0
+layer behind clip=[8,12,264,268] version=0
+  path verbs=181 bounds=[8,12,264,268] fill=#e4edf4
+  polylines lines=1 points=72 bounds=[136,41.95,136,268] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=69 bounds=[136,41.95,200,260] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=62 bounds=[136,41.95,246.85,225.53] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=47 bounds=[136,41.95,264,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=31 bounds=[136,33.68,231.23,54.47] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=24 bounds=[136,18.79,180.53,41.95] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=21 bounds=[136,12,136,41.95] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=24 bounds=[91.47,18.79,136,41.95] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=31 bounds=[40.77,33.68,136,54.47] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=47 bounds=[8,41.95,136,140] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=62 bounds=[25.15,41.95,136,225.53] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=69 bounds=[72,41.95,136,260] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=63 bounds=[39.03,223.55,232.97,260.28] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=93 bounds=[8,140,264,222.28] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=121 bounds=[25.15,56.45,246.85,162.23] stroke=#30000000 w=0.6 cap=Round
+  polylines lines=1 points=181 bounds=[72,13.94,200,96.22] stroke=#30000000 w=0.6 cap=Round
+layer marks clip=[8,12,264,268] version=0
+  path verbs=83 bounds=[111.28,86.4,154.95,126.29] fill=#2c29e2 stroke=#ffffff w=0.6
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=shape label="Cut" bounds=[111.28,86.4,154.95,126.29]

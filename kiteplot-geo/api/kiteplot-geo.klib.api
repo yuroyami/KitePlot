@@ -31,6 +31,7 @@ abstract class io.github.yuroyami.kiteplot.geo/Projection { // io.github.yuroyam
         final fun mercator(kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.mercator|mercator(kotlin.Double){}[0]
         final fun naturalEarth(kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.naturalEarth|naturalEarth(kotlin.Double){}[0]
         final fun orthographic(kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.orthographic|orthographic(kotlin.Double;kotlin.Double){}[0]
+        final fun robinson(kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.robinson|robinson(kotlin.Double){}[0]
         final fun stereographic(kotlin/Double = ..., kotlin/Double = ...): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/Projection.Companion.stereographic|stereographic(kotlin.Double;kotlin.Double){}[0]
     }
 }
@@ -74,6 +75,7 @@ final class io.github.yuroyami.kiteplot.geo/GeoMapScope { // io.github.yuroyami.
     final val projection // io.github.yuroyami.kiteplot.geo/GeoMapScope.projection|{}projection[0]
         final fun <get-projection>(): io.github.yuroyami.kiteplot.geo/Projection // io.github.yuroyami.kiteplot.geo/GeoMapScope.projection.<get-projection>|<get-projection>(){}[0]
 
+    final fun <#A1: kotlin/Any?> hexbins(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Int = ..., kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.geo/MapHexagon>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.hexbins|hexbins(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Int;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.geo.MapHexagon>,kotlin.Unit>){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> labels(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<#A1, kotlin/Double>, kotlin/Function1<io.github.yuroyami.kiteplot/TextScope<#A1>, kotlin/Unit>) // io.github.yuroyami.kiteplot.geo/GeoMapScope.labels|labels(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<0:0,kotlin.Double>;kotlin.Function1<io.github.yuroyami.kiteplot.TextScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> regions(kotlin.collections/List<#A1>, kotlin/Function1<#A1, io.github.yuroyami.kiteplot.geo/GeoGeometry>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<#A1>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.regions|regions(kotlin.collections.List<0:0>;kotlin.Function1<0:0,io.github.yuroyami.kiteplot.geo.GeoGeometry>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> routes(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/DoubleArray>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<#A1>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.routes|routes(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.DoubleArray>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
@@ -81,6 +83,44 @@ final class io.github.yuroyami.kiteplot.geo/GeoMapScope { // io.github.yuroyami.
     final fun graticule(kotlin/Double = ..., io.github.yuroyami.kiteplot.color/PlotColor? = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.graticule|graticule(kotlin.Double;io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
     final fun regions(kotlin.collections/List<io.github.yuroyami.kiteplot.geo/GeoFeature>, kotlin/Function1<io.github.yuroyami.kiteplot/ShapeScope<io.github.yuroyami.kiteplot.geo/GeoFeature>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.regions|regions(kotlin.collections.List<io.github.yuroyami.kiteplot.geo.GeoFeature>;kotlin.Function1<io.github.yuroyami.kiteplot.ShapeScope<io.github.yuroyami.kiteplot.geo.GeoFeature>,kotlin.Unit>){}[0]
     final fun sphere(io.github.yuroyami.kiteplot.color/PlotColor? = ...) // io.github.yuroyami.kiteplot.geo/GeoMapScope.sphere|sphere(io.github.yuroyami.kiteplot.color.PlotColor?){}[0]
+    final fun tiles(kotlin/String? = ..., kotlin/Int = ..., kotlin/Float = ..., kotlin/Function1<io.github.yuroyami.kiteplot.geo/MapTile, io.github.yuroyami.kiteplot.geo/MapTilePicture?>) // io.github.yuroyami.kiteplot.geo/GeoMapScope.tiles|tiles(kotlin.String?;kotlin.Int;kotlin.Float;kotlin.Function1<io.github.yuroyami.kiteplot.geo.MapTile,io.github.yuroyami.kiteplot.geo.MapTilePicture?>){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.geo/MapHexagon { // io.github.yuroyami.kiteplot.geo/MapHexagon|null[0]
+    final val count // io.github.yuroyami.kiteplot.geo/MapHexagon.count|{}count[0]
+        final fun <get-count>(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapHexagon.count.<get-count>|<get-count>(){}[0]
+    final val latitude // io.github.yuroyami.kiteplot.geo/MapHexagon.latitude|{}latitude[0]
+        final fun <get-latitude>(): kotlin/Double // io.github.yuroyami.kiteplot.geo/MapHexagon.latitude.<get-latitude>|<get-latitude>(){}[0]
+    final val longitude // io.github.yuroyami.kiteplot.geo/MapHexagon.longitude|{}longitude[0]
+        final fun <get-longitude>(): kotlin/Double // io.github.yuroyami.kiteplot.geo/MapHexagon.longitude.<get-longitude>|<get-longitude>(){}[0]
+
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.geo/MapHexagon.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.geo/MapTile { // io.github.yuroyami.kiteplot.geo/MapTile|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int) // io.github.yuroyami.kiteplot.geo/MapTile.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val column // io.github.yuroyami.kiteplot.geo/MapTile.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapTile.column.<get-column>|<get-column>(){}[0]
+    final val row // io.github.yuroyami.kiteplot.geo/MapTile.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapTile.row.<get-row>|<get-row>(){}[0]
+    final val zoom // io.github.yuroyami.kiteplot.geo/MapTile.zoom|{}zoom[0]
+        final fun <get-zoom>(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapTile.zoom.<get-zoom>|<get-zoom>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.geo/MapTile.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapTile.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.geo/MapTile.toString|toString(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.geo/MapTilePicture { // io.github.yuroyami.kiteplot.geo/MapTilePicture|null[0]
+    constructor <init>(kotlin/IntArray, kotlin/Int, kotlin/Int) // io.github.yuroyami.kiteplot.geo/MapTilePicture.<init>|<init>(kotlin.IntArray;kotlin.Int;kotlin.Int){}[0]
+
+    final val height // io.github.yuroyami.kiteplot.geo/MapTilePicture.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapTilePicture.height.<get-height>|<get-height>(){}[0]
+    final val pixels // io.github.yuroyami.kiteplot.geo/MapTilePicture.pixels|{}pixels[0]
+        final fun <get-pixels>(): kotlin/IntArray // io.github.yuroyami.kiteplot.geo/MapTilePicture.pixels.<get-pixels>|<get-pixels>(){}[0]
+    final val width // io.github.yuroyami.kiteplot.geo/MapTilePicture.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // io.github.yuroyami.kiteplot.geo/MapTilePicture.width.<get-width>|<get-width>(){}[0]
 }
 
 final object io.github.yuroyami.kiteplot.geo/GeoJson { // io.github.yuroyami.kiteplot.geo/GeoJson|null[0]

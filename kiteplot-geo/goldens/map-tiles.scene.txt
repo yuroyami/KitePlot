@@ -1,0 +1,23 @@
+scene 300x280
+layer background version=0
+  rects count=1 bounds=[0,0,300,280] fills=#ffffff
+layer grid version=0
+layer behind clip=[14,8,278,272] version=0
+  path verbs=533 bounds=[14,8,278,272] fill=#e4edf4
+  image 8x8 into=[-59.33,8,72.67,140] smooth
+  image 8x8 into=[72.67,8,204.67,140] smooth
+  image 8x8 into=[204.67,8,336.67,140] smooth
+  image 8x8 into=[-59.33,140,72.67,272] smooth
+  image 8x8 into=[72.67,140,204.67,272] smooth
+  image 8x8 into=[204.67,140,336.67,272] smooth
+layer marks clip=[14,8,278,272] version=0
+  path verbs=156 bounds=[14,73.48,278,122.48] fill=#2c29e2 stroke=#ffffff w=0.6
+  path verbs=114 bounds=[15.67,128.96,43.77,179.33] fill=#2c29e2 stroke=#ffffff w=0.6
+layer above clip=[14,8,278,272] version=0
+  path verbs=5 bounds=[219.2,255.5,278,272] fill=#bfffffff
+  text "© nobody" at=275,267.05 align=End width=52.8 size=11 color=#1f2328
+layer axes version=0
+layer text version=0
+layer semantics version=0
+  anchor role=shape label="Island 1" bounds=[14,73.48,278,122.48]
+  anchor role=shape label="Island 2" bounds=[15.67,128.96,43.77,179.33]

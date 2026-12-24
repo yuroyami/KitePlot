@@ -22,6 +22,7 @@ KitePlot is in early development. Nothing is published to Maven Central yet.
 - [Dashboards](dashboards.md): plots that zoom together.
 - [Scientific figures](science.md): math, error bars, fields and functions.
 - [Finance](finance.md): candles and indicators.
+- [Maps](maps.md): regions, routes and symbols on a globe.
 - [Theming](theming.md): colors, text and Material 3.
 - [Files and animations](export.md): SVG, PNG, GIF, APNG and WebP.
 - [Custom marks](custom-marks.md): draw your own shapes on the scales of KitePlot.

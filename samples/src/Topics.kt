@@ -18,6 +18,11 @@ import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.format.ShortForm
+import io.github.yuroyami.kiteplot.geo.MapTile
+import io.github.yuroyami.kiteplot.geo.MapTilePicture
+import io.github.yuroyami.kiteplot.geo.Projection
+import io.github.yuroyami.kiteplot.geo.geoMap
+import io.github.yuroyami.kiteplot.geo.greatCirclePath
 import io.github.yuroyami.kiteplot.hband
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.locale.cldrLocale
@@ -151,3 +156,43 @@ object GermanWords : PlotWords() {
 
 val spokenGerman = german.withWords(GermanWords)
 // --8<-- [end:words]
+
+// --8<-- [start:map]
+class City(val name: String, val longitude: Double, val latitude: Double)
+
+val cities = listOf(
+    City("Lisbon", -9.14, 38.72), City("New York", -74.01, 40.71), City("Lima", -77.04, -12.05), City("Cairo", 31.24, 30.04),
+    City("Mumbai", 72.88, 19.08), City("Tokyo", 139.69, 35.68), City("Sydney", 151.21, -33.87),
+)
+
+fun flightsFromLisbon(): PlotSpec = plot {
+    title = "Flights from Lisbon"
+    geoMap(Projection.robinson()) {
+        sphere()
+        graticule()
+        val home = cities.first()
+        routes(cities.drop(1), path = { greatCirclePath(home.longitude, home.latitude, it.longitude, it.latitude) })
+        symbols(cities, longitude = { it.longitude }, latitude = { it.latitude }) { describe { it.name } }
+        labels(cities, longitude = { it.longitude }, latitude = { it.latitude }) { label { it.name }; nudge(up = 12f) }
+    }
+}
+// --8<-- [end:map]
+
+// --8<-- [start:hexmap]
+fun strikes(places: List<Pair<Double, Double>>): PlotSpec = plot {
+    geoMap(Projection.equalEarth()) {
+        sphere()
+        graticule()
+        hexbins(places, longitude = { it.first }, latitude = { it.second }, across = 60)
+    }
+}
+// --8<-- [end:hexmap]
+
+// --8<-- [start:tiles]
+fun cityMap(pictures: Map<MapTile, MapTilePicture>, load: (MapTile) -> Unit): PlotSpec = plot {
+    geoMap(Projection.mercator()) {
+        tiles(attribution = "© OpenStreetMap contributors") { tile -> pictures[tile].also { if (it == null) load(tile) } }
+        symbols(cities, longitude = { it.longitude }, latitude = { it.latitude })
+    }
+}
+// --8<-- [end:tiles]

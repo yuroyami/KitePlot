@@ -137,4 +137,56 @@ class MapCutterTest {
         assertEquals(1, pieces.size)
         assertEquals(1.0, pieces[0][pieces[0].size - 2], 1e-9)
     }
+
+    // A region that its file cuts at 180 degrees, as most files do.
+    private class Halves(val name: String, val whole: List<DoubleArray>, val cut: List<List<DoubleArray>>)
+
+    private val halves = listOf(
+        Halves("a box", listOf(box(150.0, -30.0, -160.0, 60.0)), listOf(listOf(box(150.0, -30.0, 180.0, 60.0)), listOf(box(-180.0, -30.0, -160.0, 60.0)))),
+        // One half has a stop more on the cut, and runs the other way around.
+        Halves(
+            "a box with a stop", listOf(box(150.0, -30.0, -160.0, 60.0)),
+            listOf(listOf(doubleArrayOf(150.0, -30.0, 150.0, 60.0, 180.0, 60.0, 180.0, 10.0, 180.0, -30.0)), listOf(box(-180.0, -30.0, -160.0, 60.0))),
+        ),
+        // The two halves are open to each other above and below a hole.
+        Halves(
+            "a frame", listOf(box(140.0, -40.0, -140.0, 40.0), box(170.0, -10.0, -170.0, 10.0)),
+            listOf(
+                listOf(doubleArrayOf(140.0, -40.0, 180.0, -40.0, 180.0, -10.0, 170.0, -10.0, 170.0, 10.0, 180.0, 10.0, 180.0, 40.0, 140.0, 40.0)),
+                listOf(doubleArrayOf(-140.0, -40.0, -140.0, 40.0, -180.0, 40.0, -180.0, 10.0, -170.0, 10.0, -170.0, -10.0, -180.0, -10.0, -180.0, -40.0)),
+            ),
+        ),
+        Halves(
+            "a box with a hole in one half", listOf(box(140.0, -40.0, -140.0, 40.0), box(150.0, -10.0, 170.0, 10.0)),
+            listOf(listOf(box(140.0, -40.0, 180.0, 40.0), box(150.0, -10.0, 170.0, 10.0)), listOf(box(-180.0, -40.0, -140.0, 40.0))),
+        ),
+    )
+
+    private fun area(part: List<DoubleArray>): Double {
+        fun of(r: DoubleArray) = abs((r.indices step 2).sumOf { val j = (it + 2) % r.size; r[it] * r[j + 1] - r[j] * r[it + 1] } / 2)
+        return of(part[0]) - part.drop(1).sumOf { of(it) }
+    }
+
+    @Test
+    fun aRegionThatItsFileCutsAt180DegreesIsWholeAgain() {
+        for (p in listOf(Projection.orthographic(180.0, 10.0), Projection.azimuthalEquidistant(170.0, 20.0), Projection.equalEarth(180.0), Projection.albers(180.0, 0.0, 10.0, 40.0))) {
+            for (h in halves) {
+                val whole = MapCutter(p).polygons(listOf(h.whole))
+                val joined = MapCutter(p).polygons(h.cut)
+                assertEquals(whole.map { it.size }, joined.map { it.size }, "$p, ${h.name}: rings")
+                assertEquals(area(whole[0]), area(joined[0]), 1e-3, "$p, ${h.name}: area")
+            }
+        }
+        // On a map that ends at 180 degrees both halves stay.
+        assertEquals(2, MapCutter(Projection.equalEarth()).polygons(halves[0].cut).size)
+    }
+
+    @Test
+    fun halvesThatDoNotFitKeepTheirArea() {
+        val parts = listOf(listOf(box(150.0, -30.0, 180.0, 40.0)), listOf(box(-180.0, -10.0, -160.0, 60.0)), listOf(box(0.0, 0.0, 10.0, 10.0)))
+        val p = Projection.equalEarth(170.0)
+        val joined = MapCutter(p).polygons(parts)
+        assertEquals(2, joined.size, "the joined region and the box far from the cut")
+        assertEquals(parts.sumOf { area(MapCutter(p).polygons(listOf(it)).single()) }, joined.sumOf { area(it) }, 1e-3)
+    }
 }

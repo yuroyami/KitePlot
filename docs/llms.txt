@@ -24,6 +24,7 @@ Facts that are easy to get wrong:
 - [Dashboards](https://yuroyami.github.io/KitePlot/dashboards/)
 - [Scientific figures](https://yuroyami.github.io/KitePlot/science/)
 - [Finance](https://yuroyami.github.io/KitePlot/finance/)
+- [Maps](https://yuroyami.github.io/KitePlot/maps/)
 - [Theming](https://yuroyami.github.io/KitePlot/theming/)
 - [Languages](https://yuroyami.github.io/KitePlot/languages/)
 - [Testing](https://yuroyami.github.io/KitePlot/testing/)

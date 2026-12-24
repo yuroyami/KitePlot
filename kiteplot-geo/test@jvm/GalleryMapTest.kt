@@ -10,6 +10,7 @@ import io.github.yuroyami.kiteplot.test.fromEnvironment
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 import kotlin.test.Test
 
 class GalleryMapTest {
@@ -56,5 +57,19 @@ class GalleryMapTest {
             routes(places.drop(1), { greatCirclePath(places[0].first, places[0].second, it.first, it.second) }) { color(PlotColor(0xFFC62828.toInt())) }
             symbols(places, { it.first }, { it.second }) { color(PlotColor(0xFFC62828.toInt())) }
         }
+        // Island 6 as a file for flat maps has it: cut at 180 degrees. No line shows there.
+        val halves = MapCutter(Projection.equirectangular()).polygons(world[5].geometry.polygons).map { part -> part.map { r -> DoubleArray(r.size) { r[it] * 180 / PI } } }
+        val cut = listOf(GeoFeature(GeoGeometry(polygons = halves), mapOf("name" to "Cut")))
+        goldens.assertMatches("map-cut-region", plot { geoMap(Projection.orthographic(180.0, 40.0)) { sphere(); graticule(); regions(cut) } }.toScene(280f, 280f))
+        val random = Random(4)
+        val quakes = List(4000) { k -> random.nextDouble(-25.0, 25.0) + listOf(-100, 20, 135)[k % 3] to random.nextDouble(-20.0, 20.0) + random.nextDouble(-20.0, 20.0) }
+        goldens.assertMatches("map-hexbins", plot { geoMap(Projection.robinson()) { sphere(); graticule(); hexbins(quakes, { it.first }, { it.second }) } }.toScene(480f, 280f))
+        goldens.assertMatches("map-tiles", plot {
+            geoMap(Projection.mercator(100.0)) {
+                sphere()
+                tiles("© nobody", tileSize = 128f) { t -> MapTilePicture(IntArray(64) { if ((it / 8 + it % 8) % 2 == 0) 0xFFCFE3F0.toInt() + t.row * 0x050500 else 0xFFBBD0A8.toInt() + t.column * 5 }, 8, 8) }
+                regions(world.take(2))
+            }
+        }.toScene(300f, 280f))
     }
 }

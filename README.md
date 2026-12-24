@@ -124,7 +124,7 @@ The [gallery](docs/gallery.md) shows every chart with its code. `./kotlin run -m
 |---|---|---|
 | `kiteplot-core` | The core in plain Kotlin: data, scales, ticks, labels, color, the plot grammar, the scene and text measuring. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
 | `kiteplot-3d` | Draws 3D surfaces, meshes, points and lines in an axis box, from any side, into the same scene as a 2D plot. | the same 17 |
-| `kiteplot-geo` | Maps: regions, symbols, routes and a graticule in nine projections, and a GeoJSON reader. | the same 17 |
+| `kiteplot-geo` | Maps: regions, symbols, routes, hexagons, map tiles and a graticule in ten projections, and a GeoJSON reader. | the same 17 |
 | `kiteplot-finance` | Finance indicators such as RSI and MACD, and Renko, Kagi, point and figure, volume profile and depth charts. | the same 17 |
 | `kiteplot-hierarchy` | Charts for trees: treemap, icicle, sunburst and circle packing. Clustering with a dendrogram. Venn and Euler diagrams for sets. | the same 17 |
 | `kiteplot-network` | Charts for links: Sankey, chord, arc diagram and force-directed graph. | the same 17 |

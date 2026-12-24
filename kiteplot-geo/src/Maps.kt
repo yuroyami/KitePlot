@@ -10,7 +10,10 @@ import io.github.yuroyami.kiteplot.ShapeScope
 import io.github.yuroyami.kiteplot.TextScope
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.point
+import io.github.yuroyami.kiteplot.scene.RasterImage
 import io.github.yuroyami.kiteplot.scene.ScenePath
+import io.github.yuroyami.kiteplot.scene.SceneRect
+import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.shape
 import io.github.yuroyami.kiteplot.text
 import kotlin.math.PI
@@ -18,6 +21,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.round
 import kotlin.math.sin
@@ -70,6 +74,64 @@ public class GeoMapScope internal constructor(private val plot: CartesianScope, 
         plot.point(data, x = { x(longitude(it), latitude(it)) }, y = { y(longitude(it), latitude(it)) }) {
             describe { placeText(longitude(it), latitude(it)) }
             style()
+        }
+    }
+
+    /**
+     * Counts places in hexagons and colors each hexagon by its count, for a map with too many places to draw. [across] is the number
+     * of hexagons over the width of the whole map. Hexagons without a place do not show. Use a projection that keeps areas, such
+     * as [Projection.equalEarth], or the hexagons do not stand for the same area.
+     */
+    public fun <T> hexbins(
+        data: List<T>, longitude: (T) -> Double, latitude: (T) -> Double, across: Int = 60, style: ShapeScope<MapHexagon>.() -> Unit = {},
+    ) {
+        require(across in 1..10_000) { "a map takes from 1 to 10,000 hexagons across, got $across" }
+        val outline = cutter.outline()
+        val width = (outline.indices step 2).maxOf { outline[it] } - (outline.indices step 2).minOf { outline[it] }
+        val lattice = HexLattice(width / across)
+        val counts = LinkedHashMap<Pair<Int, Int>, Int>()
+        for (row in data) if (projection.project(longitude(row), latitude(row), out)) lattice.cellOf(out[0], out[1]).let { counts[it] = (counts[it] ?: 0) + 1 }
+        val cells = counts.map { (cell, count) ->
+            val (x, y) = lattice.center(cell)
+            val isShown = projection.invert(x, y, out)
+            MapHexagon(if (isShown) out[0] else Double.NaN, if (isShown) out[1] else Double.NaN, count, x, y)
+        }
+        plot.shape(cells, { PlotShape(listOf(listOf(lattice.outline(it.x, it.y)))) }) {
+            colorBy { it.count }
+            describe { (if (it.longitude.isNaN()) "edge of the map" else placeText(it.longitude, it.latitude)) + ": ${it.count}" }
+            style()
+        }
+    }
+
+    /**
+     * Pictures of a tile server under the map, in the Web Mercator layout that most servers have. The map must use [Projection.mercator].
+     * KitePlot loads nothing itself: [source] returns the picture of a tile, or null while your app has none, and then the place
+     * stays empty. It runs for every tile in view each time the plot draws, so it must return at once. In Compose, keep the loaded
+     * pictures in a state map, and a new one draws the plot again.
+     *
+     * @param attribution a small text in the corner. Most servers ask for one, such as "© OpenStreetMap contributors".
+     * @param maxZoom the most detailed zoom level that the server has.
+     * @param tileSize the width of a tile on the map, in scene units. A smaller number gives sharper tiles and more of them.
+     */
+    public fun tiles(attribution: String? = null, maxZoom: Int = 19, tileSize: Float = 256f, source: (MapTile) -> MapTilePicture?) {
+        require(projection is Mercator) { "map tiles need Projection.mercator(), and this map uses $projection" }
+        require(maxZoom in 0..30) { "the largest zoom level must be from 0 to 30, got $maxZoom" }
+        require(tileSize >= 16f) { "a tile must be at least 16 units wide, got $tileSize" }
+        val center = projection.centerLongitude
+        plot.drawBehindPanel {
+            val a = at(-PI, PI) ?: return@drawBehindPanel
+            val b = at(PI, -PI) ?: return@drawBehindPanel
+            for (t in tilesIn(a.x.toDouble(), a.y.toDouble(), (b.x - a.x).toDouble(), panel, center, tileSize, maxZoom)) {
+                val picture = source(t.tile) ?: continue
+                add(RasterImage(picture.pixels, picture.width, picture.height, t.place, smooth = true))
+            }
+        }
+        if (attribution != null) plot.drawAbovePanel {
+            val style = theme.typography.dataLabel
+            val w = textWidth(attribution, style) + 6
+            val h = style.size * 1.5f
+            rect(SceneRect(panel.right - w, panel.bottom - h, panel.right, panel.bottom), fill = theme.background.withAlpha(0.75f))
+            text(attribution, panel.right - 3, panel.bottom - h / 2, style, TextAnchor.MiddleEnd)
         }
     }
 
@@ -134,6 +196,79 @@ public class GeoMapScope internal constructor(private val plot: CartesianScope, 
     private val out = DoubleArray(2)
     private fun x(lon: Double, lat: Double): Double = if (projection.project(lon, lat, out)) out[0] else Double.NaN
     private fun y(lon: Double, lat: Double): Double = if (projection.project(lon, lat, out)) out[1] else Double.NaN
+}
+
+/** A hexagon of [GeoMapScope.hexbins] with the place of its center and the [count] of places in it. The center is NaN when it lies off the map. */
+public class MapHexagon internal constructor(public val longitude: Double, public val latitude: Double, public val count: Int, internal val x: Double, internal val y: Double) {
+    override fun toString(): String = "MapHexagon(${placeText(longitude, latitude)}, $count)"
+}
+
+/** One picture of a tile server: [column] counts from 180 degrees west and [row] from the north, in 2 to the power of [zoom] of each. */
+public class MapTile(public val zoom: Int, public val column: Int, public val row: Int) {
+    override fun equals(other: Any?): Boolean = other is MapTile && other.zoom == zoom && other.column == column && other.row == row
+    override fun hashCode(): Int = (zoom * 31 + column) * 31 + row
+    override fun toString(): String = "$zoom/$column/$row"
+}
+
+/** The pixels of a tile: [width] times [height] colors as 0xAARRGGBB, row by row from the top. */
+public class MapTilePicture(public val pixels: IntArray, public val width: Int, public val height: Int) {
+    init {
+        require(width > 0 && height > 0 && pixels.size == width * height) { "pixels must hold $width × $height colors, got ${pixels.size}" }
+    }
+}
+
+internal class PlacedTile(val tile: MapTile, val place: SceneRect)
+
+/** The tiles in [panel]. The whole map starts at ([left], [top]) and is a square of [size] units, with [center] in degrees in its middle. */
+internal fun tilesIn(left: Double, top: Double, size: Double, panel: SceneRect, center: Double, tileSize: Float, maxZoom: Int): List<PlacedTile> {
+    if (!(size > 0)) return emptyList()
+    var zoom = 0
+    while (zoom < maxZoom && size / (1L shl zoom) > tileSize * 1.5) zoom++
+    val n = 1L shl zoom
+    val w = size / n
+    // Column 0 starts at 180 degrees west, which is this many columns from the left side of the map.
+    val shift = -center / 360 * n
+    val out = ArrayList<PlacedTile>()
+    val rows = maxOf(0L, floor((panel.top - top) / w).toLong())..minOf(n - 1, floor((panel.bottom - top) / w).toLong())
+    // A map with another center starts and ends within a tile. Then that tile shows on both sides.
+    val columns = maxOf(floor(-shift), floor((panel.left - left) / w - shift)).toLong()..minOf(ceil(n - shift) - 1, floor((panel.right - left) / w - shift)).toLong()
+    for (row in rows) for (column in columns) {
+        // The next tile starts at the same number where this one ends, so no gap shows.
+        val x = left + (column + shift) * w
+        val y = top + row * w
+        val place = SceneRect(x.toFloat(), y.toFloat(), (left + (column + 1 + shift) * w).toFloat(), (top + (row + 1) * w).toFloat())
+        if (place.right > panel.left && place.bottom > panel.top) out += PlacedTile(MapTile(zoom, column.mod(n).toInt(), row.toInt()), place)
+    }
+    return out
+}
+
+/** Hexagons with a corner at the top, [width] wide, in rows. Every second row moves by half of a hexagon. */
+internal class HexLattice(private val width: Double) {
+    private val step = width * SQRT3 / 2
+
+    fun center(cell: Pair<Int, Int>): Pair<Double, Double> = (cell.first + if (cell.second.mod(2) == 1) 0.5 else 0.0) * width to cell.second * step
+
+    /** The hexagon with the nearest center. */
+    fun cellOf(x: Double, y: Double): Pair<Int, Int> {
+        val row = floor(y / step).toInt()
+        var best = 0 to 0
+        var nearest = Double.POSITIVE_INFINITY
+        for (r in row..row + 1) {
+            val cell = round(x / width - if (r.mod(2) == 1) 0.5 else 0.0).toInt() to r
+            val (cx, cy) = center(cell)
+            val d = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+            if (d < nearest) { nearest = d; best = cell }
+        }
+        return best
+    }
+
+    fun outline(x: Double, y: Double): DoubleArray {
+        val r = width / SQRT3
+        val h = width / 2
+        return doubleArrayOf(x, y + r, x - h, y + r / 2, x - h, y - r / 2, x, y - r, x + h, y - r / 2, x + h, y + r / 2)
+    }
+
+    private companion object { const val SQRT3 = 1.7320508075688772 }
 }
 
 /** A place in words, such as "48.86°N, 2.35°E". */

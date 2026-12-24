@@ -33,6 +33,8 @@ public final class io/github/yuroyami/kiteplot/geo/GeoMapScope {
 	public final fun getProjection ()Lio/github/yuroyami/kiteplot/geo/Projection;
 	public final fun graticule-sAoojTU (DLio/github/yuroyami/kiteplot/color/PlotColor;)V
 	public static synthetic fun graticule-sAoojTU$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;DLio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)V
+	public final fun hexbins (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function1;)V
+	public static synthetic fun hexbins$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun labels (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public final fun regions (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
 	public final fun regions (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
@@ -44,6 +46,32 @@ public final class io/github/yuroyami/kiteplot/geo/GeoMapScope {
 	public static synthetic fun sphere-4NiWFqA$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Lio/github/yuroyami/kiteplot/color/PlotColor;ILjava/lang/Object;)V
 	public final fun symbols (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun symbols$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun tiles (Ljava/lang/String;IFLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun tiles$default (Lio/github/yuroyami/kiteplot/geo/GeoMapScope;Ljava/lang/String;IFLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/geo/MapHexagon {
+	public final fun getCount ()I
+	public final fun getLatitude ()D
+	public final fun getLongitude ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/geo/MapTile {
+	public fun <init> (III)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getRow ()I
+	public final fun getZoom ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiteplot/geo/MapTilePicture {
+	public fun <init> ([III)V
+	public final fun getHeight ()I
+	public final fun getPixels ()[I
+	public final fun getWidth ()I
 }
 
 public final class io/github/yuroyami/kiteplot/geo/MapsKt {
@@ -81,6 +109,8 @@ public final class io/github/yuroyami/kiteplot/geo/Projection$Companion {
 	public static synthetic fun naturalEarth$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
 	public final fun orthographic (DD)Lio/github/yuroyami/kiteplot/geo/Projection;
 	public static synthetic fun orthographic$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public final fun robinson (D)Lio/github/yuroyami/kiteplot/geo/Projection;
+	public static synthetic fun robinson$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
 	public final fun stereographic (DD)Lio/github/yuroyami/kiteplot/geo/Projection;
 	public static synthetic fun stereographic$default (Lio/github/yuroyami/kiteplot/geo/Projection$Companion;DDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/geo/Projection;
 }

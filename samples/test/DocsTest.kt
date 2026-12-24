@@ -33,6 +33,8 @@ class DocsTest {
         "coordinates" to floorPlot().toSvg(640f, 320f),
         "million" to aMillionPoints().toSvg(640f, 320f),
         "finance" to priceAndRsi().toSvg(640f, 420f),
+        "map" to flightsFromLisbon().toSvg(640f, 360f),
+        "hexmap" to strikes(java.util.Random(6).let { r -> List(6000) { k -> listOf(-60.0, 22.0, 110.0)[k % 3] + r.nextGaussian() * 16 to r.nextGaussian() * 12 } }).toSvg(640f, 320f),
         "theme" to themedPlot().toSvg(640f, 360f),
     )
 

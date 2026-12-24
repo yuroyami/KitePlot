@@ -1,6 +1,6 @@
 # Module kiteplot-geo
 
-Maps for KitePlot: regions, symbols, routes and labels in nine map projections, and a GeoJSON reader. A projection turns a
+Maps for KitePlot: regions, symbols, routes, hexagons, map tiles and labels in ten map projections, and a GeoJSON reader. A projection turns a
 longitude and a latitude into a place on a flat map.
 
 ```kotlin
@@ -19,7 +19,7 @@ plot {
 ```
 
 - For filled regions, take a projection that keeps areas: `equalEarth` for the world and `albers` for a country.
-- `mercator` matches web map tiles. Do not use it to compare areas.
+- `mercator` matches web map tiles, and `tiles` draws them. Your app loads the pictures. Do not use it to compare areas.
 - `orthographic` shows the globe from far away. Regions end at its horizon.
 - A region that crosses the edge of the map is cut there, so it does not draw a stripe over the map.
 - The globe is a sphere, not an ellipsoid. The difference is too small to see in a chart.

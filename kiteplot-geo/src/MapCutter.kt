@@ -21,13 +21,105 @@ internal class MapCutter(private val projection: Projection) {
     private val polar = DoubleArray(2)
 
     /** The parts of [polygons] on the map. Each part is its outline and then its holes. */
-    fun polygons(polygons: List<List<DoubleArray>>): List<List<DoubleArray>> = polygons.flatMap { rings ->
+    fun polygons(polygons: List<List<DoubleArray>>): List<List<DoubleArray>> = whole(polygons).flatMap { rings ->
         val flat = rings.map { unroll(it) }
         when {
             flat.isEmpty() || flat[0].points.size < 6 -> emptyList()
             projection.horizon == null -> sliced(flat.map { it.closed() })
             else -> onGlobe(flat)
         }
+    }
+
+    // Files for flat maps cut a region at 180 degrees. The two sides of the cut would show as a line where this map goes on.
+    private fun whole(polygons: List<List<DoubleArray>>): List<List<DoubleArray>> {
+        if (projection.horizon == null && abs(projection.centerLongitude) == 0.0) return polygons
+        val (cut, others) = polygons.partition { rings -> rings.any { hasSeam(it) } && rings.none { hasPoleEdge(it) } }
+        if (cut.isEmpty()) return polygons
+        val rings = Seam().join(cut) ?: return polygons
+        val outer = ArrayList<Pair<DoubleArray, ArrayList<DoubleArray>>>()
+        val holes = ArrayList<DoubleArray>()
+        for (ring in rings) {
+            val flat = unroll(ring)
+            if (flat.turns != 0) return polygons
+            if (flat.points.size >= 6) if (area(flat.points) > 0) outer += ring to ArrayList() else holes += ring
+        }
+        for (hole in holes) {
+            val flat = unroll(hole).points
+            val home = outer.firstOrNull { (o, _) -> unroll(o).points.let { p -> (-1..1).any { holds(p, flat[0] + 360 * it, flat[1]) } } } ?: outer.firstOrNull()
+            home?.second?.add(hole)
+        }
+        return others + outer.map { (o, inside) -> listOf(o) + inside }
+    }
+
+    private fun hasSeam(ring: DoubleArray): Boolean = (ring.indices step 2).any { isSeam(ring, it, (it + 2) % ring.size) }
+
+    private fun isSeam(ring: DoubleArray, a: Int, b: Int): Boolean = abs(ring[a]) == 180.0 && ring[b] == ring[a] && ring[a + 1] != ring[b + 1]
+
+    /** Takes the edges along 180 degrees out of rings, where they run along both sides, and joins the rings there. */
+    private inner class Seam {
+        // A piece of a ring from the seam to the seam.
+        private inner class Chain(val points: DoubleArray) {
+            val from get() = points[1]
+            val to get() = points[points.size - 1]
+        }
+
+        private val rings = ArrayList<DoubleArray>()
+        private val chains = ArrayList<Chain>()
+
+        // Two latitudes for each edge along the seam, in its direction.
+        private val edges = ArrayList<DoubleArray>()
+
+        /** The joined rings, with outer rings to the left and holes to the right. Null when the rings do not close. */
+        fun join(polygons: List<List<DoubleArray>>): List<DoubleArray>? {
+            for (rings in polygons) for ((i, ring) in rings.withIndex()) add(if ((area(ring) > 0) == (i == 0)) ring else reversed(ring))
+            // What the two sides do not share stays as an edge.
+            val stops = edges.flatMap { it.asList() }.distinct().sorted()
+            for (k in 0 until stops.size - 1) {
+                val a = stops[k]
+                val b = stops[k + 1]
+                val ups = edges.sumOf { (from, to) -> if (from <= a && to >= b) 1 else if (to <= a && from >= b) -1 else 0 }
+                repeat(abs(ups)) { chains += Chain(if (ups > 0) doubleArrayOf(180.0, a, 180.0, b) else doubleArrayOf(-180.0, b, -180.0, a)) }
+            }
+            val waiting = chains.groupByTo(HashMap()) { it.from }
+            for (first in chains) {
+                if (waiting[first.from]?.remove(first) != true) continue
+                val points = Points()
+                var chain = first
+                var east = 0.0
+                while (true) {
+                    east += chain.points[chain.points.size - 2] - chain.points[0]
+                    // The next chain starts at the end of this one.
+                    for (i in 0 until chain.points.size - 2 step 2) points.add(chain.points[i], chain.points[i + 1])
+                    if (chain.to == first.from) break
+                    chain = waiting[chain.to]?.removeFirstOrNull() ?: return null
+                }
+                // A band around the whole globe has no outer ring, so it stays as the file has it.
+                if (east != 0.0) return null
+                rings += points.toArray()
+            }
+            return rings
+        }
+
+        private fun add(ring: DoubleArray) {
+            val n = if (ring.size >= 4 && ring[0] == ring[ring.size - 2] && ring[1] == ring[ring.size - 1]) ring.size - 2 else ring.size
+            val open = if (n == ring.size) ring else ring.copyOf(n)
+            val start = (0 until n step 2).firstOrNull { isSeam(open, it, (it + 2) % n) }
+            if (start == null) { rings += open; return }
+            var points = Points()
+            for (k in 0 until n / 2) {
+                val a = (start + 2 * k) % n
+                val b = (a + 2) % n
+                if (isSeam(open, a, b)) {
+                    if (points.size > 2) chains += Chain(points.toArray())
+                    points = Points()
+                    edges += doubleArrayOf(open[a + 1], open[b + 1])
+                }
+                points.add(open[b], open[b + 1])
+            }
+            if (points.size > 2) chains += Chain(points.toArray())
+        }
+
+        private fun reversed(ring: DoubleArray) = DoubleArray(ring.size) { ring[ring.size - 2 - (it and 1.inv()) + (it and 1)] }
     }
 
     /** The edge of the whole map as one ring. */
@@ -77,13 +169,16 @@ internal class MapCutter(private val projection: Projection) {
     // Files for flat maps close a region around a pole, such as Antarctica, along the edge of the map. Without that edge the
     // ring goes around the globe, and no border shows on other maps.
     private fun withoutPoleEdge(ring: DoubleArray): DoubleArray {
+        if (!hasPoleEdge(ring)) return ring
+        val out = Points()
+        for (i in 0 until ring.size / 2) if (abs(ring[2 * i + 1]) != 90.0) out.add(ring[2 * i], ring[2 * i + 1])
+        return out.toArray()
+    }
+
+    private fun hasPoleEdge(ring: DoubleArray): Boolean {
         val n = ring.size / 2
         fun isAtPole(i: Int) = abs(ring[2 * i + 1]) == 90.0
-        val hasEdge = (0 until n).any { val j = (it + 1) % n; isAtPole(it) && isAtPole(j) && abs(ring[2 * j] - ring[2 * it]) > 359 }
-        if (!hasEdge) return ring
-        val out = Points()
-        for (i in 0 until n) if (!isAtPole(i)) out.add(ring[2 * i], ring[2 * i + 1])
-        return out.toArray()
+        return (0 until n).any { val j = (it + 1) % n; isAtPole(it) && isAtPole(j) && abs(ring[2 * j] - ring[2 * it]) > 359 }
     }
 
     // The short way east from position i to j.

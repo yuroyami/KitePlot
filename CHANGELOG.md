@@ -10,7 +10,7 @@ First version. Nothing is published yet.
 - `describe { }` sets the text of a row for tooltips and screen readers, on every mark.
 - `shape` draws a filled shape with holes for each row, and a pointer finds the shape it is inside.
 - Screen readers and SVG labels include the marks made with `markOf`.
-- `kiteplot-geo` draws maps with regions, symbols, routes and a graticule. It has nine map projections and a GeoJSON reader that never throws for a bad file.
+- `kiteplot-geo` draws maps with regions, symbols, routes, hexagons, the tiles of a map server and a graticule. It has ten map projections that agree with PROJ, and a GeoJSON reader that never throws for a bad file.
 - `kiteplot-finance` has the common indicators, Heikin-Ashi candles, and Renko, Kagi, point and figure, volume profile and depth charts.
 - `kiteplot-hierarchy` draws trees as treemap, icicle, sunburst and circle packing charts. `cluster` and `dendrogram` show which rows are alike, and `clusteredHeatmap` puts them around a matrix.
 - Shapes can show their label inside, with `showLabels`.
@@ -31,6 +31,8 @@ First version. Nothing is published yet.
 - `Duration` values get an axis in minutes, hours and days. `NumberFormat.duration` writes plain numbers the same way.
 - `colorSteps` and `colorQuantiles` show a color scale in flat steps, and `categoryColors` sets the color of a category.
 - Fix: panels of a figure that color by a number share one color scale. Before, the colorbar was right only for the first panel.
+- Fix: a region that its file cuts at 180 degrees shows no line there on a globe.
+- Fix: a Sankey diagram places its nodes as d3-sankey does, and a treemap box thinner than its padding keeps its other side.
 - Fix: tiles of a heatmap that touch show no light line between them.
 - `dashBy` gives the lines of each category a dash with a legend, and `alpha { }` sets the opacity of each row.
 - While the view moves, the margins of a plot only grow. They fit the labels again when the view rests.

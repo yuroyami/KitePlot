@@ -18,7 +18,7 @@ class ProjectionTest {
     private val albers = Projection.albers(-96.0, 23.0, 29.5, 45.5)
     private val lambert = Projection.lambertConformal(-96.0, 23.0, 33.0, 45.0)
     private val all = listOf(
-        Projection.equirectangular(10.0, 30.0), Projection.mercator(-100.0), Projection.equalEarth(150.0), Projection.naturalEarth(), albers, lambert,
+        Projection.equirectangular(10.0, 30.0), Projection.mercator(-100.0), Projection.equalEarth(150.0), Projection.naturalEarth(), Projection.robinson(-60.0), albers, lambert,
         Projection.albers(134.0, -25.0, -18.0, -36.0), Projection.lambertConformal(134.0, -25.0, -18.0, -36.0),
         Projection.orthographic(-100.0, 40.0), Projection.stereographic(20.0, 50.0), Projection.azimuthalEquidistant(20.0, -50.0),
     )
