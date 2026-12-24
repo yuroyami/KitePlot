@@ -40,6 +40,7 @@ import io.github.yuroyami.kiteplot.compose.toColor
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.three.Plot3DSpec
+import io.github.yuroyami.kiteplot.three.Renderer3D
 import io.github.yuroyami.kiteplot.three.View3D
 import io.github.yuroyami.kiteplot.three.hitAt
 import io.github.yuroyami.kiteplot.three.panelIn
@@ -57,6 +58,8 @@ import io.github.yuroyami.kiteplot.three.toScene
  * @param dark picks the default dark theme. A theme in the spec or in [LocalPlotTheme] wins.
  * @param wheelZoom when the mouse wheel zooms. Use [WheelZoom.WithModifier] for a plot in a scrolling page.
  * @param animate true keeps the plot turning for a moment after a quick drag. The system setting for less motion turns this off too.
+ * @param renderer draws the marks with a depth buffer, for example `gpuRenderer()` of the module `kiteplot-gpu`. Without one,
+ * the plot sorts its triangles, which is slow for a large surface and wrong where two surfaces cross.
  * @param tooltip the content of the tooltip, or null for none. A tap or the mouse shows it for the mark at that place.
  */
 @Composable
@@ -68,6 +71,7 @@ public fun Plot3D(
     interactive: Boolean = true,
     wheelZoom: WheelZoom = WheelZoom.Always,
     animate: Boolean = true,
+    renderer: Renderer3D? = null,
     tooltip: (@Composable (hit: PlotHit) -> Unit)? = { PlotTooltip(listOf(it), dark) },
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 64)
@@ -103,7 +107,7 @@ public fun Plot3D(
                 )
                 // The block runs again when the view or the size changes. A turn does not recompose the plot.
                 .drawWithCache {
-                    val scene = spec.toScene(this.size.width / this.density, this.size.height / this.density, state.view, theme, shaper, locale)
+                    val scene = spec.toScene(this.size.width / this.density, this.size.height / this.density, state.view, theme, shaper, locale, renderer, this.density)
                     onDrawBehind {
                         drawScene(scene, measurer)
                         if (isFocused) {

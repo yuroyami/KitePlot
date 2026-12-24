@@ -69,6 +69,25 @@ internal class Projector(
         camera.updateMatrices()
     }
 
+    /** The matrix from the axis box to the clip space of a picture of [width] by [height], column by column. */
+    fun clipMatrix(width: Float, height: Float): FloatArray {
+        val m = camera.viewProjectionMatrix.elements
+        // The panel is a part of the picture: its half size and its center in clip space, with y up.
+        val sx = 2 * halfWidth / width
+        val sy = 2 * halfHeight / height
+        val tx = 2 * centerX / width - 1
+        val ty = 1 - 2 * centerY / height
+        return FloatArray(16) { i ->
+            val column = i / 4 * 4
+            val w = m[column + 3]
+            when (i % 4) {
+                0 -> m[column] * sx + w * tx
+                1 -> m[column + 1] * sy + w * ty
+                else -> m[i]
+            }.toFloat()
+        }
+    }
+
     /** Writes the screen x, the screen y and the depth of a box point into [out] from [at]. A smaller depth is nearer. */
     fun project(x: Double, y: Double, z: Double, out: DoubleArray, at: Int = 0) {
         from.x = x; from.y = y; from.z = z

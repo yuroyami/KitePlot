@@ -127,3 +127,5 @@ First version. Nothing is published yet.
 - Dates in tooltips and summaries follow the locale too: `Apr 6, 2026` in English. The crosshair of a time axis shows a date. Before, it showed a number of milliseconds.
 - A `NumberFormat` without symbols follows the locale of the plot.
 - The gallery runs on Android and iOS too. It has a switch for the language and shows the speed of drawing.
+- `kiteplot-gpu` draws the marks of a 3D plot on the GPU in the browser, with a depth buffer and smooth edges. `Plot3D(spec, renderer = gpuRenderer())` uses it. A `Renderer3D` of your own works in the same place.
+- Kotlin/JS builds can ask the browser for its number and date formats. Before, this stopped the app. Wasm builds were right.

@@ -7,7 +7,6 @@ import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
-import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.MarkerShape
@@ -51,18 +50,14 @@ internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Floa
 
     init {
         var series = 0
-        val numbers = DomainBuilder()
         plain = spec.layers.map { layer ->
-            if (layer is Layer3D.Points) layer.values?.forEach(numbers::add)
             when (layer) {
                 is Layer3D.Triangles -> layer.color
                 is Layer3D.Line -> layer.color ?: theme.palette[series++]
                 is Layer3D.Points -> if (layer.values != null || layer.levels != null) null else layer.color ?: theme.palette[series++]
             }
         }
-        values = ContinuousScale(ScaleTransform.Linear, numbers.build().domain)
-        val heights = DomainBuilder()
-        for (layer in spec.layers) for (i in 2 until layer.points.size step 3) heights.add(layer.points[i])
+        values = ContinuousScale(ScaleTransform.Linear, spec.valueDomain)
         for ((i, layer) in spec.layers.withIndex()) {
             val color = plain[i]
             if (layer.name != null && color != null) entries += Entry(layer.name, color, layer)
@@ -78,7 +73,7 @@ internal class Layout3D(private val spec: Plot3DSpec, width: Float, height: Floa
             }
             if (layer is Layer3D.Triangles && layer.colorbar && color == null) {
                 val z = spec.axes[2]
-                bars += Bar(layer.name ?: z.title, layer.colormap ?: theme.colormap, ContinuousScale(ScaleTransform.Linear, heights.build().domain), z.format, symbols)
+                bars += Bar(layer.name ?: z.title, layer.colormap ?: theme.colormap, ContinuousScale(ScaleTransform.Linear, spec.domains[2]), z.format, symbols)
             }
         }
     }

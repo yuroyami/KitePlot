@@ -59,6 +59,7 @@ import io.github.yuroyami.kiteplot.compose.Plot
 import io.github.yuroyami.kiteplot.compose.PlotState
 import io.github.yuroyami.kiteplot.compose.platformLocale
 import io.github.yuroyami.kiteplot.compose.three.Plot3D
+import io.github.yuroyami.kiteplot.gpu.gpuRenderer
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.roundToInt
 
@@ -199,7 +200,7 @@ private fun Chart(entry: Entry, look: Look, choices: Choices, modifier: Modifier
         CompositionLocalProvider(LocalPlotTheme provides theme, LocalPlotLocale provides locale) {
             if (plot != null) Plot(plot, Modifier.fillMaxWidth().height(440.dp), remember(entry) { PlotState() }, dark = look.dark)
             if (figure != null) Figure(figure, Modifier.fillMaxWidth().height(440.dp), remember(entry) { FigureState() }, dark = look.dark, brush = if (figure.shareSelection) BrushMode.Select else BrushMode.Zoom)
-            if (space != null) Plot3D(space, Modifier.fillMaxWidth().height(440.dp), dark = look.dark)
+            if (space != null) Plot3D(space, Modifier.fillMaxWidth().height(440.dp), dark = look.dark, renderer = gpuRenderer())
         }
         SelectionContainer {
             BasicText(

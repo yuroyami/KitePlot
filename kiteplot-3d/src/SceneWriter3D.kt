@@ -9,7 +9,6 @@ import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
-import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.Layer
@@ -21,6 +20,7 @@ import io.github.yuroyami.kiteplot.scene.PolylineBatch
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.ScenePath
+import io.github.yuroyami.kiteplot.scene.RasterImage
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.scene.Stroke
@@ -31,6 +31,7 @@ import io.github.yuroyami.kiteplot.scene.TriangleMesh
 import io.github.yuroyami.kiteplot.text.TextShaper
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -40,7 +41,8 @@ import kotlin.math.sqrt
  * Draws this plot into a scene of [width] by [height], seen from [view].
  *
  * The marks are sorted from far to near, so every renderer can draw them. Two triangles that cross each other can not be sorted:
- * the one with the nearer center covers the other.
+ * the one with the nearer center covers the other. A [renderer] draws them with a depth buffer instead, into an image with
+ * [pixelScale] pixels for each unit of the scene.
  *
  * A plot with its own theme does not use [theme], and one with its own locale does not use [locale]. [shaper] measures the text.
  */
@@ -52,7 +54,12 @@ public fun Plot3DSpec.toScene(
     theme: Theme = Theme.KiteLight,
     shaper: TextShaper = TextShaper.Monospace,
     locale: PlotLocale = PlotLocale.English,
-): Scene = SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper, this.locale ?: locale).write()
+    renderer: Renderer3D? = null,
+    pixelScale: Float = 1f,
+): Scene {
+    require(pixelScale > 0f && pixelScale.isFinite()) { "pixelScale must be positive, got $pixelScale" }
+    return SceneWriter3D(this, width, height, view, this.theme ?: theme, shaper, this.locale ?: locale).write(renderer, pixelScale)
+}
 
 /**
  * The mark at the scene point ([x], [y]) of the scene that [toScene] makes with the same values, or null. A point or a line
@@ -99,17 +106,13 @@ private class SceneWriter3D(
     private val size = spec.size
     private val projector = Projector(view, panel, size[0], size[1], size[2])
     private val toward = doubleArrayOf(projector.towardX, projector.towardY, projector.towardZ)
-    private val scales = List(3) { axis ->
-        val domain = DomainBuilder()
-        for (layer in spec.layers) for (i in axis until layer.points.size step 3) domain.add(layer.points[i])
-        ContinuousScale(ScaleTransform.Linear, domain.build().domain)
-    }
+    private val scales = List(3) { ContinuousScale(ScaleTransform.Linear, spec.domains[it]) }
     private val out = DoubleArray(3)
 
     /** The side of each axis with the wall behind the data, as -1 or 1. */
     private val back = IntArray(3) { if (toward[it] < -1e-9) 1 else -1 }
 
-    fun write(): Scene {
+    fun write(renderer: Renderer3D?, pixelScale: Float): Scene {
         val box = ArrayList<SceneItem>()
         val text = ArrayList<SceneItem>()
         spec.title?.let { title ->
@@ -125,7 +128,7 @@ private class SceneWriter3D(
         layout.legend(text)
         text += SemanticAnchor(whole, "plot", spec.summary)
         val ground = PathItem(rect(whole), theme.background)
-        return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", marks()), Layer("labels", text)))
+        return Scene(width, height, listOf(Layer("background", listOf(ground)), Layer("box", box), Layer("marks", renderer?.let { rendered(it, pixelScale) } ?: marks()), Layer("labels", text)))
     }
 
     /** The wall across [axis], with a grid line at each tick of the two other axes. */
@@ -184,7 +187,7 @@ private class SceneWriter3D(
         // Neighbors must not touch, so a short axis shows every second label, every third one, and so on.
         val room = if (places.size < 2) length else (abs(places[1] - places[0]) / size[axis]).toFloat() * length
         val need = metrics.maxOfOrNull { minOf((it.width + 4f) / maxOf(abs(bx - ax) / length, 1e-3f), it.height / maxOf(abs(by - ay) / length, 1e-3f)) } ?: 0f
-        val every = maxOf(1, kotlin.math.ceil(need / maxOf(room, 1f)).toInt())
+        val every = maxOf(1, ceil(need / maxOf(room, 1f)).toInt())
         for ((i, place) in places.withIndex()) {
             p[axis] = place
             val (x, y) = screen(p)
@@ -254,6 +257,58 @@ private class SceneWriter3D(
         }
         shapes.sortByDescending { it.depth }
         return batches(shapes)
+    }
+
+    private fun rendered(renderer: Renderer3D, pixelScale: Float): List<SceneItem>? {
+        val shapes = spec.shapes?.takeIf { it.first == theme }?.second ?: shapes().also { spec.shapes = theme to it }
+        val w = ceil(width * pixelScale).toInt()
+        val h = ceil(height * pixelScale).toInt()
+        if (w <= 0 || h <= 0) return null
+        // The picture ends on a whole pixel, which can be a little outside of the scene.
+        val matrix = projector.clipMatrix(w / pixelScale, h / pixelScale)
+        val pixels = renderer.render(Frame3D(shapes, w, h, pixelScale, matrix, FloatArray(3) { toward[it].toFloat() })) ?: return null
+        return listOf(RasterImage(pixels, w, h, SceneRect(0f, 0f, w / pixelScale, h / pixelScale), smooth = false))
+    }
+
+    /** The marks with their data in box units, for a [Renderer3D]. They do not depend on the view. */
+    private fun shapes(): Shapes3D {
+        val meshes = ArrayList<Mesh3D>()
+        val points = ArrayList<Points3D>()
+        val lines = ArrayList<Segments3D>()
+        for ((index, layer) in spec.layers.withIndex()) {
+            val n = layer.points.size / 3
+            val box = boxed(layer)
+            when (layer) {
+                is Layer3D.Triangles -> {
+                    val map = layer.colormap ?: theme.colormap
+                    val isWhole = (0 until n).all { layer.isPlaced(it) }
+                    val kept = if (isWhole) layer.indices else {
+                        val ok = layer.indices.indices.step(3).filter { t -> (0 until 3).all { layer.isPlaced(layer.indices[t + it]) } }
+                        IntArray(ok.size * 3) { layer.indices[ok[it / 3] + it % 3] }
+                    }
+                    meshes += Mesh3D(
+                        // No triangle uses a vertex without a place, and zero keeps it out of the way of the GPU.
+                        FloatArray(box.size) { i -> box[i].toFloat().let { if (it.isFinite()) it else 0f } },
+                        if (layer.lit) normals(box, layer.indices) { layer.isPlaced(it) }.let { d -> FloatArray(d.size) { d[it].toFloat() } } else null,
+                        IntArray(n) { i -> if (layer.isPlaced(i)) (layer.color ?: map.map(scales[2].map(layer.points[i * 3 + 2]))).argb else 0 },
+                        kept,
+                    )
+                }
+                is Layer3D.Points -> {
+                    val shown = (0 until n).filter { layer.isPlaced(it) }
+                    points += Points3D(
+                        FloatArray(shown.size * 3) { box[shown[it / 3] * 3 + it % 3].toFloat() }, IntArray(shown.size) { layout.colorOf(index, shown[it]).argb }, layer.size ?: theme.pointSize,
+                    )
+                }
+                is Layer3D.Line -> {
+                    val shown = (1 until n).filter { layer.isPlaced(it - 1) && layer.isPlaced(it) }
+                    lines += Segments3D(
+                        FloatArray(shown.size * 6) { box[(shown[it / 6] - 1) * 3 + it % 6].toFloat() }, layout.colorOf(index, 0).argb, layer.width ?: theme.lineWidth,
+                    )
+                }
+            }
+        }
+        return Shapes3D(meshes, points, lines)
     }
 
     fun hit(px: Float, py: Float, radius: Float): PlotHit? {

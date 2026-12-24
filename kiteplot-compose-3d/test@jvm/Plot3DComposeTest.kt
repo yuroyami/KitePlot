@@ -4,11 +4,14 @@ package io.github.yuroyami.kiteplot.compose.three
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -27,9 +30,12 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.ValueGrid
+import io.github.yuroyami.kiteplot.three.Frame3D
 import io.github.yuroyami.kiteplot.three.Projection3D
+import io.github.yuroyami.kiteplot.three.Renderer3D
 import io.github.yuroyami.kiteplot.three.View3D
 import io.github.yuroyami.kiteplot.three.plot3D
 import kotlin.math.sin
@@ -58,6 +64,25 @@ class Plot3DComposeTest {
         assertTrue((0 until after.width step 5).any { after[it, after.height / 2] != before[it, before.height / 2] }, "the picture follows")
         onNodeWithTag("plot").performTouchInput { doubleClick() }
         runOnIdle { assertEquals(state.home, state.view) }
+    }
+
+    @Test
+    fun aRendererDrawsTheMarksAtThePixelsOfTheScreen() = runComposeUiTest {
+        val state = Plot3DState()
+        val sizes = ArrayList<Pair<Int, Int>>()
+        val green = object : Renderer3D {
+            override fun render(frame: Frame3D): IntArray {
+                sizes += frame.width to frame.height
+                return IntArray(frame.width * frame.height) { 0xFF00FF00.toInt() }
+            }
+        }
+        setContent { CompositionLocalProvider(LocalDensity provides Density(2f)) { Plot3D(spec, Modifier.size(100.dp).testTag("plot"), state, dark = false, renderer = green) } }
+        assertEquals(Color.Green, onNodeWithTag("plot").captureToImage().toPixelMap()[100, 100])
+        val drawn = sizes.size
+        runOnIdle { state.view = View3D.Top }
+        waitForIdle()
+        assertTrue(sizes.size > drawn, "a turn draws again")
+        assertEquals(setOf(200 to 200), sizes.toSet())
     }
 
     @Test

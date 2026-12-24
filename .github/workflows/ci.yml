@@ -45,7 +45,7 @@ jobs:
           tools/dex-size.sh
 
       - name: Core tests in a browser
-        run: ./kotlin test -p wasmJs -m kiteplot-core
+        run: ./kotlin test -p wasmJs -m kiteplot-core -m kiteplot-gpu
 
       - name: Build for Android
         run: ./kotlin build -p android

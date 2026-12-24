@@ -15,7 +15,7 @@ Every change must pass these commands:
 The common tests also run in a headless browser. Run them after a change to numbers, time or file output:
 
 ```sh
-./kotlin test -p wasmJs -m kiteplot-core
+./kotlin test -p wasmJs -m kiteplot-core -m kiteplot-gpu
 ```
 
 A Kotlin/Native build starts one compiler process for each target, and each process can use 3 GB of memory. Build only the platforms that your change touches, one module and one platform for each call:

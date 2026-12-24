@@ -1,0 +1,4 @@
+public final class io/github/yuroyami/kiteplot/gpu/GpuRenderer_jvmKt {
+	public static final fun gpuRenderer ()Lio/github/yuroyami/kiteplot/three/Renderer3D;
+}
+

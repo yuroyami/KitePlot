@@ -1,5 +1,5 @@
 public final class io/github/yuroyami/kiteplot/compose/three/Plot3DKt {
-	public static final fun Plot3D (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/three/Plot3DState;ZZLio/github/yuroyami/kiteplot/compose/WheelZoom;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Plot3D (Lio/github/yuroyami/kiteplot/three/Plot3DSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/three/Plot3DState;ZZLio/github/yuroyami/kiteplot/compose/WheelZoom;ZLio/github/yuroyami/kiteplot/three/Renderer3D;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/github/yuroyami/kiteplot/compose/three/Plot3DState {

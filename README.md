@@ -114,6 +114,8 @@ val hill = plot3D {
 Plot3D(hill, Modifier.fillMaxWidth().height(320.dp))
 ```
 
+With `renderer = gpuRenderer()` from `kiteplot-gpu`, a browser draws it on the GPU.
+
 The [gallery](docs/gallery.md) shows every chart with its code. `./kotlin run -m gallery-desktop` opens it in a window. The same app is in `gallery-web`, `gallery-android` and `gallery-ios`.
 
 [BENCHMARKS.md](BENCHMARKS.md) has the time and the memory of one frame. The specification and the plan are in the [issues](https://github.com/yuroyami/KitePlot/issues).
@@ -124,6 +126,7 @@ The [gallery](docs/gallery.md) shows every chart with its code. `./kotlin run -m
 |---|---|---|
 | `kiteplot-core` | The core in plain Kotlin: data, scales, ticks, labels, color, the plot grammar, the scene and text measuring. | 17: JVM, Android, iOS, macOS, tvOS, watchOS, Linux, Windows, JS, wasmJs, wasmWasi |
 | `kiteplot-3d` | Draws 3D surfaces, meshes, points and lines in an axis box, from any side, into the same scene as a 2D plot. | the same 17 |
+| `kiteplot-gpu` | Draws the marks of a 3D plot on the GPU with a depth buffer. For now in the browser, through WebGL 2. Elsewhere the plot draws without it. | 7: JVM, Android, iOS, macOS, JS, wasmJs |
 | `kiteplot-geo` | Maps: regions, symbols, routes, hexagons, map tiles and a graticule in ten projections, and a GeoJSON reader. | the same 17 |
 | `kiteplot-finance` | Finance indicators such as RSI and MACD, and Renko, Kagi, point and figure, volume profile and depth charts. | the same 17 |
 | `kiteplot-hierarchy` | Charts for trees: treemap, icicle, sunburst and circle packing. Clustering with a dendrogram. Venn and Euler diagrams for sets. | the same 17 |

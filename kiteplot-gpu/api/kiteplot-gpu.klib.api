@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-gpu>
+final fun io.github.yuroyami.kiteplot.gpu/gpuRenderer(): io.github.yuroyami.kiteplot.three/Renderer3D? // io.github.yuroyami.kiteplot.gpu/gpuRenderer|gpuRenderer(){}[0]

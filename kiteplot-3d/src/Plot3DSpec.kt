@@ -8,6 +8,8 @@ import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.scale.Interval
+import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /** A 3D plot: its marks, its axes and the shape of its axis box. Make one with [plot3D]. It never changes. */
@@ -19,6 +21,25 @@ public class Plot3DSpec internal constructor(
     internal val layers: List<Layer3D>,
     public val locale: PlotLocale? = null,
 ) {
+    /** The range of each axis. A plot never changes, so all frames of a turn share these values. */
+    internal val domains: List<Interval> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        List(3) { axis ->
+            val domain = DomainBuilder()
+            for (layer in layers) for (i in axis until layer.points.size step 3) domain.add(layer.points[i])
+            domain.build().domain
+        }
+    }
+
+    /** The range of the numbers that color points. */
+    internal val valueDomain: Interval by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val domain = DomainBuilder()
+        for (layer in layers) if (layer is Layer3D.Points) layer.values?.forEach(domain::add)
+        domain.build().domain
+    }
+
+    /** The shapes for a [Renderer3D] and the theme that gave them their colors. Two threads can make them twice, which does no harm. */
+    internal var shapes: Pair<Theme, Shapes3D>? = null
+
     /** The title, the marks and the range of each axis in words, for screen readers. */
     public val summary: String by lazy(LazyThreadSafetyMode.PUBLICATION) { summaryIn(PlotLocale.English) }
 

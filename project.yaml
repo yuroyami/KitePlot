@@ -3,6 +3,7 @@ modules:
   - build-plugins/dokka
   - kiteplot-core
   - kiteplot-3d
+  - kiteplot-gpu
   - kiteplot-geo
   - kiteplot-finance
   - kiteplot-hierarchy

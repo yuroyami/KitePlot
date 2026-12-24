@@ -12,6 +12,7 @@ dependencies:
   - //kiteplot-core: exported
   - //kiteplot-compose: exported
   - //kiteplot-compose-3d
+  - //kiteplot-gpu
   - //kiteplot-compose-material3
   - //kiteplot-finance
   - //kiteplot-geo
