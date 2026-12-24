@@ -182,7 +182,7 @@ public abstract class PlotScope internal constructor() {
         if (scope.name == null) autoNames += name
         layers += LayerSpec(
             name, mark, layerData, channels, scope.customStat?.let { StatSpec.Custom(it) } ?: stat, scope.position, scope.curve, scope.lineWidth, scope.dash,
-            scope.cornerRadius, scope.showInLegend && (scope.name != null || scope.legendLabel != null) && mark != MarkKind.Raster &&
+            scope.cornerRadius, scope.showInLegend && (scope.name != null || scope.legendLabel != null) && mark != MarkKind.Raster && mark != MarkKind.StreamRaster &&
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
             secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade, ruleEnd = ruleEnd, shapes = shapes, keysInLegend = scope.showInLegend,

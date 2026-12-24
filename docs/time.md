@@ -45,4 +45,19 @@ A format changes the ticks, the tooltip and the screen reader text together.
 
 `window` is how much time the plot shows, in the time unit of the ring. In Compose, a sideways drag goes back in the history.
 
+### A waterfall of spectra
+
+`streamRaster` draws a ring as a live grid of colors. Each sample is one column, and each channel is one row:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:waterfall"
+```
+
+![A spectrum over time, as colors](images/waterfall.svg)
+
+- `values` sets the values at the ends of the colors. They stay fixed while the plot moves.
+- `xAxis { reverse() }` puts the newest spectrum on the left. `flip()` lets the time run along the y axis.
+- KitePlot does not compute the spectra. Fill the ring from your own FFT.
+- The images of old samples stay as they are, so a frame draws only the newest columns.
+
 For data that is large but does not change, see [Large data](big-data.md).

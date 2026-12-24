@@ -455,6 +455,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Signal Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field SlopeRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field StreamRaster Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Tile Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Trail Lio/github/yuroyami/kiteplot/MarkKind;
@@ -506,6 +507,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static final fun smoothStat (Ljava/lang/Double;Lio/github/yuroyami/kiteplot/SmoothMethod;DI)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun stream (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun stream$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun streamRaster (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JLkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun streamRaster$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JLkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;Lio/github/yuroyami/kiteplot/ColorNorm;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun summaryStat (Lio/github/yuroyami/kiteplot/SummaryInterval;)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun tileLayer (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lkotlin/jvm/functions/Function1;)V
 	public static final fun vband (Lio/github/yuroyami/kiteplot/CartesianScope;DDLkotlin/jvm/functions/Function1;)V

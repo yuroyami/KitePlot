@@ -164,6 +164,7 @@ internal val MarkKind.mark: Mark
         MarkKind.Tile -> TileMark
         MarkKind.Raster -> RasterMark
         MarkKind.Stream -> StreamMark
+        MarkKind.StreamRaster -> StreamRasterMark
         MarkKind.Signal -> SignalMark
         MarkKind.Box -> BoxPlotMark
         MarkKind.Violin -> ViolinMark

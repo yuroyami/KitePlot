@@ -88,7 +88,8 @@ internal class ImageCache {
     }.also { while (map.size > MAX) map.remove(map.keys.first()) }
 
     private companion object {
-        const val MAX = 16
+        /** Two live grids have up to 26 images in view. */
+        const val MAX = 32
     }
 }
 

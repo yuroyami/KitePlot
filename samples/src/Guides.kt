@@ -29,6 +29,7 @@ import io.github.yuroyami.kiteplot.render.raster.toWebp
 import io.github.yuroyami.kiteplot.render.svg.toSvg
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.stream
+import io.github.yuroyami.kiteplot.streamRaster
 import io.github.yuroyami.kiteplot.text
 import io.github.yuroyami.kiteplot.tile
 import kotlin.math.cos
@@ -70,6 +71,34 @@ fun livePlot(): PlotSpec {
     }
 }
 // --8<-- [end:stream]
+
+// --8<-- [start:waterfall]
+fun waterfall(): PlotSpec {
+    // Each sample is one spectrum: the level of 96 frequencies in decibels.
+    val spectra = TimeSeriesRing(capacity = 1_000, channels = 96)
+    val levels = FloatArray(96)
+    for (t in 0L until 600L) {
+        spectrum(t, levels)
+        spectra.append(t * 20, levels)
+    }
+    return plot {
+        streamRaster(spectra, window = 8_000, values = -90.0..0.0, y = 0.0..24.0)
+        xAxis { title = "Time (ms)" }
+        yAxis { title = "Frequency (kHz)" }
+        colormap = Colormap.Inferno
+    }
+}
+// --8<-- [end:waterfall]
+
+// Two tones that move, over noise.
+private fun spectrum(t: Long, levels: FloatArray) {
+    val high = 48 + 30 * sin(t / 70f)
+    val low = 12 + (t % 120) / 6f
+    for (i in levels.indices) {
+        val noise = -80f + ((t * 7919 + i * 104729L) % 97) / 8f
+        levels[i] = maxOf(noise, -5f - (i - high) * (i - high) * 1.5f, -20f - (i - low) * (i - low) * 4f)
+    }
+}
 
 // --8<-- [start:facets]
 fun facets(): FigureSpec = facetWrap(sales, by = { it.region }) { rows ->

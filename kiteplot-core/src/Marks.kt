@@ -603,6 +603,42 @@ public fun CartesianScope.stream(
     addLayer(MarkKind.Stream, null, null, null, null, StrokeScope<Nothing>().apply(style), stream = StreamSpec(ring, channel, window, mode, trigger))
 }
 
+/**
+ * A live grid of colors, such as a waterfall of spectra. Each sample of [ring] is one column of cells, and each channel of the ring
+ * is one row, channel 0 at the lowest y. The x axis shows the last [window] of time, in the time unit of the ring.
+ *
+ * A column covers the time since the sample before it. A pause of more than four usual steps stays empty. When a pixel holds
+ * several samples, it shows the highest one, so a short peak is not lost.
+ *
+ * ```
+ * streamRaster(spectra, window = 10_000, values = -100.0..0.0, y = 0.0..24_000.0)
+ * ```
+ *
+ * @param values the values at the two ends of the colors. They are fixed, so a color keeps its meaning while the plot moves.
+ * @param y the outer edges of the rows in data units, for example the frequency range.
+ * @param norm how values map to colors: [ColorNorm.Linear] or [ColorNorm.Log].
+ * @param smooth blends between cells. Off, each cell is a sharp square.
+ */
+public fun CartesianScope.streamRaster(
+    ring: TimeSeriesRing,
+    window: Long,
+    values: ClosedFloatingPointRange<Double>,
+    y: ClosedFloatingPointRange<Double> = 0.0..ring.channels.toDouble(),
+    norm: ColorNorm = ColorNorm.Linear,
+    smooth: Boolean = false,
+    style: LayerScope<Nothing>.() -> Unit = {},
+) {
+    require(window > 0) { "window must be positive, got $window" }
+    require(values.start.isFinite() && values.endInclusive.isFinite() && values.start < values.endInclusive) { "values must go from a lower to a higher number, got $values" }
+    require(y.start.isFinite() && y.endInclusive.isFinite() && y.start < y.endInclusive) { "y must go from a lower to a higher number, got $y" }
+    require(norm != ColorNorm.EqualHistogram) { "a live grid has no fixed histogram: use ColorNorm.Linear or ColorNorm.Log" }
+    require(norm != ColorNorm.Log || values.start > 0.0) { "a log norm needs positive values, got $values" }
+    addLayer(
+        MarkKind.StreamRaster, null, null, null, null, LayerScope<Nothing>().apply(style),
+        stream = StreamSpec(ring, 0, window, StreamMode.Scroll, raster = StreamRasterSpec(y.start, y.endInclusive, values.start, values.endInclusive, norm, smooth)),
+    )
+}
+
 // Polar marks.
 
 /** A wedge for each row: x picks the angle band and y the radius. */

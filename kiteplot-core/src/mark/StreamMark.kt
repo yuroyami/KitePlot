@@ -106,6 +106,8 @@ internal class StreamPool {
     }
 
     private val layers = ArrayList<Array<Buffers>>()
+    private val chunks = ArrayList<StreamRasterMark.Chunks>()
+    private var chunkIndex = 0
     private var frame = 0
     private var index = 0
 
@@ -113,6 +115,13 @@ internal class StreamPool {
     fun nextFrame() {
         frame++
         index = 0
+        chunkIndex = 0
+    }
+
+    /** The images of the next live grid of this scene. */
+    fun nextChunks(): StreamRasterMark.Chunks {
+        if (chunkIndex == chunks.size) chunks += StreamRasterMark.Chunks()
+        return chunks[chunkIndex++]
     }
 
     /** The buffers of the next stream layer of this scene, with room for [bins] bins. */

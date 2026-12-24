@@ -121,7 +121,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, SlopeRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Signal, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, SlopeRule, HBand, VBand, Text, Function, Tile, Raster, Stream, StreamRaster, Signal, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -724,6 +724,9 @@ internal class SignalSpec(val signal: io.github.yuroyami.kiteplot.data.Signal, v
     override fun hashCode(): Int = signal.hashCode() * 31 + density.hashCode()
 }
 
+/** For a live grid: the edges of its rows, the ends of its colors, and how values map to them. */
+internal data class StreamRasterSpec(val y0: Double, val y1: Double, val lo: Double, val hi: Double, val norm: ColorNorm, val smooth: Boolean)
+
 // The ring compares by identity: the same ring with new samples is the same spec.
 internal class StreamSpec(
     val ring: io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing,
@@ -731,9 +734,10 @@ internal class StreamSpec(
     val window: Long,
     val mode: StreamMode,
     val trigger: StreamTrigger? = null,
+    val raster: StreamRasterSpec? = null,
 ) {
     override fun equals(other: Any?): Boolean = other is StreamSpec && other.ring === ring && other.channel == channel &&
-        other.window == window && other.mode == mode && other.trigger == trigger
+        other.window == window && other.mode == mode && other.trigger == trigger && other.raster == raster
 
     override fun hashCode(): Int = (ring.hashCode() * 31 + channel) * 31 + window.hashCode()
 }

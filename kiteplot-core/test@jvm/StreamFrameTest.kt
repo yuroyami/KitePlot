@@ -39,6 +39,29 @@ class StreamFrameTest {
         assertTrue(bytes < 80 * 1024, "$bytes bytes per frame")
     }
 
+    // 512 frequencies and 60 spectra per second, with 10 s in view: each frame adds one column.
+    @Test
+    fun aFrameOfALiveGridDrawsOnlyTheNewestChunk() {
+        val ring = TimeSeriesRing(2_000, 512)
+        var t = 0L
+        val buf = FloatArray(512)
+        fun push() { for (i in buf.indices) buf[i] = ((t * 31 + i * 17) % 100) / 100f; ring.append(t++, buf, 0) }
+        repeat(1_000) { push() }
+        val spec = plot { streamRaster(ring, window = 600, values = 0.0..1.0) }
+        val pipeline = PlotPipeline()
+        repeat(300) { push(); pipeline.scene(spec, 800f, 400f) }
+        val beans = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+        @Suppress("DEPRECATION")
+        val id = Thread.currentThread().id
+        val before = beans.getThreadAllocatedBytes(id)
+        val start = System.nanoTime()
+        repeat(320) { push(); pipeline.scene(spec, 800f, 400f) }
+        val bytes = (beans.getThreadAllocatedBytes(id) - before) / 320
+        println("live frame of a grid with 512 rows: $bytes bytes, ${(System.nanoTime() - start) / 1e6 / 320} ms")
+        // All 600 columns of 512 rows would take 1.2 MB, and twice that with the copy for the screen.
+        assertTrue(bytes < 900 * 1024, "$bytes bytes per frame")
+    }
+
     @Test
     fun streamLinesReuseThreeSetsOfBuffersInTurn() {
         val ring = TimeSeriesRing(10_000, 1)

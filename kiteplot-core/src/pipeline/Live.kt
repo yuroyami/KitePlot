@@ -38,6 +38,12 @@ internal class LiveState(private val clockMillis: () -> Long = defaultClock()) {
                 else -> floorDiv(now, s.window) * s.window
             }
             val x1 = x0 + s.window
+            // A live grid has fixed rows and fixed ends for its colors.
+            s.raster?.let { g ->
+                return@map layer.with(rows = Rows(
+                    n = 2, x = Values(doubleArrayOf(x0.toDouble(), x1.toDouble())), y = Values(doubleArrayOf(g.y0, g.y1)), colorKeys = Values(doubleArrayOf(g.lo, g.hi)), streamNow = now, exact = false,
+                ))
+            }
             ring.minMax(s.channel, now - s.window, now + 1, 1, scratchLo, scratchHi)
             val range = ranges.getOrPut(layer.spec.name) { AutoRange() }
             range.update(scratchLo[0], scratchHi[0], clockMillis(), animate)

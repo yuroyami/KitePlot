@@ -20,6 +20,7 @@ class DocsTest {
         "peaks" to peakPlot.toSvg(640f, 320f),
         "time" to timeSeries().toSvg(640f, 320f),
         "stream" to livePlot().toSvg(640f, 320f),
+        "waterfall" to waterfall().toSvg(640f, 320f),
         "facets" to facets().toSvg(640f, 320f),
         "histogram" to distribution().toSvg(640f, 320f),
         "reference" to predictions().toSvg(640f, 320f),

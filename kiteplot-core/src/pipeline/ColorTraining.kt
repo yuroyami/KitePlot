@@ -37,7 +37,7 @@ internal object ColorTraining {
         range?.max?.let { hi = it }
         // The data can lie outside of the one end that is set.
         if (lo >= hi) { if (range?.min != null) hi = lo + 1 else if (range?.max != null) lo = hi - 1 else { lo -= 0.5; hi += 0.5 } }
-        val kind = layers.firstNotNullOfOrNull { it.spec.raster?.norm } ?: ColorNorm.Linear
+        val kind = layers.firstNotNullOfOrNull { it.spec.raster?.norm ?: it.spec.stream?.raster?.norm } ?: ColorNorm.Linear
         val whole = layers.all { it.colorKeys!!.whole }
         val edges = range?.steps?.let { edges(it, lo, hi, range, kind, layers) }
         if (edges != null) return ColorScales.Continuous(
