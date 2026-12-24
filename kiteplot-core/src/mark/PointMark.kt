@@ -35,9 +35,8 @@ internal object PointMark : Mark("scatter") {
 
     // The value behind the size, and the shape when the color does not name it already.
     override fun MarkFrame.text(i: Int): String {
-        val shape = layer.rows.shapeKeys?.categories?.get(i) ?: ""
         val size = layer.rows.sizeValues?.get(i)?.takeIf { it.isFinite() }?.let { plot.locale.words.size(plot.number(it)) } ?: ""
-        return sentence(groupText(i), if (shape == groupText(i)) "" else shape, xText(i), yText(i), size)
+        return sentence(groupText(i), levelText(i), xText(i), yText(i), size)
     }
 
     // A count of points per bin of two device pixels, colored on a log scale. Empty bins stay clear.

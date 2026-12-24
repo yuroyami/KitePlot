@@ -23,7 +23,7 @@ internal object LineMark : ConnectedMark("line") {
         lines(canvas, closed = isRadar, anchors = true)
     }
 
-    override fun MarkFrame.text(i: Int): String = sentence(groupText(i), xText(i), yText(i), bandText(i))
+    override fun MarkFrame.text(i: Int): String = sentence(groupText(i), levelText(i), xText(i), yText(i), bandText(i))
 
     // The band from yMin to yMax under each group, as for the confidence band of a fit.
     private fun MarkFrame.bands(canvas: MarkCanvas) {
@@ -81,6 +81,8 @@ internal abstract class ConnectedMark(title: String) : Mark(title) {
             if (anchors) rowAnchors(canvas, rows, width)
             if (lines.isEmpty) continue
             val color = layer.colorOf(rows[0])
+            val dashLevel = layer.rows.shapeKeys?.categories?.get(rows[0])
+            val dash = if (dashLevel == null) spec.dash else plot.markers.dashOf(dashLevel)
             val level = layer.colorKeys?.numbers?.getOrNull(rows[0])
             val drawn = if (labels != null && level != null && level.isFinite()) {
                 val style = plot.theme.typography.tickLabel.let { TextStyle(it.size * 0.9f, color, it.weight, it.family) }
@@ -88,7 +90,7 @@ internal abstract class ConnectedMark(title: String) : Mark(title) {
             } else {
                 lines
             }
-            if (!drawn.isEmpty) canvas.add(drawn.build(Stroke(color, width, dash = spec.dash, join = LineJoin.Round, cap = LineCap.Round)))
+            if (!drawn.isEmpty) canvas.add(drawn.build(Stroke(color, width, dash = dash, join = LineJoin.Round, cap = LineCap.Round)))
         }
         // Labels draw over all lines of the layer.
         labels?.runs?.forEach { canvas.add(it) }

@@ -19,6 +19,9 @@ import java.util.Locale
 @Composable
 internal actual fun reducedMotion(): Boolean = false
 
+@Composable
+internal actual fun isReleaseBuild(): Boolean = false
+
 internal actual val isPhone: Boolean = false
 
 internal actual val hasBackgroundThreads: Boolean = true

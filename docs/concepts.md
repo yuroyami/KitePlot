@@ -19,6 +19,18 @@ A plot has four parts:
 
 `categoryColors(mapOf("Error" to red))` gives a category a color of your own.
 
+## Looks that do not need color
+
+`shapeBy` gives points a shape for each category, and `dashBy` gives lines a dash. Together with `colorBy` they keep a chart readable in print:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:dashes"
+```
+
+![Three lines of sales with one dash and one color each](images/dashes.svg)
+
+`alpha { row -> ... }` sets the opacity of each row.
+
 ## Colors in steps
 
 A number goes through a smooth colormap. `colorSteps` shows flat colors in its place, so a reader can tell the class of a value:

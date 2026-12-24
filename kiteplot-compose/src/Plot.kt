@@ -113,7 +113,8 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  *   the wheel scrolls the page unless Ctrl or Cmd is held.
  * @param loading shown over the plot while it is not null, for data that is still loading. The empty state is
  *   not shown then. [PlotLoading] is a default.
- * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built.
+ * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built. [LocalPlotErrors] can show the message
+ *   in its place.
  */
 @Composable
 public fun Plot(
@@ -139,6 +140,7 @@ public fun Plot(
     val words = (spec.locale ?: locale).words
     val audio = LocalPlotAudio.current
     val moves = animate && !reducedMotion()
+    val throwsErrors = plotErrorsThrow()
     val host = remember(measurer, density) { PlotHost(measurer, density.density) }
     SideEffect {
         host.state = state
@@ -147,11 +149,12 @@ public fun Plot(
         host.locale = locale
         host.moves = moves
         host.audio = audio
+        host.throwsErrors = throwsErrors
         host.hover = hover
         host.show(spec.inTimeZone(zone))
         readout.host = host
     }
-    LaunchedEffect(host) { launch { host.animate() }; launch { host.makeLargeFrames() } }
+    LaunchedEffect(host) { launch { host.animate() }; launch { host.makeLargeFrames() }; launch { host.calm.settle { host.moves } } }
     LaunchedEffect(host, readout) { host.follow(readout) }
     DisposableEffect(host) { onDispose { if (host.pointer != null) host.pointer = null } }
     // A live plot draws again on each display frame.
@@ -190,6 +193,7 @@ public fun Plot(
         if (state.linked != null) Crosshair(host, measurer, Modifier.matchParentSize(), dark, theme)
         MarkNodes(host, Modifier.matchParentSize())
         if (interactive) FocusOverlay(host, readout, brush == BrushMode.Select, theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328))
+        host.error?.let { PlotFailure(it, dark) }
         if (loading != null) loading() else if (empty != null && spec.isEmpty) empty()
         val hits = readout.hits
         if (tooltip != null && hits.isNotEmpty()) {

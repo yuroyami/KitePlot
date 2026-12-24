@@ -29,6 +29,9 @@ internal data class MarkerScales(val levels: List<String> = emptyList(), val siz
     fun shapeOf(level: String, theme: Theme): MarkerShape =
         levels.indexOf(level).let { if (it < 0 || theme.shapes.isEmpty()) MarkerShape.Circle else theme.shapes[it % theme.shapes.size] }
 
+    /** The dash of the lines of [level]. The first level has a solid line. */
+    fun dashOf(level: String): FloatArray? = DASHES[levels.indexOf(level).coerceAtLeast(0) % DASHES.size]
+
     /** The size of a point whose value is [value]. The area grows evenly with the value. */
     fun sizeOf(value: Double, theme: Theme): Float {
         val d = sizes
@@ -36,6 +39,11 @@ internal data class MarkerScales(val levels: List<String> = emptyList(), val siz
         val most = (theme.pointSize * 3.0).let { it * it }
         val t = if (d != null && d.high > d.low && value.isFinite()) (value - d.low) / (d.high - d.low) else 0.5
         return sqrt(least + (most - least) * t).toFloat()
+    }
+
+    private companion object {
+        // Solid, dashed, dotted, dash and dot, long dashes, two dots and a dash.
+        val DASHES = listOf(null, floatArrayOf(6f, 4f), floatArrayOf(1f, 4f), floatArrayOf(8f, 4f, 1f, 4f), floatArrayOf(14f, 5f), floatArrayOf(8f, 4f, 1f, 4f, 1f, 4f))
     }
 }
 

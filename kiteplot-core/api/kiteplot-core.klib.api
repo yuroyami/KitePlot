@@ -1378,6 +1378,10 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureHit { // io.github.yuroya
 final class io.github.yuroyami.kiteplot.pipeline/FigurePipeline { // io.github.yuroyami.kiteplot.pipeline/FigurePipeline|null[0]
     constructor <init>(io.github.yuroyami.kiteplot.text/TextShaper = ...) // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.<init>|<init>(io.github.yuroyami.kiteplot.text.TextShaper){}[0]
 
+    final var marginHold // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.marginHold|{}marginHold[0]
+        final fun <get-marginHold>(): kotlin/Float // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.marginHold.<get-marginHold>|<get-marginHold>(){}[0]
+        final fun <set-marginHold>(kotlin/Float) // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.marginHold.<set-marginHold>|<set-marginHold>(kotlin.Float){}[0]
+
     final fun frame(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ..., io.github.yuroyami.kiteplot.interact/FigureView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ..., io.github.yuroyami.kiteplot.format/PlotLocale = ...): io.github.yuroyami.kiteplot.pipeline/FigureFrame // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.frame|frame(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?;io.github.yuroyami.kiteplot.interact.FigureView;io.github.yuroyami.kiteplot.interact.ViewRules;io.github.yuroyami.kiteplot.format.PlotLocale){}[0]
     final fun scene(io.github.yuroyami.kiteplot/FigureSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.theme/Theme? = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/FigurePipeline.scene|scene(io.github.yuroyami.kiteplot.FigureSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.theme.Theme?){}[0]
 }
@@ -1496,6 +1500,9 @@ final class io.github.yuroyami.kiteplot.pipeline/PlotPipeline { // io.github.yur
         final fun <get-last>(): io.github.yuroyami.kiteplot.pipeline/PlotFrame? // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.last.<get-last>|<get-last>(){}[0]
     final var layoutRuns // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.layoutRuns|{}layoutRuns[0]
         final fun <get-layoutRuns>(): kotlin/Int // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.layoutRuns.<get-layoutRuns>|<get-layoutRuns>(){}[0]
+    final var marginHold // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.marginHold|{}marginHold[0]
+        final fun <get-marginHold>(): kotlin/Float // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.marginHold.<get-marginHold>|<get-marginHold>(){}[0]
+        final fun <set-marginHold>(kotlin/Float) // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.marginHold.<set-marginHold>|<set-marginHold>(kotlin.Float){}[0]
     final var sceneRuns // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.sceneRuns|{}sceneRuns[0]
         final fun <get-sceneRuns>(): kotlin/Int // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.sceneRuns.<get-sceneRuns>|<get-sceneRuns>(){}[0]
     final var streamAnimate // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.streamAnimate|{}streamAnimate[0]
@@ -2827,6 +2834,7 @@ open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/CurveScope : io.github.
     constructor <init>(io.github.yuroyami.kiteplot.data/DataTable? = ...) // io.github.yuroyami.kiteplot/CurveScope.<init>|<init>(io.github.yuroyami.kiteplot.data.DataTable?){}[0]
 
     final fun curve(io.github.yuroyami.kiteplot/Curve) // io.github.yuroyami.kiteplot/CurveScope.curve|curve(io.github.yuroyami.kiteplot.Curve){}[0]
+    final fun dashBy(kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/CurveScope.dashBy|dashBy(kotlin.Function1<1:0,kotlin.Any?>){}[0]
 }
 
 open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/LayerScope { // io.github.yuroyami.kiteplot/LayerScope|null[0]
@@ -2861,6 +2869,7 @@ open class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/LayerScope { // io.gith
         final fun <set-showInLegend>(kotlin/Boolean) // io.github.yuroyami.kiteplot/LayerScope.showInLegend.<set-showInLegend>|<set-showInLegend>(kotlin.Boolean){}[0]
 
     final fun alpha(kotlin/Float) // io.github.yuroyami.kiteplot/LayerScope.alpha|alpha(kotlin.Float){}[0]
+    final fun alpha(kotlin/Function1<#A, kotlin/Float>) // io.github.yuroyami.kiteplot/LayerScope.alpha|alpha(kotlin.Function1<1:0,kotlin.Float>){}[0]
     final fun describe(kotlin/Function1<#A, kotlin/String>) // io.github.yuroyami.kiteplot/LayerScope.describe|describe(kotlin.Function1<1:0,kotlin.String>){}[0]
     final fun key(kotlin/Function1<#A, kotlin/Any>) // io.github.yuroyami.kiteplot/LayerScope.key|key(kotlin.Function1<1:0,kotlin.Any>){}[0]
     final fun setLiteral(io.github.yuroyami.kiteplot/Aes, kotlin/Function1<#A, kotlin/Any?>) // io.github.yuroyami.kiteplot/LayerScope.setLiteral|setLiteral(io.github.yuroyami.kiteplot.Aes;kotlin.Function1<1:0,kotlin.Any?>){}[0]
@@ -3536,6 +3545,7 @@ final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kitepl
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/vline(kotlin.time/Instant, kotlin/Function1<io.github.yuroyami.kiteplot/SegmentScope<kotlin/Nothing>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/vline|vline@io.github.yuroyami.kiteplot.CartesianScope(kotlin.time.Instant;kotlin.Function1<io.github.yuroyami.kiteplot.SegmentScope<kotlin.Nothing>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/vline(kotlin/Double, kotlin/Function1<io.github.yuroyami.kiteplot/SegmentScope<kotlin/Nothing>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/vline|vline@io.github.yuroyami.kiteplot.CartesianScope(kotlin.Double;kotlin.Function1<io.github.yuroyami.kiteplot.SegmentScope<kotlin.Nothing>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/vline(kotlinx.datetime/LocalDate, kotlin/Function1<io.github.yuroyami.kiteplot/SegmentScope<kotlin/Nothing>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/vline|vline@io.github.yuroyami.kiteplot.CartesianScope(kotlinx.datetime.LocalDate;kotlin.Function1<io.github.yuroyami.kiteplot.SegmentScope<kotlin.Nothing>,kotlin.Unit>){}[0]
+final fun (io.github.yuroyami.kiteplot/CurveScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/dashBy(kotlin/String) // io.github.yuroyami.kiteplot/dashBy|dashBy@io.github.yuroyami.kiteplot.CurveScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
 final fun (io.github.yuroyami.kiteplot/FigureSpec).io.github.yuroyami.kiteplot.pipeline/toScene(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/toScene|toScene@io.github.yuroyami.kiteplot.FigureSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Float){}[0]
 final fun (io.github.yuroyami.kiteplot/PlotSpec).io.github.yuroyami.kiteplot.pipeline/toScene(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/toScene|toScene@io.github.yuroyami.kiteplot.PlotSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Float){}[0]
 final fun (io.github.yuroyami.kiteplot/PointScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/shapeBy(kotlin/String) // io.github.yuroyami.kiteplot/shapeBy|shapeBy@io.github.yuroyami.kiteplot.PointScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]

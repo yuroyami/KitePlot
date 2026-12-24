@@ -418,7 +418,9 @@ internal object Builder {
         var before = PlotColor.Black
         for (layer in layers) {
             val alpha = (layer.spec.channels[Aes.Alpha] as? ChannelSpec.Constant)?.value as? Float ?: layer.spec.shape.alpha
-            fun faded(c: PlotColor) = if (alpha < 1f) c.withAlpha(alpha * c.alpha / 255f) else c
+            fun faded(c: PlotColor, by: Float = alpha) = if (by < 1f) c.withAlpha(by * c.alpha / 255f) else c
+            val ownAlpha = layer.spec.channels[Aes.Alpha] as? ChannelSpec.Literal
+            fun alphaOf(i: Int): Float = if (ownAlpha == null) alpha else (literal(ownAlpha, layer, i) as? Float)?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: alpha
             val sizes = sizes(layer, theme, markers)
             val shapes = layer.rows.shapeKeys?.categories?.map { level -> level?.let { markers.shapeOf(it, theme) } ?: MarkerShape.Circle }
             val lead = out.lastOrNull()
@@ -427,7 +429,9 @@ internal object Builder {
                 val leadKey = keyReader(lead)
                 val key = keyReader(layer)
                 if (leadKey != null && key != null) for (i in 0 until lead.n) byKey.getOrPut(leadKey(i)) { faded(lead.colorOf(i).withAlpha(1f)).argb }
-                val colors = if (key == null || byKey.isEmpty()) IntArray(0) else IntArray(layer.n) { i -> byKey[key(i)] ?: faded(before).argb }
+                val colors = if (key == null || byKey.isEmpty()) IntArray(0) else IntArray(layer.n) { i -> byKey[key(i)] ?: faded(before).argb }.let { made ->
+                    if (ownAlpha == null) made else IntArray(layer.n) { i -> faded((made.getOrNull(i)?.let { PlotColor(it) } ?: before).withAlpha(1f), alphaOf(i)).argb }
+                }
                 out += layer.with(paint = Paint(colors, faded(before), sizes, shapes = shapes))
                 continue
             }
@@ -438,10 +442,10 @@ internal object Builder {
             if (takesPalette(layer)) series++
             val keys = layer.colorKeys
             // A layer in one color keeps no color per row, which would cost 4 bytes for each of its rows.
-            val plain = ch is ChannelSpec.Constant || (ch == null && keys?.kind != ScaleKind.Continuous)
+            val plain = ownAlpha == null && (ch is ChannelSpec.Constant || (ch == null && keys?.kind != ScaleKind.Continuous))
             val colors = if (plain) IntArray(0) else IntArray(layer.n) { i ->
                 val c = when (ch) {
-                    is ChannelSpec.Constant -> default
+                    is ChannelSpec.Constant -> seriesColor
                     is ChannelSpec.Literal -> literal(ch, layer, i) as? PlotColor ?: default
                     // A stat can set number keys with no color channel, as a contour does for its levels.
                     is ChannelSpec.Scaled, null -> when (keys?.kind) {
@@ -450,7 +454,7 @@ internal object Builder {
                         else -> null
                     } ?: default
                 }
-                faded(c).argb
+                faded(c, alphaOf(i)).argb
             }
             val raster = layer.spec.raster
             val pixels = if (raster?.grid != null && continuous != null) colorGrid(raster.grid, continuous.scale, alpha) else raster?.image

@@ -2,8 +2,10 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.guide.TickFade
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
@@ -12,7 +14,6 @@ import io.github.yuroyami.kiteplot.mark.MarkFrame
 import io.github.yuroyami.kiteplot.scene.Scene
 import io.github.yuroyami.kiteplot.text.CachingTextShaper
 import io.github.yuroyami.kiteplot.text.TextShaper
-import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -55,9 +56,17 @@ public class PlotPipeline(
     public var streamAnimate: Boolean
         get() = live.animate
         set(value) { live.animate = value }
+
+    /**
+     * How much the margins hold still while the view moves. With 1 they only grow, so the plot area stays calm under a finger, and
+     * with 0 they fit the labels. Values between lead back from the held margins to the fitting ones.
+     */
+    public var marginHold: Float = 0f
+    private val margins = HeldMargins()
     private var viewedFor: Triple<BuiltPlot, PlotView, ViewRules>? = null
     private var viewed: BuiltPlot? = null
-    private var laidFor: Triple<BuiltPlot, Float, Float>? = null
+    private var laidFor: List<Any>? = null
+    private var laidOf: BuiltPlot? = null
     private var laid: LayoutResult? = null
     private var marks: List<MarkFrame> = emptyList()
     private var settled: PlotFrame? = null
@@ -123,9 +132,11 @@ public class PlotPipeline(
             viewedFor = viewKey
         }
         val b = viewed!!
-        val layoutKey = Triple(b, width, height)
+        val layoutKey = listOf<Any>(b, width, height, marginHold)
         if (laidFor != layoutKey) {
-            laid = layoutEngine.layout(b, width, height)
+            val before = laid?.takeIf { laidOf === built && it.width == width && it.height == height }?.margins
+            laid = calm(b, layoutEngine.layout(b, width, height), listOf(built, width, height), before)
+            laidOf = built
             marks = MarkFrame.all(b, laid!!)
             laidFor = layoutKey
             layoutRuns++
@@ -189,6 +200,15 @@ public class PlotPipeline(
             .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.takeIf { it.scale.kind == axis.scale.kind && it.countsIn == lb.axis(axis.side)?.countsIn }?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
         val marks = MarkFrame.all(mixed, lay)
         return PlotFrame(writer.write(mixed, lay, pixelScale, marks), view, b, mixed, lay, marks).also { last = it }
+    }
+
+    // [fitted] with the margins that [marginHold] asks for.
+    private fun calm(plot: BuiltPlot, fitted: LayoutResult, key: Any, before: FloatArray?): LayoutResult {
+        // Equal units on both axes set the margins there, not the labels.
+        if ((plot.spec.coord as? CoordSpec.Cartesian)?.equalAspect != false) return fitted
+        val needed = fitted.margins
+        val held = margins.of(needed, marginHold, key, before)
+        return if (needed.indices.all { held[it] - needed[it] < 0.01f }) fitted else layoutEngine.layout(plot, fitted.width, fitted.height, held)
     }
 
     // Matching the rows of two plots takes longer than one frame, so all frames of an animation share it.

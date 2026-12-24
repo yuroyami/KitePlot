@@ -15,6 +15,7 @@ import io.github.yuroyami.kiteplot.StatResult
 import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.SummaryInterval
 import io.github.yuroyami.kiteplot.ValueGrid
+import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
@@ -72,7 +73,7 @@ internal object Stats {
             is StatSpec.Custom -> perGroup(spec, rows, stat.stat)
         }
         if (!out.exact) {
-            val call = if (spec.channels[Aes.Size] is ChannelSpec.Scaled) "sizeBy" else if (spec.channels[Aes.Shape] is ChannelSpec.Scaled) "shapeBy" else null
+            val call = if (spec.channels[Aes.Size] is ChannelSpec.Scaled) "sizeBy" else if (spec.channels[Aes.Shape] is ChannelSpec.Scaled && !spec.shape.colorsByGroup) "shapeBy" else null
             if (call != null) throw PlotSpecException("the layer '${spec.name}' has a stat that makes its own rows, so $call has no data row to read. Remove $call or the stat.")
         }
         return out
@@ -139,7 +140,7 @@ internal object Stats {
             groupCount = rows.groupCount,
             colorKeys = rows.colorKeys?.takeIf { exact || it.kind == ScaleKind.Category }?.pick(from),
             sizeValues = rows.sizeValues?.takeIf { exact }?.let { v -> DoubleArray(n) { v[from[it]] } },
-            shapeKeys = rows.shapeKeys?.takeIf { exact }?.pick(from),
+            shapeKeys = rows.shapeKeys?.takeIf { exact || spec.shape.colorsByGroup }?.pick(from),
             labels = rows.labels?.takeIf { exact }?.let { v -> Array(n) { v[from[it]] } },
             ids = rows.ids?.takeIf { exact }?.let { v -> Array(n) { v[from[it]] } },
             source = from,

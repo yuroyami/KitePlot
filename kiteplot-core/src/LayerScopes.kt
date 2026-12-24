@@ -55,6 +55,11 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
         channels[Aes.Alpha] = ChannelSpec.Constant(alpha.coerceIn(0f, 1f))
     }
 
+    /** The opacity of each row, from 0 to 1. A line or an area takes the one of its first row. An image has only [alpha] for all of it. */
+    public fun alpha(read: (T) -> Float) {
+        setLiteral(Aes.Alpha, read)
+    }
+
     /**
      * An id for each row, such as a database id. A selection, a tooltip and an animation then follow the row when
      * its position in the data changes. Without it the id is the row number. A mark that computes its rows, such as
@@ -257,6 +262,14 @@ public open class CurveScope<T> @PublishedApi internal constructor(table: DataTa
     public fun curve(curve: Curve) {
         this.curve = curve
     }
+
+    /**
+     * A line for each category, each with a dash of its own and a legend. With `colorBy` on the same categories, one legend shows
+     * both, so the lines stay apart in print and for readers who see few colors. There are six dashes, and more categories repeat them.
+     */
+    public fun dashBy(read: (T) -> Any?) {
+        setScaled(Aes.Shape, read, ScaleKind.Category)
+    }
 }
 
 /** The settings of a line through rows. */
@@ -391,6 +404,11 @@ public fun PointScope<TableRow>.sizeBy(column: String) {
 
 /** Gives the points of a table layer a marker shape for each category of [column]. */
 public fun PointScope<TableRow>.shapeBy(column: String) {
+    setColumn(Aes.Shape, column, ScaleKind.Category)
+}
+
+/** Gives the lines of a table layer a dash for each category of [column]. */
+public fun CurveScope<TableRow>.dashBy(column: String) {
     setColumn(Aes.Shape, column, ScaleKind.Category)
 }
 

@@ -57,7 +57,9 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         val toY = corner { it.top } ?: channel(Aes.YEnd, "yEnd", yZone)?.plainNumbers()
         val colorKeys = spec.raster?.grid?.let { Values(rasterRange(spec.raster)) }
             ?: (spec.channels[Aes.Color] as? ChannelSpec.Scaled)?.let { resolve(it, "color", TimeZone.UTC) }
-        val (groups, groupCount) = groups(colorKeys)
+        val shapeKeys = (spec.channels[Aes.Shape] as? ChannelSpec.Scaled)?.let { resolve(it, "shape", TimeZone.UTC) }
+        // A line has one dash, so each dash needs lines of its own.
+        val (groups, groupCount) = groups(colorKeys, shapeKeys?.takeIf { spec.shape.colorsByGroup })
         return Rows(
             n = n,
             x = x,
@@ -72,7 +74,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             groups = groups,
             groupCount = groupCount,
             colorKeys = colorKeys,
-            shapeKeys = (spec.channels[Aes.Shape] as? ChannelSpec.Scaled)?.let { resolve(it, "shape", TimeZone.UTC) },
+            shapeKeys = shapeKeys,
             sizeValues = (spec.channels[Aes.Size] as? ChannelSpec.Scaled)?.let { sizes(it) },
             labels = labels(),
             ids = (spec.channels[Aes.Key] as? ChannelSpec.Literal)?.let { ch ->
@@ -94,12 +96,13 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
      * One group for each pair of a `group { }` value and a color level. The groups follow the order of the color
      * levels in the legend, and then the order of their first rows.
      */
-    private fun groups(colorKeys: Values?): Pair<IntArray?, Int> {
+    private fun groups(colorKeys: Values?, dashKeys: Values?): Pair<IntArray?, Int> {
         val byGroup = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolve(it, "group", TimeZone.UTC).categories }
         val byColor = colorKeys?.categories
-        if (byGroup == null && byColor == null) return null to 1
-        val found = LinkedHashMap<Pair<String?, String?>, Int>()
-        val raw = IntArray(n) { i -> found.getOrPut(byGroup?.get(i) to byColor?.get(i)) { found.size } }
+        val byDash = dashKeys?.categories
+        if (byGroup == null && byColor == null && byDash == null) return null to 1
+        val found = LinkedHashMap<Triple<String?, String?, String?>, Int>()
+        val raw = IntArray(n) { i -> found.getOrPut(Triple(byGroup?.get(i), byColor?.get(i), byDash?.get(i))) { found.size } }
         val levels = LinkedHashSet<String>()
         if (byColor != null) {
             plot.colorLevels?.let { levels += it }

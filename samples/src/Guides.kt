@@ -126,6 +126,19 @@ fun airQuality(): PlotSpec = plot {
 }
 // --8<-- [end:steps]
 
+class MonthlySale(val month: Int, val value: Double, val kind: String)
+
+val monthlySales = listOf("Actual", "Plan", "Last year").flatMapIndexed { k, kind -> List(12) { m -> MonthlySale(m + 1, 40 + 3.0 * m * (1 - k * 0.2) + 6 * sin(m * 0.9 + k), kind) } }
+
+// --8<-- [start:dashes]
+fun salesByKind(): PlotSpec = plot {
+    line(monthlySales, x = { it.month }, y = { it.value }) {
+        colorBy { it.kind }
+        dashBy { it.kind }
+    }
+}
+// --8<-- [end:dashes]
+
 class Plays(val week: Int, val genre: String, val count: Double)
 
 val plays = listOf("Jazz", "Rock", "Folk", "Soul").flatMapIndexed { g, genre ->

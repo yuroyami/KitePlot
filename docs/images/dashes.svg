@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="kp59kbyb-desc">
+<desc id="kp59kbyb-desc">Line plot. 3 series. x from 1 to 12. y from 39.4 to 72.82. Line 1: rising, lowest 39.4 at 4, highest 72.82 at 10, last 56.09.</desc>
+<defs>
+<clipPath id="kp59kbyb-clip-0"><rect x="29.2" y="13.5" width="498" height="259.5"/></clipPath>
+</defs>
+<g id="kp59kbyb-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="300"/>
+</g>
+</g>
+<g id="kp59kbyb-grid">
+<path d="M74.5 13.5l 0 259.5M165.5 13.5l 0 259.5M255.5 13.5l 0 259.5M346.5 13.5l 0 259.5M436.5 13.5l 0 259.5M527.5 13.5l 0 259.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.2 256.5l 498 0M29.2 221.5l 498 0M29.2 186.5l 498 0M29.2 151.5l 498 0M29.2 115.5l 498 0M29.2 80.5l 498 0M29.2 45.5l 498 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp59kbyb-marks" clip-path="url(#kp59kbyb-clip-0)">
+<path d="M29.2 256.97l 45.27-54.35 45.28-29.25 45.27 1.97 45.27 15.67 45.27 1.48 45.28-29.85 45.27-54.62 45.27-54.08 45.27-28.64 45.28 2.44 45.27 15.66" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29.2 221.33l 45.27-21.38 45.28 8.95 45.27 19.69 45.27 2.7 45.27-29.14 45.28-51.77 45.27-48.02 45.27-20.77 45.27 9.39 45.28 19.61 45.27 2.18" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M29.2 218.46l 45.27 15.67 45.28 23.34 45.27 3.73 45.27-28.32 45.27-48.55 45.28-41.66 45.27-12.85 45.27 16.06 45.27 23.21 45.28 3.17 45.27-28.88" fill="none" stroke="#8a0700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 4"/>
+</g>
+<g id="kp59kbyb-axes">
+<path d="M29.2 273.5l 498 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M74.5 273l 0 4M165.5 273l 0 4M255.5 273l 0 4M346.5 273l 0 4M436.5 273l 0 4M527.5 273l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M29.5 13.5l 0 259.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M25.2 256.5l 4 0M25.2 221.5l 4 0M25.2 186.5l 4 0M25.2 151.5l 4 0M25.2 115.5l 4 0M25.2 80.5l 4 0M25.2 45.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp59kbyb-text">
+<text x="74.47" y="288.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="165.02" y="288.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="255.56" y="288.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
+<text x="346.11" y="288.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">8</text>
+<text x="436.65" y="288.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="527.2" y="288.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">12</text>
+<text x="21.2" y="260.27" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">40</text>
+<text x="21.2" y="224.98" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">45</text>
+<text x="21.2" y="189.68" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">50</text>
+<text x="21.2" y="154.38" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">55</text>
+<text x="21.2" y="119.09" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">60</text>
+<text x="21.2" y="83.79" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">65</text>
+<text x="21.2" y="48.5" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">70</text>
+</g>
+<g id="kp59kbyb-legend">
+<path d="M543.2 17l 18 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
+<text x="567.2" y="20.6" font-size="12" font-family="sans-serif" fill="#1f2328">Actual</text>
+<path d="M543.2 35l 18 0" fill="none" stroke="#eb6c0e" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="567.2" y="38.6" font-size="12" font-family="sans-serif" fill="#1f2328">Plan</text>
+<path d="M543.2 53l 18 0" fill="none" stroke="#8a0700" stroke-width="2" stroke-linejoin="round" stroke-dasharray="1 4"/>
+<text x="567.2" y="56.6" font-size="12" font-family="sans-serif" fill="#1f2328">Last year</text>
+</g>
+<g id="kp59kbyb-semantics">
+</g>
+</svg>

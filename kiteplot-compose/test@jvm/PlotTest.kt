@@ -2,9 +2,6 @@
 
 package io.github.yuroyami.kiteplot.compose
 
-import io.github.yuroyami.kiteplot.interact.PlotView
-import io.github.yuroyami.kiteplot.interact.ViewRange
-import io.github.yuroyami.kiteplot.interact.MarkKey
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -36,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.interact.ViewRange
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
@@ -541,5 +541,52 @@ class PlotTest {
         setContent { Plot(plot { line(rows, x = { it.first }, y = { it.second }) { dash(6f) } }, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false) }
         waitForIdle()
         onNodeWithTag("plot").captureToImage()
+    }
+
+    @Test
+    fun aWrongSpecShowsItsMessageWhenTheAppAsksForIt() = runComposeUiTest {
+        val rows = listOf(1.0, 2.0)
+        val wrong = plot { line(rows, x = { it }, y = { it }); line(rows, x = { "a$it" }, y = { it }) }
+        val right = plot { line(rows, x = { it }, y = { it }) }
+        var spec by androidx.compose.runtime.mutableStateOf(wrong)
+        setContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalPlotErrors provides PlotErrors.Show) {
+                Plot(spec, Modifier.size(300.dp, 200.dp).testTag("plot"), animate = false)
+            }
+        }
+        waitForIdle()
+        val message = kotlin.test.assertFailsWith<io.github.yuroyami.kiteplot.PlotSpecException> { io.github.yuroyami.kiteplot.pipeline.PlotPipeline().frame(wrong, 300f, 200f) }.message!!
+        onNodeWithText(message).assertExists()
+        spec = right
+        waitForIdle()
+        onNodeWithText(message).assertDoesNotExist()
+    }
+
+    @Test
+    fun thePlotAreaMovesOnlyAfterTheGesture() = runComposeUiTest {
+        val state = PlotState()
+        val spec = plot { line(List(200) { it }, x = { it }, y = { it * 1_000.0 }) }
+        setContent { Plot(spec, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        waitForIdle()
+        onNodeWithTag("plot").captureToImage()
+        val whole = state.frame!!.panel
+        // A deep zoom needs longer labels, so the margin grows.
+        onNodeWithTag("plot").performMouseInput { moveTo(center); repeat(30) { scroll(-3f) } }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        onNodeWithTag("plot").captureToImage()
+        val before = state.frame!!.panel
+        assertTrue(before.left > whole.left, "the zoom needs longer labels: $whole and $before")
+        mainClock.autoAdvance = false
+        onNodeWithTag("plot").performMouseInput { repeat(60) { scroll(3f) } }
+        mainClock.advanceTimeByFrame()
+        onNodeWithTag("plot").captureToImage()
+        assertTrue(state.frame!!.panel.left >= before.left - 0.01f, "the area does not grow during the gesture")
+        mainClock.advanceTimeBy(1_000)
+        mainClock.autoAdvance = true
+        waitForIdle()
+        onNodeWithTag("plot").captureToImage()
+        assertTrue(state.frame!!.panel.left < before.left, "short labels give the room back after it: ${state.frame!!.panel} and $before")
+        assertEquals(whole, state.frame!!.panel)
     }
 }

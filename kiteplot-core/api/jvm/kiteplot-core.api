@@ -169,6 +169,7 @@ public class io/github/yuroyami/kiteplot/CurveScope : io/github/yuroyami/kiteplo
 	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun curve (Lio/github/yuroyami/kiteplot/Curve;)V
+	public final fun dashBy (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class io/github/yuroyami/kiteplot/CustomMark {
@@ -320,6 +321,7 @@ public class io/github/yuroyami/kiteplot/LayerScope {
 	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun alpha (F)V
+	public final fun alpha (Lkotlin/jvm/functions/Function1;)V
 	public final fun describe (Lkotlin/jvm/functions/Function1;)V
 	public final fun getArrow ()Z
 	public final fun getCapWidth ()F
@@ -346,6 +348,7 @@ public class io/github/yuroyami/kiteplot/LayerScope {
 
 public final class io/github/yuroyami/kiteplot/LayerScopesKt {
 	public static final fun colorBy (Lio/github/yuroyami/kiteplot/SeriesScope;Ljava/lang/String;)V
+	public static final fun dashBy (Lio/github/yuroyami/kiteplot/CurveScope;Ljava/lang/String;)V
 	public static final fun group (Lio/github/yuroyami/kiteplot/SeriesScope;Ljava/lang/String;)V
 	public static final fun label (Lio/github/yuroyami/kiteplot/TextScope;Ljava/lang/String;)V
 	public static final fun shapeBy (Lio/github/yuroyami/kiteplot/PointScope;Ljava/lang/String;)V
@@ -1990,8 +1993,10 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigurePipeline {
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/text/TextShaper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun frame (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Lio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
 	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Lio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
+	public final fun getMarginHold ()F
 	public final fun scene (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+	public final fun setMarginHold (F)V
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/FigurePipelineKt {
@@ -2075,6 +2080,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun getFallbackTheme ()Lio/github/yuroyami/kiteplot/theme/Theme;
 	public final fun getLast ()Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
 	public final fun getLayoutRuns ()I
+	public final fun getMarginHold ()F
 	public final fun getMissingCodePoints ()Ljava/util/Set;
 	public final fun getSceneRuns ()I
 	public final fun getStreamAnimate ()Z
@@ -2084,6 +2090,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun setFallbackLocale (Lio/github/yuroyami/kiteplot/format/PlotLocale;)V
 	public final fun setFallbackTheme (Lio/github/yuroyami/kiteplot/theme/Theme;)V
+	public final fun setMarginHold (F)V
 	public final fun setStreamAnimate (Z)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V
 	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;

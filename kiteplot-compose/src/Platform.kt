@@ -14,6 +14,10 @@ internal expect fun reducedMotion(): Boolean
 @Composable
 public fun isMotionReduced(): Boolean = reducedMotion()
 
+/** True in a release build of an Android or Apple app. Other platforms can not tell, and give false. */
+@Composable
+internal expect fun isReleaseBuild(): Boolean
+
 /** False on the web, where Compose draws with the fonts of the page only. Its default font has Latin letters. */
 internal expect val hasSystemFonts: Boolean
 

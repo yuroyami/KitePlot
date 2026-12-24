@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import android.content.pm.ApplicationInfo
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
@@ -18,6 +19,9 @@ import java.util.Locale
 @Composable
 internal actual fun reducedMotion(): Boolean =
     Settings.Global.getFloat(LocalContext.current.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+@Composable
+internal actual fun isReleaseBuild(): Boolean = LocalContext.current.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
 
 internal actual val isPhone: Boolean = true
 

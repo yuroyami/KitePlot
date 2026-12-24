@@ -71,6 +71,18 @@ public final class io/github/yuroyami/kiteplot/compose/PlotAudioKt {
 	public static final fun getLocalPlotAudio ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
+public final class io/github/yuroyami/kiteplot/compose/PlotErrors : java/lang/Enum {
+	public static final field Show Lio/github/yuroyami/kiteplot/compose/PlotErrors;
+	public static final field Throw Lio/github/yuroyami/kiteplot/compose/PlotErrors;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/compose/PlotErrors;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/compose/PlotErrors;
+}
+
+public final class io/github/yuroyami/kiteplot/compose/PlotErrorsKt {
+	public static final fun getLocalPlotErrors ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class io/github/yuroyami/kiteplot/compose/PlotKt {
 	public static final fun Plot (Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
 	public static final fun Plot (Lio/github/yuroyami/kiteplot/PlotSpec;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/compose/PlotReadout;ZZZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/yuroyami/kiteplot/compose/HoverMode;Lio/github/yuroyami/kiteplot/compose/BrushMode;Lio/github/yuroyami/kiteplot/compose/WheelZoom;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V

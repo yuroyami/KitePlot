@@ -30,6 +30,17 @@ final enum class io.github.yuroyami.kiteplot.compose/HoverMode : kotlin/Enum<io.
     final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.compose/HoverMode> // io.github.yuroyami.kiteplot.compose/HoverMode.values|values#static(){}[0]
 }
 
+final enum class io.github.yuroyami.kiteplot.compose/PlotErrors : kotlin/Enum<io.github.yuroyami.kiteplot.compose/PlotErrors> { // io.github.yuroyami.kiteplot.compose/PlotErrors|null[0]
+    enum entry Show // io.github.yuroyami.kiteplot.compose/PlotErrors.Show|null[0]
+    enum entry Throw // io.github.yuroyami.kiteplot.compose/PlotErrors.Throw|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.compose/PlotErrors.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.compose/PlotErrors> // io.github.yuroyami.kiteplot.compose/PlotErrors.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.compose/PlotErrors // io.github.yuroyami.kiteplot.compose/PlotErrors.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.compose/PlotErrors> // io.github.yuroyami.kiteplot.compose/PlotErrors.values|values#static(){}[0]
+}
+
 final enum class io.github.yuroyami.kiteplot.compose/WheelZoom : kotlin/Enum<io.github.yuroyami.kiteplot.compose/WheelZoom> { // io.github.yuroyami.kiteplot.compose/WheelZoom|null[0]
     enum entry Always // io.github.yuroyami.kiteplot.compose/WheelZoom.Always|null[0]
     enum entry Never // io.github.yuroyami.kiteplot.compose/WheelZoom.Never|null[0]
@@ -124,6 +135,8 @@ final class io.github.yuroyami.kiteplot.compose/PlotState { // io.github.yuroyam
 
 final val io.github.yuroyami.kiteplot.compose/LocalPlotAudio // io.github.yuroyami.kiteplot.compose/LocalPlotAudio|{}LocalPlotAudio[0]
     final fun <get-LocalPlotAudio>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.yuroyami.kiteplot.compose/PlotAudio?> // io.github.yuroyami.kiteplot.compose/LocalPlotAudio.<get-LocalPlotAudio>|<get-LocalPlotAudio>(){}[0]
+final val io.github.yuroyami.kiteplot.compose/LocalPlotErrors // io.github.yuroyami.kiteplot.compose/LocalPlotErrors|{}LocalPlotErrors[0]
+    final fun <get-LocalPlotErrors>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.yuroyami.kiteplot.compose/PlotErrors?> // io.github.yuroyami.kiteplot.compose/LocalPlotErrors.<get-LocalPlotErrors>|<get-LocalPlotErrors>(){}[0]
 final val io.github.yuroyami.kiteplot.compose/LocalPlotLocale // io.github.yuroyami.kiteplot.compose/LocalPlotLocale|{}LocalPlotLocale[0]
     final fun <get-LocalPlotLocale>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.yuroyami.kiteplot.format/PlotLocale?> // io.github.yuroyami.kiteplot.compose/LocalPlotLocale.<get-LocalPlotLocale>|<get-LocalPlotLocale>(){}[0]
 final val io.github.yuroyami.kiteplot.compose/LocalPlotTheme // io.github.yuroyami.kiteplot.compose/LocalPlotTheme|{}LocalPlotTheme[0]

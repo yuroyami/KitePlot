@@ -168,6 +168,11 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private val layoutEngine = LayoutEngine(text)
     private var prepared: Prepared? = null
 
+    /** How much the margins of all panels hold still while the view moves, from 0 to 1. See [PlotPipeline.marginHold]. */
+    public var marginHold: Float = 0f
+    private val margins = HeldMargins()
+    private var lastMargins: Pair<List<Any>, FloatArray>? = null
+
     /** How many times the figure was built from its data. A test reads it to check the caching. */
     internal var buildRuns: Int = 0
         private set
@@ -268,6 +273,14 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             topOf[p.row] = max(topOf[p.row], panel.top)
             bottomOf[p.row + p.rowSpan - 1] = max(bottomOf[p.row + p.rowSpan - 1], c.height - panel.bottom)
         }
+        val key = listOf<Any>(plan, width, height)
+        val needed = leftOf + rightOf + topOf + bottomOf
+        val held = margins.of(needed, marginHold, key, lastMargins?.takeIf { it.first == key }?.second)
+        lastMargins = key to held
+        held.copyInto(leftOf, 0, 0, figure.columns)
+        held.copyInto(rightOf, 0, figure.columns, 2 * figure.columns)
+        held.copyInto(topOf, 0, 2 * figure.columns, 2 * figure.columns + figure.rows)
+        held.copyInto(bottomOf, 0, 2 * figure.columns + figure.rows, held.size)
         // Panels that share an axis take their ticks from the shortest panel of the group, so the ticks match.
         val second = grid.indices.map { i ->
             val p = grid[i]; val c = cell(p)

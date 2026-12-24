@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.IntSize
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigureLegend
 import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.PlotSpecException
+import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -39,8 +42,6 @@ import io.github.yuroyami.kiteplot.pipeline.FigureHit
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.SceneRect
-import io.github.yuroyami.kiteplot.format.PlotLocale
-import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -81,6 +82,8 @@ public fun Figure(
     val words = locale.words
     val density = LocalDensity.current
     val readout = remember { PlotReadout() }
+    val moves = !reducedMotion()
+    val throwsErrors = plotErrorsThrow()
     val host = remember(measurer, density) { FigureHost(measurer, density.density) }
     SideEffect {
         host.spec = zoned
@@ -88,8 +91,10 @@ public fun Figure(
         host.dark = dark
         host.theme = theme
         host.locale = locale
+        host.throwsErrors = throwsErrors
     }
     LaunchedEffect(host, readout) { host.follow(readout) }
+    LaunchedEffect(host, moves) { host.calm.settle { moves } }
     val ink = theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328)
     Box(
         modifier.onSizeChanged { host.size = it }.semantics {
@@ -114,6 +119,7 @@ public fun Figure(
             state.frame = frame
             drawScene(frame.scene, measurer)
         }
+        host.error?.let { PlotFailure(it, dark) }
         if (interactive) FocusOverlay(host, readout, brush == BrushMode.Select, ink)
         val mark = readout.hits.firstOrNull()
         if (tooltip != null && mark != null) {
@@ -134,11 +140,23 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
     var size: IntSize by mutableStateOf(IntSize.Zero)
 
     private val pipeline = FigurePipeline(ComposeTextShaper(measurer, density))
-    val frame: FigureFrame? by derivedStateOf {
+    private val shown: Pair<FigureFrame?, PlotSpecException?> by derivedStateOf {
         val spec = spec
-        if (spec == null || size.width <= 0 || size.height <= 0) null
-        else pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules, locale)
+        pipeline.marginHold = calm.hold
+        if (spec == null || size.width <= 0 || size.height <= 0) null to null
+        else try {
+            pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules, locale) to null
+        } catch (e: PlotSpecException) {
+            if (throwsErrors) throw e
+            null to e
+        }
     }
+    val frame: FigureFrame? get() = shown.first
+
+    /** Why there is no frame, when the spec can not be built and errors do not throw. */
+    val error: PlotSpecException? get() = shown.second
+    var throwsErrors: Boolean by mutableStateOf(true)
+    override val calm: CalmMargins = CalmMargins()
 
     private var aimed = 0
     private var lastHit: FigureHit? = null
@@ -155,6 +173,7 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
         val now = frame ?: return
         state.frame = now
         val isOnSeries = action is PlotAction.ToggleSeries || action is PlotAction.HideOnly || action is PlotAction.Highlight
+        calm.on(action)
         state.dispatch(if (isOnSeries) legendPanel else aimed, action)
     }
 
@@ -217,7 +236,7 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
             val at = pointer
             when {
                 !stays -> readout.clear()
-                focused != null -> readout.hits = now!!.marks.firstOrNull { it.panel == aimed && it.mark.key == focused }?.let { listOf(it.mark) } ?: return@collect readout.clear()
+                focused != null -> readout.hits = now.marks.firstOrNull { it.panel == aimed && it.mark.key == focused }?.let { listOf(it.mark) } ?: return@collect readout.clear()
                 at != null -> readout.hits = hitsAt(at.first, at.second, null)
                 else -> readout.clear()
             }

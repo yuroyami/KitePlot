@@ -157,6 +157,7 @@ private class PlotGestures(
         target.aim(down.position)
         val heldAt = if (isLive) target.streamNewest else null
         target.pressPause = heldAt
+        target.calm.isPressed = true
         var drag = Drag.Undecided
         if (interactive && isMouse && brush != BrushMode.None && first.keyboardModifiers.isShiftPressed) drag = Drag.Brush
         val entry = if (interactive) legendAt(down.position) else null
@@ -223,6 +224,7 @@ private class PlotGestures(
             }
         } finally {
             target.pressPause = null
+            target.calm.isPressed = false
             target.brushBox = null
             target.lasso = emptyList()
         }

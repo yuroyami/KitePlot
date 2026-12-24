@@ -103,6 +103,9 @@ internal interface InputTarget {
     /** Plays one mark, when the target has sound. */
     fun play(mark: PlotHit) {}
 
+    /** What keeps the plot area still during a gesture. */
+    val calm: CalmMargins
+
     /** The stream time that a press holds, or null. */
     var pressPause: Long?
     val streamNewest: Long? get() = null

@@ -55,6 +55,9 @@ internal class LayoutResult(
     /** The point layers with more visible rows than the density limit. They draw as a density image. */
     val density: Set<String>,
 ) {
+    /** The room to the left, top, right and bottom of the plot area. */
+    val margins: FloatArray get() = floatArrayOf(panel.left, panel.top, width - panel.right, height - panel.bottom)
+
     fun axis(side: Side): Axis? = axes.firstOrNull { it.side == side }
 
     /** The same layout in a frame of an animation, with the ticks of [ticksOf] on each axis. */
@@ -297,10 +300,13 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         }
         // Colors and shapes of the same levels share their entries.
         val merged = keyed != null && markers.levels.isNotEmpty() && keyed.levels.toSet() == markers.levels.toSet()
+        // Lines show their level as a dash, and points as a shape.
+        val shaped = plot.layers.filter { it.spec.keysInLegend && it.rows.shapeKeys != null }
+        val hasDashes = shaped.any { it.spec.shape.colorsByGroup }
         if (keyed != null) {
             val layer = plot.layers.first { it.spec.keysInLegend && it.colorKeys?.kind == ScaleKind.Category }
             for (level in keyed.levels) {
-                entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.shape.legendKey, if (merged) markers.shapeOf(level, theme) else MarkerShape.Circle, layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
+                entries += LegendEntry(level, keyed.keys.colorOf(level) ?: PlotColor.Black, layer.spec.shape.legendKey, if (merged) markers.shapeOf(level, theme) else MarkerShape.Circle, if (merged && hasDashes) markers.dashOf(level) else layer.spec.dash, layer.spec.lineWidth ?: theme.lineWidth)
             }
         }
         for (layer in plot.layers) {
@@ -312,7 +318,8 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             )
         }
         val ink = theme.typography.legend.color
-        if (!merged && plot.layers.any { it.spec.keysInLegend && it.rows.shapeKeys != null }) for (level in markers.levels) entries += LegendEntry(level, ink, LegendKey.Dot, markers.shapeOf(level, theme), null, theme.lineWidth)
+        val levelKey = if (shaped.all { it.spec.shape.colorsByGroup }) LegendKey.Line else LegendKey.Dot
+        if (!merged && shaped.isNotEmpty()) for (level in markers.levels) entries += LegendEntry(level, ink, levelKey, markers.shapeOf(level, theme), markers.dashOf(level).takeIf { hasDashes }, theme.lineWidth)
         val sized = markers.sizes?.takeIf { plot.layers.any { it.spec.keysInLegend && it.rows.sizeValues != null } }
         if (sized != null) {
             // Round values show how size grows. Ask for more of them until at least two lie in the range.

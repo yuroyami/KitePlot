@@ -32,6 +32,9 @@ First version. Nothing is published yet.
 - `colorSteps` and `colorQuantiles` show a color scale in flat steps, and `categoryColors` sets the color of a category.
 - Fix: panels of a figure that color by a number share one color scale. Before, the colorbar was right only for the first panel.
 - Fix: tiles of a heatmap that touch show no light line between them.
+- `dashBy` gives the lines of each category a dash with a legend, and `alpha { }` sets the opacity of each row.
+- While the view moves, the margins of a plot only grow. They fit the labels again when the view rests.
+- `LocalPlotErrors` shows the message of a wrong spec in place of a crash. In a release build of an Android or Apple app that is the default.
 - A long category label wraps to two lines before it turns.
 - `minorTicks` sets the number of small ticks between two ticks, and `durationHistogram` shows how durations are spread.
 - `offset` shortens the labels of an axis with large values and a small range.

@@ -16,8 +16,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.TextMeasurer
-import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.PlotSpecException
+import io.github.yuroyami.kiteplot.format.PlotLocale
+import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.Motion
 import io.github.yuroyami.kiteplot.interact.PlotAction
@@ -26,11 +28,10 @@ import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.pipeline.PlotFrame
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
+import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.text.TextMetrics
 import io.github.yuroyami.kiteplot.text.TextShaper
-import io.github.yuroyami.kiteplot.format.PlotLocale
-import io.github.yuroyami.kiteplot.format.PlotWords
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -54,6 +55,7 @@ internal class FrameInputs(
     val rules: ViewRules,
     val pausedAt: Long?,
     val moves: Boolean,
+    val marginHold: Float,
 )
 
 private fun PlotPipeline.frame(i: FrameInputs): PlotFrame {
@@ -61,6 +63,7 @@ private fun PlotPipeline.frame(i: FrameInputs): PlotFrame {
     fallbackLocale = i.locale
     streamPausedAt = i.pausedAt
     streamAnimate = i.moves
+    marginHold = i.marginHold
     return if (i.from == null) {
         frame(i.spec, i.width, i.height, i.dark, i.pixelScale, i.view, i.rules)
     } else {
@@ -157,7 +160,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
         if (spec.isLive) clock.longValue
         return FrameInputs(
             spec, from, if (from == null) 1.0 else progress.value.toDouble(), size.width / density, size.height / density, density, dark, theme, locale,
-            state.view, state.rules, state.streamPausedAt ?: pressPause, moves,
+            state.view, state.rules, state.streamPausedAt ?: pressPause, moves, calm.hold,
         )
     }
 
@@ -167,24 +170,41 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
 
     // Each way has a pipeline of its own, so two threads never share one.
     private val direct = pipeline(ComposeTextShaper(measurer, density))
-    private val directFrame by derivedStateOf { inputs()?.let { direct.frame(it) } }
-    private var backgroundFrame: PlotFrame? by mutableStateOf(null)
+    private val directFrame by derivedStateOf { inputs()?.let { attempt { direct.frame(it) } } ?: Attempt(null, null) }
+    private var backgroundFrame: Attempt by mutableStateOf(Attempt(null, null))
+
+    /** False shows the message of a spec that can not be built, in place of throwing it. */
+    var throwsErrors: Boolean by mutableStateOf(true)
+
+    private class Attempt(val frame: PlotFrame?, val error: PlotSpecException?)
+
+    private inline fun attempt(make: () -> PlotFrame): Attempt = try {
+        Attempt(make(), null)
+    } catch (e: PlotSpecException) {
+        if (throwsErrors) throw e
+        Attempt(null, e)
+    }
+
+    private val shown: Attempt get() = if (inBackground) backgroundFrame else directFrame
+
+    /** Why there is no frame, when the spec can not be built and errors do not throw. */
+    val error: PlotSpecException? by derivedStateOf { shown.error }
 
     /** The frame to draw and to ask about marks. Null before the plot has a size, or before the first large frame is ready. */
-    val frame: PlotFrame? get() = if (inBackground) backgroundFrame else directFrame
+    val frame: PlotFrame? get() = shown.frame
 
     /** Makes the frames of a large plot. Inputs that change during a frame count for the next one. */
     suspend fun makeLargeFrames() {
         val texts = LearnedTextShaper()
         val large = pipeline(texts)
         snapshotFlow { if (inBackground) inputs() else null }.conflate().filterNotNull().collect { inputs ->
-            var made = withContext(Dispatchers.Default) { large.frame(inputs) }
+            var made = withContext(Dispatchers.Default) { attempt { large.frame(inputs) } }
             // The fonts of Compose are not safe to use from two threads. So a text that the layout meets for the first
             // time gets a guess, the main thread measures it here, and only the layout runs again.
             while (texts.learn(ComposeTextShaper(measurer, density))) {
                 made = withContext(Dispatchers.Default) {
                     large.remeasureText()
-                    large.frame(inputs)
+                    attempt { large.frame(inputs) }
                 }
             }
             backgroundFrame = made
@@ -198,7 +218,12 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     val nodeKeys: List<MarkKey> by derivedStateOf { frame?.marks.orEmpty().take(MAX_MARK_NODES).map { it.key } }
 
     /** Applies [action] with the frame of this plot, since other plots can share the state. */
-    override fun dispatch(action: PlotAction): Unit = state.dispatch(action, frame)
+    override fun dispatch(action: PlotAction) {
+        calm.on(action)
+        state.dispatch(action, frame)
+    }
+
+    override val calm: CalmMargins = CalmMargins()
 
     override val panel: SceneRect? get() = frame?.panel
     override val view: PlotView get() = state.view
@@ -248,7 +273,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
             shown = now
             if (before == null || (readout.hits.isEmpty() && readout.focusedMark == null)) return@collect
             if (now.view.x != before.view.x || now.view.y != before.view.y) return@collect readout.clear()
-            if (now.spec == before.spec) return@collect
+            if (now.spec == before.spec && now.panel == before.panel) return@collect
             val focused = readout.focusedMark
             if (focused != null) {
                 val mark = now.marks.firstOrNull { it.key == focused } ?: return@collect readout.clear()

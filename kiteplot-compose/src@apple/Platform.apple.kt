@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.runtime.Composable
+import kotlin.experimental.ExperimentalNativeApi
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDateFormatter
@@ -11,6 +13,10 @@ import platform.Foundation.NSNumberFormatter
 import platform.Foundation.NSNumberFormatterCurrencyStyle
 import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.NSNumberFormatterPercentStyle
+
+@OptIn(ExperimentalNativeApi::class)
+@Composable
+internal actual fun isReleaseBuild(): Boolean = !Platform.isDebugBinary
 
 internal actual fun localeData(tag: String): LocaleData {
     val locale = NSLocale(localeIdentifier = tag)

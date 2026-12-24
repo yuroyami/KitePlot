@@ -190,6 +190,9 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
     /** The color level of row [i], or an empty text. */
     fun groupText(i: Int): String = layer.colorKeys?.categories?.get(i) ?: ""
 
+    /** The category behind the shape or the dash of row [i], when the color does not name it already. */
+    fun levelText(i: Int): String = layer.rows.shapeKeys?.categories?.get(i)?.takeIf { it != groupText(i) } ?: ""
+
     /** The name that the user gave the layer, if any, and the [parts] that are not empty. */
     fun sentence(vararg parts: String): String {
         val text = parts.filter { it.isNotEmpty() }.joinToString(", ")
