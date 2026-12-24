@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.coord
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -17,6 +18,7 @@ import kotlin.math.sin
  * Implement it to add a coordinate system. A system that is not linear returns false from [isLinear], and lines
  * are then split until they stay within a tolerance of the true curve.
  */
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public interface Coordinates {
     public companion object {
         /** A quarter of a scene unit: the error of a curve is then not visible. */

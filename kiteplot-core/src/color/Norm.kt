@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.color
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.pow
@@ -13,6 +14,7 @@ import kotlin.math.sign
  * A value below the range gives a position below 0, so the colormap shows its under color. A colorbar reads the
  * same norm as its mark, so the two always agree.
  */
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public abstract class Norm {
     /** The position of [value]. NaN stays NaN. */
     public abstract fun normalize(value: Double): Double

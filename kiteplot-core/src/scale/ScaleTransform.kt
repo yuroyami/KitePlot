@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.scale
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import io.github.yuroyami.kiteplot.format.Decimal
 import kotlin.math.abs
 import kotlin.math.exp
@@ -16,6 +17,7 @@ import kotlin.math.sinh
  * [forward] returns NaN for a value the transform cannot show, for example zero on a log scale. The plot
  * counts such values and reports them. It never drops them without a report.
  */
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public abstract class ScaleTransform {
     /** A short name for messages, for example "log10". */
     public abstract val name: String

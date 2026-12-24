@@ -112,13 +112,14 @@ public class PointBatch(
     public val sizes: FloatArray,
     public val fills: IntArray,
     public val stroke: Stroke? = null,
+    /** The number of points in use. The arrays can be longer, as when a plot reuses its buffers. */
+    public val count: Int = points.size / 2,
 ) : SceneItem() {
-    public val count: Int get() = points.size / 2
-
     init {
         require(points.size % 2 == 0) { "points must hold x, y pairs" }
-        require(sizes.size == 1 || sizes.size == count) { "sizes must hold 1 or $count values" }
-        require(fills.size == 1 || fills.size == count) { "fills must hold 1 or $count values" }
+        require(count in 0..points.size / 2) { "count must be between 0 and ${points.size / 2}, got $count" }
+        require(sizes.size == 1 || sizes.size == points.size / 2) { "sizes must hold 1 or ${points.size / 2} values" }
+        require(fills.size == 1 || fills.size == points.size / 2) { "fills must hold 1 or ${points.size / 2} values" }
     }
 
     public fun sizeAt(index: Int): Float = if (sizes.size == 1) sizes[0] else sizes[index]
@@ -137,13 +138,14 @@ public class RectBatch(
     public val radii: FloatArray? = null,
     public val stroke: Stroke? = null,
     public val isCrisp: Boolean = false,
+    /** The number of rectangles in use. The arrays can be longer, as when a plot reuses its buffers. */
+    public val count: Int = rects.size / 4,
 ) : SceneItem() {
-    public val count: Int get() = rects.size / 4
-
     init {
         require(rects.size % 4 == 0) { "rects must hold 4 values per rectangle" }
-        require(fills.size == 1 || fills.size == count) { "fills must hold 1 or $count values" }
-        require(radii == null || radii.size == 1 || radii.size == count) { "radii must hold 1 or $count values" }
+        require(count in 0..rects.size / 4) { "count must be between 0 and ${rects.size / 4}, got $count" }
+        require(fills.size == 1 || fills.size == rects.size / 4) { "fills must hold 1 or ${rects.size / 4} values" }
+        require(radii == null || radii.size == 1 || radii.size == rects.size / 4) { "radii must hold 1 or ${rects.size / 4} values" }
     }
 
     public fun fillAt(index: Int): PlotColor = PlotColor(if (fills.size == 1) fills[0] else fills[index])

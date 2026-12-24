@@ -68,6 +68,9 @@ final class io.github.yuroyami.kiteplot.compose/FigureState { // io.github.yuroy
     final val rules // io.github.yuroyami.kiteplot.compose/FigureState.rules|{}rules[0]
         final fun <get-rules>(): io.github.yuroyami.kiteplot.interact/ViewRules // io.github.yuroyami.kiteplot.compose/FigureState.rules.<get-rules>|<get-rules>(){}[0]
 
+    final var onAction // io.github.yuroyami.kiteplot.compose/FigureState.onAction|{}onAction[0]
+        final fun <get-onAction>(): kotlin/Function2<kotlin/Int, io.github.yuroyami.kiteplot.interact/PlotAction, io.github.yuroyami.kiteplot.interact/PlotAction?>? // io.github.yuroyami.kiteplot.compose/FigureState.onAction.<get-onAction>|<get-onAction>(){}[0]
+        final fun <set-onAction>(kotlin/Function2<kotlin/Int, io.github.yuroyami.kiteplot.interact/PlotAction, io.github.yuroyami.kiteplot.interact/PlotAction?>?) // io.github.yuroyami.kiteplot.compose/FigureState.onAction.<set-onAction>|<set-onAction>(kotlin.Function2<kotlin.Int,io.github.yuroyami.kiteplot.interact.PlotAction,io.github.yuroyami.kiteplot.interact.PlotAction?>?){}[0]
     final var view // io.github.yuroyami.kiteplot.compose/FigureState.view|{}view[0]
         final fun <get-view>(): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.compose/FigureState.view.<get-view>|<get-view>(){}[0]
 
@@ -115,6 +118,9 @@ final class io.github.yuroyami.kiteplot.compose/PlotState { // io.github.yuroyam
     final val rules // io.github.yuroyami.kiteplot.compose/PlotState.rules|{}rules[0]
         final fun <get-rules>(): io.github.yuroyami.kiteplot.interact/ViewRules // io.github.yuroyami.kiteplot.compose/PlotState.rules.<get-rules>|<get-rules>(){}[0]
 
+    final var onAction // io.github.yuroyami.kiteplot.compose/PlotState.onAction|{}onAction[0]
+        final fun <get-onAction>(): kotlin/Function1<io.github.yuroyami.kiteplot.interact/PlotAction, io.github.yuroyami.kiteplot.interact/PlotAction?>? // io.github.yuroyami.kiteplot.compose/PlotState.onAction.<get-onAction>|<get-onAction>(){}[0]
+        final fun <set-onAction>(kotlin/Function1<io.github.yuroyami.kiteplot.interact/PlotAction, io.github.yuroyami.kiteplot.interact/PlotAction?>?) // io.github.yuroyami.kiteplot.compose/PlotState.onAction.<set-onAction>|<set-onAction>(kotlin.Function1<io.github.yuroyami.kiteplot.interact.PlotAction,io.github.yuroyami.kiteplot.interact.PlotAction?>?){}[0]
     final var streamPausedAt // io.github.yuroyami.kiteplot.compose/PlotState.streamPausedAt|{}streamPausedAt[0]
         final fun <get-streamPausedAt>(): kotlin/Long? // io.github.yuroyami.kiteplot.compose/PlotState.streamPausedAt.<get-streamPausedAt>|<get-streamPausedAt>(){}[0]
         final fun <set-streamPausedAt>(kotlin/Long?) // io.github.yuroyami.kiteplot.compose/PlotState.streamPausedAt.<set-streamPausedAt>|<set-streamPausedAt>(kotlin.Long?){}[0]

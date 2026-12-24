@@ -38,6 +38,10 @@ First version. Nothing is published yet.
 - A long category label wraps to two lines before it turns.
 - `minorTicks` sets the number of small ticks between two ticks, and `durationHistogram` shows how durations are spread.
 - `offset` shortens the labels of an axis with large values and a small range.
+- `drawAll` in `markOf` draws all rows of a mark at once, for a mark with very many rows.
+- `coordinates` takes a coordinate system of your own, and `PlotState.onAction` can change or drop what a gesture does.
+- A class that extends a type of KitePlot opts in to `KitePlotExtensionApi`, because a later version can add members to that type.
+- Fix: an axis picks the same ticks on every processor. Before, the last bit of a logarithm could change them.
 - `callout` writes a text about one place with a line to it, and `leader` draws such a line for each text of `text`.
 - `panelTags` puts (a), (b) and so on before the titles of the panels in a figure.
 - A colorbar has a pointed end where values lie beyond `colorRange`.

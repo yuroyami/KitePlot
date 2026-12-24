@@ -14,6 +14,10 @@ open annotation class io.github.yuroyami.kiteplot/KitePlotDsl : kotlin/Annotatio
     constructor <init>() // io.github.yuroyami.kiteplot/KitePlotDsl.<init>|<init>(){}[0]
 }
 
+open annotation class io.github.yuroyami.kiteplot/KitePlotExtensionApi : kotlin/Annotation { // io.github.yuroyami.kiteplot/KitePlotExtensionApi|null[0]
+    constructor <init>() // io.github.yuroyami.kiteplot/KitePlotExtensionApi.<init>|<init>(){}[0]
+}
+
 final enum class io.github.yuroyami.kiteplot.color/CvdType : kotlin/Enum<io.github.yuroyami.kiteplot.color/CvdType> { // io.github.yuroyami.kiteplot.color/CvdType|null[0]
     enum entry Deutan // io.github.yuroyami.kiteplot.color/CvdType.Deutan|null[0]
     enum entry Protan // io.github.yuroyami.kiteplot.color/CvdType.Protan|null[0]
@@ -575,7 +579,9 @@ final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/CustomMark { // io.git
 final class <#A: kotlin/Any?> io.github.yuroyami.kiteplot/CustomMarkScope { // io.github.yuroyami.kiteplot/CustomMarkScope|null[0]
     final fun describe(kotlin/Function1<#A, kotlin/String>) // io.github.yuroyami.kiteplot/CustomMarkScope.describe|describe(kotlin.Function1<1:0,kotlin.String>){}[0]
     final fun draw(kotlin/Function4<io.github.yuroyami.kiteplot/PanelDrawScope, #A, kotlin/Float, kotlin/Float, kotlin/Unit>) // io.github.yuroyami.kiteplot/CustomMarkScope.draw|draw(kotlin.Function4<io.github.yuroyami.kiteplot.PanelDrawScope,1:0,kotlin.Float,kotlin.Float,kotlin.Unit>){}[0]
+    final fun drawAll(kotlin/Function1<io.github.yuroyami.kiteplot/BatchDrawScope, kotlin/Unit>) // io.github.yuroyami.kiteplot/CustomMarkScope.drawAll|drawAll(kotlin.Function1<io.github.yuroyami.kiteplot.BatchDrawScope,kotlin.Unit>){}[0]
     final fun hitRadius(kotlin/Float) // io.github.yuroyami.kiteplot/CustomMarkScope.hitRadius|hitRadius(kotlin.Float){}[0]
+    final fun includeZero() // io.github.yuroyami.kiteplot/CustomMarkScope.includeZero|includeZero(){}[0]
     final fun legendKey(kotlin/Function2<io.github.yuroyami.kiteplot/PanelDrawScope, io.github.yuroyami.kiteplot.scene/SceneRect, kotlin/Unit>) // io.github.yuroyami.kiteplot/CustomMarkScope.legendKey|legendKey(kotlin.Function2<io.github.yuroyami.kiteplot.PanelDrawScope,io.github.yuroyami.kiteplot.scene.SceneRect,kotlin.Unit>){}[0]
 }
 
@@ -1774,7 +1780,7 @@ final class io.github.yuroyami.kiteplot.scene/PixelAxis { // io.github.yuroyami.
 }
 
 final class io.github.yuroyami.kiteplot.scene/PointBatch : io.github.yuroyami.kiteplot.scene/SceneItem { // io.github.yuroyami.kiteplot.scene/PointBatch|null[0]
-    constructor <init>(io.github.yuroyami.kiteplot.scene/MarkerShape, kotlin/FloatArray, kotlin/FloatArray, kotlin/IntArray, io.github.yuroyami.kiteplot.scene/Stroke? = ...) // io.github.yuroyami.kiteplot.scene/PointBatch.<init>|<init>(io.github.yuroyami.kiteplot.scene.MarkerShape;kotlin.FloatArray;kotlin.FloatArray;kotlin.IntArray;io.github.yuroyami.kiteplot.scene.Stroke?){}[0]
+    constructor <init>(io.github.yuroyami.kiteplot.scene/MarkerShape, kotlin/FloatArray, kotlin/FloatArray, kotlin/IntArray, io.github.yuroyami.kiteplot.scene/Stroke? = ..., kotlin/Int = ...) // io.github.yuroyami.kiteplot.scene/PointBatch.<init>|<init>(io.github.yuroyami.kiteplot.scene.MarkerShape;kotlin.FloatArray;kotlin.FloatArray;kotlin.IntArray;io.github.yuroyami.kiteplot.scene.Stroke?;kotlin.Int){}[0]
 
     final val count // io.github.yuroyami.kiteplot.scene/PointBatch.count|{}count[0]
         final fun <get-count>(): kotlin/Int // io.github.yuroyami.kiteplot.scene/PointBatch.count.<get-count>|<get-count>(){}[0]
@@ -1826,7 +1832,7 @@ final class io.github.yuroyami.kiteplot.scene/RasterImage : io.github.yuroyami.k
 }
 
 final class io.github.yuroyami.kiteplot.scene/RectBatch : io.github.yuroyami.kiteplot.scene/SceneItem { // io.github.yuroyami.kiteplot.scene/RectBatch|null[0]
-    constructor <init>(kotlin/FloatArray, kotlin/IntArray, kotlin/FloatArray? = ..., io.github.yuroyami.kiteplot.scene/Stroke? = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.scene/RectBatch.<init>|<init>(kotlin.FloatArray;kotlin.IntArray;kotlin.FloatArray?;io.github.yuroyami.kiteplot.scene.Stroke?;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/FloatArray, kotlin/IntArray, kotlin/FloatArray? = ..., io.github.yuroyami.kiteplot.scene/Stroke? = ..., kotlin/Boolean = ..., kotlin/Int = ...) // io.github.yuroyami.kiteplot.scene/RectBatch.<init>|<init>(kotlin.FloatArray;kotlin.IntArray;kotlin.FloatArray?;io.github.yuroyami.kiteplot.scene.Stroke?;kotlin.Boolean;kotlin.Int){}[0]
 
     final val count // io.github.yuroyami.kiteplot.scene/RectBatch.count|{}count[0]
         final fun <get-count>(): kotlin/Int // io.github.yuroyami.kiteplot.scene/RectBatch.count.<get-count>|<get-count>(){}[0]
@@ -2405,6 +2411,43 @@ final class io.github.yuroyami.kiteplot/AxisSpec { // io.github.yuroyami.kiteplo
     final fun reversed(): io.github.yuroyami.kiteplot/AxisSpec // io.github.yuroyami.kiteplot/AxisSpec.reversed|reversed(){}[0]
 }
 
+final class io.github.yuroyami.kiteplot/BatchDrawScope { // io.github.yuroyami.kiteplot/BatchDrawScope|null[0]
+    final val panel // io.github.yuroyami.kiteplot/BatchDrawScope.panel|{}panel[0]
+        final fun <get-panel>(): io.github.yuroyami.kiteplot.scene/SceneRect // io.github.yuroyami.kiteplot/BatchDrawScope.panel.<get-panel>|<get-panel>(){}[0]
+    final val pixelScale // io.github.yuroyami.kiteplot/BatchDrawScope.pixelScale|{}pixelScale[0]
+        final fun <get-pixelScale>(): kotlin/Float // io.github.yuroyami.kiteplot/BatchDrawScope.pixelScale.<get-pixelScale>|<get-pixelScale>(){}[0]
+    final val size // io.github.yuroyami.kiteplot/BatchDrawScope.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // io.github.yuroyami.kiteplot/BatchDrawScope.size.<get-size>|<get-size>(){}[0]
+    final val theme // io.github.yuroyami.kiteplot/BatchDrawScope.theme|{}theme[0]
+        final fun <get-theme>(): io.github.yuroyami.kiteplot.theme/Theme // io.github.yuroyami.kiteplot/BatchDrawScope.theme.<get-theme>|<get-theme>(){}[0]
+
+    final fun color(kotlin/Int): io.github.yuroyami.kiteplot.color/PlotColor // io.github.yuroyami.kiteplot/BatchDrawScope.color|color(kotlin.Int){}[0]
+    final fun group(kotlin/Int): kotlin/Int // io.github.yuroyami.kiteplot/BatchDrawScope.group|group(kotlin.Int){}[0]
+    final fun isShown(kotlin/Int): kotlin/Boolean // io.github.yuroyami.kiteplot/BatchDrawScope.isShown|isShown(kotlin.Int){}[0]
+    final fun lines(io.github.yuroyami.kiteplot.color/PlotColor = ..., kotlin/Float = ..., kotlin/FloatArray? = ...): io.github.yuroyami.kiteplot/BatchDrawScope.LineBatch // io.github.yuroyami.kiteplot/BatchDrawScope.lines|lines(io.github.yuroyami.kiteplot.color.PlotColor;kotlin.Float;kotlin.FloatArray?){}[0]
+    final fun points(io.github.yuroyami.kiteplot.scene/MarkerShape = ...): io.github.yuroyami.kiteplot/BatchDrawScope.DotBatch // io.github.yuroyami.kiteplot/BatchDrawScope.points|points(io.github.yuroyami.kiteplot.scene.MarkerShape){}[0]
+    final fun rects(): io.github.yuroyami.kiteplot/BatchDrawScope.BoxBatch // io.github.yuroyami.kiteplot/BatchDrawScope.rects|rects(){}[0]
+    final fun size(kotlin/Int): kotlin/Float // io.github.yuroyami.kiteplot/BatchDrawScope.size|size(kotlin.Int){}[0]
+    final fun x(kotlin/Int): kotlin/Float // io.github.yuroyami.kiteplot/BatchDrawScope.x|x(kotlin.Int){}[0]
+    final fun y(kotlin/Int): kotlin/Float // io.github.yuroyami.kiteplot/BatchDrawScope.y|y(kotlin.Int){}[0]
+
+    final class BoxBatch : io.github.yuroyami.kiteplot/BatchDrawScope.Batch { // io.github.yuroyami.kiteplot/BatchDrawScope.BoxBatch|null[0]
+        final fun add(kotlin/Float, kotlin/Float, kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.color/PlotColor) // io.github.yuroyami.kiteplot/BatchDrawScope.BoxBatch.add|add(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+    }
+
+    final class DotBatch : io.github.yuroyami.kiteplot/BatchDrawScope.Batch { // io.github.yuroyami.kiteplot/BatchDrawScope.DotBatch|null[0]
+        final fun add(kotlin/Float, kotlin/Float, kotlin/Float, io.github.yuroyami.kiteplot.color/PlotColor) // io.github.yuroyami.kiteplot/BatchDrawScope.DotBatch.add|add(kotlin.Float;kotlin.Float;kotlin.Float;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
+    }
+
+    final class LineBatch : io.github.yuroyami.kiteplot/BatchDrawScope.Batch { // io.github.yuroyami.kiteplot/BatchDrawScope.LineBatch|null[0]
+        final fun lineTo(kotlin/Float, kotlin/Float) // io.github.yuroyami.kiteplot/BatchDrawScope.LineBatch.lineTo|lineTo(kotlin.Float;kotlin.Float){}[0]
+        final fun moveTo(kotlin/Float, kotlin/Float) // io.github.yuroyami.kiteplot/BatchDrawScope.LineBatch.moveTo|moveTo(kotlin.Float;kotlin.Float){}[0]
+        final fun segment(kotlin/Float, kotlin/Float, kotlin/Float, kotlin/Float) // io.github.yuroyami.kiteplot/BatchDrawScope.LineBatch.segment|segment(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    }
+
+    sealed class Batch // io.github.yuroyami.kiteplot/BatchDrawScope.Batch|null[0]
+}
+
 final class io.github.yuroyami.kiteplot/BulletBand { // io.github.yuroyami.kiteplot/BulletBand|null[0]
     constructor <init>(kotlin/String, kotlin/Double, kotlin/Int) // io.github.yuroyami.kiteplot/BulletBand.<init>|<init>(kotlin.String;kotlin.Double;kotlin.Int){}[0]
 
@@ -2417,6 +2460,7 @@ final class io.github.yuroyami.kiteplot/BulletBand { // io.github.yuroyami.kitep
 }
 
 final class io.github.yuroyami.kiteplot/CartesianScope : io.github.yuroyami.kiteplot/PlotScope { // io.github.yuroyami.kiteplot/CartesianScope|null[0]
+    final fun coordinates(io.github.yuroyami.kiteplot.coord/Coordinates) // io.github.yuroyami.kiteplot/CartesianScope.coordinates|coordinates(io.github.yuroyami.kiteplot.coord.Coordinates){}[0]
     final fun equalAspect() // io.github.yuroyami.kiteplot/CartesianScope.equalAspect|equalAspect(){}[0]
     final fun flip() // io.github.yuroyami.kiteplot/CartesianScope.flip|flip(){}[0]
     final fun secondaryY(kotlin/Function1<io.github.yuroyami.kiteplot/AxisScope, kotlin/Unit> = ..., kotlin/Function1<io.github.yuroyami.kiteplot/CartesianScope, kotlin/Unit>) // io.github.yuroyami.kiteplot/CartesianScope.secondaryY|secondaryY(kotlin.Function1<io.github.yuroyami.kiteplot.AxisScope,kotlin.Unit>;kotlin.Function1<io.github.yuroyami.kiteplot.CartesianScope,kotlin.Unit>){}[0]

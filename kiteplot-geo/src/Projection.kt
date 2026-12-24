@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.geo
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
@@ -23,6 +24,7 @@ import kotlin.math.tan
  *
  * @property centerLongitude the longitude, in degrees, in the middle of the map.
  */
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public abstract class Projection(public val name: String, public val centerLongitude: Double = 0.0) {
     init {
         require(centerLongitude.isFinite()) { "the center longitude must be finite, got $centerLongitude" }

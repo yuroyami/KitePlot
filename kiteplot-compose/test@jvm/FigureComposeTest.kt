@@ -25,6 +25,7 @@ import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
@@ -56,6 +57,29 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class, ExperimentalKitePlotApi::class)
 class FigureComposeTest {
+    @Test
+    fun aFigureShowsTheMessageOfAWrongSpec() = runComposeUiTest {
+        val wrong = figure(1, 1) {
+            panel(0, 0) {
+                point(listOf(1.0), x = { it }, y = { it })
+                point(listOf("a"), x = { it }, y = { 1.0 })
+            }
+        }
+        setContent { CompositionLocalProvider(LocalPlotErrors provides PlotErrors.Show) { Figure(wrong, Modifier.size(300.dp, 200.dp)) } }
+        waitForIdle()
+        val message = kotlin.test.assertFailsWith<io.github.yuroyami.kiteplot.PlotSpecException> { FigurePipeline().frame(wrong, 300f, 200f) }.message!!
+        onNodeWithText(message).assertExists()
+    }
+
+    @Test
+    fun onActionOfAFigureNamesThePanel() {
+        val state = FigureState()
+        val seen = ArrayList<Int>()
+        state.onAction = { panel, _ -> seen += panel; null }
+        state.dispatch(1, io.github.yuroyami.kiteplot.interact.PlotAction.Reset)
+        assertEquals(listOf(1), seen)
+    }
+
     @Test
     fun aFigureDrawsItsPanelsAndReadsTheirSummaries() = runComposeUiTest {
         val rows = listOf("North" to 1.0, "North" to 3.0, "South" to 2.0, "South" to 5.0)

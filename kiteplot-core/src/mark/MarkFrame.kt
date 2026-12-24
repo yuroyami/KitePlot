@@ -3,11 +3,11 @@
 package io.github.yuroyami.kiteplot.mark
 
 import io.github.yuroyami.kiteplot.Aes
+import io.github.yuroyami.kiteplot.BatchPool
 import io.github.yuroyami.kiteplot.ChannelSpec
 import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
-import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.pipeline.BuiltLayer
 import io.github.yuroyami.kiteplot.pipeline.BuiltPlot
@@ -36,7 +36,9 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
     val plot: BuiltPlot = base.forLayer(layer)
     val spec get() = layer.spec
     val panel: SceneRect get() = lay.panel
-    val isPolar: Boolean get() = lay.coords is Polar
+
+    /** True when the axes are not straight lines along the sides of the panel, so a box is no rectangle. */
+    val isBent: Boolean get() = lay.coords !is Cartesian
 
     /** Two scene points, as x, y, x, y, that [at] writes. */
     val buf = FloatArray(4)
@@ -221,6 +223,7 @@ internal class MarkCanvas(
     /** Lines with more rows are reduced. */
     val lodThreshold: Int,
     val streams: StreamPool,
+    val batches: BatchPool,
     val anchors: MutableList<SceneItem>,
 ) {
     val items = ArrayList<SceneItem>()
@@ -243,7 +246,7 @@ internal class MarkCanvas(
         anchors += SemanticAnchor(box, role, frame, i)
     }
 
-    private companion object {
+    companion object {
         const val MAX_ANCHORS = 2000
     }
 }

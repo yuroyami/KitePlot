@@ -27,7 +27,7 @@ With no other work on the machine:
 ./kotlin run -m benchmarks -- "pan of"   # only the rows with this text
 ```
 
-A test compares the memory of each frame with `benchmarks/allocations.txt`, and fails when one grows by more than 5%. After a change that is worth its memory, write the file again:
+A test compares the memory of each frame with `benchmarks/allocations.txt`, and fails when one grows by more than 5%. After a change that is worth its memory, write the file again. The test turns off escape analysis, so its numbers are the same in every run and higher than those above:
 
 ```bash
 KITEPLOT_RECORD_ALLOCATIONS=1 ./kotlin test -m benchmarks

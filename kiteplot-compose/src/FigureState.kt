@@ -29,8 +29,13 @@ public class FigureState(initial: FigureView = FigureView.Initial, public val ru
      * share an axis with it zoom along. It does nothing before a figure draws with this state.
      */
     public fun dispatch(panel: Int, action: PlotAction) {
-        view = frame?.reduce(view, panel, action, rules) ?: return
+        val filter = onAction
+        val wanted = (if (filter == null) action else filter(panel, action)) ?: return
+        view = frame?.reduce(view, panel, wanted, rules) ?: return
     }
+
+    /** Sees each action and the index of its panel before it changes the view, as [PlotState.onAction] does for a plot. */
+    public var onAction: ((panel: Int, action: PlotAction) -> PlotAction?)? = null
 
     /** Shows every panel in full again. Selections stay. */
     public fun reset() {

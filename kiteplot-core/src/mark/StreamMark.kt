@@ -23,7 +23,7 @@ internal object StreamMark : Mark("live line") {
     // new ones.
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         val s = spec.stream ?: return
-        if (isPolar || isHidden || layer.n == 0) return
+        if (isBent || isHidden || layer.n == 0) return
         val t0 = plot.x.valueAt(0.0) ?: return
         val t1 = plot.x.valueAt(1.0) ?: return
         if (t1 <= t0) return

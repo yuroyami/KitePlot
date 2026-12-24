@@ -211,7 +211,7 @@ internal class BuiltLayer(
         BuiltLayer(spec, index, rows, position, unstacked, paint)
 
     /** True when the shape of the layer grows from zero, so its axis starts there. */
-    val fromZero: Boolean get() = spec.shape.fromZero || spec.stat is StatSpec.Density
+    val fromZero: Boolean get() = spec.shape.fromZero || spec.custom?.includesZero == true || spec.stat is StatSpec.Density
 
     /** The key of row [i]: its own id, else the number of its data row, else its number among the rows of a stat. */
     fun markKey(i: Int): MarkKey = MarkKey(spec.name, ids?.getOrNull(i) ?: (if (rows.exact) rows.sourceOf(i) else i).toString())

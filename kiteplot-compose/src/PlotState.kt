@@ -58,8 +58,20 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
     /** Applies [action] to the view. A zoom or a pan changes nothing before a plot draws with this state. */
     public fun dispatch(action: PlotAction): Unit = dispatch(action, frame)
 
+    /**
+     * Sees each action before it changes the view, and gives the action to do in its place, or null for none. It opens the
+     * gestures, the keys and the buttons of a plot to behavior of your own, such as a selection of at most three marks:
+     *
+     * ```kotlin
+     * state.onAction = { action -> if (action is PlotAction.Select && action.keys.size > 3) null else action }
+     * ```
+     */
+    public var onAction: ((PlotAction) -> PlotAction?)? = null
+
     internal fun dispatch(action: PlotAction, on: PlotFrame?) {
-        move(view.reduce(action, on?.axes, rules), on)
+        val filter = onAction
+        val wanted = (if (filter == null) action else filter(action)) ?: return
+        move(view.reduce(wanted, on?.axes, rules), on)
     }
 
     /** Shows [x] and [y] at once, in data values. An axis that is left out keeps its zoom, and null shows it in full. */

@@ -20,7 +20,7 @@ internal object BoxPlotMark : BoxMark("box") {
 
     override fun MarkFrame.box(i: Int, out: FloatArray): Boolean {
         val b = layer.boxes?.get(i) ?: return false
-        if (isPolar || isHidden(i) || !b.median.isFinite() || plot.x !is PositionScale.Category || !slots.find(i)) return false
+        if (isBent || isHidden(i) || !b.median.isFinite() || plot.x !is PositionScale.Category || !slots.find(i)) return false
         // A box takes 60% of its band. Side by side, it takes nearly all of its slot.
         val inset = (slots.end - slots.start) * (if (slots.dodged) 0.05 else 0.2)
         val u0 = slots.start + inset

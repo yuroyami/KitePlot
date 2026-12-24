@@ -10,7 +10,7 @@ internal object HexMark : Mark("hexagon") {
     private val CORNERS = doubleArrayOf(0.5, 1.0 / 6, 0.0, 1.0 / 3, -0.5, 1.0 / 6, -0.5, -1.0 / 6, 0.0, -1.0 / 3, 0.5, -1.0 / 6)
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
-        if (isPolar) return
+        if (isBent) return
         val size = layer.hexagons ?: return
         val xs = layer.x?.numbers ?: return
         val ys = layer.y?.numbers ?: return

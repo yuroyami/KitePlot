@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.text
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import io.github.yuroyami.kiteplot.scene.TextStyle
 
 /**
@@ -31,6 +32,7 @@ public class TextMetrics(
  * On screen, the Compose module gives a shaper that uses Compose text. Headless output uses the shaper of
  * `kiteplot-text`. Tests use [TextShaper.Monospace].
  */
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public interface TextShaper {
     /** Measures one line of [text] in [style]. */
     public fun measure(text: String, style: TextStyle): TextMetrics

@@ -114,13 +114,15 @@ internal class DrawHook(val above: Boolean, val block: PanelDrawScope.() -> Unit
  */
 public class CustomMark<T> internal constructor(
     internal val name: String,
-    internal val draw: PanelDrawScope.(row: T, x: Float, y: Float) -> Unit,
+    internal val draw: (PanelDrawScope.(row: T, x: Float, y: Float) -> Unit)?,
     internal val legendKey: (PanelDrawScope.(box: SceneRect) -> Unit)?,
     internal val describe: ((T) -> String)?,
     internal val hitRadius: Float?,
+    internal val drawAll: (BatchDrawScope.() -> Unit)? = null,
+    internal val includesZero: Boolean = false,
 ) {
     @Suppress("UNCHECKED_CAST")
-    internal fun drawAny(scope: PanelDrawScope, row: Any?, x: Float, y: Float) = draw(scope, row as T, x, y)
+    internal fun drawAny(scope: PanelDrawScope, row: Any?, x: Float, y: Float) = draw?.invoke(scope, row as T, x, y)
 
     @Suppress("UNCHECKED_CAST")
     internal fun describeAny(row: Any?): String? = describe?.invoke(row as T)
@@ -135,10 +137,25 @@ public class CustomMarkScope<T> internal constructor() {
     private var legendKey: (PanelDrawScope.(SceneRect) -> Unit)? = null
     private var describe: ((T) -> String)? = null
     private var hitRadius: Float? = null
+    private var drawAll: (BatchDrawScope.() -> Unit)? = null
+    private var includesZero = false
 
     /** Draws one row at its scene point ([x], [y]). [PanelDrawScope.color] holds the color of the row. */
     public fun draw(block: PanelDrawScope.(row: T, x: Float, y: Float) -> Unit) {
         draw = block
+    }
+
+    /**
+     * Draws all rows at once, in place of [draw]. For a mark with very many rows: the code runs once for each frame, and the
+     * batches that it fills keep their memory.
+     */
+    public fun drawAll(block: BatchDrawScope.() -> Unit) {
+        drawAll = block
+    }
+
+    /** Makes the y axis include zero, for a shape that grows from there. */
+    public fun includeZero() {
+        includesZero = true
     }
 
     /** Draws the legend key into [box](a 18 by 12 rectangle). Without it the key is a dot. */
@@ -157,12 +174,15 @@ public class CustomMarkScope<T> internal constructor() {
         hitRadius = radius
     }
 
-    internal fun build(name: String): CustomMark<T> =
-        CustomMark(name, draw ?: throw PlotSpecException("the mark '$name' has no draw block. Call draw { } in markOf."), legendKey, describe, hitRadius)
+    internal fun build(name: String): CustomMark<T> {
+        if (draw == null && drawAll == null) throw PlotSpecException("the mark '$name' has no draw block. Call draw { } or drawAll { } in markOf.")
+        if (draw != null && drawAll != null) throw PlotSpecException("the mark '$name' has a draw block and a drawAll block. Keep one of them.")
+        return CustomMark(name, draw, legendKey, describe, hitRadius, drawAll, includesZero)
+    }
 }
 
 /**
- * Makes a mark that draws each row with [block]'s `draw`. Add it to a plot with [mark].
+ * Makes a mark that draws each row with [block]'s `draw`, or all rows at once with its `drawAll`. Add it to a plot with [mark].
  *
  * ```kotlin
  * val barb = markOf<Wind>("wind barb") {

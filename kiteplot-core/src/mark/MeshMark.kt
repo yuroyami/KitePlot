@@ -12,7 +12,7 @@ internal object MeshMark : Mark("filled contour") {
     override val hasRows get() = false
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
-        if (isPolar) return
+        if (isBent) return
         val meshes = layer.meshes ?: return
         val vertices = FloatList()
         val colors = IntList()

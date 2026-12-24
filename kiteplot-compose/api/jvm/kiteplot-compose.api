@@ -23,9 +23,11 @@ public final class io/github/yuroyami/kiteplot/compose/FigureState {
 	public fun <init> (Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun dispatch (ILio/github/yuroyami/kiteplot/interact/PlotAction;)V
+	public final fun getOnAction ()Lkotlin/jvm/functions/Function2;
 	public final fun getRules ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/FigureView;
 	public final fun reset ()V
+	public final fun setOnAction (Lkotlin/jvm/functions/Function2;)V
 }
 
 public final class io/github/yuroyami/kiteplot/compose/FigureState$Companion {
@@ -132,6 +134,7 @@ public final class io/github/yuroyami/kiteplot/compose/PlotState {
 	public final fun animateTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun animateTo$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun dispatch (Lio/github/yuroyami/kiteplot/interact/PlotAction;)V
+	public final fun getOnAction ()Lkotlin/jvm/functions/Function1;
 	public final fun getRules ()Lio/github/yuroyami/kiteplot/interact/ViewRules;
 	public final fun getStreamPausedAt ()Ljava/lang/Long;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/PlotView;
@@ -139,6 +142,7 @@ public final class io/github/yuroyami/kiteplot/compose/PlotState {
 	public static synthetic fun hide$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun isolate (Ljava/lang/String;Ljava/util/List;)V
 	public final fun select (Ljava/util/Set;)V
+	public final fun setOnAction (Lkotlin/jvm/functions/Function1;)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V
 	public final fun zoomTo (Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;)V
 	public static synthetic fun zoomTo$default (Lio/github/yuroyami/kiteplot/compose/PlotState;Lio/github/yuroyami/kiteplot/interact/ViewRange;Lio/github/yuroyami/kiteplot/interact/ViewRange;ILjava/lang/Object;)V

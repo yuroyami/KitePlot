@@ -10,7 +10,7 @@ internal object RangeMark : Mark("error bar") {
     override val padsX get() = true
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
-        if (isPolar) return
+        if (isBent) return
         val cap = spec.capWidth
         val flip = (lay.coords as? Cartesian)?.flip == true
         val bars = ColoredLines()

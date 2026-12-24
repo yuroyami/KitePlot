@@ -45,8 +45,8 @@ internal class LayoutResult(
     val coords: Coordinates,
     /** The axes that show, for a Cartesian plot. */
     val axes: List<Axis>,
-    /** The rings, spokes and labels of a polar plot. */
-    val polar: PolarAxes?,
+    /** The grid and the labels of a polar plot, or of a coordinate system that a user wrote. */
+    val polar: BentAxes?,
     val legend: PlacedLegend,
     /** Where the legend sits, or null when the plot shows none. */
     val legendBox: SceneRect?,
@@ -122,6 +122,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         val coords: Coordinates = when (val c = plot.spec.coord) {
             is CoordSpec.Cartesian -> Cartesian(c.flip)
             is CoordSpec.Polar -> Polar(c.startDegrees, c.clockwise, c.innerRadius, c.thetaFromY)
+            is CoordSpec.Custom -> c.system
         }
 
         val mirrored = plot.locale.isRightToLeft
@@ -171,7 +172,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         }
 
         var axes = emptyList<Axis>()
-        var polarAxes: PolarAxes? = null
+        var polarAxes: BentAxes? = null
         var panel: SceneRect
         if (coords is Polar) {
             val polar = PolarAxes(plot, coords, this, plot.spec.x.visible && theme.axisLabels && !isBare)
@@ -182,8 +183,12 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             val above = if (beside > 0f) h("0", t.tickLabel) else 0f
             val pad = if (coords.thetaFromV && !isBare) h("0", t.tickLabel) + s else 0f
             panel = polar.panel(SceneRect(left + pad + beside, top + pad + above, right - pad - beside, bottom - pad - above))
+        } else if (coords !is Cartesian) {
+            val warped = WarpedAxes(plot, coords, this, theme.axisLabels && !isBare)
+            polarAxes = warped
+            panel = warped.panel(SceneRect(left, top, right, bottom))
         } else {
-            axes = axes(plot, coords is Cartesian && coords.flip, detail, width, height)
+            axes = axes(plot, coords.flip, detail, width, height)
             val bottomAxis = axes.firstOrNull { it.side == Side.Bottom }
             val upright = axes.filter { it.side != Side.Bottom }
             val halfLine = if (upright.isEmpty()) 0f else h("0", t.tickLabel) / 2
@@ -270,7 +275,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
 
     // Point layers with more rows in view than the limit. Only a layer with more rows than the limit is counted.
     private fun densityLayers(plot: BuiltPlot): Set<String> {
-        if (plot.spec.coord is CoordSpec.Polar) return emptySet()
+        if (plot.spec.coord !is CoordSpec.Cartesian) return emptySet()
         val out = HashSet<String>()
         for (layer in plot.layers) {
             if (layer.spec.shape !== PointMark || layer.n <= densityThreshold || layer.spec.name in plot.hidden) continue

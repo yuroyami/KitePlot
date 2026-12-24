@@ -21,7 +21,7 @@ internal object RasterMark : Mark("heatmap") {
 
     // Only the cells in view are copied, so a deep zoom stays small. Grid row 0 is at the lowest y.
     override fun MarkFrame.draw(canvas: MarkCanvas) {
-        if (isPolar || isHidden) return
+        if (isBent || isHidden) return
         val grid = spec.raster ?: return
         val pixels = layer.rasterPixels ?: return
         val e = edges() ?: return
@@ -50,7 +50,7 @@ internal object RasterMark : Mark("heatmap") {
     /** The grid cell under the pointer. Its key is the layer name and the cell index, row times columns plus column. */
     override fun MarkFrame.hit(tester: HitTester, px: Float, py: Float, radius: Float): PlotHit? {
         val grid = spec.raster?.grid ?: return null
-        if (isPolar) return null
+        if (isBent) return null
         val e = edges() ?: return null
         val (u, v) = lay.coords.inverse(px, py, panel) ?: return null
         val fx = (u - e[0]) / (e[1] - e[0])

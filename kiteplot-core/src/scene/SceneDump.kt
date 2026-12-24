@@ -43,13 +43,13 @@ internal object SceneDump {
                     .append(" width=").append(n(item.width)).append(" colors=").append(colors(item.colors))
                 is PointBatch -> {
                     append("points shape=").append(item.shape.name).append(" count=").append(item.count)
-                        .append(bounds(item.points)).append(" sizes=").append(range(item.sizes))
-                        .append(" fills=").append(colors(item.fills))
+                        .append(bounds(item.points, item.count * 2)).append(" sizes=").append(range(item.sizes, item.count))
+                        .append(" fills=").append(colors(item.fills, item.count))
                     item.stroke?.let { append(" stroke=").append(stroke(it)) }
                 }
                 is RectBatch -> {
-                    append("rects count=").append(item.count).append(bounds4(item.rects)).append(" fills=").append(colors(item.fills))
-                    item.radii?.let { append(" radii=").append(range(it)) }
+                    append("rects count=").append(item.count).append(bounds4(item.rects, item.count * 4)).append(" fills=").append(colors(item.fills, item.count))
+                    item.radii?.let { append(" radii=").append(range(it, item.count)) }
                     item.stroke?.let { append(" stroke=").append(stroke(it)) }
                     if (item.isCrisp) append(" crisp")
                 }
@@ -115,23 +115,23 @@ internal object SceneDump {
         return " bounds=" + rect(SceneRect(l, t, r, b))
     }
 
-    private fun bounds4(rects: FloatArray): String {
-        if (rects.isEmpty()) return ""
+    private fun bounds4(rects: FloatArray, size: Int): String {
+        if (size == 0) return ""
         var l = Float.POSITIVE_INFINITY; var t = Float.POSITIVE_INFINITY
         var r = Float.NEGATIVE_INFINITY; var b = Float.NEGATIVE_INFINITY
-        for (i in rects.indices step 4) {
+        for (i in 0 until size step 4) {
             l = minOf(l, rects[i], rects[i + 2]); r = maxOf(r, rects[i], rects[i + 2])
             t = minOf(t, rects[i + 1], rects[i + 3]); b = maxOf(b, rects[i + 1], rects[i + 3])
         }
         return " bounds=" + rect(SceneRect(l, t, r, b))
     }
 
-    private fun range(v: FloatArray): String =
-        if (v.size == 1) n(v[0]) else "${n(v.min())}..${n(v.max())}"
+    private fun range(v: FloatArray, count: Int): String =
+        if (v.size == 1) n(v[0]) else v.copyOf(count).let { "${n(it.min())}..${n(it.max())}" }
 
     // Up to four distinct colors in order, then a count of the rest.
-    private fun colors(argb: IntArray): String {
-        val distinct = argb.distinct()
+    private fun colors(argb: IntArray, count: Int = argb.size): String {
+        val distinct = argb.take(count.coerceAtLeast(1)).distinct()
         val shown = distinct.take(4).joinToString(",") { PlotColor(it).toHex() }
         return if (distinct.size > 4) "$shown+${distinct.size - 4}" else shown
     }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.compose.LocalPlotAudio
 import io.github.yuroyami.kiteplot.compose.PlotAudio
@@ -68,6 +69,7 @@ internal interface Speaker {
     fun close()
 }
 
+@OptIn(KitePlotExtensionApi::class)
 internal class SoundPlayer(private val scope: CoroutineScope, private val open: () -> Speaker) : PlotAudio {
     var options: SoundOptions = SoundOptions.Default
     var onError: (Throwable) -> Unit = {}

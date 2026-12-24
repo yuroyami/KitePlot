@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot.samples
 
 import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.abline
 import io.github.yuroyami.kiteplot.area
@@ -10,6 +11,7 @@ import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.callout
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.colorBy
+import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.facetWrap
 import io.github.yuroyami.kiteplot.format.NumberFormat
@@ -25,6 +27,7 @@ import io.github.yuroyami.kiteplot.render.raster.PlotAnimation
 import io.github.yuroyami.kiteplot.render.raster.toPng
 import io.github.yuroyami.kiteplot.render.raster.toWebp
 import io.github.yuroyami.kiteplot.render.svg.toSvg
+import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.stream
 import io.github.yuroyami.kiteplot.text
 import io.github.yuroyami.kiteplot.tile
@@ -172,6 +175,52 @@ val barb = markOf<Wind>("wind barb") {
 
 fun windMap(): PlotSpec = plot { mark(barb, winds, x = { it.lon }, y = { it.lat }) }
 // --8<-- [end:mark]
+
+// --8<-- [start:batch]
+class Sample(val second: Double, val force: Double)
+
+val samples = List(1_500) { Sample(it / 100.0, sin(it * 0.02) * cos(it * 0.0171) * (1 + it % 7) / 7) }
+
+val spikes = markOf<Sample>("spikes") {
+    drawAll {
+        val lines = lines(width = 0.5f)
+        val zero = panel.top + panel.height / 2
+        for (i in 0 until size) if (isShown(i)) lines.segment(x(i), y(i), x(i), zero)
+    }
+}
+
+fun spikePlot(): PlotSpec = plot {
+    mark(spikes, samples, x = { it.second }, y = { it.force })
+    yAxis { limits(-1.0, 1.0) }
+}
+// --8<-- [end:batch]
+
+// --8<-- [start:coordinates]
+/** A floor that runs away from the viewer: it gets narrower toward the top. */
+@OptIn(KitePlotExtensionApi::class)
+object Floor : Coordinates {
+    override val isLinear get() = false
+
+    private fun inset(v: Double, panel: SceneRect) = panel.width * 0.3 * v
+
+    override fun forward(u: Double, v: Double, panel: SceneRect, out: FloatArray, offset: Int) {
+        val inset = inset(v, panel)
+        out[offset] = (panel.left + inset + u * (panel.width - 2 * inset)).toFloat()
+        out[offset + 1] = (panel.bottom - v * panel.height).toFloat()
+    }
+
+    override fun inverse(x: Float, y: Float, panel: SceneRect): DoubleArray {
+        val v = (panel.bottom - y).toDouble() / panel.height
+        val inset = inset(v, panel)
+        return doubleArrayOf((x - panel.left - inset) / (panel.width - 2 * inset), v)
+    }
+}
+
+fun floorPlot(): PlotSpec = plot {
+    coordinates(Floor)
+    line(samples.take(600), x = { it.second }, y = { sin(it.second) })
+}
+// --8<-- [end:coordinates]
 
 // --8<-- [start:export]
 fun asSvg(): String = firstPlot().toSvg(width = 640f, height = 400f)

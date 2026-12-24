@@ -26,7 +26,7 @@ internal object AreaMark : Mark("area") {
         fun base(i: Int): Double {
             val v = if (lower == null) baseline else edge(lower[i])
             // A radius below zero would come out on the other side of the center.
-            return if (isPolar) v.coerceIn(0.0, 1.0) else v
+            return if (isBent) v.coerceIn(0.0, 1.0) else v
         }
         for (rows in groups) for (run in runs(rows) { isPlaced(it) && lower?.get(it)?.isNaN() != true }) {
             rowAnchors(canvas, run, width)

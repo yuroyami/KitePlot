@@ -284,7 +284,7 @@ internal class Axis(
 }
 
 /** The rings, the spokes and the angle labels of a polar plot. */
-internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val text: LayoutEngine, showLabels: Boolean) {
+internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val text: LayoutEngine, showLabels: Boolean) : BentAxes {
     private val theme = plot.theme
     private val style = theme.typography.tickLabel
     private val line = text.h("0", style)
@@ -331,7 +331,7 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
         return SceneRect(cx - r, cy - r, cx + r, cy + r)
     }
 
-    fun grid(panel: SceneRect, out: MutableList<SceneItem>) {
+    override fun grid(panel: SceneRect, out: MutableList<SceneItem>) {
         val g = theme.gridMajor
         if (isPlain || !g.visible) return
         val lines = Lines()
@@ -352,7 +352,7 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
     }
 
     /** The labels around the circle, inside a plot of [width] by [height]. */
-    fun texts(panel: SceneRect, width: Float, height: Float, out: MutableList<SceneItem>) {
+    override fun texts(panel: SceneRect, width: Float, height: Float, out: MutableList<SceneItem>) {
         if (!showLabels) return
         val r = coords.radius(panel)
         val ticks = spokes(r)
@@ -391,7 +391,7 @@ internal class PolarAxes(plot: BuiltPlot, private val coords: Polar, private val
 /** The middle of the pixel under [v], so a thin line is sharp. */
 internal fun snap(v: Float): Float = floor(v) + 0.5f
 
-private fun stroke(element: LineElement, color: PlotColor): Stroke = Stroke(color, element.width, dash = element.dash)
+internal fun stroke(element: LineElement, color: PlotColor): Stroke = Stroke(color, element.width, dash = element.dash)
 
 /** This style at [share] of its own opacity. */
 internal fun TextStyle.faded(share: Float): TextStyle =

@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot
 
+import io.github.yuroyami.kiteplot.coord.Cartesian
+import io.github.yuroyami.kiteplot.coord.Coordinates
+import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
@@ -221,6 +224,7 @@ public abstract class PlotScope internal constructor() {
 public class CartesianScope internal constructor() : PlotScope() {
     private var flip = false
     private var equalAspect = false
+    private var system: Coordinates? = null
 
     /** Sets the x axis. */
     public fun xAxis(block: AxisScope.() -> Unit) {
@@ -253,7 +257,22 @@ public class CartesianScope internal constructor() : PlotScope() {
         equalAspect = true
     }
 
-    override fun coord(): CoordSpec = CoordSpec.Cartesian(flip, equalAspect)
+    /**
+     * Places the marks with a coordinate [system] of your own. The grid follows its curves, and the labels stand along the lines
+     * where x and y are lowest. A box plot, a violin, a heatmap, a mesh and a stream need straight axes, so they do not draw in it.
+     *
+     * Keep one object for the system, or give it an `equals`: a plot with another system is another plot.
+     */
+    public fun coordinates(system: Coordinates) {
+        this.system = system
+    }
+
+    override fun coord(): CoordSpec = when (val s = system) {
+        null -> CoordSpec.Cartesian(flip, equalAspect)
+        is Cartesian -> CoordSpec.Cartesian(s.flip != flip, equalAspect)
+        is Polar -> CoordSpec.Polar(s.startDegrees, s.clockwise, s.innerRadius, s.thetaFromV)
+        else -> CoordSpec.Custom(s)
+    }
 }
 
 /** The scope of [polarPlot]. */

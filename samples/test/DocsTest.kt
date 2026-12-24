@@ -29,6 +29,8 @@ class DocsTest {
         "streamgraph" to streamGraph().toSvg(640f, 320f),
         "math" to mathLabels().toSvg(640f, 320f),
         "mark" to windMap().toSvg(640f, 320f),
+        "batch" to spikePlot().toSvg(640f, 320f),
+        "coordinates" to floorPlot().toSvg(640f, 320f),
         "million" to aMillionPoints().toSvg(640f, 320f),
         "finance" to priceAndRsi().toSvg(640f, 420f),
         "theme" to themedPlot().toSvg(640f, 360f),

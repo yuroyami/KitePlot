@@ -35,7 +35,7 @@ test-dependencies@jvm:
 settings:
   kotlin:
     # The module writes the scene, which is experimental.
-    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi, io.github.yuroyami.kiteplot.KitePlotExtensionApi ]
   android:
     namespace: io.github.yuroyami.kiteplot.three
   publishing:

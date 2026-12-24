@@ -40,7 +40,7 @@ internal object TileMark : BoxMark("heatmap") {
     }
 
     override fun MarkFrame.box(i: Int, out: FloatArray): Boolean {
-        if (isPolar || isHidden(i)) return false
+        if (isBent || isHidden(i)) return false
         val (u0, u1) = span(plot.x, layer.x, i, layer.xStart, layer.xEnd) ?: return false
         val (v0, v1) = span(plot.y, layer.y, i, layer.yMin, layer.yMax) ?: return false
         if (max(u0, u1) < 0.0 || min(u0, u1) > 1.0 || max(v0, v1) < 0.0 || min(v0, v1) > 1.0) return false

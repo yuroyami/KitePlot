@@ -128,6 +128,101 @@ class ExtensionTest {
         assertFailsWith<PlotSpecException> { markOf<Wind>("empty") { describe { "" } } }
     }
 
+    private val spikes = markOf<Wind>("spikes") {
+        drawAll {
+            val lines = lines()
+            val dots = points()
+            val boxes = rects()
+            for (i in 0 until size) if (isShown(i)) {
+                lines.segment(x(i), y(i), x(i), panel.bottom)
+                dots.add(x(i), y(i), 4f, color(i))
+                boxes.add(x(i) - 1f, y(i) - 1f, x(i) + 1f, y(i) + 1f, color(i))
+            }
+        }
+        describe { "spike of ${it.speedKn}" }
+        includeZero()
+    }
+
+    @Test
+    fun aBatchMarkDrawsHitTestsAndReads() {
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(plot { mark(spikes, winds, x = { it.lon }, y = { it.speedKn }) { colorBy { it.lat.toString() } } }, 400f, 300f)
+        val items = scene.layers.first { it.id == "marks" }.items
+        val lines = items.filterIsInstance<PolylineBatch>().single()
+        assertEquals(3, lines.lineCount)
+        assertEquals(6, lines.pointCount)
+        val dots = items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single()
+        assertEquals(3, dots.count, "the arrays are longer than what is in use: ${dots.points.size}")
+        assertEquals(3, (0 until 3).map { dots.fillAt(it) }.distinct().size, "each row has the color of its category")
+        assertEquals(3, items.filterIsInstance<io.github.yuroyami.kiteplot.scene.RectBatch>().single().count)
+        assertEquals("spike of 25.0", pipeline.last!!.nearest(dots.points[2], dots.points[3], 5f)!!.text)
+        assertEquals(3, scene.layers.first { it.id == "semantics" }.items.filterIsInstance<SemanticAnchor>().count { it.label.startsWith("spike") })
+        assertTrue(scene.layers.first { it.id == "text" }.items.filterIsInstance<TextRun>().any { it.text == "0" }, "includeZero widens the y axis")
+    }
+
+    @Test
+    fun aBatchMarkKeepsItsMemoryForThreeFrames() {
+        val pipeline = PlotPipeline()
+        val spec = plot { mark(spikes, winds, x = { it.lon }, y = { it.speedKn }) }
+        val frames = List(6) { pipeline.scene(spec, 400f + it, 300f).layers.first { l -> l.id == "marks" }.items.filterIsInstance<PolylineBatch>().single().points }
+        assertTrue(frames[0] === frames[3] && frames[1] === frames[4], "every third frame reuses a batch")
+        assertTrue(frames[0] !== frames[1] && frames[1] !== frames[2], "the scene before stays as it was drawn")
+    }
+
+    @Test
+    fun aMarkHasOneDrawBlock() {
+        assertFailsWith<PlotSpecException> { markOf<Wind>("both") { draw { _, _, _ -> }; drawAll { } } }
+    }
+
+    // A trapezoid: the panel gets narrower toward the top, as a floor that runs away from the viewer.
+    private object Floor : io.github.yuroyami.kiteplot.coord.Coordinates {
+        override val isLinear: Boolean get() = false
+        private fun inset(v: Double, panel: io.github.yuroyami.kiteplot.scene.SceneRect) = panel.width * 0.25 * v
+        override fun forward(u: Double, v: Double, panel: io.github.yuroyami.kiteplot.scene.SceneRect, out: FloatArray, offset: Int) {
+            val inset = inset(v, panel)
+            out[offset] = (panel.left + inset + u * (panel.width - 2 * inset)).toFloat()
+            out[offset + 1] = (panel.bottom - v * panel.height).toFloat()
+        }
+        override fun inverse(x: Float, y: Float, panel: io.github.yuroyami.kiteplot.scene.SceneRect): DoubleArray {
+            val v = (panel.bottom - y).toDouble() / panel.height
+            val inset = inset(v, panel)
+            return doubleArrayOf((x - panel.left - inset) / (panel.width - 2 * inset), v)
+        }
+    }
+
+    @Test
+    fun aUserCoordinateSystemPlacesMarksGridAndLabels() {
+        val rows = listOf(0.0 to 0.0, 5.0 to 5.0, 10.0 to 10.0)
+        val spec = plot {
+            coordinates(Floor)
+            xAxis { limits(0.0, 10.0) }
+            yAxis { limits(0.0, 10.0) }
+            point(rows, x = { it.first }, y = { it.second })
+            bar(rows, x = { it.first }, y = { it.second }) { name = "Bars" }
+        }
+        val pipeline = PlotPipeline()
+        val scene = pipeline.scene(spec, 400f, 300f)
+        val panel = pipeline.last!!.panel
+        val dots = scene.layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single()
+        val top = (0 until dots.count).minBy { dots.points[it * 2 + 1] }
+        assertEquals(panel.right - panel.width * 0.25f, dots.points[top * 2], 0.01f, "the top right corner is a quarter further in")
+        assertTrue(scene.layers.first { it.id == "grid" }.items.filterIsInstance<PolylineBatch>().single().lineCount >= 8)
+        val labels = scene.layers.first { it.id == "text" }.items.filterIsInstance<TextRun>()
+        assertEquals(2, labels.count { it.text.toDouble() == 0.0 }, "a zero for each axis: ${labels.map { it.text }}")
+        assertTrue(scene.layers.first { it.id == "marks" }.clip is io.github.yuroyami.kiteplot.scene.Clip.Shape)
+        assertTrue(scene.layers.first { it.id == "marks" }.items.any { it is PathItem }, "a bar is a bent shape and no box")
+    }
+
+    @Test
+    fun aBuiltInSystemWorksAsOneOfYourOwn() {
+        val rows = listOf(1.0 to 2.0, 2.0 to 3.0)
+        fun marks(spec: PlotSpec) = PlotPipeline().scene(spec, 300f, 300f).layers.first { it.id == "marks" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.PointBatch>().single().points.toList()
+        val polar = plot { coordinates(io.github.yuroyami.kiteplot.coord.Polar()); point(rows, x = { it.first }, y = { it.second }) }
+        assertEquals(marks(polarPlot { point(rows, x = { it.first }, y = { it.second }) }), marks(polar))
+        val flipped = plot { coordinates(io.github.yuroyami.kiteplot.coord.Cartesian(flip = true)); point(rows, x = { it.first }, y = { it.second }) }
+        assertEquals(marks(plot { flip(); point(rows, x = { it.first }, y = { it.second }) }), marks(flipped))
+    }
+
     private class Reading(val t: Double, val v: Double, val site: String)
 
     // Doubles each y, and keeps only the first and the last row of each group.

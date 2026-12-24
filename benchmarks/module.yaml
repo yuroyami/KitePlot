@@ -9,7 +9,10 @@ dependencies:
 settings:
   kotlin:
     version: 2.5.0
-    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi, io.github.yuroyami.kiteplot.KitePlotExtensionApi ]
   jvm:
     jdk:
       version: 25
+    # Without this the JIT removes some of the objects in one run and leaves them in the next, so the numbers jump by 20%.
+    test:
+      freeJvmArgs: [ -XX:-DoEscapeAnalysis ]

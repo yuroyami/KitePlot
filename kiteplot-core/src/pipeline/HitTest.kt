@@ -157,7 +157,7 @@ internal class HitTester(private val frames: List<MarkFrame>) {
         // A search by x or by box needs rows that are drawn at their own position.
         val coords = frame.lay.coords as? Cartesian
         val direct = coords != null && !coords.flip && layer.n > LINEAR_SCAN && layer.slots == 1 && frame.offsets == null
-        val box = if (direct && py != null && frame.spec.shape === PointMark) searchBox(frame, px, py, radius) else null
+        val box = if (direct && py != null && (frame.spec.shape === PointMark || frame.spec.custom != null)) searchBox(frame, px, py, radius) else null
         val index = box?.let { layer.pointIndex }
         if (box != null && index != null) {
             // A large scatter: only the points in a box around the pointer.

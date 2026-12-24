@@ -496,6 +496,9 @@ internal sealed class CoordSpec {
             other.clockwise == clockwise && other.innerRadius == innerRadius && other.thetaFromY == thetaFromY
         override fun hashCode(): Int = startDegrees.hashCode()
     }
+
+    /** A system that a user wrote. */
+    data class Custom(val system: io.github.yuroyami.kiteplot.coord.Coordinates) : CoordSpec()
 }
 
 /**

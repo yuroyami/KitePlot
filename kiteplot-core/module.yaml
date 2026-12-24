@@ -35,7 +35,7 @@ test-dependencies:
 settings:
   kotlin:
     # The module itself uses its own experimental API, such as the scene.
-    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi, io.github.yuroyami.kiteplot.KitePlotExtensionApi ]
   android:
     namespace: io.github.yuroyami.kiteplot
   publishing:

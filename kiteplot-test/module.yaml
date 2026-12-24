@@ -36,7 +36,7 @@ dependencies:
 settings:
   kotlin:
     # The kit reads the scene, which is experimental.
-    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi, io.github.yuroyami.kiteplot.KitePlotExtensionApi ]
   android:
     namespace: io.github.yuroyami.kiteplot.test
   publishing:

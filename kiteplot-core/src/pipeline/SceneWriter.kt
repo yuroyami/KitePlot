@@ -2,7 +2,9 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.BatchPool
 import io.github.yuroyami.kiteplot.PanelDrawScope
+import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.coord.Polar
 import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.mark.MarkCanvas
@@ -19,10 +21,12 @@ import io.github.yuroyami.kiteplot.scene.ScenePath
 /** Turns a built plot and its layout into a scene. */
 internal class SceneWriter(private val layout: LayoutEngine, private val lodThreshold: Int = M4.THRESHOLD) {
     private val streams = StreamPool()
+    private val batches = BatchPool()
 
     /** The scene of [plot] in [lay]. [frames] places the marks of its layers. */
     fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float, frames: List<MarkFrame> = MarkFrame.all(plot, lay)): Scene {
         streams.nextFrame()
+        batches.nextFrame()
         val theme = plot.theme
         val panel = lay.panel
         val layers = ArrayList<Layer>()
@@ -36,7 +40,7 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
         val clip = clipOf(lay, theme.pointSize)
         if (plot.spec.hooks.any { !it.above }) layers += Layer("behind", hooks(plot, lay, above = false), clip = clip)
         val anchors = ArrayList<SceneItem>()
-        val canvas = MarkCanvas(layout, pixelScale, lodThreshold, streams, anchors)
+        val canvas = MarkCanvas(layout, pixelScale, lodThreshold, streams, batches, anchors)
         for (frame in frames) with(frame.spec.shape) { frame.draw(canvas) }
         layers += Layer("marks", canvas.items, clip = clip)
         if (plot.spec.hooks.any { it.above }) layers += Layer("above", hooks(plot, lay, above = true), clip = clip)
@@ -53,7 +57,8 @@ internal class SceneWriter(private val layout: LayoutEngine, private val lodThre
 
     // Marks of a polar plot stop at the circle, with room for a whole marker on its edge. A pie has labels around it.
     private fun clipOf(lay: LayoutResult, pointSize: Float): Clip? {
-        val polar = lay.coords as? Polar ?: return Clip.Rect(lay.panel)
+        if (lay.coords is Cartesian) return Clip.Rect(lay.panel)
+        val polar = lay.coords as? Polar ?: return Clip.Shape(WarpedAxes.outline(lay.coords, lay.panel))
         if (polar.thetaFromV) return null
         return Clip.Shape(ScenePath.build { circle(polar.centerX(lay.panel), polar.centerY(lay.panel), polar.radius(lay.panel) + pointSize) })
     }

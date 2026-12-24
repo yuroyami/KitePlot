@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.mark
 
+import io.github.yuroyami.kiteplot.BatchDrawScope
 import io.github.yuroyami.kiteplot.PanelDrawScope
 import io.github.yuroyami.kiteplot.pipeline.HitTester
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
@@ -17,6 +18,15 @@ internal object RowDrawnMark : Mark("custom") {
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         val mark = spec.custom ?: return
+        mark.drawAll?.let { drawAll ->
+            BatchDrawScope(this, canvas).apply(drawAll).finish()
+            for (i in 0 until minOf(layer.n, MarkCanvas.MAX_ANCHORS)) {
+                if (!place(i) || isPlaceOutside) continue
+                at(placeU, placeV)
+                canvas.pointAnchor(this, i, buf[0], buf[1], mark.hitRadius ?: 6f, "mark")
+            }
+            return
+        }
         val scope = PanelDrawScope(plot, lay.coords, panel, plot.theme, canvas.text.shaper, canvas.items)
         for (i in 0 until layer.n) {
             if (!place(i) || isPlaceOutside) continue

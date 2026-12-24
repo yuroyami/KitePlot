@@ -34,7 +34,7 @@ internal object BarMark : BoxMark("bar") {
     }
 
     override fun MarkFrame.draw(canvas: MarkCanvas) {
-        if (isPolar) return slices(canvas)
+        if (isBent) return slices(canvas)
         val rects = Rects()
         val b = FloatArray(4)
         for (i in 0 until layer.n) {
@@ -98,7 +98,7 @@ internal object BarMark : BoxMark("bar") {
     }
 
     override fun MarkFrame.hit(tester: HitTester, px: Float, py: Float, radius: Float): PlotHit? {
-        if (!isPolar) return rowUnder(tester, px, py)
+        if (!isBent) return rowUnder(tester, px, py)
         val (u, v) = lay.coords.inverse(px, py, panel) ?: return null
         for (i in layer.n - 1 downTo 0) {
             tester.countRow()

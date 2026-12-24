@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.format
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.time.DurationUnit
@@ -49,6 +50,7 @@ public class NumberSymbols(
  * A format never calls `Double.toString` for a label, so every platform writes the same text. [formatAll] gives
  * every value of one axis the same precision: the smallest one that keeps the labels apart.
  */
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public abstract class NumberFormat {
     /** Formats one value. */
     public abstract fun format(value: Decimal): String

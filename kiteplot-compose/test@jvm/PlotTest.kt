@@ -34,6 +34,7 @@ import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRange
 import io.github.yuroyami.kiteplot.line
@@ -560,6 +561,23 @@ class PlotTest {
         spec = right
         waitForIdle()
         onNodeWithText(message).assertDoesNotExist()
+    }
+
+    @Test
+    fun onActionSeesAGestureAndCanChangeIt() = runComposeUiTest {
+        val state = PlotState()
+        val seen = ArrayList<PlotAction>()
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        waitForIdle()
+        state.onAction = { seen += it; null }
+        onNodeWithTag("plot").performMouseInput { moveTo(center); scroll(-1f) }
+        waitForIdle()
+        assertTrue(seen.any { it is PlotAction.ZoomAt }, "$seen")
+        assertTrue(!state.view.isZoomed, "null drops the action")
+        state.onAction = { if (it is PlotAction.ZoomAt) PlotAction.ZoomToBox(0.0, 0.0, 0.5, 1.0) else it }
+        onNodeWithTag("plot").performMouseInput { scroll(-1f) }
+        waitForIdle()
+        assertEquals(10.0, state.view.x!!.end, 0.7, "the action in its place runs")
     }
 
     @Test

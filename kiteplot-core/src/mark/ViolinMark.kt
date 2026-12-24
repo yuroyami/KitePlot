@@ -18,7 +18,7 @@ internal object ViolinMark : BoxMark("violin") {
     // The half width at the highest density, or null when the row is not drawn. The slot of the row is set too.
     private fun MarkFrame.halfWidth(i: Int): Double? {
         val (values, density) = layer.violins?.get(i) ?: return null
-        if (isPolar || isHidden(i) || plot.x !is PositionScale.Category || values.isEmpty() || density.max() <= 0.0 || !slots.find(i)) return null
+        if (isBent || isHidden(i) || plot.x !is PositionScale.Category || values.isEmpty() || density.max() <= 0.0 || !slots.find(i)) return null
         if ((slots.start + slots.end) / 2 !in 0.0..1.0) return null
         // A violin takes 80% of its band. Side by side, it takes nearly all of its slot.
         return abs(slots.end - slots.start) * (if (slots.dodged) 0.48 else 0.4)

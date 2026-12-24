@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
@@ -13,6 +14,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotHit
  * `kiteplot-compose-sound` has one that plays through the speakers.
  */
 @ExperimentalKitePlotApi
+@SubclassOptInRequired(KitePlotExtensionApi::class)
 public interface PlotAudio {
     /** True while a whole plot plays. Read from a composition, it must update it, so keep it in a snapshot state. */
     public val isPlaying: Boolean
