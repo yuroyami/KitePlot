@@ -54,7 +54,7 @@ layer panel-2/grid transform=(1,0,0,1,86.64,87.2) version=0
   polylines lines=9 points=18 bounds=[76.5,13.5,300.5,305.8] stroke=#e6e8eb w=1
   polylines lines=14 points=28 bounds=[62.2,23.5,314.56,295.5] stroke=#e6e8eb w=1
 layer panel-2/marks clip=[62.2,13.5,314.56,305.8] transform=(1,0,0,1,86.64,87.2) version=0
-  rects count=126 bounds=[62.2,13.5,314.56,305.8] fills=#62a7ce,#2b73b3,#2f79b5,#fae7dc+80
+  rects count=126 bounds=[62.2,13.5,314.56,305.8] fills=#62a7ce,#2b73b3,#2f79b5,#fae7dc+80 crisp
 layer panel-2/axes transform=(1,0,0,1,86.64,87.2) version=0
   polylines lines=1 points=2 bounds=[62.2,305.5,314.56,305.5] stroke=#8c959f w=1
   polylines lines=9 points=18 bounds=[76.5,305.8,300.5,309.8] stroke=#8c959f w=1

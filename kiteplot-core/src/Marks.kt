@@ -75,6 +75,18 @@ public inline fun <T, reified X : Number> CartesianScope.histogram(
     addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, scope, scope.stat(bins, output))
 }
 
+/** A [histogram] of durations. The axis has its ticks on whole seconds, minutes, hours and days. A bin width is in seconds. */
+public fun <T> CartesianScope.durationHistogram(
+    data: List<T>,
+    x: (T) -> Duration,
+    bins: Int? = null,
+    output: BinOutput = BinOutput.Count,
+    style: HistogramScope<T>.() -> Unit = {},
+) {
+    val scope = HistogramScope<T>().apply(style)
+    addLayer(MarkKind.Bar, data, null, rowChannel(x, ScaleKind.Continuous), null, scope, scope.stat(bins, output))
+}
+
 /**
  * A smooth density curve of x: a Gaussian kernel density estimate, with the area under it equal to 1. With
  * colorBy or group, each group gets its own curve. A null [bandwidth] uses the rule of Scott, as SciPy does.

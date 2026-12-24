@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.ValueUnit
+import io.github.yuroyami.kiteplot.pipeline.ColorScales
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
 import io.github.yuroyami.kiteplot.scale.TradingCalendar
@@ -408,8 +409,8 @@ public enum class PieLabels {
     Outside,
 }
 
-/** The ticks that a user asks for: about [count] of them, or one at each of [values] with its label in [labels]. */
-internal data class TickRule(val count: Int?, val values: List<Any>?, val labels: List<String>?)
+/** The ticks that a user asks for: about [count] of them, or one at each of [values] with its label in [labels]. [minors] small ones sit between two. */
+internal data class TickRule(val count: Int?, val values: List<Any>?, val labels: List<String>?, val minors: Int? = null)
 
 /** Overrides for one position scale: the transform, the domain and the axis title. */
 public class AxisSpec internal constructor(
@@ -438,6 +439,8 @@ public class AxisSpec internal constructor(
     internal val unit: ValueUnit? = null,
     /** True sorts the categories that [levels] does not name, with their numbers in order. */
     internal val isNatural: Boolean = false,
+    /** True writes large values with a small range as the distance from a number in the title. */
+    internal val hasOffset: Boolean = false,
 ) {
     /** The time zone of a time axis. */
     internal val zone: TimeZone get() = ownZone ?: TimeZone.UTC
@@ -445,14 +448,14 @@ public class AxisSpec internal constructor(
     override fun equals(other: Any?): Boolean = other is AxisSpec && other.title == title && other.transform == transform &&
         other.min == min && other.max == max && other.includeZero == includeZero && other.reversed == reversed && other.visible == visible &&
         other.levels == levels && other.labelsHidden == labelsHidden && other.ownZone == ownZone && other.isNatural == isNatural && other.format == format && other.ticks == ticks && other.calendar == calendar &&
-        other.hasGrid == hasGrid && other.unit == unit
+        other.hasGrid == hasGrid && other.unit == unit && other.hasOffset == hasOffset
 
     override fun hashCode(): Int = (title?.hashCode() ?: 0) * 31 + (transform?.hashCode() ?: 0)
 
     private fun copy(
         title: Label? = this.title, transform: ScaleTransform? = this.transform, min: Double? = this.min, max: Double? = this.max,
         reversed: Boolean = this.reversed, visible: Boolean = this.visible, levels: List<String>? = this.levels, labelsHidden: Boolean = this.labelsHidden, zone: TimeZone? = this.ownZone,
-    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid, unit, isNatural)
+    ): AxisSpec = AxisSpec(title, transform, min, max, includeZero, reversed, visible, levels, labelsHidden, zone, format, ticks, calendar, hasGrid, unit, isNatural, hasOffset)
 
     @PublishedApi
     internal fun reversed(): AxisSpec = copy(reversed = true)
@@ -520,12 +523,16 @@ public class PlotSpec internal constructor(
     public val locale: PlotLocale? = null,
     internal val colorUnit: ValueUnit? = null,
     internal val sizeUnit: ValueUnit? = null,
+    /** The colors that the user gave to categories, by the name of the level. */
+    internal val fixedColors: Map<String, PlotColor> = emptyMap(),
+    /** In a figure with one legend: the color scale of all panels, so a color means the same value in each of them. */
+    internal val sharedColor: ColorScales.Continuous? = null,
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
         title: Label? = this.title, subtitle: Label? = this.subtitle, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
-        markers: MarkerScales? = this.markers, y2: AxisSpec? = this.y2,
-    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale, colorUnit, sizeUnit)
+        markers: MarkerScales? = this.markers, y2: AxisSpec? = this.y2, sharedColor: ColorScales.Continuous? = this.sharedColor,
+    ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale, colorUnit, sizeUnit, fixedColors, sharedColor)
 
     /**
      * This spec with [zone] on each time axis that sets no zone of its own. A plot in Compose does this with the zone of the
@@ -552,14 +559,27 @@ public class PlotSpec internal constructor(
         other.caption == caption && other.theme == theme && other.layers == layers && other.x == x && other.y == y &&
         other.legend == legend && other.coord == coord && other.colormap == colormap && other.description == description &&
         other.colorLevels == colorLevels && other.y2 == y2 && other.hooks == hooks && other.seriesNames == seriesNames && other.markers == markers &&
-        other.colorRange == colorRange && other.locale == locale && other.colorUnit == colorUnit && other.sizeUnit == sizeUnit
+        other.colorRange == colorRange && other.locale == locale && other.colorUnit == colorUnit && other.sizeUnit == sizeUnit &&
+        other.fixedColors == fixedColors && other.sharedColor === sharedColor
 
     override fun hashCode(): Int = ((title?.hashCode() ?: 0) * 31 + layers.hashCode()) * 31 + coord.hashCode()
     override fun toString(): String = "PlotSpec(${title ?: "untitled"}, ${layers.size} layers)"
 }
 
 /** The values at the ends and in the middle of the color scale. A null one follows the data. */
-internal data class ColorRange(val min: Double?, val max: Double?, val center: Double?)
+internal data class ColorRange(val min: Double?, val max: Double?, val center: Double?, val steps: ColorSteps? = null)
+
+/** How a color scale with flat steps picks the values between its colors. */
+internal sealed class ColorSteps {
+    /** The number of colors that the user asks for. */
+    abstract val count: Int
+
+    data class Equal(override val count: Int) : ColorSteps()
+    data class Quantiles(override val count: Int) : ColorSteps()
+    data class Edges(val values: List<Double>) : ColorSteps() {
+        override val count: Int get() = values.size - 1
+    }
+}
 
 /** Thrown when a spec can not be built, for example when two layers need different kinds of x scale. */
 public class PlotSpecException(message: String) : IllegalArgumentException(message)

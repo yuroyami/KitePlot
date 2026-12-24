@@ -14,6 +14,7 @@
 - Zoom and pan work in each panel as in a `Plot`. Panels that share an axis zoom along on that axis, and a double tap
   resets the panel. `rememberFigureState()` gives you the zoom and the selection of each panel.
 - A click on a legend entry hides that series in every panel. A long press shows it alone.
+- Panels that color by a number share one color scale, so one colorbar is right for all of them.
 - `legend = FigureLegend.PerPanel` gives each panel its own legend and its own colors, for panels that show different things.
 - The arrow keys move between points. The up and down arrows step from the last series of a panel to the next panel.
 

@@ -127,7 +127,8 @@ public class PointBatch(
 
 /**
  * Many rectangles. [rects] holds left, top, right, bottom for each one. [fills] and [radii] hold one value for all
- * or one per rectangle. [radii] is null for square corners.
+ * or one per rectangle. [radii] is null for square corners. [isCrisp] ends square rectangles at whole pixels, so two that
+ * touch show no line between them.
  */
 @ExperimentalKitePlotApi
 public class RectBatch(
@@ -135,6 +136,7 @@ public class RectBatch(
     public val fills: IntArray,
     public val radii: FloatArray? = null,
     public val stroke: Stroke? = null,
+    public val isCrisp: Boolean = false,
 ) : SceneItem() {
     public val count: Int get() = rects.size / 4
 

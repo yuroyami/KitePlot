@@ -169,4 +169,29 @@ class DurationAndCalloutTest {
         val texts = f.scene.layers.flatMap { it.items }.filterIsInstance<TextRun>()
         assertTrue(texts.filter { it.text != "T" }.all { it.style.tabularFigures } && texts.none { it.text == "T" && it.style.tabularFigures })
     }
+
+    @Test
+    fun aHistogramTakesDurations() {
+        class Run(val length: Duration)
+        val runs = List(60) { Run((it * 97 % 180).minutes) }
+        val f = PlotPipeline().frame(plot { durationHistogram(runs, x = { it.length }, bins = 6) }, 480f, 320f)
+        val words = f.scene.layers.flatMap { it.items }.filterIsInstance<TextRun>().map { it.text }
+        assertTrue(words.any { "h" in it }, "$words")
+    }
+
+    @Test
+    fun minorTicksSitBetweenTheTicks() {
+        fun small(count: Int?): Int {
+            val spec = plot { line(listOf(0.0, 10.0), x = { it }, y = { it }); xAxis { tickCount(3); count?.let { minorTicks(it) } }; yAxis { hide() } }
+            val lines = PlotPipeline().scene(spec, 480f, 320f).layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.PolylineBatch>()
+            // The panel sits above the ticks, so a tick is a short upright line. A small one is half as long.
+            val lengths = lines.flatMap { l -> (0 until l.lineCount).filter { l.lineLength(it) == 2 }.map { val k = l.starts[it] * 2; if (l.points[k] == l.points[k + 2]) l.points[k + 3] - l.points[k + 1] else 0f } }
+            val tick = io.github.yuroyami.kiteplot.theme.Theme.KiteLight.tickLength
+            return lengths.count { it == tick / 2 }
+        }
+        assertEquals(0, small(null))
+        assertEquals(0, small(0))
+        // Ticks at 0, 5 and 10 leave two gaps.
+        assertEquals(8, small(4))
+    }
 }

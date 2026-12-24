@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.pipeline.PositionScale
 import io.github.yuroyami.kiteplot.pipeline.Rows
 import io.github.yuroyami.kiteplot.pipeline.Values
 import io.github.yuroyami.kiteplot.pipeline.smallestStep
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -27,12 +28,15 @@ internal object TileMark : BoxMark("heatmap") {
     override fun MarkFrame.draw(canvas: MarkCanvas) {
         val rects = Rects()
         val b = FloatArray(4)
+        // Without smooth edges, a cell thinner than a pixel can vanish.
+        var isWide = true
         for (i in 0 until layer.n) {
             if (!box(i, b)) continue
             rects.add(b, layer.colorOf(i))
+            isWide = isWide && abs(b[2] - b[0]) >= 2f && abs(b[3] - b[1]) >= 2f
             canvas.anchor(this, i, "bar", b)
         }
-        if (!rects.isEmpty) canvas.add(rects.build())
+        if (!rects.isEmpty) canvas.add(rects.build(isCrisp = isWide))
     }
 
     override fun MarkFrame.box(i: Int, out: FloatArray): Boolean {

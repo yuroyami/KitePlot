@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kpwm3353-desc">
+<desc id="kpwm3353-desc">Heatmap plot. 1 series. x from 0 to 7. y from 0 to 4. Tile 1: no clear trend, lowest 0 at 0, highest 4 at 0.</desc>
+<defs>
+<clipPath id="kpwm3353-clip-0"><rect x="22.6" y="13.5" width="517.8" height="279.5"/></clipPath>
+</defs>
+<g id="kpwm3353-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="320"/>
+</g>
+</g>
+<g id="kpwm3353-grid">
+<path d="M54.5 13.5l 0 279.5M119.5 13.5l 0 279.5M184.5 13.5l 0 279.5M249.5 13.5l 0 279.5M313.5 13.5l 0 279.5M378.5 13.5l 0 279.5M443.5 13.5l 0 279.5M508.5 13.5l 0 279.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22.6 265.5l 517.8 0M22.6 209.5l 517.8 0M22.6 153.5l 517.8 0M22.6 97.5l 517.8 0M22.6 41.5l 517.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpwm3353-marks" clip-path="url(#kpwm3353-clip-0)">
+<g shape-rendering="crispEdges">
+<rect x="22.6" y="237.1" width="64.73" height="55.9" fill="#ffeda0"/>
+<rect x="87.33" y="237.1" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="152.05" y="237.1" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="216.78" y="237.1" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="281.5" y="237.1" width="64.73" height="55.9" fill="#fc4d2a"/>
+<rect x="346.23" y="237.1" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="410.95" y="237.1" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="475.68" y="237.1" width="64.72" height="55.9" fill="#bb0026"/>
+<rect x="22.6" y="181.2" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="87.33" y="181.2" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="152.05" y="181.2" width="64.73" height="55.9" fill="#fc4d2a"/>
+<rect x="216.78" y="181.2" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="281.5" y="181.2" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="346.23" y="181.2" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="410.95" y="181.2" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="475.68" y="181.2" width="64.72" height="55.9" fill="#bb0026"/>
+<rect x="22.6" y="125.3" width="64.73" height="55.9" fill="#ffeda0"/>
+<rect x="87.33" y="125.3" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="152.05" y="125.3" width="64.73" height="55.9" fill="#fc4d2a"/>
+<rect x="216.78" y="125.3" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="281.5" y="125.3" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="346.23" y="125.3" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="410.95" y="125.3" width="64.73" height="55.9" fill="#bb0026"/>
+<rect x="475.68" y="125.3" width="64.72" height="55.9" fill="#bb0026"/>
+<rect x="22.6" y="69.4" width="64.73" height="55.9" fill="#ffeda0"/>
+<rect x="87.33" y="69.4" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="152.05" y="69.4" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="216.78" y="69.4" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="281.5" y="69.4" width="64.73" height="55.9" fill="#fc4d2a"/>
+<rect x="346.23" y="69.4" width="64.73" height="55.9" fill="#fc4d2a"/>
+<rect x="410.95" y="69.4" width="64.73" height="55.9" fill="#fc4d2a"/>
+<rect x="475.68" y="69.4" width="64.72" height="55.9" fill="#bb0026"/>
+<rect x="22.6" y="13.5" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="87.33" y="13.5" width="64.73" height="55.9" fill="#ffeda0"/>
+<rect x="152.05" y="13.5" width="64.73" height="55.9" fill="#ffeda0"/>
+<rect x="216.78" y="13.5" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="281.5" y="13.5" width="64.73" height="55.9" fill="#ffeda0"/>
+<rect x="346.23" y="13.5" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="410.95" y="13.5" width="64.73" height="55.9" fill="#feb24c"/>
+<rect x="475.68" y="13.5" width="64.72" height="55.9" fill="#ffeda0"/>
+</g>
+</g>
+<g id="kpwm3353-axes">
+<path d="M22.6 293.5l 517.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M54.5 293l 0 4M119.5 293l 0 4M184.5 293l 0 4M249.5 293l 0 4M313.5 293l 0 4M378.5 293l 0 4M443.5 293l 0 4M508.5 293l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22.5 13.5l 0 279.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M18.6 265.5l 4 0M18.6 209.5l 4 0M18.6 153.5l 4 0M18.6 97.5l 4 0M18.6 41.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kpwm3353-text">
+<text x="54.96" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="119.69" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="184.41" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="249.14" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="313.86" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="378.59" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">5</text>
+<text x="443.31" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
+<text x="508.04" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">7</text>
+<text x="14.6" y="268.35" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="14.6" y="212.45" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="14.6" y="156.55" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="14.6" y="100.65" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="14.6" y="44.75" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+</g>
+<g id="kpwm3353-legend">
+<image x="556.4" y="17" width="12" height="151" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAECAIAAADAusJtAAAAGElEQVR4nGPYzaDG8MdXi4kpVYnh/9sFACTgBWyPo1Z7AAAAAElFTkSuQmCC"/>
+<g>
+<path d="M556.4,17L562.4,8L568.4,17Z" fill="#bb0026"/>
+</g>
+<text x="574.4" y="171.6" font-size="12" font-family="sans-serif" fill="#1f2328">0 µg/m³</text>
+<text x="574.4" y="133.85" font-size="12" font-family="sans-serif" fill="#1f2328">12 µg/m³</text>
+<text x="574.4" y="96.1" font-size="12" font-family="sans-serif" fill="#1f2328">35 µg/m³</text>
+<text x="574.4" y="58.35" font-size="12" font-family="sans-serif" fill="#1f2328">55 µg/m³</text>
+<text x="574.4" y="20.6" font-size="12" font-family="sans-serif" fill="#1f2328">90 µg/m³</text>
+</g>
+<g id="kpwm3353-semantics">
+</g>
+</svg>

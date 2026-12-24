@@ -99,12 +99,12 @@ public class Palette(public val name: String, public val colors: List<PlotColor>
  * Gives each category key a color from [palette] and keeps it.
  *
  * A key keeps its color when other keys are hidden or filtered out, because the color comes from the position of
- * the key in [allKeys], not from the keys that are visible.
+ * the key in [allKeys], not from the keys that are visible. A color in [fixed] wins over the one of the palette.
  */
-public class KeyedColors(public val palette: Palette, allKeys: List<Any>) {
+public class KeyedColors(public val palette: Palette, allKeys: List<Any>, private val fixed: Map<out Any, PlotColor> = emptyMap()) {
     private val index: Map<Any, Int> = allKeys.distinct().withIndex().associate { it.value to it.index }
 
     /** The color of [key], or null when the key is unknown. */
-    public fun colorOf(key: Any): PlotColor? = index[key]?.let { palette[it] }
+    public fun colorOf(key: Any): PlotColor? = index[key]?.let { fixed[key] ?: palette[it] }
 }
 

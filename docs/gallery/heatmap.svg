@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1fn9odh-title kp1fn9odh-desc">
-<title id="kp1fn9odh-title">Visits by day and hour</title>
-<desc id="kp1fn9odh-desc">Heatmap plot: Visits by day and hour. 1 series. x: 7 categories, Mon to Sun. y: 0-4, 4-8, 8-12, 12-16, 16-20, 20-24.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp9qml9f-title kp9qml9f-desc">
+<title id="kp9qml9f-title">Visits by day and hour</title>
+<desc id="kp9qml9f-desc">Heatmap plot: Visits by day and hour. 1 series. x: 7 categories, Mon to Sun. y: 0-4, 4-8, 8-12, 12-16, 16-20, 20-24.</desc>
 <defs>
-<clipPath id="kp1fn9odh-clip-0"><rect x="49" y="33.5" width="534.6" height="339.5"/></clipPath>
+<clipPath id="kp9qml9f-clip-0"><rect x="49" y="33.5" width="534.6" height="339.5"/></clipPath>
 </defs>
-<g id="kp1fn9odh-background">
+<g id="kp9qml9f-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp1fn9odh-grid">
+<g id="kp9qml9f-grid">
 <path d="M87.5 33.5l 0 339.5M163.5 33.5l 0 339.5M239.5 33.5l 0 339.5M316.5 33.5l 0 339.5M392.5 33.5l 0 339.5M469.5 33.5l 0 339.5M545.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M49 344.5l 534.6 0M49 288.5l 534.6 0M49 231.5l 534.6 0M49 174.5l 534.6 0M49 118.5l 534.6 0M49 61.5l 534.6 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1fn9odh-marks" clip-path="url(#kp1fn9odh-clip-0)">
-<g>
+<g id="kp9qml9f-marks" clip-path="url(#kp9qml9f-clip-0)">
+<g shape-rendering="crispEdges">
 <rect x="49" y="316.42" width="76.37" height="56.58" fill="#482979"/>
 <rect x="49" y="259.83" width="76.37" height="56.58" fill="#404688"/>
 <rect x="49" y="203.25" width="76.37" height="56.58" fill="#1f9e89"/>
@@ -59,13 +59,13 @@
 <rect x="507.23" y="33.5" width="76.37" height="56.58" fill="#75d054"/>
 </g>
 </g>
-<g id="kp1fn9odh-axes">
+<g id="kp9qml9f-axes">
 <path d="M49 373.5l 534.6 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M87.5 373l 0 4M163.5 373l 0 4M239.5 373l 0 4M316.5 373l 0 4M392.5 373l 0 4M469.5 373l 0 4M545.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M49.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45 344.5l 4 0M45 288.5l 4 0M45 231.5l 4 0M45 174.5l 4 0M45 118.5l 4 0M45 61.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1fn9odh-text">
+<g id="kp9qml9f-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Visits by day and hour</text>
 <text x="87.19" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Mon</text>
 <text x="163.56" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Tue</text>
@@ -81,7 +81,7 @@
 <text x="41" y="121.68" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">16-20</text>
 <text x="41" y="65.09" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">20-24</text>
 </g>
-<g id="kp1fn9odh-legend">
+<g id="kp9qml9f-legend">
 <image x="599.6" y="28" width="12" height="160" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAdklEQVR4nGWKwRGDMAwE5TOYQtJ/XakASGzJysk4w4PHzt7OnLT3C0evOFyJY/fMXumCvW/c23QZe9gKzoC/01Z8Al3oBV9SuatlNM1QA0yBPhG2aBqkwMIC6LTJbHn0hd9u/3ak1tmx+9xGG2RY6UYuew1q8AMCU3MfEVq90AAAAABJRU5ErkJggg=="/>
 <text x="617.6" y="180.44" font-size="12" font-family="sans-serif" fill="#1f2328">20</text>
 <text x="617.6" y="143.23" font-size="12" font-family="sans-serif" fill="#1f2328">30</text>
@@ -89,6 +89,6 @@
 <text x="617.6" y="68.81" font-size="12" font-family="sans-serif" fill="#1f2328">50</text>
 <text x="617.6" y="31.6" font-size="12" font-family="sans-serif" fill="#1f2328">60</text>
 </g>
-<g id="kp1fn9odh-semantics">
+<g id="kp9qml9f-semantics">
 </g>
 </svg>

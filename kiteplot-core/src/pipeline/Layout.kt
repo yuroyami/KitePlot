@@ -233,7 +233,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             if (!spec.visible) return null
             val title = when {
                 detail > Detail.Full || spec.labelsHidden -> null
-                else -> spec.title?.markup ?: default.takeIf { theme.axisLabels } ?: "".takeIf { theme.axisLabels && (scale as? PositionScale.Continuous)?.unit != null }
+                else -> spec.title?.markup ?: default.takeIf { theme.axisLabels } ?: "".takeIf { theme.axisLabels && (scale as? PositionScale.Continuous)?.titledFormat != null }
             }
             // Without a title, each label names the unit.
             val labeled = if (title != null && scale is PositionScale.Continuous) scale.titled() else scale

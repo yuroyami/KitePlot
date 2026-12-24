@@ -24,11 +24,13 @@ internal data class ValueUnit(val symbol: String, val prefix: Boolean) {
 internal data class UnitFormat(
     val unit: ValueUnit, private val even: Boolean, private val inner: NumberFormat? = null, val titled: Boolean = false,
     private val symbols: NumberSymbols = NumberSymbols.English,
-) : NumberFormat() {
+) : NumberFormat(), TitledFormat {
+    override val symbol: String get() = unit.symbol
+    override fun titled(): NumberFormat = copy(titled = true)
     override fun inLocale(symbols: NumberSymbols): NumberFormat = copy(inner = inner?.inLocale(symbols), symbols = symbols)
 
     /** The unit as the title of an axis with these tick values says it, such as `km`. */
-    fun inTitle(values: DoubleArray): String = SI_PREFIXES.getValue(if (unit.prefix && even) powerOf(values.maxOfOrNull { abs(it) } ?: 0.0) else 0) + unit.symbol
+    override fun inTitle(values: DoubleArray): String = SI_PREFIXES.getValue(if (unit.prefix && even) powerOf(values.maxOfOrNull { abs(it) } ?: 0.0) else 0) + unit.symbol
 
     override fun format(value: Decimal): String = text(value, 4)
 

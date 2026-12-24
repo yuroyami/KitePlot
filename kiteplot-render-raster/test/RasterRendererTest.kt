@@ -16,6 +16,7 @@ import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextRun
 import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
 import io.github.yuroyami.kiteplot.text.TextMetrics
 import kotlin.test.Test
@@ -47,6 +48,18 @@ class RasterRendererTest {
         assertEquals(blue.argb, p.argbAt(10, 10))
         assertEquals(PlotColor.White.argb, p.argbAt(30, 10))
         assertEquals(mapOf("text" to 1), result.skipped)
+    }
+
+    @Test
+    fun crispRectanglesThatTouchShowNoLine() {
+        val touching = RectBatch(floatArrayOf(2.3f, 2f, 10.4f, 18f, 10.4f, 2f, 19.7f, 18f), intArrayOf(blue.argb), isCrisp = true)
+        for (scale in listOf(1f, 1.5f, 2.6f)) {
+            val scene = Scene(24f, 20f, listOf(Layer("tiles", listOf(touching), transform = Transform.translate(0.37f, 0f))))
+            val p = RasterRenderer.renderToPixelBuffer(scene, pixelScale = scale)
+            val row = (0 until p.width).map { p.argbAt(it, p.height / 2) }
+            assertEquals(setOf(blue.argb, PlotColor.White.argb), row.toSet(), "no blended pixel at scale $scale")
+            assertEquals(1, row.zipWithNext().count { (a, b) -> a == blue.argb && b != a }, "one block at scale $scale")
+        }
     }
 
     @Test

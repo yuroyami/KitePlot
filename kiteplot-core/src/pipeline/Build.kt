@@ -29,6 +29,7 @@ import io.github.yuroyami.kiteplot.data.numberOf
 import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
+import io.github.yuroyami.kiteplot.format.OffsetFormat
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.UnitFormat
 import io.github.yuroyami.kiteplot.format.ValueUnit
@@ -58,12 +59,15 @@ import kotlin.math.floor
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
     class Keyed(val keys: KeyedColors, val levels: List<String>)
     /** Colors along [domain]. With [whole], every value is a whole number, and so is every label of the colorbar. */
-    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English, unit: ValueUnit? = null, even: Boolean = true,
+    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English, val unit: ValueUnit? = null, even: Boolean = true,
         /** True when a value lies below or above the domain, so the colorbar gets a tip in the color of such values. */
         val hasUnder: Boolean = false, val hasOver: Boolean = false, inDurations: Boolean = false,
+        /** For a scale in steps: where one color ends and the next one starts. */
+        val edges: List<Double>? = null,
     ) {
         /** True when the labels sit on whole parts of a minute, an hour and a day. */
         val countsTime: Boolean = inDurations && even && unit == null
+        val isDuration: Boolean = inDurations
         /** Writes the values with their unit or as durations, or null when they are plain numbers. */
         val format: NumberFormat? = unit?.let { UnitFormat(it, even = even, symbols = symbols) } ?: if (inDurations) NumberFormat.duration(symbols = symbols) else null
     }
@@ -142,7 +146,7 @@ internal object Builder {
         val primary = layers.filter { it !in secondary }
         val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false)).inLocale(locale)
         val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null).inLocale(locale)
-        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange, locale.numbers, spec.colorUnit)
+        val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange, locale.numbers, spec.colorUnit, spec.fixedColors, spec.sharedColor)
         val markers = spec.markers ?: trainMarkers(layers, color, spec.sizeUnit)
         checkTicks(spec.x, x, "x")
         checkTicks(spec.y, y, "y")
@@ -233,6 +237,7 @@ internal object Builder {
     // The format of a number axis with the unit of the axis, or else of the columns that it shows.
     private fun formatOf(axis: AxisSpec, layers: List<BuiltLayer>, isX: Boolean, transform: ScaleTransform): NumberFormat? {
         val unit = axis.unit ?: columnUnit(layers, if (isX) Aes.X else Aes.Y, "the ${if (isX) "x" else "y"} axis", ", or use a second axis")
+        if (axis.hasOffset) return OffsetFormat(axis.format, unit?.symbol)
         if (unit == null) return axis.format ?: if (holdsDurations(layers, if (isX) Aes.X else Aes.Y)) NumberFormat.duration() else null
         return UnitFormat(unit, even = transform.isLinear, inner = axis.format)
     }
@@ -384,40 +389,17 @@ internal object Builder {
         return MarkerScales(ordered, if (sizes.isEmpty()) null else Interval(sizes.min(), sizes.max()), sizeUnit ?: columnUnit(sized, Aes.Size, "the size scale"))
     }
 
-    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?, symbols: NumberSymbols, unit: ValueUnit?): ColorScales {
+    private fun trainColor(layers: List<BuiltLayer>, theme: Theme, colormap: Colormap, first: List<String>?, range: ColorRange?, symbols: NumberSymbols, unit: ValueUnit?,
+        fixed: Map<String, PlotColor>, shared: ColorScales.Continuous?,
+    ): ColorScales {
         val byKey = layers.filter { it.colorKeys?.kind == ScaleKind.Category }
         val byNumber = layers.filter { it.colorKeys?.kind == ScaleKind.Continuous }
         val keyed = if (byKey.isEmpty()) null else {
             val levels = LevelRanks.join(byKey.map { it.colorKeys!! }, first)
-            ColorScales.Keyed(KeyedColors(theme.palette, levels), levels)
+            ColorScales.Keyed(KeyedColors(theme.palette, levels, fixed), levels)
         }
-        val continuous = if (byNumber.isEmpty()) null else {
-            var lo = Double.POSITIVE_INFINITY
-            var hi = Double.NEGATIVE_INFINITY
-            for (l in byNumber) l.colorKeys!!.numbers!!.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
-            if (lo > hi) { lo = 0.0; hi = 1.0 }
-            val lowest = lo
-            val highest = hi
-            val center = range?.center
-            if (center != null) {
-                val reach = maxOf(abs(lo - center), abs(hi - center)).let { if (it > 0) it else 0.5 }
-                lo = center - reach
-                hi = center + reach
-            }
-            range?.min?.let { lo = it }
-            range?.max?.let { hi = it }
-            // The data can lie outside of the one end that is set.
-            if (lo >= hi) { if (range?.min != null) hi = lo + 1 else if (range?.max != null) lo = hi - 1 else { lo -= 0.5; hi += 0.5 } }
-            val kind = byNumber.firstNotNullOfOrNull { it.spec.raster?.norm } ?: ColorNorm.Linear
-            val norm = when {
-                kind == ColorNorm.Log && lo > 0.0 -> Norm.log(lo, hi)
-                kind == ColorNorm.EqualHistogram -> Norm.equalHistogram(normSample(byNumber))
-                center != null -> Norm.twoSlope(lo, center, hi)
-                else -> Norm.linear(lo, hi)
-            }
-            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole }, symbols, unit ?: columnUnit(byNumber, Aes.Color, "the color scale"), even = kind == ColorNorm.Linear,
-                hasUnder = lowest < lo, hasOver = highest > hi, inDurations = holdsDurations(byNumber, Aes.Color))
-        }
+        val continuous = if (byNumber.isEmpty()) null else shared
+            ?: ColorTraining.train(byNumber, colormap, range, symbols, unit ?: columnUnit(byNumber, Aes.Color, "the color scale"), holdsDurations(byNumber, Aes.Color))
         return ColorScales(keyed, continuous)
     }
 
@@ -475,22 +457,6 @@ internal object Builder {
             out += layer.with(paint = Paint(colors, faded(seriesColor), sizes, pixels, shapes))
         }
         return out
-    }
-
-    // Up to 65,536 values of the scaled layers, for a histogram norm.
-    private fun normSample(layers: List<BuiltLayer>): DoubleArray {
-        val out = ArrayList<Double>()
-        for (l in layers) {
-            val grid = l.spec.raster?.grid
-            if (grid != null) {
-                val step = maxOf(1, grid.values.size / 65_536)
-                var i = 0
-                while (i < grid.values.size) { val v = grid.values[i]; if (v.isFinite()) out += v.toDouble(); i += step }
-            } else {
-                l.colorKeys?.numbers?.forEach { if (it.isFinite()) out += it }
-            }
-        }
-        return out.toDoubleArray()
     }
 
     private fun colorGrid(grid: ValueGrid, scale: ColorScale, alpha: Float): IntArray {

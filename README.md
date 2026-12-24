@@ -81,6 +81,8 @@ entries it leaves out. A small plot drops its texts one after another, so the ma
 `shapeBy` read the same categories, one legend shows both, so a reader who cannot tell two colors apart still can
 tell two series apart.
 
+`colorSteps(5)` and `colorQuantiles(5)` show a color scale in flat steps, and `categoryColors` gives a category your own color.
+
 In Compose, a plot with more than 20,000 rows is computed on a background thread, except on the web, which has one
 thread. The last picture stays on screen until the next one is ready.
 

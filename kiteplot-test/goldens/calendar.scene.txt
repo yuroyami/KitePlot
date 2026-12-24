@@ -5,7 +5,7 @@ layer grid version=0
   polylines lines=6 points=12 bounds=[40.5,13.5,304.5,260] stroke=#e6e8eb w=1
   polylines lines=7 points=14 bounds=[35.8,31.5,350.8,242.5] stroke=#e6e8eb w=1
 layer marks clip=[35.8,13.5,350.8,260] version=0
-  rects count=182 bounds=[35.8,13.5,350.8,260] fills=#73d056,#89d548,#ece51b,#c5e021+121
+  rects count=182 bounds=[35.8,13.5,350.8,260] fills=#73d056,#89d548,#ece51b,#c5e021+121 crisp
 layer axes version=0
   polylines lines=1 points=2 bounds=[35.8,260.5,350.8,260.5] stroke=#8c959f w=1
   polylines lines=6 points=12 bounds=[40.5,260,304.5,264] stroke=#8c959f w=1

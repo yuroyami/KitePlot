@@ -2,31 +2,32 @@ scene 400x300
 layer background version=0
   rects count=1 bounds=[0,0,400,300] fills=#ffffff
 layer grid version=0
-  polylines lines=6 points=12 bounds=[64.5,13.5,354.5,215.27] stroke=#e6e8eb w=1
-  polylines lines=5 points=10 bounds=[35.8,32.5,384,215.5] stroke=#e6e8eb w=1
-layer marks clip=[35.8,13.5,384,215.27] version=0
-  rects count=6 bounds=[41.6,23.11,378.2,215.27] fills=#26a69a,#ef5350,#5c6bc0
+  polylines lines=6 points=12 bounds=[64.5,13.5,354.5,262] stroke=#e6e8eb w=1
+  polylines lines=5 points=10 bounds=[35.8,36.5,384,262.5] stroke=#e6e8eb w=1
+layer marks clip=[35.8,13.5,384,262] version=0
+  rects count=6 bounds=[41.6,25.33,378.2,262] fills=#26a69a,#ef5350,#5c6bc0
 layer axes version=0
-  polylines lines=1 points=2 bounds=[35.8,215.5,384,215.5] stroke=#8c959f w=1
-  polylines lines=6 points=12 bounds=[64.5,215.27,354.5,219.27] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,215.27] stroke=#8c959f w=1
-  polylines lines=5 points=10 bounds=[31.8,32.5,35.8,215.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.8,262.5,384,262.5] stroke=#8c959f w=1
+  polylines lines=6 points=12 bounds=[64.5,262,354.5,266] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[35.5,13.5,35.5,262] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[31.8,36.5,35.8,262.5] stroke=#8c959f w=1
 layer text version=0
-  text "Revenue" at=67.15,225.61 align=End width=46.2 size=11 color=#57606a rotation=-45
-  text "Cost of sal…" at=125.18,225.61 align=End width=79.2 size=11 color=#57606a rotation=-45
-  text "Wages" at=183.22,225.61 align=End width=33 size=11 color=#57606a rotation=-45
-  text "Grants" at=241.25,225.61 align=End width=39.6 size=11 color=#57606a rotation=-45
-  text "Tax" at=299.28,225.61 align=End width=19.8 size=11 color=#57606a rotation=-45
-  text "Profit" at=357.32,225.61 align=End width=39.6 size=11 color=#57606a rotation=-45
-  text "0" at=27.8,218.57 align=End width=6.6 size=11 color=#57606a
-  text "100" at=27.8,172.82 align=End width=19.8 size=11 color=#57606a
-  text "200" at=27.8,127.07 align=End width=19.8 size=11 color=#57606a
-  text "300" at=27.8,81.31 align=End width=19.8 size=11 color=#57606a
-  text "400" at=27.8,35.56 align=End width=19.8 size=11 color=#57606a
+  text "Revenue" at=64.82,277.8 align=Center width=46.2 size=11 color=#57606a
+  text "Cost of" at=122.85,277.8 align=Center width=46.2 size=11 color=#57606a
+  text "sales" at=122.85,288.8 align=Center width=33 size=11 color=#57606a
+  text "Wages" at=180.88,277.8 align=Center width=33 size=11 color=#57606a
+  text "Grants" at=238.92,277.8 align=Center width=39.6 size=11 color=#57606a
+  text "Tax" at=296.95,277.8 align=Center width=19.8 size=11 color=#57606a
+  text "Profit" at=354.98,277.8 align=Center width=39.6 size=11 color=#57606a
+  text "0" at=27.8,265.3 align=End width=6.6 size=11 color=#57606a
+  text "100" at=27.8,208.95 align=End width=19.8 size=11 color=#57606a
+  text "200" at=27.8,152.6 align=End width=19.8 size=11 color=#57606a
+  text "300" at=27.8,96.25 align=End width=19.8 size=11 color=#57606a
+  text "400" at=27.8,39.9 align=End width=19.8 size=11 color=#57606a
 layer semantics version=0
-  anchor role=bar label="Revenue, 420" bounds=[41.6,23.11,88.03,215.27]
-  anchor role=bar label="Cost of sales, 240" bounds=[99.64,23.11,146.06,105.46]
-  anchor role=bar label="Wages, 145" bounds=[157.67,105.46,204.1,148.93]
-  anchor role=bar label="Grants, 175" bounds=[215.7,135.2,262.13,148.93]
-  anchor role=bar label="Tax, 135" bounds=[273.74,135.2,320.16,153.51]
+  anchor role=bar label="Revenue, 420" bounds=[41.6,25.33,88.03,262]
+  anchor role=bar label="Cost of sales, 240" bounds=[99.64,25.33,146.06,126.76]
+  anchor role=bar label="Wages, 145" bounds=[157.67,126.76,204.1,180.29]
+  anchor role=bar label="Grants, 175" bounds=[215.7,163.39,262.13,180.29]
+  anchor role=bar label="Tax, 135" bounds=[273.74,163.39,320.16,185.93]
   anchors +1

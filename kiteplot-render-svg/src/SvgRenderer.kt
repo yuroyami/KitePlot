@@ -333,6 +333,7 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
         sink.append("<g")
         if (sameFill) fill(item.fillAt(0))
         item.stroke?.let { stroke(it) }
+        if (item.isCrisp) sink.append(" shape-rendering=\"crispEdges\"")
         sink.append(">\n")
         for (i in 0 until item.count) {
             // SVG draws nothing for a negative width or height, so the corners go in order.

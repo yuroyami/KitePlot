@@ -17,6 +17,22 @@ A plot has four parts:
 
 ![A histogram of flipper lengths with one color for each species](images/histogram.svg)
 
+`categoryColors(mapOf("Error" to red))` gives a category a color of your own.
+
+## Colors in steps
+
+A number goes through a smooth colormap. `colorSteps` shows flat colors in its place, so a reader can tell the class of a value:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:steps"
+```
+
+![A heatmap of fine dust in four flat colors](images/steps.svg)
+
+- `colorSteps(5)` picks about five steps with round values between them.
+- `colorQuantiles(5)` gives each color the same number of values, for data with a few very large ones.
+- `colorRange` sets the ends of a scale. A pointed end of the colorbar stands for values beyond them.
+
 ## Data in columns
 
 Each mark also reads a `DataTable` by column name. The names become the axis titles:
@@ -78,6 +94,10 @@ A column wraps its array and does not copy it, so do not change the array while 
 ```
 
 ![A stream graph of the plays of four genres](images/streamgraph.svg)
+
+## Large values with a small range
+
+`yAxis { offset() }` shortens labels such as 1,000.001 and 1,000.002: the title says "Pressure (+1,000)", and the labels count from there.
 
 ## Missing values
 

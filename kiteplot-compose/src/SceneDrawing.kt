@@ -99,6 +99,7 @@ internal class SceneDrawer(
 ) {
     private var k = 1f
     private val path = Path()
+    private val crisp = Paint().apply { isAntiAlias = false }
 
     private companion object {
         /** The bounds of a group layer. A turned or moved group can reach any side of its own origin, so nothing is cut here. */
@@ -236,7 +237,10 @@ internal class SceneDrawer(
             val size = Size(maxOf(item.rects[i * 4], item.rects[i * 4 + 2]) * k - l, maxOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3]) * k - t)
             val r = (item.radii?.let { if (it.size == 1) it[0] else it[i] } ?: 0f) * k
             val color = item.fillAt(i).toColor()
-            if (r > 0f) {
+            if (item.isCrisp && r == 0f && stroke == null) {
+                crisp.color = color
+                scope.drawContext.canvas.drawRect(l, t, l + size.width, t + size.height, crisp)
+            } else if (r > 0f) {
                 scope.drawRoundRect(color, Offset(l, t), size, CornerRadius(r))
                 if (stroke != null) scope.drawRoundRect(item.stroke!!.color.toColor(), Offset(l, t), size, CornerRadius(r), style = stroke)
             } else {

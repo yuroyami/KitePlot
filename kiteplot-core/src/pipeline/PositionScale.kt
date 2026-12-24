@@ -10,6 +10,7 @@ import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.format.TimeFormat
+import io.github.yuroyami.kiteplot.format.TitledFormat
 import io.github.yuroyami.kiteplot.format.UnitFormat
 import io.github.yuroyami.kiteplot.guide.AxisTicks
 import io.github.yuroyami.kiteplot.levelKey
@@ -151,11 +152,11 @@ internal sealed class PositionScale {
         override fun text(value: Double, digits: Int): String =
             if (format == null || !value.isFinite()) super.text(value, digits) else if (format is UnitFormat) format.text(Decimal.significant(value, 12), digits) else format.format(Decimal.significant(value, 12))
 
-        /** The unit, when the axis has one. */
-        val unit: UnitFormat? get() = format as? UnitFormat
+        /** The format, when the title of the axis does a part of it. */
+        val titledFormat: TitledFormat? get() = format as? TitledFormat
 
-        /** This scale with labels that leave the unit to the title of the axis. */
-        fun titled(): Continuous = unit?.let { Continuous(scale, reversed, it.copy(titled = true), whole, locale) } ?: this
+        /** This scale with labels that leave the unit or the offset to the title of the axis. */
+        fun titled(): Continuous = titledFormat?.let { Continuous(scale, reversed, it.titled(), whole, locale) } ?: this
 
         fun with(scale: ContinuousScale): Continuous = Continuous(scale, reversed, format, whole, locale)
 

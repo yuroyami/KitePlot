@@ -51,6 +51,7 @@ internal object SceneDump {
                     append("rects count=").append(item.count).append(bounds4(item.rects)).append(" fills=").append(colors(item.fills))
                     item.radii?.let { append(" radii=").append(range(it)) }
                     item.stroke?.let { append(" stroke=").append(stroke(it)) }
+                    if (item.isCrisp) append(" crisp")
                 }
                 is TriangleMesh -> append("mesh triangles=").append(item.triangleCount).append(bounds(item.vertices))
                     .append(" colors=").append(colors(item.colors))

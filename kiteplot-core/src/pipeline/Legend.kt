@@ -6,6 +6,7 @@ import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.PanelDrawScope
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Coordinates
+import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.mark.LegendKey
 import io.github.yuroyami.kiteplot.mark.faded
@@ -25,6 +26,7 @@ import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextStyle
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -97,14 +99,17 @@ internal class PlacedLegend(
         val before = if (bar.hasUnder) TIP else 0f
         val after = if (bar.hasOver) TIP else 0f
         val length = (if (isVertical) height else width) - before - after
-        val labels = colorbarLabels(bar, length)
+        val labels = colorbarLabels(bar, length, isVertical)
+        // Flat steps must not blur into each other.
+        val steps = bar.edges?.let { it.size - 1 } ?: BAR_STEPS
+        val isSmooth = bar.edges == null
         // Labels sit where the norm puts them, so they match the colors of a log or histogram norm.
         fun share(value: Double) = bar.scale.norm.normalize(value).toFloat()
         if (isVertical) {
             val x = if (mirrored) left + width - BAR else left
-            val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map(1.0 - (it + 0.5) / BAR_STEPS).argb }
+            val pixels = IntArray(steps) { bar.scale.colormap.map(1.0 - (it + 0.5) / steps).argb }
             val bottom = top + height - before
-            out += RasterImage(pixels, 1, BAR_STEPS, SceneRect(x, top + after, x + BAR, bottom), smooth = true)
+            out += RasterImage(pixels, 1, steps, SceneRect(x, top + after, x + BAR, bottom), smooth = isSmooth)
             if (bar.hasUnder) out += tip(bar.scale.colormap.under, x, bottom, x + BAR, bottom, x + BAR / 2, bottom + TIP)
             if (bar.hasOver) out += tip(bar.scale.colormap.over, x, top + TIP, x + BAR, top + TIP, x + BAR / 2, top)
             for ((v, label) in labels) {
@@ -112,10 +117,10 @@ internal class PlacedLegend(
             }
             return
         }
-        val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map((it + 0.5) / BAR_STEPS).argb }
+        val pixels = IntArray(steps) { bar.scale.colormap.map((it + 0.5) / steps).argb }
         val start = left + before
         val end = start + length
-        out += RasterImage(pixels, BAR_STEPS, 1, SceneRect(start, top, end, top + BAR), smooth = true)
+        out += RasterImage(pixels, steps, 1, SceneRect(start, top, end, top + BAR), smooth = isSmooth)
         if (bar.hasUnder) out += tip(bar.scale.colormap.under, start, top, start, top + BAR, left, top + BAR / 2)
         if (bar.hasOver) out += tip(bar.scale.colormap.over, end, top, end, top + BAR, end + TIP, top + BAR / 2)
         for ((v, label) in labels) {
@@ -169,7 +174,7 @@ internal class PlacedLegend(
             fun placed(width: Float, height: Float, rows: List<Row> = emptyList()) = PlacedLegend(model, vertical, width, height, rows, text, style, keyWidth, line)
             if (model.colorbar != null) {
                 val length = min(BAR_LENGTH, max(SHORTEST_BAR, maxHeight))
-                val widest = colorbarLabels(model.colorbar, length).maxOfOrNull { text.w(it.second, style) } ?: 0f
+                val widest = colorbarLabels(model.colorbar, length, vertical).maxOfOrNull { text.w(it.second, style) } ?: 0f
                 // At the top or bottom, the colorbar lies flat with its labels under it.
                 return if (vertical) placed(BAR + BAR_GAP + widest, length) else placed(min(maxWidth, 240f), BAR + 4f + text.h("0", style))
             }
@@ -230,8 +235,17 @@ internal class PlacedLegend(
     }
 }
 
-/** The round values along a colorbar of [length], with their labels. */
-internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float): List<Pair<Double, String>> {
+/** The round values along a colorbar of [length], with their labels. A bar in steps has a label at each edge that finds room. */
+internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float, isVertical: Boolean): List<Pair<Double, String>> {
+    bar.edges?.let { edges ->
+        val every = ceil(edges.size * (if (isVertical) 16f else 36f) / length).toInt().coerceAtLeast(1)
+        val shown = edges.filterIndexed { i, _ -> i % every == 0 }
+        // Edges such as quantiles have many digits. As many stay as it takes to tell the edges apart.
+        val exact = shown.map { Decimal.significant(it, 12) }
+        val values = if (exact.all { it.digits.length <= 5 }) exact
+            else (3..12).map { n -> shown.map { Decimal.significant(it, n) } }.first { it.distinct().size == shown.size || it.any { d -> d.digits.length >= 12 } }
+        return shown.zip(bar.format?.formatAll(values) ?: TickLabels.of(values, bar.symbols))
+    }
     val d = bar.domain
     val norm = bar.scale.norm
     val count = (length / 36f).toInt().coerceIn(2, 5)

@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.abline
 import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.callout
+import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.facetWrap
@@ -26,6 +27,7 @@ import io.github.yuroyami.kiteplot.render.raster.toWebp
 import io.github.yuroyami.kiteplot.render.svg.toSvg
 import io.github.yuroyami.kiteplot.stream
 import io.github.yuroyami.kiteplot.text
+import io.github.yuroyami.kiteplot.tile
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Duration
@@ -110,6 +112,19 @@ fun splitTimes(): PlotSpec = plot {
     xAxis { title = "Kilometer" }
 }
 // --8<-- [end:durations]
+
+class Station(val east: Int, val north: Int, val dust: Double)
+
+val stations = List(8 * 5) { i -> Station(i % 8, i / 8, 6 + 9 * (i % 8) * (1 + sin(i / 8 * 1.1)) + i % 3 * 4) }
+
+// --8<-- [start:steps]
+fun airQuality(): PlotSpec = plot {
+    tile(stations, x = { it.east }, y = { it.north }, value = { it.dust })
+    colorSteps(listOf(0.0, 12.0, 35.0, 55.0, 90.0))
+    colorUnit("µg/m³")
+    colormap = Colormap.YlOrRd
+}
+// --8<-- [end:steps]
 
 class Plays(val week: Int, val genre: String, val count: Double)
 

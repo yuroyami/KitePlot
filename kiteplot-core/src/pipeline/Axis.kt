@@ -55,6 +55,9 @@ internal class Axis(
     private var most = Int.MAX_VALUE
     private var isTurned = false
 
+    // The two lines of each category label that is wider than its step.
+    private var wrapped: Map<String, Pair<String, String>> = emptyMap()
+
     /** How far the panel moved right after the layout, as with equal units on both axes. The title of a left axis moves with it. */
     var shift: Float = 0f
 
@@ -62,14 +65,13 @@ internal class Axis(
     var ticks: AxisTicks = AxisTicks(DoubleArray(0), emptyList(), DoubleArray(0), null)
         private set
 
-    /** The unit that the ticks count in, such as `km`, or null without one. Labels that the caller wrote do not follow a prefix. */
-    val countsIn: String? get() = (scale as? PositionScale.Continuous)?.unit?.let { if (rule?.labels != null) it.unit.symbol else it.inTitle(ticks.values) }
+    /** What the ticks count in, such as `km` or `+1,000`, or null for plain numbers. Labels that the caller wrote do not follow a prefix. */
+    val countsIn: String? get() = (scale as? PositionScale.Continuous)?.titledFormat?.let { if (rule?.labels != null) it.symbol else it.inTitle(ticks.values) }
 
     // The name with the unit that the ticks count in, as in "Distance (km)".
     private val title: String? get() {
-        val unit = (scale as? PositionScale.Continuous)?.unit ?: return name
         if (name == null) return null
-        val symbol = markupOf(countsIn ?: unit.unit.symbol)
+        val symbol = markupOf(countsIn ?: return name)
         return if (name.isEmpty()) symbol else "$name ($symbol)"
     }
 
@@ -86,7 +88,7 @@ internal class Axis(
     fun fit(length: Float): Boolean {
         val before = depth + headRoom
         val mostBefore = most
-        ticks = scale.ticks(rule, length, side == Side.Bottom, most)
+        ticks = scale.ticks(rule, length, side == Side.Bottom, most).let { t -> rule?.minors?.let { t.withMinors(minorsBetween(t.values, it)) } ?: t }
         if (showLabels && ticks.labels.isNotEmpty()) {
             val widest = ticks.labels.maxOf { text.w(it, style) }
             labelRoom = max(labelRoom, if (side == Side.Bottom) bottomRoom(length, widest) else min(widest, width * MAX_SHARE))
@@ -94,11 +96,24 @@ internal class Axis(
         return depth + headRoom == before && most == mostBefore
     }
 
+    // The positions of [count] ticks between each two of [majors], and on past the first and the last one up to the end of the axis.
+    private fun minorsBetween(majors: DoubleArray, count: Int): DoubleArray {
+        if (count == 0 || majors.size < 2 || scale is PositionScale.Category) return DoubleArray(0)
+        val at = majors.sortedArray()
+        val steps = listOf(2 * at[0] - at[1]) + at.toList() + (2 * at[at.size - 1] - at[at.size - 2])
+        return steps.zipWithNext().flatMap { (a, b) -> (1..count).map { scale.positionOf(a + (b - a) * it / (count + 1)) } }.filter { it in 0.0..1.0 }.toDoubleArray()
+    }
+
     private fun bottomRoom(length: Float, widest: Float): Float {
         val count = ticks.labels.size
         if (scale is PositionScale.Category) {
             val step = length / count
-            if (widest <= step * 0.9f && !isTurned) return line
+            wrapped = emptyMap()
+            if (!isTurned) {
+                if (widest <= step * 0.9f) return line
+                wrapped = inTwoLines(step * 0.9f)
+                if (wrapped.isNotEmpty()) return line * 2
+            }
             isTurned = true
             // Turned labels can still collide: keep every k-th one.
             if (line * 1.5f > step) most = max(1, floor(length / (line * 1.6f)).toInt())
@@ -112,6 +127,21 @@ internal class Axis(
         return if (ticks.context == null) line else line * 2 + 2f
     }
 
+    // Each label wider than [room], split at the space that leaves the shortest lines. Empty when one of them does not fit in two lines.
+    private fun inTwoLines(room: Float): Map<String, Pair<String, String>> {
+        val out = HashMap<String, Pair<String, String>>()
+        for (label in ticks.labels) {
+            if (text.w(label, style) <= room) continue
+            // A split inside of a formula or a bold part would break it.
+            if (label.any { it in "$*" }) return emptyMap()
+            val best = label.indices.filter { label[it] == ' ' }.map { label.substring(0, it).trim() to label.substring(it).trim() }
+                .minByOrNull { (a, b) -> max(text.w(a, style), text.w(b, style)) } ?: return emptyMap()
+            if (max(text.w(best.first, style), text.w(best.second, style)) > room) return emptyMap()
+            out[label] = best
+        }
+        return out
+    }
+
     private fun labelsFit(length: Float): Boolean {
         val order = ticks.positions.indices.sortedBy { ticks.positions[it] }
         return order.zipWithNext().all { (a, b) ->
@@ -123,6 +153,7 @@ internal class Axis(
     fun with(ticks: AxisTicks?): Axis = Axis(side, scale, rule, name, showLabels, text, theme, width, height, hasGrid, mirrored).also {
         it.labelRoom = labelRoom
         it.isTurned = isTurned
+        it.wrapped = wrapped
         it.ticks = ticks ?: this.ticks
     }
 
@@ -170,8 +201,8 @@ internal class Axis(
         }
         if (theme.tickLength <= 0f) return
         lines(panel, theme.tick, ticks.positions, ticks, out) { tick(panel, it, theme.tickLength) }
-        // Minor ticks show how a log axis spreads its values. On an even axis they only add ink.
-        if (!scale.isEven) lines(panel, theme.tick, ticks.minor, null, out) { tick(panel, it, theme.tickLength / 2) }
+        // Minor ticks show how a log axis spreads its values. On an even axis they show only when the user asks.
+        if (!scale.isEven || rule?.minors != null) lines(panel, theme.tick, ticks.minor, null, out) { tick(panel, it, theme.tickLength / 2) }
     }
 
     private fun tick(panel: SceneRect, at: Float, length: Float): FloatArray = when (side) {
@@ -214,6 +245,12 @@ internal class Axis(
         val at = at(panel, ticks.positions[i])
         val look = style.faded(ticks.alphaAt(i))
         val full = ticks.labels[i]
+        wrapped[full]?.takeIf { side == Side.Bottom && !isTurned }?.let { (first, second) ->
+            for ((k, part) in listOf(first, second).withIndex()) {
+                out += text.place(part, inside(at, text.w(part, style), width), panel.bottom + reach - 1f + k * line, look, TextAnchor.TopCenter)
+            }
+            return
+        }
         out += when {
             isTurned -> {
                 // A turned label runs down to the left, or mirrored to the right. It stops at the edge of the plot and at the end of its room.

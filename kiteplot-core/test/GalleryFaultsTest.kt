@@ -63,7 +63,7 @@ class GalleryFaultsTest {
     }
 
     private fun labels(norm: Norm, lo: Double, hi: Double, whole: Boolean = false, length: Float = 160f) =
-        colorbarLabels(ColorScales.Continuous(ColorScale(norm, Colormap.Viridis), Interval(lo, hi), whole), length)
+        colorbarLabels(ColorScales.Continuous(ColorScale(norm, Colormap.Viridis), Interval(lo, hi), whole), length, isVertical = true)
 
     @Test
     fun aColorbarHasRoundLabels() {

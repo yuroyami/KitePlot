@@ -362,6 +362,14 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             if (sizes.isEmpty()) null else Interval(sizes.minOf { it.low }, sizes.maxOf { it.high }),
             built.mapNotNull { it.markers.sizeUnit }.distinct().singleOrNull(),
         )
+        // One colorbar stands for all panels, so they train one color scale. Panels that ask for different scales keep their own.
+        val byNumber = built.filter { it.color.continuous != null }
+        val sharedColor = if (byNumber.size < 2 || byNumber.distinctBy { listOf(it.spec.colorRange, it.spec.colormap ?: it.theme.colormap, it.color.continuous!!.format) }.size > 1) null
+            else byNumber.first().let { b ->
+                val numbers = byNumber.flatMap { it.layers }.filter { it.colorKeys?.kind == ScaleKind.Continuous }
+                val symbols = (b.spec.locale ?: locale).numbers
+                ColorTraining.train(numbers, b.spec.colormap ?: b.theme.colormap, b.spec.colorRange, symbols, b.color.continuous!!.unit, b.color.continuous.isDuration)
+            }
         // Named series take palette colors by name over the whole figure, so two panels never give two names one
         // color, and one name keeps its color in every panel. An unnamed series keeps the color it has alone.
         val seriesNames = grid.flatMap { p -> p.spec.layers.filter { it.channels[Aes.Color] == null && it.showInLegend && !it.sharesColor }.map { it.name } }.distinct()
@@ -389,7 +397,7 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
                 if (ys[i] != null && figure.shareY in setOf(Share.Row, Share.All) && labelsBeside(p)) y = y.withLabelsHidden()
             }
             if (figure.legend == FigureLegend.PerPanel) spec.copy(x = x, y = y)
-            else spec.copy(x = x, y = y, colorLevels = colorLevels.ifEmpty { null }, seriesNames = seriesNames, markers = markers)
+            else spec.copy(x = x, y = y, colorLevels = colorLevels.ifEmpty { null }, seriesNames = seriesNames, markers = markers, sharedColor = sharedColor)
         }
         return Joined(specs, xGroups.whereShared(xs), yGroups.whereShared(ys))
     }

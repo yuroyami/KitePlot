@@ -48,7 +48,10 @@ public class Colormap private constructor(
     public fun bands(count: Int): Colormap {
         require(count >= 1) { "count must be 1 or more, got $count" }
         val out = IntArray(count) { i -> map((i + 0.5) / count).argb }
-        return Colormap("$name/$count", out, under, over, bad)
+        // A map with no colors of its own for the ends keeps the first and the last band there.
+        return Colormap(
+            "$name/$count", out, if (under.argb == table.first()) PlotColor(out.first()) else under, if (over.argb == table.last()) PlotColor(out.last()) else over, bad,
+        )
     }
 
     /** A copy with other colors for values below the range, above it, and missing. */

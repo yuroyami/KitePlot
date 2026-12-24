@@ -3,6 +3,7 @@
 package io.github.yuroyami.kiteplot
 
 import io.github.yuroyami.kiteplot.color.Colormap
+import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DateColumn
 import io.github.yuroyami.kiteplot.data.InstantColumn
@@ -77,6 +78,36 @@ public abstract class PlotScope internal constructor() {
         require(min == null || max == null || min < max) { "the color range runs from $min to $max" }
         require(center == null || ((min == null || min < center) && (max == null || center < max))) { "the center $center is not between $min and $max" }
         colorRange = ColorRange(min, max, center)
+    }
+
+    private var colorSteps: ColorSteps? = null
+
+    /**
+     * Shows the continuous color scale in about [count] flat colors with round values between them, so a reader can tell the class of
+     * each value. With both ends of [colorRange] set, or a center, there are exactly [count] steps of one size.
+     */
+    public fun colorSteps(count: Int) {
+        require(count >= 1) { "a color scale needs one step or more, got $count" }
+        colorSteps = ColorSteps.Equal(count)
+    }
+
+    /** Shows one flat color between each two of [edges], such as the limits of an air quality index. A value outside takes the color of the nearest end. */
+    public fun colorSteps(edges: List<Double>) {
+        require(edges.size >= 2 && edges.all { it.isFinite() } && edges.zipWithNext().all { (a, b) -> a < b }) { "the edges of color steps must be two or more rising numbers, got $edges" }
+        colorSteps = ColorSteps.Edges(edges.toList())
+    }
+
+    /** Shows [count] flat colors that each hold about the same number of values. It fits data with a few very large values, as on a map of regions. */
+    public fun colorQuantiles(count: Int) {
+        require(count >= 1) { "a color scale needs one step or more, got $count" }
+        colorSteps = ColorSteps.Quantiles(count)
+    }
+
+    private var fixedColors: Map<String, PlotColor> = emptyMap()
+
+    /** Gives categories of `colorBy` a color of their own, such as a red for "Error". The others keep the color that the palette has for them. */
+    public fun categoryColors(colors: Map<out Any, PlotColor>) {
+        fixedColors = colors.entries.associate { levelKey(it.key) to it.value }
     }
 
     private var colorUnit: ValueUnit? = null
@@ -182,7 +213,7 @@ public abstract class PlotScope internal constructor() {
     internal fun build(): PlotSpec = PlotSpec(
         title?.let { labelOf(it) }, subtitle?.let { labelOf(it) }, caption?.let { labelOf(it) }, theme, layers.toList(), xAxisForRecipe(xAxis), yAxisForRecipe(yAxis),
         legend, coord(), colormap, description, null, y2Axis?.let { y2 -> if (layers.any { it.secondaryY }) y2 else null },
-        hooks.toList(), colorRange = colorRange, locale = locale, colorUnit = colorUnit, sizeUnit = sizeUnit,
+        hooks.toList(), colorRange = colorSteps?.let { (colorRange ?: ColorRange(null, null, null)).copy(steps = it) } ?: colorRange, locale = locale, colorUnit = colorUnit, sizeUnit = sizeUnit, fixedColors = fixedColors,
     )
 }
 
@@ -263,6 +294,7 @@ public class AxisScope internal constructor() {
     private var reversed = false
     private var visible = true
     private var hasGrid = true
+    private var hasOffset = false
     private var zone: TimeZone? = null
     private var levels: List<String>? = null
     private var isNatural = false
@@ -328,6 +360,15 @@ public class AxisScope internal constructor() {
         this.max = max
     }
 
+    /**
+     * Shortens the labels of large values with a small range, such as 1000.001 to 1000.005: the title says "+1,000" once, and the
+     * labels count from there. It has an effect only when the range is below a 10,000th of the values. Tooltips show the full number. A
+     * [unit] keeps its name, and its prefix has no effect.
+     */
+    public fun offset() {
+        hasOffset = true
+    }
+
     /** Asks for about [count] ticks. The axis still picks round values, and it shows fewer when the labels have no room. */
     public fun tickCount(count: Int) {
         require(count >= 2) { "an axis needs 2 ticks or more, got $count" }
@@ -341,6 +382,17 @@ public class AxisScope internal constructor() {
     public fun ticks(values: List<Any>, labels: List<String>? = null) {
         require(labels == null || labels.size == values.size) { "ticks need one label for each value, got ${values.size} values and ${labels?.size} labels" }
         ticks = TickRule(null, values.toList(), labels?.toList())
+    }
+
+    private var minors: Int? = null
+
+    /**
+     * Puts [count] small ticks without a label between each two ticks, or none for 0. By default only a log axis and other uneven
+     * axes have small ticks. A category axis never has them.
+     */
+    public fun minorTicks(count: Int) {
+        require(count in 0..20) { "an axis takes 0 to 20 minor ticks between two ticks, got $count" }
+        minors = count
     }
 
     /**
@@ -371,7 +423,7 @@ public class AxisScope internal constructor() {
         hasGrid = false
     }
 
-    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, levels = levels, ownZone = zone, format = format, ticks = ticks, calendar = calendar, hasGrid = hasGrid, unit = unit, isNatural = isNatural)
+    internal fun build(): AxisSpec = AxisSpec(title?.let { labelOf(it) }, transform, min, max, includeZero, reversed, visible, levels = levels, ownZone = zone, format = format, ticks = minors?.let { (ticks ?: TickRule(null, null, null)).copy(minors = it) } ?: ticks, calendar = calendar, hasGrid = hasGrid, unit = unit, isNatural = isNatural, hasOffset = hasOffset)
 }
 
 @PublishedApi

@@ -34,6 +34,12 @@ public abstract class Norm {
         public fun twoSlope(min: Double, center: Double, max: Double): Norm = TwoSlope(min, center, max)
 
         /**
+         * Gives each part between two of the rising [edges] the same share of the range. With [Colormap.bands] of one color for each
+         * part, it makes a color scale in steps.
+         */
+        public fun steps(edges: List<Double>): Norm = Steps(edges.toDoubleArray())
+
+        /**
          * Histogram equalization: each color gets about the same number of values. For data with a long tail,
          * such as counts in a density plot.
          */
@@ -72,6 +78,23 @@ public abstract class Norm {
         init { require(min < center && center < max) { "two-slope needs min < center < max, got $min, $center, $max" } }
         override fun normalize(value: Double): Double =
             if (value <= center) 0.5 * (value - min) / (center - min) else 0.5 + 0.5 * (value - center) / (max - center)
+    }
+
+    private class Steps(val edges: DoubleArray) : Norm() {
+        init { require(edges.size >= 2 && (1 until edges.size).all { edges[it - 1] < edges[it] }) { "steps need two or more rising edges, got ${edges.toList()}" } }
+
+        override fun normalize(value: Double): Double {
+            if (value.isNaN()) return Double.NaN
+            if (value < edges.first()) return -0.01
+            if (value > edges.last()) return 1.01
+            var lo = 0
+            var hi = edges.size - 1
+            while (hi - lo > 1) {
+                val mid = (lo + hi) ushr 1
+                if (edges[mid] <= value) lo = mid else hi = mid
+            }
+            return (lo + (value - edges[lo]) / (edges[hi] - edges[lo])) / (edges.size - 1)
+        }
     }
 
     private class EqualHistogram(values: DoubleArray, bins: Int) : Norm() {

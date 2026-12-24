@@ -41,7 +41,9 @@ public final class io/github/yuroyami/kiteplot/AxisScope {
 	public final fun limits (Ljava/lang/Double;Ljava/lang/Double;)V
 	public final fun log (D)V
 	public static synthetic fun log$default (Lio/github/yuroyami/kiteplot/AxisScope;DILjava/lang/Object;)V
+	public final fun minorTicks (I)V
 	public final fun naturalOrder ()V
+	public final fun offset ()V
 	public final fun order (Ljava/util/List;)V
 	public final fun reverse ()V
 	public final fun setIncludeZero (Ljava/lang/Boolean;)V
@@ -432,6 +434,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static synthetic fun contour$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/ValueGrid;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;[DIZZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun countStat ()Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun densityStat (Ljava/lang/Double;)Lio/github/yuroyami/kiteplot/StatSpec;
+	public static final fun durationHistogram (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun durationHistogram$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Lio/github/yuroyami/kiteplot/BinOutput;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun ecdfStat ()Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun function (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun function$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
@@ -541,8 +545,12 @@ public final class io/github/yuroyami/kiteplot/PlotDslKt {
 public abstract class io/github/yuroyami/kiteplot/PlotScope {
 	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;)V
 	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun categoryColors (Ljava/util/Map;)V
+	public final fun colorQuantiles (I)V
 	public final fun colorRange (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
 	public static synthetic fun colorRange$default (Lio/github/yuroyami/kiteplot/PlotScope;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;ILjava/lang/Object;)V
+	public final fun colorSteps (I)V
+	public final fun colorSteps (Ljava/util/List;)V
 	public final fun colorUnit (Ljava/lang/String;Z)V
 	public static synthetic fun colorUnit$default (Lio/github/yuroyami/kiteplot/PlotScope;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun drawAbovePanel (Lkotlin/jvm/functions/Function1;)V
@@ -1187,7 +1195,8 @@ public final class io/github/yuroyami/kiteplot/color/CvdType : java/lang/Enum {
 }
 
 public final class io/github/yuroyami/kiteplot/color/KeyedColors {
-	public fun <init> (Lio/github/yuroyami/kiteplot/color/Palette;Ljava/util/List;)V
+	public fun <init> (Lio/github/yuroyami/kiteplot/color/Palette;Ljava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/color/Palette;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun colorOf-xvt_UgY (Ljava/lang/Object;)Lio/github/yuroyami/kiteplot/color/PlotColor;
 	public final fun getPalette ()Lio/github/yuroyami/kiteplot/color/Palette;
 }
@@ -1204,6 +1213,7 @@ public final class io/github/yuroyami/kiteplot/color/Norm$Companion {
 	public final fun linear (DD)Lio/github/yuroyami/kiteplot/color/Norm;
 	public final fun log (DD)Lio/github/yuroyami/kiteplot/color/Norm;
 	public final fun power (DDD)Lio/github/yuroyami/kiteplot/color/Norm;
+	public final fun steps (Ljava/util/List;)Lio/github/yuroyami/kiteplot/color/Norm;
 	public final fun symlog (DDD)Lio/github/yuroyami/kiteplot/color/Norm;
 	public static synthetic fun symlog$default (Lio/github/yuroyami/kiteplot/color/Norm$Companion;DDDILjava/lang/Object;)Lio/github/yuroyami/kiteplot/color/Norm;
 	public final fun twoSlope (DDD)Lio/github/yuroyami/kiteplot/color/Norm;
@@ -2494,14 +2504,15 @@ public final class io/github/yuroyami/kiteplot/scene/RasterImage : io/github/yur
 }
 
 public final class io/github/yuroyami/kiteplot/scene/RectBatch : io/github/yuroyami/kiteplot/scene/SceneItem {
-	public fun <init> ([F[I[FLio/github/yuroyami/kiteplot/scene/Stroke;)V
-	public synthetic fun <init> ([F[I[FLio/github/yuroyami/kiteplot/scene/Stroke;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> ([F[I[FLio/github/yuroyami/kiteplot/scene/Stroke;Z)V
+	public synthetic fun <init> ([F[I[FLio/github/yuroyami/kiteplot/scene/Stroke;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun fillAt-Cjlztxs (I)I
 	public final fun getCount ()I
 	public final fun getFills ()[I
 	public final fun getRadii ()[F
 	public final fun getRects ()[F
 	public final fun getStroke ()Lio/github/yuroyami/kiteplot/scene/Stroke;
+	public final fun isCrisp ()Z
 }
 
 public final class io/github/yuroyami/kiteplot/scene/Scene {

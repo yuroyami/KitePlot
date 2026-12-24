@@ -98,7 +98,8 @@ internal class Rects {
         fills.add(color.argb)
     }
 
-    fun build(radius: Float = 0f): RectBatch = RectBatch(rects.toArray(), fills.toCompactArray(), if (radius > 0f) floatArrayOf(radius) else null)
+    fun build(radius: Float = 0f, isCrisp: Boolean = false): RectBatch =
+        RectBatch(rects.toArray(), fills.toCompactArray(), if (radius > 0f) floatArrayOf(radius) else null, isCrisp = isCrisp)
 }
 
 /** Points under construction that share one shape. */

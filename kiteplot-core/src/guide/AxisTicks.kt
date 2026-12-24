@@ -16,6 +16,8 @@ internal class AxisTicks(
     /** The opacity of each tick from 0 to 1 while ticks fade in an animation, or null when all are opaque. */
     val alpha: FloatArray? = null,
 ) {
+    fun withMinors(minor: DoubleArray): AxisTicks = AxisTicks(positions, labels, minor, context, values, alpha)
+
     fun alphaAt(i: Int): Float = alpha?.get(i) ?: 1f
 }
 

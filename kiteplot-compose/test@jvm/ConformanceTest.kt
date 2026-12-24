@@ -12,12 +12,16 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import io.github.yuroyami.kiteplot.render.raster.RasterRenderer
 import io.github.yuroyami.kiteplot.render.svg.SvgRenderer
+import io.github.yuroyami.kiteplot.scene.Layer
+import io.github.yuroyami.kiteplot.scene.RectBatch
 import io.github.yuroyami.kiteplot.scene.Scene
+import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.test.ConformanceScene
 import java.io.File
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Data
 import org.jetbrains.skia.EncodedImageFormat
@@ -106,4 +110,17 @@ class ConformanceTest {
     // This SVG reader has no blend modes and loads no embedded images. A browser draws all three like the raster backend.
     fun svgMatchesTheRasterBackend() =
         assertSame("SVG and the raster backend", svg(ConformanceScene.scene), raster(ConformanceScene.scene), except = setOf("multiply", "pixels", "smooth pixels"))
+
+    @Test
+    fun tilesThatTouchShowNoLineOnAnyBackend() {
+        val tiles = RectBatch(floatArrayOf(2.3f, 2f, 10.4f, 18f, 10.4f, 2f, 19.7f, 18f), intArrayOf(0xFF2C29E2.toInt()), isCrisp = true)
+        val scene = Scene(24f, 20f, listOf(Layer("tiles", listOf(tiles), transform = Transform.translate(0.37f, 0f))))
+        for ((name, p) in listOf("raster" to raster(scene), "compose" to screen(scene))) {
+            val row = (0 until p.width).map { p.argb[p.height / 2 * p.width + it] }
+            assertEquals(setOf(0xFF2C29E2.toInt(), -1), row.toSet(), "$name has a blended pixel")
+            assertEquals(2, row.zipWithNext().count { (a, b) -> a != b }, "$name shows one block")
+        }
+        // Skia's SVG reader does not know this attribute. Browsers do.
+        assertTrue("shape-rendering=\"crispEdges\"" in SvgRenderer.render(scene))
+    }
 }

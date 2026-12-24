@@ -29,6 +29,12 @@ First version. Nothing is published yet.
 - A long press on a legend entry shows only that series, and a mouse over it fades the others.
 - `abline` draws a reference line with a slope and an intercept.
 - `Duration` values get an axis in minutes, hours and days. `NumberFormat.duration` writes plain numbers the same way.
+- `colorSteps` and `colorQuantiles` show a color scale in flat steps, and `categoryColors` sets the color of a category.
+- Fix: panels of a figure that color by a number share one color scale. Before, the colorbar was right only for the first panel.
+- Fix: tiles of a heatmap that touch show no light line between them.
+- A long category label wraps to two lines before it turns.
+- `minorTicks` sets the number of small ticks between two ticks, and `durationHistogram` shows how durations are spread.
+- `offset` shortens the labels of an axis with large values and a small range.
 - `callout` writes a text about one place with a line to it, and `leader` draws such a line for each text of `text`.
 - `panelTags` puts (a), (b) and so on before the titles of the panels in a figure.
 - A colorbar has a pointed end where values lie beyond `colorRange`.

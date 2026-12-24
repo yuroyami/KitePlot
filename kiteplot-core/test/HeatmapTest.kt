@@ -153,4 +153,13 @@ class HeatmapTest {
         val half = width(plot { image(px, 2, 2, x = 10.0..14.0, y = 0.0..1.0); point(listOf(18.0 to 0.5), x = { it.first }, y = { it.second }) })
         assertTrue(half in alone * 0.4f..alone * 0.6f, "the picture covers its data range: $half of $alone")
     }
+
+    @Test
+    fun wideTilesAreCrispAndThinOnesAreSmooth() {
+        fun batch(columns: Int) = PlotPipeline().scene(plot { tile(List(columns) { it }, x = { it }, y = { 0 }, value = { it }) }, 300f, 200f)
+            .layers.flatMap { it.items }.filterIsInstance<io.github.yuroyami.kiteplot.scene.RectBatch>().single { it.count == columns }
+        assertTrue(batch(10).isCrisp)
+        // A cell thinner than a pixel can vanish without smooth edges.
+        assertTrue(!batch(1_000).isCrisp)
+    }
 }

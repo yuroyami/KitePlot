@@ -47,6 +47,7 @@ import io.github.yuroyami.kiteplot.scene.Transform
 import io.github.yuroyami.kiteplot.scene.TriangleMesh
 import io.github.yuroyami.kiteplot.text.TextShaper
 import kotlin.math.ceil
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 /**
@@ -190,7 +191,9 @@ private class Painter(private val surface: RasterSurface) {
                 )
                 val radius = item.radii?.let { if (it.size == 1) it[0] else it[i] } ?: 0f
                 val path = if (radius > 0f) roundRect(r, radius) else rect(r)
-                surface.fill(path, m, Paint.Solid(item.fillAt(i).argb))
+                // A turned rectangle has no edge along the pixels.
+                if (item.isCrisp && radius == 0f && m.b == 0.0 && m.c == 0.0) surface.fill(snapped(r, m), KiteMatrix.IDENTITY, Paint.Solid(item.fillAt(i).argb))
+                else surface.fill(path, m, Paint.Solid(item.fillAt(i).argb))
                 item.stroke?.let { surface.stroke(path, m, Paint.Solid(it.color.argb), style(it)) }
             }
             is TriangleMesh -> {
@@ -270,6 +273,13 @@ private fun path(p: ScenePath): KitePath {
 private fun rect(r: SceneRect): KitePath = KitePath.Builder().apply {
     rectangle(r.left.toDouble(), r.top.toDouble(), r.width.toDouble(), r.height.toDouble())
 }.build()
+
+/** The rectangle [r] in pixels, with every edge at the nearest whole one. */
+private fun snapped(r: SceneRect, m: KiteMatrix): KitePath {
+    val x = round(m.a * r.left + m.e)
+    val y = round(m.d * r.top + m.f)
+    return KitePath.Builder().apply { rectangle(x, y, round(m.a * r.right + m.e) - x, round(m.d * r.bottom + m.f) - y) }.build()
+}
 
 private fun roundRect(r: SceneRect, radius: Float): KitePath {
     val k = minOf(radius, r.width / 2, r.height / 2).toDouble()
