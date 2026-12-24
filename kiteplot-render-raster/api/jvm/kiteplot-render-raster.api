@@ -37,18 +37,18 @@ public final class io/github/yuroyami/kiteplot/render/raster/RasterRenderer {
 }
 
 public final class io/github/yuroyami/kiteplot/render/raster/RasterRendererKt {
-	public static final fun toJpeg (Lio/github/yuroyami/kiteplot/FigureSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
-	public static final fun toJpeg (Lio/github/yuroyami/kiteplot/PlotSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
-	public static synthetic fun toJpeg$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
-	public static synthetic fun toJpeg$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
-	public static final fun toPng (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
-	public static final fun toPng (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
-	public static synthetic fun toPng$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
-	public static synthetic fun toPng$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
-	public static final fun toWebp (Lio/github/yuroyami/kiteplot/FigureSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
-	public static final fun toWebp (Lio/github/yuroyami/kiteplot/PlotSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;F)[B
-	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
-	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)[B
+	public static final fun toJpeg (Lio/github/yuroyami/kiteplot/FigureSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/FigureView;)[B
+	public static final fun toJpeg (Lio/github/yuroyami/kiteplot/PlotSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/PlotView;)[B
+	public static synthetic fun toJpeg$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/FigureView;ILjava/lang/Object;)[B
+	public static synthetic fun toJpeg$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFIZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/PlotView;ILjava/lang/Object;)[B
+	public static final fun toPng (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/FigureView;)[B
+	public static final fun toPng (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/PlotView;)[B
+	public static synthetic fun toPng$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/FigureView;ILjava/lang/Object;)[B
+	public static synthetic fun toPng$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/PlotView;ILjava/lang/Object;)[B
+	public static final fun toWebp (Lio/github/yuroyami/kiteplot/FigureSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/FigureView;)[B
+	public static final fun toWebp (Lio/github/yuroyami/kiteplot/PlotSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/PlotView;)[B
+	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/FigureView;ILjava/lang/Object;)[B
+	public static synthetic fun toWebp$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFLjava/lang/Integer;ZLio/github/yuroyami/kiteplot/text/TextShaper;FLio/github/yuroyami/kiteplot/interact/PlotView;ILjava/lang/Object;)[B
 }
 
 public final class io/github/yuroyami/kiteplot/render/raster/RasterResult {

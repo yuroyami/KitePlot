@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import io.github.yuroyami.kiteplot.interact.FigureView
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.ViewRules
@@ -20,6 +21,9 @@ public class FigureState(initial: FigureView = FigureView.Initial, public val ru
     /** The current view of every panel. */
     public var view: FigureView by mutableStateOf(initial)
         private set
+
+    /** What a drag on a panel draws, or null for the normal gestures. See [PlotState.tool]. */
+    public var tool: DrawingTool? by mutableStateOf(null)
 
     /** The frame that a figure drew last with this state, for its axes. */
     internal var frame: FigureFrame? = null
@@ -43,7 +47,7 @@ public class FigureState(initial: FigureView = FigureView.Initial, public val ru
     }
 
     public companion object {
-        /** Saves the zoom and the selection of each panel. */
+        /** Saves the zoom, the selection and the drawings of each panel. */
         public fun saver(rules: ViewRules = ViewRules.Default): Saver<FigureState, List<Any>> = Saver(
             save = { state -> state.view.panels.flatMap { listOf(it, state.view[it].saved()) } },
             restore = { saved ->

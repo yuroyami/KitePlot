@@ -20,11 +20,13 @@ import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.PlotWords
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.Motion
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
+import io.github.yuroyami.kiteplot.pipeline.DrawingDrag
 import io.github.yuroyami.kiteplot.pipeline.PlotFrame
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
@@ -123,6 +125,10 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
         val view = state.view
         kept = if (keys.isEmpty()) null else KeptBox(box, f.panel, view.x, view.y, view.selection)
     }
+
+    override val tool: DrawingTool? get() = state.tool
+    override fun startDrawing(at: Offset, reach: Float): DrawingDrag? = tool?.let { frame?.drawingDrag(it, at.x / density, at.y / density, reach / density) }
+    override val drawingHandles: FloatArray get() = frame?.drawingHandles() ?: FloatArray(0)
 
     override var lasso: List<Offset> by mutableStateOf(emptyList())
     override var isFocused: Boolean by mutableStateOf(false)

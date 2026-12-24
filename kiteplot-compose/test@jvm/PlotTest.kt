@@ -2,6 +2,9 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import androidx.compose.ui.test.pinch
+import io.github.yuroyami.kiteplot.interact.PlotDrawing
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -631,5 +634,51 @@ class PlotTest {
         onNodeWithTag("plot").captureToImage()
         assertTrue(state.frame!!.panel.left < before.left, "short labels give the room back after it: ${state.frame!!.panel} and $before")
         assertEquals(whole, state.frame!!.panel)
+    }
+
+    @Test
+    fun aDragWithAToolDrawsAndTwoFingersStillZoom() = runComposeUiTest {
+        val state = PlotState()
+        state.tool = DrawingTool.TrendLine
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        val node = onNodeWithTag("plot")
+        node.performTouchInput { swipe(center - Offset(60f, 30f), center + Offset(60f, 30f), 200) }
+        waitForIdle()
+        val drawn = state.view.drawings.single() as PlotDrawing.TrendLine
+        assertTrue(drawn.from.x < drawn.to.x && drawn.from.y > drawn.to.y, "$drawn")
+        assertTrue(!state.view.isZoomed)
+        // A drag from its end moves the end. The other one stays.
+        node.performTouchInput { swipe(center + Offset(60f, 30f), center + Offset(60f, -30f), 200) }
+        waitForIdle()
+        val moved = state.view.drawings.single() as PlotDrawing.TrendLine
+        assertEquals(drawn.from, moved.from)
+        assertTrue(moved.to.y > drawn.to.y, "$moved")
+        node.performTouchInput { pinch(center - Offset(10f, 0f), center - Offset(80f, 0f), center + Offset(10f, 0f), center + Offset(80f, 0f)) }
+        waitForIdle()
+        assertTrue(state.view.isZoomed)
+        assertEquals(1, state.view.drawings.size, "a pinch draws nothing")
+        // A saved state has the drawings.
+        val saver = PlotState.saver()
+        val saved = with(saver) { androidx.compose.runtime.saveable.SaverScope { true }.save(state) }!!
+        assertEquals(state.view.drawings, saver.restore(saved)!!.view.drawings)
+        state.tool = null
+        node.performTouchInput { swipe(center, center + Offset(40f, 0f), 200) }
+        waitForIdle()
+        assertEquals(1, state.view.drawings.size, "without a tool a drag pans")
+    }
+
+    @Test
+    fun aTapPlacesALevelAndDeleteTakesItAway() = runComposeUiTest {
+        val state = PlotState()
+        state.tool = DrawingTool.HorizontalLine
+        setContent { Plot(lines(), Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, animate = false) }
+        val node = onNodeWithTag("plot")
+        node.performTouchInput { click(center) }
+        waitForIdle()
+        assertTrue(state.view.drawings.single() is PlotDrawing.HorizontalLine)
+        onNode(androidx.compose.ui.test.isFocusable()).requestFocus()
+        onNode(androidx.compose.ui.test.isFocusable()).performKeyInput { pressKey(Key.Delete) }
+        waitForIdle()
+        assertEquals(0, state.view.drawings.size)
     }
 }

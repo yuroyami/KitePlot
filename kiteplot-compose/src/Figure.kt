@@ -34,9 +34,11 @@ import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.PlotSpecException
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.format.PlotWords
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.pipeline.DrawingDrag
 import io.github.yuroyami.kiteplot.pipeline.FigureFrame
 import io.github.yuroyami.kiteplot.pipeline.FigureHit
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
@@ -255,6 +257,10 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
     override fun marksInside(outline: FloatArray): Set<MarkKey> = frame?.marksInside(aimed, outline).orEmpty()
 
     override var brushBox: Rect? by mutableStateOf(null)
+    override val tool: DrawingTool? get() = state.tool
+    override fun startDrawing(at: Offset, reach: Float): DrawingDrag? = tool?.let { frame?.drawingDrag(aimed, it, at.x / density, at.y / density, reach / density) }
+    override val drawingHandles: FloatArray get() = frame?.drawingHandles() ?: FloatArray(0)
+
     override var lasso: List<Offset> by mutableStateOf(emptyList())
     override var pressPause: Long? = null
 

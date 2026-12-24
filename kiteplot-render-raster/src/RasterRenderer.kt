@@ -21,6 +21,8 @@ import io.github.yuroyami.kitecanvas.vector.StrokeStyle
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.FigureView
+import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.BlendMode
@@ -316,7 +318,7 @@ private fun mixN(colors: IntArray): Int {
 
 /**
  * This spec as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. The theme paints the
- * background, so a theme with a transparent one gives a file with transparent pixels.
+ * background, so a theme with a transparent one gives a file with transparent pixels. A [view] shows a zoom, a selection, hidden series and drawings.
  */
 public fun PlotSpec.toPng(
     width: Float,
@@ -324,7 +326,8 @@ public fun PlotSpec.toPng(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): ByteArray = RasterRenderer.renderToPng(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background = null)
+    view: PlotView = PlotView.Initial,
+): ByteArray = RasterRenderer.renderToPng(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene, pixelScale, background = null)
 
 /**
  * This figure as a PNG file at [width] by [height] scene units, with [pixelScale] pixels for each unit. The theme paints the
@@ -336,7 +339,8 @@ public fun FigureSpec.toPng(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): ByteArray = RasterRenderer.renderToPng(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, pixelScale, background = null)
+    view: FigureView = FigureView.Initial,
+): ByteArray = RasterRenderer.renderToPng(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene, pixelScale, background = null)
 
 /** This spec as a WebP file. It is lossless, or smaller and lossy with a [quality] from 0 to 100. The other values are the ones of [toPng]. */
 public fun PlotSpec.toWebp(
@@ -346,7 +350,8 @@ public fun PlotSpec.toWebp(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): ByteArray = RasterRenderer.renderToWebp(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale, background = null)
+    view: PlotView = PlotView.Initial,
+): ByteArray = RasterRenderer.renderToWebp(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene, quality, pixelScale, background = null)
 
 /** This spec as a JPEG file with a [quality] from 0 to 100. A transparent theme background turns white. The other values are the ones of [toPng]. */
 public fun PlotSpec.toJpeg(
@@ -356,7 +361,8 @@ public fun PlotSpec.toJpeg(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): ByteArray = RasterRenderer.renderToJpeg(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale)
+    view: PlotView = PlotView.Initial,
+): ByteArray = RasterRenderer.renderToJpeg(PlotPipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene, quality, pixelScale)
 
 /** This figure as a WebP file. It is lossless, or smaller and lossy with a [quality] from 0 to 100. The other values are the ones of [toPng]. */
 public fun FigureSpec.toWebp(
@@ -366,7 +372,8 @@ public fun FigureSpec.toWebp(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): ByteArray = RasterRenderer.renderToWebp(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale, background = null)
+    view: FigureView = FigureView.Initial,
+): ByteArray = RasterRenderer.renderToWebp(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene, quality, pixelScale, background = null)
 
 /** This figure as a JPEG file with a [quality] from 0 to 100. A transparent theme background turns white. The other values are the ones of [toPng]. */
 public fun FigureSpec.toJpeg(
@@ -376,4 +383,5 @@ public fun FigureSpec.toJpeg(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): ByteArray = RasterRenderer.renderToJpeg(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale).scene, quality, pixelScale)
+    view: FigureView = FigureView.Initial,
+): ByteArray = RasterRenderer.renderToJpeg(FigurePipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene, quality, pixelScale)

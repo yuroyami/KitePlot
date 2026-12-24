@@ -17,9 +17,9 @@ public final class io/github/yuroyami/kiteplot/render/svg/SvgRenderer {
 }
 
 public final class io/github/yuroyami/kiteplot/render/svg/SvgRendererKt {
-	public static final fun toSvg (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;)Ljava/lang/String;
-	public static final fun toSvg (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;)Ljava/lang/String;
-	public static synthetic fun toSvg$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Ljava/lang/String;
-	public static synthetic fun toSvg$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;ILjava/lang/Object;)Ljava/lang/String;
+	public static final fun toSvg (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/interact/FigureView;)Ljava/lang/String;
+	public static final fun toSvg (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/interact/PlotView;)Ljava/lang/String;
+	public static synthetic fun toSvg$default (Lio/github/yuroyami/kiteplot/FigureSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/interact/FigureView;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun toSvg$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;Lio/github/yuroyami/kiteplot/interact/PlotView;ILjava/lang/Object;)Ljava/lang/String;
 }
 

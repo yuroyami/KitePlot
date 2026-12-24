@@ -87,6 +87,9 @@ public sealed class PlotAction {
 
     /** Fades every series but [series], as while a mouse is over its legend entry. Null ends it. */
     public class Highlight(public val series: String?) : PlotAction()
+
+    /** Shows exactly [drawings]: the lines that a person drew. An empty list takes all of them away. */
+    public class SetDrawings(public val drawings: List<PlotDrawing>) : PlotAction()
 }
 
 /**
@@ -99,6 +102,8 @@ public sealed class PlotAction {
  * @property x the visible part of the x axis, or null for the full axis.
  * @property y the visible part of the y axis, or null for the full axis. A second y axis follows it.
  * @property highlighted the series that stands out while all others fade, or null.
+ * @property drawings the lines that a person drew on the plot. They show on screen, and in a file that gets this view. A plot
+ *   in polar or custom coordinates does not show them.
  */
 public class PlotView(
     public val x: ViewRange? = null,
@@ -106,6 +111,7 @@ public class PlotView(
     public val selection: Set<MarkKey> = emptySet(),
     public val hidden: Set<String> = emptySet(),
     public val highlighted: String? = null,
+    public val drawings: List<PlotDrawing> = emptyList(),
 ) {
     /** True when the plot shows a part of an axis. */
     public val isZoomed: Boolean get() = x != null || y != null
@@ -117,11 +123,12 @@ public class PlotView(
     public fun reduce(action: PlotAction, axes: PlotAxes? = null, rules: ViewRules = ViewRules.Default): PlotView = when (action) {
         is PlotAction.PanBy, is PlotAction.ZoomAt, is PlotAction.ZoomToBox -> axes?.reduce(this, action, rules) ?: this
         PlotAction.Reset -> zoomedTo(null, null)
-        is PlotAction.Select -> PlotView(x, y, if (action.add) selection + action.keys else action.keys, hidden, highlighted)
-        PlotAction.ClearSelection -> PlotView(x, y, emptySet(), hidden, highlighted)
-        is PlotAction.ToggleSeries -> PlotView(x, y, selection, if (action.series in hidden) hidden - action.series else hidden + action.series, highlighted)
-        is PlotAction.HideOnly -> PlotView(x, y, selection, action.series, highlighted)
-        is PlotAction.Highlight -> PlotView(x, y, selection, hidden, action.series)
+        is PlotAction.Select -> PlotView(x, y, if (action.add) selection + action.keys else action.keys, hidden, highlighted, drawings)
+        PlotAction.ClearSelection -> PlotView(x, y, emptySet(), hidden, highlighted, drawings)
+        is PlotAction.ToggleSeries -> PlotView(x, y, selection, if (action.series in hidden) hidden - action.series else hidden + action.series, highlighted, drawings)
+        is PlotAction.HideOnly -> PlotView(x, y, selection, action.series, highlighted, drawings)
+        is PlotAction.SetDrawings -> PlotView(x, y, selection, hidden, highlighted, action.drawings.toList())
+        is PlotAction.Highlight -> PlotView(x, y, selection, hidden, action.series, drawings)
     }
 
     /** Applies [actions] in order. */
@@ -129,14 +136,14 @@ public class PlotView(
         actions.fold(this) { view, action -> view.reduce(action, axes, rules) }
 
     /** This view with the zoom set to [x] and [y]. Null shows the full axis. */
-    public fun zoomedTo(x: ViewRange?, y: ViewRange?): PlotView = PlotView(x, y, selection, hidden, highlighted)
+    public fun zoomedTo(x: ViewRange?, y: ViewRange?): PlotView = PlotView(x, y, selection, hidden, highlighted, drawings)
 
     override fun equals(other: Any?): Boolean = other is PlotView && other.x == x && other.y == y &&
-        other.selection == selection && other.hidden == hidden && other.highlighted == highlighted
+        other.selection == selection && other.hidden == hidden && other.highlighted == highlighted && other.drawings == drawings
 
-    override fun hashCode(): Int = (((x.hashCode() * 31 + y.hashCode()) * 31 + selection.hashCode()) * 31 + hidden.hashCode()) * 31 + highlighted.hashCode()
+    override fun hashCode(): Int = ((((x.hashCode() * 31 + y.hashCode()) * 31 + selection.hashCode()) * 31 + hidden.hashCode()) * 31 + highlighted.hashCode()) * 31 + drawings.hashCode()
 
-    override fun toString(): String = "PlotView(x ${x ?: "full"}, y ${y ?: "full"}, ${selection.size} selected, hidden $hidden)"
+    override fun toString(): String = "PlotView(x ${x ?: "full"}, y ${y ?: "full"}, ${selection.size} selected, hidden $hidden${if (drawings.isEmpty()) "" else ", ${drawings.size} drawn"})"
 
     public companion object {
         public val Initial: PlotView = PlotView()

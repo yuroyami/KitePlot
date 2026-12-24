@@ -7,6 +7,8 @@ import io.github.yuroyami.imagekodec.KiteBitmap
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.FigureView
+import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.scene.BlendMode
@@ -73,10 +75,10 @@ public object SvgRenderer {
 
 /**
  * This spec as SVG text at [width] by [height] scene units, with the plot title as `<title>` and the screen
- * reader summary as `<desc>`.
+ * reader summary as `<desc>`. A [view] shows a zoom, a selection, hidden series and drawings.
  */
-public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
-    val frame = PlotPipeline(shaper).frame(this, width, height, dark)
+public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace, view: PlotView = PlotView.Initial): String {
+    val frame = PlotPipeline(shaper).frame(this, width, height, dark, view = view)
     return SvgRenderer.render(frame.scene, SvgOptions(title = title?.toString(), description = frame.summary))
 }
 
@@ -84,8 +86,8 @@ public fun PlotSpec.toSvg(width: Float, height: Float, dark: Boolean = false, sh
  * This figure as SVG text at [width] by [height] scene units, with the figure title as `<title>` and the
  * summary of its panels as `<desc>`.
  */
-public fun FigureSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace): String {
-    val frame = FigurePipeline(shaper).frame(this, width, height, dark)
+public fun FigureSpec.toSvg(width: Float, height: Float, dark: Boolean = false, shaper: TextShaper = TextShaper.Monospace, view: FigureView = FigureView.Initial): String {
+    val frame = FigurePipeline(shaper).frame(this, width, height, dark, view = view)
     return SvgRenderer.render(frame.scene, SvgOptions(title = title?.toString(), description = frame.summary))
 }
 

@@ -10,6 +10,8 @@
     - A JPEG file is lossy and leaves faint marks around thin lines. Use it only where nothing else works.
 - **GIF, APNG and WebP** come from `PlotAnimation`. `between` changes one plot into the next. `PlotAnimation(durationMillis) { millis -> scene }` draws anything that depends on time.
 
+A file shows the plot in full. To save what a person sees, with the zoom, the hidden series and the drawings, pass the view: `spec.toSvg(640f, 320f, view = state.view)`.
+
 The theme paints the background. For a file with transparent pixels, use a theme with a transparent one: `Theme.KiteLight.copy(background = PlotColor.Transparent)`.
 
 The same plot gives the same bytes on every run, so a file works as a test snapshot.

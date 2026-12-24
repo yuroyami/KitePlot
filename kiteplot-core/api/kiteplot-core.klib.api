@@ -46,6 +46,19 @@ final enum class io.github.yuroyami.kiteplot.data/EpochUnit : kotlin/Enum<io.git
     final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.data/EpochUnit> // io.github.yuroyami.kiteplot.data/EpochUnit.values|values#static(){}[0]
 }
 
+final enum class io.github.yuroyami.kiteplot.interact/DrawingTool : kotlin/Enum<io.github.yuroyami.kiteplot.interact/DrawingTool> { // io.github.yuroyami.kiteplot.interact/DrawingTool|null[0]
+    enum entry Eraser // io.github.yuroyami.kiteplot.interact/DrawingTool.Eraser|null[0]
+    enum entry Fibonacci // io.github.yuroyami.kiteplot.interact/DrawingTool.Fibonacci|null[0]
+    enum entry HorizontalLine // io.github.yuroyami.kiteplot.interact/DrawingTool.HorizontalLine|null[0]
+    enum entry TrendLine // io.github.yuroyami.kiteplot.interact/DrawingTool.TrendLine|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.interact/DrawingTool.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.interact/DrawingTool> // io.github.yuroyami.kiteplot.interact/DrawingTool.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.interact/DrawingTool // io.github.yuroyami.kiteplot.interact/DrawingTool.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.interact/DrawingTool> // io.github.yuroyami.kiteplot.interact/DrawingTool.values|values#static(){}[0]
+}
+
 final enum class io.github.yuroyami.kiteplot.interact/ZoomAxes : kotlin/Enum<io.github.yuroyami.kiteplot.interact/ZoomAxes> { // io.github.yuroyami.kiteplot.interact/ZoomAxes|null[0]
     enum entry Both // io.github.yuroyami.kiteplot.interact/ZoomAxes.Both|null[0]
     enum entry X // io.github.yuroyami.kiteplot.interact/ZoomAxes.X|null[0]
@@ -1201,6 +1214,20 @@ final class io.github.yuroyami.kiteplot.format/TimeLabels { // io.github.yuroyam
         final fun <get-labels>(): kotlin.collections/List<kotlin/String> // io.github.yuroyami.kiteplot.format/TimeLabels.labels.<get-labels>|<get-labels>(){}[0]
 }
 
+final class io.github.yuroyami.kiteplot.interact/DrawingPoint { // io.github.yuroyami.kiteplot.interact/DrawingPoint|null[0]
+    constructor <init>(kotlin.time/Instant, kotlin/Double) // io.github.yuroyami.kiteplot.interact/DrawingPoint.<init>|<init>(kotlin.time.Instant;kotlin.Double){}[0]
+    constructor <init>(kotlin/Double, kotlin/Double) // io.github.yuroyami.kiteplot.interact/DrawingPoint.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
+
+    final val x // io.github.yuroyami.kiteplot.interact/DrawingPoint.x|{}x[0]
+        final fun <get-x>(): kotlin/Double // io.github.yuroyami.kiteplot.interact/DrawingPoint.x.<get-x>|<get-x>(){}[0]
+    final val y // io.github.yuroyami.kiteplot.interact/DrawingPoint.y|{}y[0]
+        final fun <get-y>(): kotlin/Double // io.github.yuroyami.kiteplot.interact/DrawingPoint.y.<get-y>|<get-y>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.interact/DrawingPoint.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.interact/DrawingPoint.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.interact/DrawingPoint.toString|toString(){}[0]
+}
+
 final class io.github.yuroyami.kiteplot.interact/FigureView { // io.github.yuroyami.kiteplot.interact/FigureView|null[0]
     constructor <init>() // io.github.yuroyami.kiteplot.interact/FigureView.<init>|<init>(){}[0]
 
@@ -1246,8 +1273,10 @@ final class io.github.yuroyami.kiteplot.interact/PlotAxes { // io.github.yuroyam
 }
 
 final class io.github.yuroyami.kiteplot.interact/PlotView { // io.github.yuroyami.kiteplot.interact/PlotView|null[0]
-    constructor <init>(io.github.yuroyami.kiteplot.interact/ViewRange? = ..., io.github.yuroyami.kiteplot.interact/ViewRange? = ..., kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin/String? = ...) // io.github.yuroyami.kiteplot.interact/PlotView.<init>|<init>(io.github.yuroyami.kiteplot.interact.ViewRange?;io.github.yuroyami.kiteplot.interact.ViewRange?;kotlin.collections.Set<io.github.yuroyami.kiteplot.interact.MarkKey>;kotlin.collections.Set<kotlin.String>;kotlin.String?){}[0]
+    constructor <init>(io.github.yuroyami.kiteplot.interact/ViewRange? = ..., io.github.yuroyami.kiteplot.interact/ViewRange? = ..., kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin/String? = ..., kotlin.collections/List<io.github.yuroyami.kiteplot.interact/PlotDrawing> = ...) // io.github.yuroyami.kiteplot.interact/PlotView.<init>|<init>(io.github.yuroyami.kiteplot.interact.ViewRange?;io.github.yuroyami.kiteplot.interact.ViewRange?;kotlin.collections.Set<io.github.yuroyami.kiteplot.interact.MarkKey>;kotlin.collections.Set<kotlin.String>;kotlin.String?;kotlin.collections.List<io.github.yuroyami.kiteplot.interact.PlotDrawing>){}[0]
 
+    final val drawings // io.github.yuroyami.kiteplot.interact/PlotView.drawings|{}drawings[0]
+        final fun <get-drawings>(): kotlin.collections/List<io.github.yuroyami.kiteplot.interact/PlotDrawing> // io.github.yuroyami.kiteplot.interact/PlotView.drawings.<get-drawings>|<get-drawings>(){}[0]
     final val hidden // io.github.yuroyami.kiteplot.interact/PlotView.hidden|{}hidden[0]
         final fun <get-hidden>(): kotlin.collections/Set<kotlin/String> // io.github.yuroyami.kiteplot.interact/PlotView.hidden.<get-hidden>|<get-hidden>(){}[0]
     final val highlighted // io.github.yuroyami.kiteplot.interact/PlotView.highlighted|{}highlighted[0]
@@ -1336,6 +1365,12 @@ final class io.github.yuroyami.kiteplot.lod/PointIndex { // io.github.yuroyami.k
     }
 }
 
+final class io.github.yuroyami.kiteplot.pipeline/DrawingDrag { // io.github.yuroyami.kiteplot.pipeline/DrawingDrag|null[0]
+    final fun cancel(): io.github.yuroyami.kiteplot.interact/PlotAction // io.github.yuroyami.kiteplot.pipeline/DrawingDrag.cancel|cancel(){}[0]
+    final fun moveTo(kotlin/Float, kotlin/Float): io.github.yuroyami.kiteplot.interact/PlotAction? // io.github.yuroyami.kiteplot.pipeline/DrawingDrag.moveTo|moveTo(kotlin.Float;kotlin.Float){}[0]
+    final fun tap(): io.github.yuroyami.kiteplot.interact/PlotAction? // io.github.yuroyami.kiteplot.pipeline/DrawingDrag.tap|tap(){}[0]
+}
+
 final class io.github.yuroyami.kiteplot.pipeline/DroppedValues { // io.github.yuroyami.kiteplot.pipeline/DroppedValues|null[0]
     constructor <init>(kotlin/String, kotlin/String, io.github.yuroyami.kiteplot.pipeline/DropReason, kotlin/Int) // io.github.yuroyami.kiteplot.pipeline/DroppedValues.<init>|<init>(kotlin.String;kotlin.String;io.github.yuroyami.kiteplot.pipeline.DropReason;kotlin.Int){}[0]
 
@@ -1363,6 +1398,8 @@ final class io.github.yuroyami.kiteplot.pipeline/FigureFrame { // io.github.yuro
     final val view // io.github.yuroyami.kiteplot.pipeline/FigureFrame.view|{}view[0]
         final fun <get-view>(): io.github.yuroyami.kiteplot.interact/FigureView // io.github.yuroyami.kiteplot.pipeline/FigureFrame.view.<get-view>|<get-view>(){}[0]
 
+    final fun drawingDrag(kotlin/Int, io.github.yuroyami.kiteplot.interact/DrawingTool, kotlin/Float, kotlin/Float, kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/DrawingDrag? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.drawingDrag|drawingDrag(kotlin.Int;io.github.yuroyami.kiteplot.interact.DrawingTool;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    final fun drawingHandles(): kotlin/FloatArray // io.github.yuroyami.kiteplot.pipeline/FigureFrame.drawingHandles|drawingHandles(){}[0]
     final fun legendAt(kotlin/Float, kotlin/Float): kotlin/String? // io.github.yuroyami.kiteplot.pipeline/FigureFrame.legendAt|legendAt(kotlin.Float;kotlin.Float){}[0]
     final fun legendOf(kotlin/Int): kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/LegendItem> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.legendOf|legendOf(kotlin.Int){}[0]
     final fun marksIn(kotlin/Int, io.github.yuroyami.kiteplot.scene/SceneRect): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/FigureFrame.marksIn|marksIn(kotlin.Int;io.github.yuroyami.kiteplot.scene.SceneRect){}[0]
@@ -1459,6 +1496,8 @@ final class io.github.yuroyami.kiteplot.pipeline/PlotFrame { // io.github.yuroya
         final fun <get-view>(): io.github.yuroyami.kiteplot.interact/PlotView // io.github.yuroyami.kiteplot.pipeline/PlotFrame.view.<get-view>|<get-view>(){}[0]
 
     final fun atX(kotlin/Float): kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/PlotHit> // io.github.yuroyami.kiteplot.pipeline/PlotFrame.atX|atX(kotlin.Float){}[0]
+    final fun drawingDrag(io.github.yuroyami.kiteplot.interact/DrawingTool, kotlin/Float, kotlin/Float, kotlin/Float = ...): io.github.yuroyami.kiteplot.pipeline/DrawingDrag? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.drawingDrag|drawingDrag(io.github.yuroyami.kiteplot.interact.DrawingTool;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    final fun drawingHandles(): kotlin/FloatArray // io.github.yuroyami.kiteplot.pipeline/PlotFrame.drawingHandles|drawingHandles(){}[0]
     final fun legendAt(kotlin/Float, kotlin/Float): kotlin/String? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.legendAt|legendAt(kotlin.Float;kotlin.Float){}[0]
     final fun lineAt(kotlin/Double): io.github.yuroyami.kiteplot.scene/SceneRect? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.lineAt|lineAt(kotlin.Double){}[0]
     final fun marksIn(io.github.yuroyami.kiteplot.scene/SceneRect): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.pipeline/PlotFrame.marksIn|marksIn(io.github.yuroyami.kiteplot.scene.SceneRect){}[0]
@@ -3059,6 +3098,13 @@ sealed class io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuro
             final fun <get-keys>(): kotlin.collections/Set<io.github.yuroyami.kiteplot.interact/MarkKey> // io.github.yuroyami.kiteplot.interact/PlotAction.Select.keys.<get-keys>|<get-keys>(){}[0]
     }
 
+    final class SetDrawings : io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuroyami.kiteplot.interact/PlotAction.SetDrawings|null[0]
+        constructor <init>(kotlin.collections/List<io.github.yuroyami.kiteplot.interact/PlotDrawing>) // io.github.yuroyami.kiteplot.interact/PlotAction.SetDrawings.<init>|<init>(kotlin.collections.List<io.github.yuroyami.kiteplot.interact.PlotDrawing>){}[0]
+
+        final val drawings // io.github.yuroyami.kiteplot.interact/PlotAction.SetDrawings.drawings|{}drawings[0]
+            final fun <get-drawings>(): kotlin.collections/List<io.github.yuroyami.kiteplot.interact/PlotDrawing> // io.github.yuroyami.kiteplot.interact/PlotAction.SetDrawings.drawings.<get-drawings>|<get-drawings>(){}[0]
+    }
+
     final class ToggleSeries : io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuroyami.kiteplot.interact/PlotAction.ToggleSeries|null[0]
         constructor <init>(kotlin/String) // io.github.yuroyami.kiteplot.interact/PlotAction.ToggleSeries.<init>|<init>(kotlin.String){}[0]
 
@@ -3093,6 +3139,59 @@ sealed class io.github.yuroyami.kiteplot.interact/PlotAction { // io.github.yuro
     final object ClearSelection : io.github.yuroyami.kiteplot.interact/PlotAction // io.github.yuroyami.kiteplot.interact/PlotAction.ClearSelection|null[0]
 
     final object Reset : io.github.yuroyami.kiteplot.interact/PlotAction // io.github.yuroyami.kiteplot.interact/PlotAction.Reset|null[0]
+}
+
+sealed class io.github.yuroyami.kiteplot.interact/PlotDrawing { // io.github.yuroyami.kiteplot.interact/PlotDrawing|null[0]
+    abstract val points // io.github.yuroyami.kiteplot.interact/PlotDrawing.points|{}points[0]
+        abstract fun <get-points>(): kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint> // io.github.yuroyami.kiteplot.interact/PlotDrawing.points.<get-points>|<get-points>(){}[0]
+
+    abstract fun with(kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint>): io.github.yuroyami.kiteplot.interact/PlotDrawing // io.github.yuroyami.kiteplot.interact/PlotDrawing.with|with(kotlin.collections.List<io.github.yuroyami.kiteplot.interact.DrawingPoint>){}[0]
+    open fun equals(kotlin/Any?): kotlin/Boolean // io.github.yuroyami.kiteplot.interact/PlotDrawing.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // io.github.yuroyami.kiteplot.interact/PlotDrawing.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // io.github.yuroyami.kiteplot.interact/PlotDrawing.toString|toString(){}[0]
+
+    final class Fibonacci : io.github.yuroyami.kiteplot.interact/PlotDrawing { // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci|null[0]
+        constructor <init>(io.github.yuroyami.kiteplot.interact/DrawingPoint, io.github.yuroyami.kiteplot.interact/DrawingPoint) // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.<init>|<init>(io.github.yuroyami.kiteplot.interact.DrawingPoint;io.github.yuroyami.kiteplot.interact.DrawingPoint){}[0]
+
+        final val from // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.from|{}from[0]
+            final fun <get-from>(): io.github.yuroyami.kiteplot.interact/DrawingPoint // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.from.<get-from>|<get-from>(){}[0]
+        final val points // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.points|{}points[0]
+            final fun <get-points>(): kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint> // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.points.<get-points>|<get-points>(){}[0]
+        final val to // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.to|{}to[0]
+            final fun <get-to>(): io.github.yuroyami.kiteplot.interact/DrawingPoint // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.to.<get-to>|<get-to>(){}[0]
+
+        final fun valueAt(kotlin/Double): kotlin/Double // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.valueAt|valueAt(kotlin.Double){}[0]
+        final fun with(kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint>): io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.with|with(kotlin.collections.List<io.github.yuroyami.kiteplot.interact.DrawingPoint>){}[0]
+
+        final object Companion { // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.Companion|null[0]
+            final val ratios // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.Companion.ratios|{}ratios[0]
+                final fun <get-ratios>(): kotlin.collections/List<kotlin/Double> // io.github.yuroyami.kiteplot.interact/PlotDrawing.Fibonacci.Companion.ratios.<get-ratios>|<get-ratios>(){}[0]
+        }
+    }
+
+    final class HorizontalLine : io.github.yuroyami.kiteplot.interact/PlotDrawing { // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine|null[0]
+        constructor <init>(io.github.yuroyami.kiteplot.interact/DrawingPoint) // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine.<init>|<init>(io.github.yuroyami.kiteplot.interact.DrawingPoint){}[0]
+
+        final val at // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine.at|{}at[0]
+            final fun <get-at>(): io.github.yuroyami.kiteplot.interact/DrawingPoint // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine.at.<get-at>|<get-at>(){}[0]
+        final val points // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine.points|{}points[0]
+            final fun <get-points>(): kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint> // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine.points.<get-points>|<get-points>(){}[0]
+
+        final fun with(kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint>): io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine // io.github.yuroyami.kiteplot.interact/PlotDrawing.HorizontalLine.with|with(kotlin.collections.List<io.github.yuroyami.kiteplot.interact.DrawingPoint>){}[0]
+    }
+
+    final class TrendLine : io.github.yuroyami.kiteplot.interact/PlotDrawing { // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine|null[0]
+        constructor <init>(io.github.yuroyami.kiteplot.interact/DrawingPoint, io.github.yuroyami.kiteplot.interact/DrawingPoint) // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.<init>|<init>(io.github.yuroyami.kiteplot.interact.DrawingPoint;io.github.yuroyami.kiteplot.interact.DrawingPoint){}[0]
+
+        final val from // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.from|{}from[0]
+            final fun <get-from>(): io.github.yuroyami.kiteplot.interact/DrawingPoint // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.from.<get-from>|<get-from>(){}[0]
+        final val points // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.points|{}points[0]
+            final fun <get-points>(): kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint> // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.points.<get-points>|<get-points>(){}[0]
+        final val to // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.to|{}to[0]
+            final fun <get-to>(): io.github.yuroyami.kiteplot.interact/DrawingPoint // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.to.<get-to>|<get-to>(){}[0]
+
+        final fun with(kotlin.collections/List<io.github.yuroyami.kiteplot.interact/DrawingPoint>): io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine // io.github.yuroyami.kiteplot.interact/PlotDrawing.TrendLine.with|with(kotlin.collections.List<io.github.yuroyami.kiteplot.interact.DrawingPoint>){}[0]
+    }
 }
 
 sealed class io.github.yuroyami.kiteplot.scene/Clip { // io.github.yuroyami.kiteplot.scene/Clip|null[0]
@@ -3608,8 +3707,8 @@ final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kitepl
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/vline(kotlin/Double, kotlin/Function1<io.github.yuroyami.kiteplot/SegmentScope<kotlin/Nothing>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/vline|vline@io.github.yuroyami.kiteplot.CartesianScope(kotlin.Double;kotlin.Function1<io.github.yuroyami.kiteplot.SegmentScope<kotlin.Nothing>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CartesianScope).io.github.yuroyami.kiteplot/vline(kotlinx.datetime/LocalDate, kotlin/Function1<io.github.yuroyami.kiteplot/SegmentScope<kotlin/Nothing>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/vline|vline@io.github.yuroyami.kiteplot.CartesianScope(kotlinx.datetime.LocalDate;kotlin.Function1<io.github.yuroyami.kiteplot.SegmentScope<kotlin.Nothing>,kotlin.Unit>){}[0]
 final fun (io.github.yuroyami.kiteplot/CurveScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/dashBy(kotlin/String) // io.github.yuroyami.kiteplot/dashBy|dashBy@io.github.yuroyami.kiteplot.CurveScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
-final fun (io.github.yuroyami.kiteplot/FigureSpec).io.github.yuroyami.kiteplot.pipeline/toScene(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/toScene|toScene@io.github.yuroyami.kiteplot.FigureSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Float){}[0]
-final fun (io.github.yuroyami.kiteplot/PlotSpec).io.github.yuroyami.kiteplot.pipeline/toScene(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Float = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/toScene|toScene@io.github.yuroyami.kiteplot.PlotSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Float){}[0]
+final fun (io.github.yuroyami.kiteplot/FigureSpec).io.github.yuroyami.kiteplot.pipeline/toScene(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.interact/FigureView = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/toScene|toScene@io.github.yuroyami.kiteplot.FigureSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Float;io.github.yuroyami.kiteplot.interact.FigureView){}[0]
+final fun (io.github.yuroyami.kiteplot/PlotSpec).io.github.yuroyami.kiteplot.pipeline/toScene(kotlin/Float, kotlin/Float, kotlin/Boolean = ..., io.github.yuroyami.kiteplot.text/TextShaper = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.interact/PlotView = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/toScene|toScene@io.github.yuroyami.kiteplot.PlotSpec(kotlin.Float;kotlin.Float;kotlin.Boolean;io.github.yuroyami.kiteplot.text.TextShaper;kotlin.Float;io.github.yuroyami.kiteplot.interact.PlotView){}[0]
 final fun (io.github.yuroyami.kiteplot/PointScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/shapeBy(kotlin/String) // io.github.yuroyami.kiteplot/shapeBy|shapeBy@io.github.yuroyami.kiteplot.PointScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
 final fun (io.github.yuroyami.kiteplot/PointScope<io.github.yuroyami.kiteplot/TableRow>).io.github.yuroyami.kiteplot/sizeBy(kotlin/String) // io.github.yuroyami.kiteplot/sizeBy|sizeBy@io.github.yuroyami.kiteplot.PointScope<io.github.yuroyami.kiteplot.TableRow>(kotlin.String){}[0]
 final fun (io.github.yuroyami.kiteplot/PolarScope).io.github.yuroyami.kiteplot/bar(io.github.yuroyami.kiteplot.data/DataTable, kotlin/String, kotlin/String, kotlin/Function1<io.github.yuroyami.kiteplot/BarScope<io.github.yuroyami.kiteplot/TableRow>, kotlin/Unit> = ...) // io.github.yuroyami.kiteplot/bar|bar@io.github.yuroyami.kiteplot.PolarScope(io.github.yuroyami.kiteplot.data.DataTable;kotlin.String;kotlin.String;kotlin.Function1<io.github.yuroyami.kiteplot.BarScope<io.github.yuroyami.kiteplot.TableRow>,kotlin.Unit>){}[0]

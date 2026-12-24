@@ -15,7 +15,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
 import io.github.yuroyami.kiteplot.interact.Motion
 import androidx.compose.runtime.setValue
+import io.github.yuroyami.kiteplot.interact.DrawingPoint
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import io.github.yuroyami.kiteplot.interact.PlotAction
+import io.github.yuroyami.kiteplot.interact.PlotDrawing
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.pipeline.LegendItem
@@ -51,6 +54,12 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
      * follows the newest sample. A press on the plot also pauses it until the release.
      */
     public var streamPausedAt: Long? by mutableStateOf(null)
+
+    /**
+     * What a drag on the plot draws, or null for the normal gestures. A drag that starts on a drawing moves it, the Delete key takes the
+     * last one away, and two fingers still zoom. The drawings are in [PlotView.drawings] of [view].
+     */
+    public var tool: DrawingTool? by mutableStateOf(null)
 
     /** The frame that a plot drew last with this state, for an action that comes from code. */
     internal var frame: PlotFrame? = null
@@ -109,7 +118,7 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
     }
 
     public companion object {
-        /** Saves the zoom, the selection and the hidden series. */
+        /** Saves the zoom, the selection, the hidden series and the drawings. */
         public fun saver(rules: ViewRules = ViewRules.Default): Saver<PlotState, List<Any>> = saver(rules, null)
 
         internal fun saver(rules: ViewRules, linked: LinkedParts?): Saver<PlotState, List<Any>> = Saver(
@@ -120,15 +129,27 @@ public class PlotState internal constructor(initial: PlotView, public val rules:
 }
 
 /** This view as lists of simple values, which a [Saver] can keep. */
-internal fun PlotView.saved(): List<Any> = listOf(ends(x), ends(y), ArrayList(selection.flatMap { k -> listOf(k.series, k.id) }), ArrayList(hidden))
+internal fun PlotView.saved(): List<Any> = listOf(ends(x), ends(y), ArrayList(selection.flatMap { k -> listOf(k.series, k.id) }), ArrayList(hidden), ArrayList(drawings.flatMap { it.numbers() }))
 
 /** The view that [saved] came from. */
 @Suppress("UNCHECKED_CAST")
 internal fun viewOf(saved: List<Any>): PlotView = PlotView(
     range(saved[0] as List<Double>), range(saved[1] as List<Double>),
     (saved[2] as List<String>).chunked(2) { (series, id) -> MarkKey(series, id) }.toSet(),
-    (saved[3] as List<String>).toSet(),
+    (saved[3] as List<String>).toSet(), drawings = (saved[4] as List<Double>).chunked(5) { drawingOf(it) },
 )
+
+// The kind and two places. A horizontal line has its one place twice.
+private fun PlotDrawing.numbers(): List<Double> {
+    val kind = when (this) { is PlotDrawing.TrendLine -> 0.0; is PlotDrawing.HorizontalLine -> 1.0; is PlotDrawing.Fibonacci -> 2.0 }
+    return listOf(kind, points.first().x, points.first().y, points.last().x, points.last().y)
+}
+
+private fun drawingOf(numbers: List<Double>): PlotDrawing {
+    val from = DrawingPoint(numbers[1], numbers[2])
+    val to = DrawingPoint(numbers[3], numbers[4])
+    return when (numbers[0]) { 0.0 -> PlotDrawing.TrendLine(from, to); 1.0 -> PlotDrawing.HorizontalLine(from); else -> PlotDrawing.Fibonacci(from, to) }
+}
 
 /** A [PlotState] that survives recreation, such as a screen rotation. */
 @Composable

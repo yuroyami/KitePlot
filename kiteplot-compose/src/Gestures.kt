@@ -74,6 +74,9 @@ private enum class Drag {
     /** A drag of a side, a corner or the whole of the box that made the selection. */
     Resize,
 
+    /** A drag with a [io.github.yuroyami.kiteplot.interact.DrawingTool]. */
+    Draw,
+
     /** A finger after a long press, with the tooltip under it. */
     Inspect,
 
@@ -167,6 +170,7 @@ private class PlotGestures(
         }
         val box = if (interactive && brush == BrushMode.Select && entry == null && drag == Drag.Undecided) target.gripBox else null
         val grip = box?.gripAt(down.position, with(scope) { (if (isMouse) 6.dp else 16.dp).toPx() })
+        val drawing = if (interactive && entry == null && drag == Drag.Undecided) target.startDrawing(down.position, with(scope) { (if (isMouse) 6.dp else 16.dp).toPx() }) else null
         var now = down
         try {
             while (true) {
@@ -181,6 +185,10 @@ private class PlotGestures(
                     drag = Drag.Done
                     continue
                 }
+                if (event == null && drawing != null) {
+                    drag = Drag.Draw
+                    continue
+                }
                 if (event == null && grip != null) {
                     drag = Drag.Resize
                     continue
@@ -192,7 +200,10 @@ private class PlotGestures(
                 }
                 val fingers = event.changes.count { it.pressed }
                 if (fingers == 0) {
-                    if (drag == Drag.Undecided && interactive && event.changes.none { it.isConsumed }) tap(event.changes.first())
+                    if (drag == Drag.Undecided && interactive && event.changes.none { it.isConsumed }) {
+                        val drawn = drawing?.tap()
+                        if (drawn != null) { event.changes.forEach { it.consume() }; target.dispatch(drawn) } else tap(event.changes.first())
+                    }
                     if (drag == Drag.Brush || drag == Drag.Resize) brushed()
                     return
                 }
@@ -200,7 +211,16 @@ private class PlotGestures(
                 now = event.changes.firstOrNull { it.id == down.id && it.pressed } ?: event.changes.first { it.pressed }
                 val total = now.position - down.position
                 val isStart = drag == Drag.Undecided
-                if (isStart) drag = if (grip != null && fingers == 1 && total.getDistance() >= slop) Drag.Resize else decide(fingers, total, heldAt)
+                if (isStart) drag = when {
+                    fingers != 1 || total.getDistance() < slop || (drawing == null && grip == null) -> decide(fingers, total, heldAt)
+                    drawing != null -> Drag.Draw
+                    else -> Drag.Resize
+                }
+                if (fingers >= 2 && drag == Drag.Draw) {
+                    // The first finger was the start of a pinch.
+                    target.dispatch(drawing!!.cancel())
+                    drag = Drag.Transform
+                }
                 if (fingers >= 2 && interactive && drag == Drag.Scrub) drag = Drag.Transform
                 when (drag) {
                     Drag.Undecided, Drag.Foreign -> continue
@@ -218,6 +238,7 @@ private class PlotGestures(
                         val d = target.density
                         Rect(p.left * d, p.top * d, p.right * d, p.bottom * d)
                     })
+                    Drag.Draw -> drawing!!.moveTo(now.position.x / target.density, now.position.y / target.density)?.let { target.dispatch(it) }
                     Drag.Inspect -> point(now.position, isTouch = true)
                 }
                 event.changes.forEach { if (it.positionChanged()) it.consume() }
@@ -337,6 +358,11 @@ private fun onPlotKey(host: InputTarget, readout: PlotReadout, e: KeyEvent): Boo
         Key.Plus, Key.Equals, Key.NumPadAdd -> host.dispatch(PlotAction.ZoomAt(KEY_ZOOM))
         Key.Minus, Key.NumPadSubtract -> host.dispatch(PlotAction.ZoomAt(1 / KEY_ZOOM))
         Key.Zero -> host.reset()
+        Key.Delete, Key.Backspace -> {
+            val drawings = host.view.drawings
+            if (host.tool == null || drawings.isEmpty()) return false
+            host.dispatch(PlotAction.SetDrawings(drawings.dropLast(1)))
+        }
         Key.S -> return host.toggleSound()
         Key.Escape -> if (host.isPlaying) {
             host.toggleSound()

@@ -16,6 +16,8 @@ import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.Share
 import io.github.yuroyami.kiteplot.coord.Cartesian
+import io.github.yuroyami.kiteplot.interact.DrawingTool
+import io.github.yuroyami.kiteplot.interact.PlotDrawing
 import io.github.yuroyami.kiteplot.interact.FigureView
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
@@ -120,6 +122,20 @@ public class FigureFrame internal constructor(
         return on.tester.inside(FloatArray(outline.size) { outline[it] - if (it % 2 == 0) on.cell.left else on.cell.top })
     }
 
+    /** Starts a drag with [tool] in the panel with the index [panel]. See [PlotFrame.drawingDrag]. */
+    public fun drawingDrag(panel: Int, tool: DrawingTool, x: Float, y: Float, reach: Float = 8f): DrawingDrag? {
+        val on = placed.firstOrNull { it.index == panel } ?: return null
+        val space = on.space ?: return null
+        if (!space.panel.contains(x - on.cell.left, y - on.cell.top)) return null
+        return DrawingDrag(space, tool, view[panel].drawings, x - on.cell.left, y - on.cell.top, reach, on.cell.left, on.cell.top)
+    }
+
+    /** The places of the points of all drawings in figure units, as x, y pairs. See [PlotFrame.drawingHandles]. */
+    public fun drawingHandles(): FloatArray = placed.fold(FloatArray(0)) { all, p ->
+        val own = p.space?.handles(view[p.index].drawings) ?: return@fold all
+        all + FloatArray(own.size) { own[it] + if (it % 2 == 0) p.cell.left else p.cell.top }
+    }
+
     /**
      * The mark nearest to the scene point ([x], [y]), within [radius] scene units. Only the panel under the point
      * counts, and an inset covers the panel below it. When [previous] is a mark of the same panel, it stays the
@@ -148,10 +164,11 @@ private fun SceneRect.moved(dx: Float, dy: Float) = SceneRect(left + dx, top + d
 
 /** One drawn panel: its index in the spec, its cell in the figure, its marks, and the other panels that share an axis with it. */
 internal class PlacedPanel(
-    val index: Int, val cell: SceneRect, marks: List<MarkFrame>, val full: BuiltPlot, val sharesX: List<Int>, val sharesY: List<Int>,
+    val index: Int, val cell: SceneRect, marks: List<MarkFrame>, viewed: BuiltPlot, lay: LayoutResult, val full: BuiltPlot, val sharesX: List<Int>, val sharesY: List<Int>,
     val legend: List<LegendItem>,
 ) {
     val axes by lazy(LazyThreadSafetyMode.PUBLICATION) { PlotAxes(full) }
+    val space: DrawingSpace? = DrawingSpace.of(viewed, lay)
     val tester by lazy(LazyThreadSafetyMode.PUBLICATION) { HitTester(marks) }
 }
 
@@ -304,8 +321,8 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
             val marks = MarkFrame.all(built, lay)
             areas[index] = SceneRect(c.left + lay.panel.left, c.top + lay.panel.top, c.left + lay.panel.right, c.top + lay.panel.bottom)
             plots[index] = built
-            placed += PlacedPanel(index, c, marks, full, sharesX, sharesY, items(lay.legend.model.entries))
-            layers += moved(write(built, lay, pixelScale, marks), index, c)
+            placed += PlacedPanel(index, c, marks, built, lay, full, sharesX, sharesY, items(lay.legend.model.entries))
+            layers += moved(write(built, lay, pixelScale, marks, view[index].drawings), index, c)
         }
         for ((i, p) in grid.withIndex()) {
             val c = cell(p)
@@ -335,8 +352,8 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     private fun items(entries: List<LegendEntry>): List<LegendItem> = entries.filter { it.size == null }.map { LegendItem(it.series, Label(it.text), it.color, it.hidden) }
 
     // Each panel has a writer of its own, so the live layers of two panels never share a buffer.
-    private fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float, marks: List<MarkFrame>): Scene =
-        SceneWriter(layoutEngine, M4.THRESHOLD).write(plot, lay, pixelScale, marks)
+    private fun write(plot: BuiltPlot, lay: LayoutResult, pixelScale: Float, marks: List<MarkFrame>, drawings: List<PlotDrawing>): Scene =
+        SceneWriter(layoutEngine, M4.THRESHOLD).write(plot, lay, pixelScale, marks, drawings)
 
     // The layers of one panel, moved to its cell. Each id gets the panel index, so ids stay unique.
     private fun moved(scene: Scene, index: Int, cell: SceneRect): List<Layer> {
@@ -463,4 +480,5 @@ public fun FigureSpec.toScene(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): Scene = FigurePipeline(shaper).scene(this, width, height, dark, pixelScale)
+    view: FigureView = FigureView.Initial,
+): Scene = FigurePipeline(shaper).frame(this, width, height, dark, pixelScale, view = view).scene

@@ -11,9 +11,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
 import io.github.yuroyami.kiteplot.interact.PlotView
+import io.github.yuroyami.kiteplot.pipeline.DrawingDrag
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.SceneRect
 
@@ -72,6 +74,15 @@ internal interface InputTarget {
 
     fun marksInside(outline: FloatArray): Set<MarkKey>
 
+    /** What a drag draws, or null. */
+    val tool: DrawingTool?
+
+    /** Starts a drag of [tool] at the pixel [at] in the picked panel. */
+    fun startDrawing(at: Offset, reach: Float): DrawingDrag?
+
+    /** The points of all drawings in scene units, as x, y pairs. */
+    val drawingHandles: FloatArray
+
     /** The box of a brush in progress, in pixels. */
     var brushBox: Rect?
 
@@ -124,6 +135,10 @@ internal fun DrawScope.drawBrush(target: InputTarget, keepsBox: Boolean, ink: Co
         drawRect(ink.copy(alpha = 0.6f), box.topLeft, Size(box.width, box.height), style = Stroke(1.dp.toPx()))
     }
     selected?.handles()?.forEach { drawCircle(ink, 3.5.dp.toPx(), it) }
+    if (target.tool != null) {
+        val handles = target.drawingHandles
+        for (i in handles.indices step 2) drawCircle(ink, 3.5.dp.toPx(), Offset(handles[i] * target.density, handles[i + 1] * target.density))
+    }
     val lasso = target.lasso
     if (lasso.size > 1) {
         val outline = Path().apply { moveTo(lasso[0].x, lasso[0].y); for (k in 1 until lasso.size) lineTo(lasso[k].x, lasso[k].y); close() }

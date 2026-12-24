@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.Label
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.coord.Cartesian
+import io.github.yuroyami.kiteplot.interact.DrawingTool
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -131,6 +132,16 @@ public class PlotFrame internal constructor(
 
     /** The x value [x] as the axis writes it. */
     public fun xText(x: Double): String = viewed.x.text(x)
+
+    /**
+     * Starts a drag with [tool] at the scene point ([x], [y]). A drawing within [reach] scene units moves, and else a new one starts. Null
+     * outside of the panel, and on a plot that shows no drawings.
+     */
+    public fun drawingDrag(tool: DrawingTool, x: Float, y: Float, reach: Float = 8f): DrawingDrag? =
+        if (!panel.contains(x, y)) null else DrawingSpace.of(viewed, layout)?.let { DrawingDrag(it, tool, view.drawings, x, y, reach) }
+
+    /** The scene places of the points of all drawings, as x, y pairs, for handles. Points out of view are left out. */
+    public fun drawingHandles(): FloatArray = DrawingSpace.of(viewed, layout)?.handles(view.drawings) ?: FloatArray(0)
 
     /** For each shown series, the row nearest to scene x [x]: the rows of a shared tooltip. */
     public fun atX(x: Float): List<PlotHit> = tester.atX(x)

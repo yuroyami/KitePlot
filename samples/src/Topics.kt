@@ -24,16 +24,22 @@ import io.github.yuroyami.kiteplot.geo.Projection
 import io.github.yuroyami.kiteplot.geo.geoMap
 import io.github.yuroyami.kiteplot.geo.greatCirclePath
 import io.github.yuroyami.kiteplot.hband
+import io.github.yuroyami.kiteplot.interact.DrawingPoint
+import io.github.yuroyami.kiteplot.interact.PlotDrawing
+import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.locale.cldrLocale
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
+import io.github.yuroyami.kiteplot.render.svg.toSvg
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.theme.ThemeValidator
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 
 // --8<-- [start:million]
@@ -78,6 +84,25 @@ fun priceAndRsi(): FigureSpec {
     }
 }
 // --8<-- [end:finance]
+
+// --8<-- [start:drawings]
+private val candles = plot {
+    candlestick(prices, x = { it.date }, open = { it.open }, high = { it.high }, low = { it.low }, close = { it.close })
+    yAxis { title = "Price" }
+}
+
+private fun placeOf(row: Int, price: Double) = DrawingPoint(prices[row].date.atStartOfDayIn(TimeZone.UTC), price)
+
+fun drawnPrices(): String {
+    val low = prices.indices.minBy { prices[it].low }
+    val high = (low until prices.size).maxBy { prices[it].high }
+    val drawings = listOf(
+        PlotDrawing.TrendLine(placeOf(0, prices[0].low), placeOf(low, prices[low].low)),
+        PlotDrawing.Fibonacci(placeOf(low, prices[low].low), placeOf(high, prices[high].high)),
+    )
+    return candles.toSvg(640f, 360f, view = PlotView(drawings = drawings))
+}
+// --8<-- [end:drawings]
 
 // --8<-- [start:theme]
 val paper: Theme = Theme.KiteLight.copy(

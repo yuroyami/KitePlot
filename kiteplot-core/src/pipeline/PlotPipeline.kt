@@ -145,7 +145,7 @@ public class PlotPipeline(
         }
         if (settledScale != pixelScale) settled = null
         settledScale = pixelScale
-        val frame = settled ?: PlotFrame(writer.write(b, laid!!, pixelScale, marks), view, built, b, laid!!, marks).also { settled = it; sceneRuns++ }
+        val frame = settled ?: PlotFrame(writer.write(b, laid!!, pixelScale, marks, view.drawings), view, built, b, laid!!, marks).also { settled = it; sceneRuns++ }
         last = frame
         return frame
     }
@@ -205,7 +205,7 @@ public class PlotPipeline(
         val lay = layoutEngine.layout(mixed, width, height)
             .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.takeIf { it.scale.kind == axis.scale.kind && it.countsIn == lb.axis(axis.side)?.countsIn }?.ticks, lb.axis(axis.side)?.ticks, axis.scale, eased) }
         val marks = MarkFrame.all(mixed, lay)
-        return PlotFrame(writer.write(mixed, lay, pixelScale, marks), view, b, mixed, lay, marks).also { last = it }
+        return PlotFrame(writer.write(mixed, lay, pixelScale, marks, view.drawings), view, b, mixed, lay, marks).also { last = it }
     }
 
     // [fitted] with the margins that [marginHold] asks for.
@@ -261,4 +261,5 @@ public fun PlotSpec.toScene(
     dark: Boolean = false,
     shaper: TextShaper = TextShaper.Monospace,
     pixelScale: Float = 1f,
-): Scene = PlotPipeline(shaper).scene(this, width, height, dark, pixelScale)
+    view: PlotView = PlotView.Initial,
+): Scene = PlotPipeline(shaper).scene(this, width, height, dark, pixelScale, view = view)
