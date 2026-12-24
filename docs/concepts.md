@@ -21,7 +21,7 @@ A plot has four parts:
 
 ## Looks that do not need color
 
-`shapeBy` gives points a shape for each category, and `dashBy` gives lines a dash. Together with `colorBy` they keep a chart readable in print:
+`shapeBy` gives points a shape for each category, and `dashBy` gives lines, segments and arrows a dash. Together with `colorBy` they keep a chart readable in print:
 
 ```kotlin
 --8<-- "samples/src/Guides.kt:dashes"

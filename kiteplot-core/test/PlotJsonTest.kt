@@ -162,7 +162,7 @@ internal object PlotJsonExamples {
         "candlestick" to one { candlestick(table, "x", "y", "high", "low", "close") },
         "ohlc" to one { ohlc(table, "x", "y", "high", "low", "close", up = PlotColor.Black) },
         "segment" to one { segment(table, "x", "y", "high", "low", arrow = true) },
-        "link" to one { link(table, "x", "y", "high", "low", shape = LinkShape.Arc) },
+        "link" to one { link(table, "x", "y", "high", "low", shape = LinkShape.Arc) { dashBy("group") } },
         "vector" to one { vector(table, "x", "y", "low", "high", scale = 0.1) },
         "trail" to one { trail(table, "x", "y", "high") },
         "resample" to one { resample(days, "day", "y", every = TimeStep.months(1), using = Aggregate.Max); resample(days, "day", "y", every = TimeStep.of(240.hours)) },

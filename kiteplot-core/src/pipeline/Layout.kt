@@ -324,7 +324,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         val merged = keyed != null && markers.levels.isNotEmpty() && keyed.levels.toSet() == markers.levels.toSet()
         // Lines show their level as a dash, and points as a shape.
         val shaped = plot.layers.filter { it.spec.keysInLegend && it.rows.shapeKeys != null }
-        val hasDashes = shaped.any { it.spec.shape.colorsByGroup }
+        val hasDashes = shaped.any { it.spec.shape.dashesByLevel }
         if (keyed != null) {
             val layer = plot.layers.first { it.spec.keysInLegend && it.colorKeys?.kind == ScaleKind.Category }
             for (level in keyed.levels) {
@@ -340,7 +340,7 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
             )
         }
         val ink = theme.typography.legend.color
-        val levelKey = if (shaped.all { it.spec.shape.colorsByGroup }) LegendKey.Line else LegendKey.Dot
+        val levelKey = if (shaped.all { it.spec.shape.dashesByLevel }) LegendKey.Line else LegendKey.Dot
         if (!merged && shaped.isNotEmpty()) for (level in markers.levels) entries += LegendEntry(level, ink, levelKey, markers.shapeOf(level, theme), markers.dashOf(level).takeIf { hasDashes }, theme.lineWidth)
         val sized = markers.sizes?.takeIf { plot.layers.any { it.spec.keysInLegend && it.rows.sizeValues != null } }
         if (sized != null) {

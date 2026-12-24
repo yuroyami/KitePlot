@@ -265,6 +265,14 @@ public open class SegmentScope<T> @PublishedApi internal constructor(table: Data
     }
 }
 
+/** The settings of marks that draw one line for each row: segments, links and arrows. */
+public class LinkScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SegmentScope<T>(table) {
+    /** A dash for each category, with a legend. It works as `dashBy` of a line does. */
+    public fun dashBy(read: (T) -> Any?) {
+        setScaled(Aes.Shape, read, ScaleKind.Category)
+    }
+}
+
 /** The settings of a line through computed points, such as a density or a fit. */
 public open class CurveScope<T> @PublishedApi internal constructor(table: DataTable? = null) : SegmentScope<T>(table) {
     /** How the line goes from one point to the next. */
@@ -418,6 +426,11 @@ public fun PointScope<TableRow>.shapeBy(column: String) {
 
 /** Gives the lines of a table layer a dash for each category of [column]. */
 public fun CurveScope<TableRow>.dashBy(column: String) {
+    setColumn(Aes.Shape, column, ScaleKind.Category)
+}
+
+/** Gives the segments, links or arrows of a table layer a dash for each category of [column]. */
+public fun LinkScope<TableRow>.dashBy(column: String) {
     setColumn(Aes.Shape, column, ScaleKind.Category)
 }
 

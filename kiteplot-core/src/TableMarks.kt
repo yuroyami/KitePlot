@@ -130,9 +130,9 @@ public fun CartesianScope.ohlc(
 
 /** A straight line from ([x], [y]) to ([xEnd], [yEnd]) for each row of [table]. */
 public fun CartesianScope.segment(
-    table: DataTable, x: String, y: String, xEnd: String, yEnd: String, arrow: Boolean = false, style: SegmentScope<TableRow>.() -> Unit = {},
+    table: DataTable, x: String, y: String, xEnd: String, yEnd: String, arrow: Boolean = false, style: LinkScope<TableRow>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Segment, null, table, columnChannel(table, x, ScaleKind.Continuous), columnChannel(table, y, ScaleKind.Continuous), SegmentScope<TableRow>(table).apply {
+    addLayer(MarkKind.Segment, null, table, columnChannel(table, x, ScaleKind.Continuous), columnChannel(table, y, ScaleKind.Continuous), LinkScope<TableRow>(table).apply {
         setColumn(Aes.XEnd, xEnd, ScaleKind.Continuous)
         setColumn(Aes.YEnd, yEnd, ScaleKind.Continuous)
         this.arrow = arrow
@@ -143,7 +143,7 @@ public fun CartesianScope.segment(
 /** A curve of the given [shape] from ([x], [y]) to ([xEnd], [yEnd]) for each row of [table]. */
 public fun CartesianScope.link(
     table: DataTable, x: String, y: String, xEnd: String, yEnd: String, shape: LinkShape = LinkShape.Horizontal,
-    style: SegmentScope<TableRow>.() -> Unit = {},
+    style: LinkScope<TableRow>.() -> Unit = {},
 ) {
     segment(table, x, y, xEnd, yEnd) {
         link = shape
@@ -153,11 +153,11 @@ public fun CartesianScope.link(
 
 /** An arrow from ([x], [y]) along ([dx], [dy]) times [scale] for each row of [table]. */
 public fun CartesianScope.vector(
-    table: DataTable, x: String, y: String, dx: String, dy: String, scale: Double = 1.0, style: SegmentScope<TableRow>.() -> Unit = {},
+    table: DataTable, x: String, y: String, dx: String, dy: String, scale: Double = 1.0, style: LinkScope<TableRow>.() -> Unit = {},
 ) {
     // The check of the columns happens here, because the arrow ends are computed.
     for (column in listOf(dx, dy)) columnChannel(table, column, ScaleKind.Continuous)
-    addLayer(MarkKind.Segment, null, table, columnChannel(table, x, ScaleKind.Continuous), columnChannel(table, y, ScaleKind.Continuous), SegmentScope<TableRow>(table).apply {
+    addLayer(MarkKind.Segment, null, table, columnChannel(table, x, ScaleKind.Continuous), columnChannel(table, y, ScaleKind.Continuous), LinkScope<TableRow>(table).apply {
         channels[Aes.XEnd] = ChannelSpec.Scaled(Formula.Plus(x, dx, scale), ScaleKind.Continuous)
         channels[Aes.YEnd] = ChannelSpec.Scaled(Formula.Plus(y, dy, scale), ScaleKind.Continuous)
         arrow = true

@@ -271,9 +271,9 @@ internal fun <T, S : SeriesScope<T>> CartesianScope.candles(
 /** A straight line from (x, y) to ([xEnd], [yEnd]) for each row, with an arrowhead at the end when [arrow] is true. */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.segment(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline xEnd: (T) -> X, noinline yEnd: (T) -> Y,
-    arrow: Boolean = false, noinline style: SegmentScope<T>.() -> Unit = {},
+    arrow: Boolean = false, noinline style: LinkScope<T>.() -> Unit = {},
 ) {
-    addLayer(MarkKind.Segment, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), SegmentScope<T>().apply {
+    addLayer(MarkKind.Segment, data, null, rowChannel(x, ScaleKind.Continuous), rowChannel(y, ScaleKind.Continuous), LinkScope<T>().apply {
         setScaled(Aes.XEnd, xEnd, ScaleKind.Continuous)
         setScaled(Aes.YEnd, yEnd, ScaleKind.Continuous)
         this.arrow = arrow
@@ -287,7 +287,7 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.seg
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.link(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline xEnd: (T) -> X, noinline yEnd: (T) -> Y,
-    shape: LinkShape = LinkShape.Horizontal, noinline style: SegmentScope<T>.() -> Unit = {},
+    shape: LinkShape = LinkShape.Horizontal, noinline style: LinkScope<T>.() -> Unit = {},
 ) {
     segment(data, x, y, xEnd, yEnd) {
         link = shape
@@ -301,7 +301,7 @@ public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.lin
  */
 public inline fun <T, reified X : Number, reified Y : Number> CartesianScope.vector(
     data: List<T>, noinline x: (T) -> X, noinline y: (T) -> Y, noinline dx: (T) -> Double, noinline dy: (T) -> Double,
-    scale: Double = 1.0, noinline style: SegmentScope<T>.() -> Unit = {},
+    scale: Double = 1.0, noinline style: LinkScope<T>.() -> Unit = {},
 ) {
     segment(data, x = { x(it).toDouble() }, y = { y(it).toDouble() }, xEnd = { x(it).toDouble() + dx(it) * scale },
         yEnd = { y(it).toDouble() + dy(it) * scale }, arrow = true, style = style)

@@ -79,6 +79,9 @@ internal abstract class Mark(
     /** True when each group is one shape in one color. */
     open val colorsByGroup: Boolean get() = false
 
+    /** True when `dashBy` gives each category a dash. Other marks show the levels of [Aes.Shape] as marker shapes. */
+    open val dashesByLevel: Boolean get() = colorsByGroup
+
     /** True when a summary tells how y moves with x. */
     open val hasTrend: Boolean get() = true
 

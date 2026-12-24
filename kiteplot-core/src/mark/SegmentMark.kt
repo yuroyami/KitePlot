@@ -15,6 +15,7 @@ import kotlin.math.sin
 /** A line from the start to the end of each row, straight or curved, with an arrowhead when the spec asks for one. */
 internal object SegmentMark : Mark("segment") {
     override val legendKey get() = LegendKey.Line
+    override val dashesByLevel get() = true
 
     /** The straight pieces of one curved link. */
     private const val STEPS = 24
@@ -23,7 +24,9 @@ internal object SegmentMark : Mark("segment") {
         val toX = layer.toX ?: return
         val toY = layer.toY ?: return
         val width = spec.lineWidth ?: 1.2f
-        val lines = ColoredLines()
+        // One batch for each dash and color. Without `dashBy` the only level is null.
+        val byLevel = LinkedHashMap<String?, ColoredLines>()
+        val levels = layer.rows.shapeKeys?.categories
         val heads = LinkedHashMap<PlotColor, ScenePath.Builder>()
         for (i in 0 until layer.n) {
             val u1 = plot.x.positionOf(toX[i])
@@ -48,13 +51,17 @@ internal object SegmentMark : Mark("segment") {
                 heads.getOrPut(color) { ScenePath.Builder() }
                     .moveTo(x1, y1).lineTo(endX - uy * half, endY + ux * half).lineTo(endX + uy * half, endY - ux * half).close()
             }
+            val lines = byLevel.getOrPut(levels?.get(i)) { ColoredLines() }
             when (val shape = spec.link) {
                 null -> lines[color].segment(x0, y0, endX, endY)
                 LinkShape.Arc -> lines[color].arc(x0, y0, x1, y1)
                 else -> lines[color].link(x0, y0, x1, y1, sideways = shape == LinkShape.Horizontal)
             }
         }
-        lines.build { stroke(it, width, spec.dash) }.forEach { canvas.add(it) }
+        for ((level, lines) in byLevel) {
+            val dash = if (level == null) spec.dash else plot.markers.dashOf(level)
+            lines.build { stroke(it, width, dash) }.forEach { canvas.add(it) }
+        }
         for ((color, b) in heads) canvas.add(PathItem(b.build(), fill = color))
     }
 

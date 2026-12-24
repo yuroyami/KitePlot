@@ -396,6 +396,7 @@ public class io/github/yuroyami/kiteplot/LayerScope {
 public final class io/github/yuroyami/kiteplot/LayerScopesKt {
 	public static final fun colorBy (Lio/github/yuroyami/kiteplot/SeriesScope;Ljava/lang/String;)V
 	public static final fun dashBy (Lio/github/yuroyami/kiteplot/CurveScope;Ljava/lang/String;)V
+	public static final fun dashBy (Lio/github/yuroyami/kiteplot/LinkScope;Ljava/lang/String;)V
 	public static final fun group (Lio/github/yuroyami/kiteplot/SeriesScope;Ljava/lang/String;)V
 	public static final fun label (Lio/github/yuroyami/kiteplot/TextScope;Ljava/lang/String;)V
 	public static final fun shapeBy (Lio/github/yuroyami/kiteplot/PointScope;Ljava/lang/String;)V
@@ -429,6 +430,13 @@ public final class io/github/yuroyami/kiteplot/LineScope : io/github/yuroyami/ki
 	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun stat (Lio/github/yuroyami/kiteplot/Stat;)V
+}
+
+public final class io/github/yuroyami/kiteplot/LinkScope : io/github/yuroyami/kiteplot/SegmentScope {
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun dashBy (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class io/github/yuroyami/kiteplot/LinkShape : java/lang/Enum {

@@ -61,6 +61,22 @@ class RowLooksTest {
     }
 
     @Test
+    fun eachSegmentHasTheDashOfItsCategory() {
+        fun drawn(style: LinkScope<Row>.() -> Unit) = frame(plot { segment(rows, x = { it.x }, y = { it.y }, xEnd = { it.x + 1 }, yEnd = { it.y + 2 }, style = style) }).scene.layers
+        val layers = drawn { dashBy { it.kind } }
+        val legend = layers.single { it.id == "legend" }.items.filterIsInstance<PolylineBatch>()
+        val marks = layers.filter { it.id.startsWith("mark") }.flatMap { it.items }.filterIsInstance<PolylineBatch>()
+        assertEquals(3, legend.map { it.stroke.dash?.toList() }.distinct().size)
+        assertEquals(legend.map { it.stroke.dash?.toList() }, marks.map { it.stroke.dash?.toList() })
+        assertEquals(listOf(4, 4, 4), marks.map { it.lineCount })
+        // Two scales give one batch for each pair of a dash and a color.
+        val both = drawn { dashBy { it.kind }; colorBy { it.x } }.filter { it.id.startsWith("mark") }.flatMap { it.items }.filterIsInstance<PolylineBatch>()
+        assertEquals(12, both.size)
+        // Without categories nothing changes.
+        assertEquals(1, drawn { dash(6f) }.filter { it.id.startsWith("mark") }.flatMap { it.items }.filterIsInstance<PolylineBatch>().size)
+    }
+
+    @Test
     fun aStatKeepsTheDashOfItsGroup() {
         val spec = plot { cumulative(rows, x = { it.x }, y = { it.y }) { dashBy { it.kind } } }
         assertEquals(3, frame(spec).scene.layers.single { it.id == "legend" }.items.filterIsInstance<PolylineBatch>().size)
