@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.lod
 
+import io.github.yuroyami.kiteplot.pipeline.Steps
+
 /**
  * A min and max pyramid over [values]: it finds the smallest value, the largest value and the first NaN of any
  * index range in about `fanout × levels` steps instead of one step per value.
@@ -9,13 +11,17 @@ package io.github.yuroyami.kiteplot.lod
  * Level 0 has one entry per block of [BLOCK] values. Each next level has one entry per [FANOUT] entries below it.
  * The extra memory is about 3% of the values.
  */
-public class MinMaxIndex(private val values: DoubleArray) {
+public class MinMaxIndex private constructor(private val values: DoubleArray, @Suppress("UNUSED_PARAMETER") empty: Unit) {
+    public constructor(values: DoubleArray) : this(values, Unit) {
+        Steps.now { fill(it) }
+    }
+
     private val blockSizes = ArrayList<Int>()
     private val minAt = ArrayList<IntArray>()
     private val maxAt = ArrayList<IntArray>()
     private val nanAt = ArrayList<IntArray>()
 
-    init {
+    private suspend fun fill(steps: Steps) {
         var size = BLOCK
         var count = (values.size + size - 1) / size
         while (count >= 1 && size <= values.size) {
@@ -23,7 +29,9 @@ public class MinMaxIndex(private val values: DoubleArray) {
             val maxs = IntArray(count) { -1 }
             val nans = IntArray(count) { -1 }
             val level = blockSizes.size
+            // A step of the lowest level holds 64 values, so it counts as many blocks.
             for (b in 0 until count) {
+                if (level == 0 && b % (Steps.CHUNK / BLOCK) == 0) steps.next()
                 if (level == 0) {
                     val end = minOf(values.size, (b + 1) * size)
                     for (i in b * size until end) take(i, i, i, b, mins, maxs, nans)
@@ -88,5 +96,8 @@ public class MinMaxIndex(private val values: DoubleArray) {
     public companion object {
         public const val BLOCK: Int = 64
         public const val FANOUT: Int = 16
+
+        /** The index over [values], with a chance to pause after each of [steps]. */
+        internal suspend fun of(values: DoubleArray, steps: Steps): MinMaxIndex = MinMaxIndex(values, Unit).also { it.fill(steps) }
     }
 }

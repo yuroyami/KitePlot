@@ -229,25 +229,51 @@ public class PlotPipeline(
     private var tweenEndsFor: List<Any>? = null
     private var tweenEnds: Pair<LayoutResult, LayoutResult>? = null
 
+    /**
+     * Reads the data of [spec] and trains its scales, so the next [frame] of it only has to draw. It calls [pause] after each small step,
+     * at least about every 4,000 rows, so a large plot does not hold a thread that has other work, such as the one thread of a web page:
+     *
+     * ```
+     * var start = TimeSource.Monotonic.markNow()
+     * pipeline.prepare(spec) { if (start.elapsedNow() > 4.milliseconds) { yield(); start = TimeSource.Monotonic.markNow() } }
+     * ```
+     *
+     * A stat, such as a density, runs in one step for each layer. [frame] can run during a pause, for example with the spec before.
+     */
+    public suspend fun prepare(spec: PlotSpec, dark: Boolean = false, pause: suspend () -> Unit) {
+        val theme = spec.theme ?: fallbackTheme ?: Theme.default(dark)
+        val locale = fallbackLocale
+        if (spec.isLive || built(spec, theme, locale, 0L) != null) return
+        val steps = Steps(pause)
+        val plot = Builder.buildIn(steps, spec, theme, null, locale)
+        for (layer in plot.layers) layer.prepare(steps)
+        keep(CachedBuild(spec, theme, locale, 0L, plot))
+    }
+
     private fun build(spec: PlotSpec, dark: Boolean): BuiltPlot {
         val theme = spec.theme ?: fallbackTheme ?: Theme.default(dark)
         // A stream spec stays equal while its ring fills, so the stamp of the rings decides when to build again.
         val stamp = if (spec.layers.any { it.stream != null }) live.stamp(spec.layers) else 0L
+        return built(spec, theme, fallbackLocale, stamp)
+            ?: Builder.build(spec, theme, live, fallbackLocale).also { keep(CachedBuild(spec, theme, fallbackLocale, stamp, it)) }
+    }
+
+    // The build of [spec] that is still there, or null.
+    private fun built(spec: PlotSpec, theme: Theme, locale: PlotLocale, stamp: Long): BuiltPlot? {
         // The same spec object is the common case, and finding it reads no data. Equal specs compare their rows.
-        val at = builds.indexOfFirst { it.spec === spec && it.theme == theme && it.locale == fallbackLocale }.takeIf { it >= 0 }
-            ?: builds.indexOfFirst { it.theme == theme && it.locale == fallbackLocale && it.spec == spec }
-        if (at >= 0) {
-            val kept = builds.removeAt(at)
-            if (kept.stamp == stamp) {
-                builds.addLast(CachedBuild(spec, theme, fallbackLocale, stamp, kept.plot))
-                return kept.plot
-            }
-        }
-        val b = Builder.build(spec, theme, live, fallbackLocale)
+        val at = builds.indexOfFirst { it.spec === spec && it.theme == theme && it.locale == locale }.takeIf { it >= 0 }
+            ?: builds.indexOfFirst { it.theme == theme && it.locale == locale && it.spec == spec }
+        if (at < 0) return null
+        val kept = builds.removeAt(at)
+        if (kept.stamp != stamp) return null
+        builds.addLast(CachedBuild(spec, theme, locale, stamp, kept.plot))
+        return kept.plot
+    }
+
+    private fun keep(build: CachedBuild) {
         buildRuns++
-        builds.addLast(CachedBuild(spec, theme, fallbackLocale, stamp, b))
+        builds.addLast(build)
         while (builds.size > 2) builds.removeFirst()
-        return b
     }
 }
 

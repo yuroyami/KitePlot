@@ -79,10 +79,11 @@ private fun PlotPipeline.frame(i: FrameInputs): PlotFrame {
  * change of any input makes the parts that read the frame run again, and nothing else.
  *
  * A plot with few rows makes its frame on the spot, when the first part asks for it. A plot with more than
- * [BACKGROUND_ROWS] rows makes it on a background thread and shows the last frame until the next one is ready.
+ * [LARGE_ROWS] rows makes it on a background thread and shows the last frame until the next one is ready. On the web, which has
+ * no other thread, such a plot reads its data in short slices between the frames of the page.
  */
 @Stable
-internal class PlotHost(private val measurer: TextMeasurer, override val density: Float) : InputTarget {
+internal class PlotHost(private val measurer: TextMeasurer, override val density: Float, private val hasThreads: Boolean = hasBackgroundThreads) : InputTarget {
     var spec: PlotSpec? by mutableStateOf(null)
         private set
     private var from: PlotSpec? by mutableStateOf(null)
@@ -172,13 +173,45 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
         )
     }
 
-    private val inBackground: Boolean get() = hasBackgroundThreads && spec?.let { !it.isLive && it.rowCount > BACKGROUND_ROWS } == true
+    private val isLarge: Boolean get() = spec?.let { !it.isLive && it.rowCount > LARGE_ROWS } == true
+    private val inBackground: Boolean get() = hasThreads && isLarge
+
+    /** What a build depends on. Two keys with the same spec object are equal, so a comparison reads no data. */
+    private class BuildKey(val spec: PlotSpec, val dark: Boolean, val theme: Theme?, val locale: PlotLocale) {
+        override fun equals(other: Any?): Boolean = other is BuildKey && other.spec === spec && other.dark == dark && other.theme == theme && other.locale == locale
+        override fun hashCode(): Int = locale.hashCode()
+    }
+
+    // The large plot that still has to be read in slices, or null when a frame can be made at once.
+    private val toPrepare: BuildKey? get() = if (hasThreads || !isLarge) null else BuildKey(spec!!, dark, theme, locale)
+    private var prepared: BuildKey? by mutableStateOf(null)
+
+    /** Reads the data of large plots between the frames of the page. A new spec ends the work on the one before it. */
+    suspend fun prepareLargeSpecs() {
+        if (hasThreads) return
+        snapshotFlow { toPrepare }.collectLatest { key ->
+            if (key == null) return@collectLatest
+            direct.fallbackTheme = key.theme
+            direct.fallbackLocale = key.locale
+            val budget = FrameBudget()
+            try {
+                direct.prepare(key.spec, key.dark) { budget.pause() }
+            } catch (_: PlotSpecException) {
+                // The frame throws it again, where the error shows.
+            }
+            prepared = key
+        }
+    }
 
     private fun pipeline(shaper: TextShaper) = PlotPipeline(shaper, densityThreshold = if (isPhone) 50_000 else 200_000)
 
     // Each way has a pipeline of its own, so two threads never share one.
     private val direct = pipeline(ComposeTextShaper(measurer, density))
-    private val directFrame by derivedStateOf { inputs()?.let { attempt { direct.frame(it) } } ?: Attempt(null, null) }
+    private var lastDirect = Attempt(null, null)
+    private val directFrame by derivedStateOf {
+        if (toPrepare.let { it != null && it != prepared }) lastDirect
+        else (inputs()?.let { attempt { direct.frame(it) } } ?: Attempt(null, null)).also { lastDirect = it }
+    }
     private var backgroundFrame: Attempt by mutableStateOf(Attempt(null, null))
 
     /** False shows the message of a spec that can not be built, in place of throwing it. */
@@ -294,9 +327,6 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     }
 
     private companion object {
-        /** Up to this many rows, a frame takes a few milliseconds at most, so the plot is there at once. */
-        const val BACKGROUND_ROWS = 20_000
-
         /** Screen readers get at most this many mark items. The summary covers the rest. */
         const val MAX_MARK_NODES = 200
     }

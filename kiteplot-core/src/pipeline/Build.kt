@@ -129,23 +129,29 @@ internal class BuiltPlot(
 /** Runs the stages of a build: resolve the data, run the stats, place the groups, train the scales, paint the rows. */
 internal object Builder {
     /** [locale] is the one of the host. The one of [spec] wins. */
-    fun build(spec: PlotSpec, theme: Theme, live: LiveState? = null, locale: PlotLocale = PlotLocale.English): BuiltPlot {
+    fun build(spec: PlotSpec, theme: Theme, live: LiveState? = null, locale: PlotLocale = PlotLocale.English): BuiltPlot =
+        Steps.now { buildIn(it, spec, theme, live, locale) }
+
+    /** [build], with a chance to pause after each of [steps]. */
+    suspend fun buildIn(steps: Steps, spec: PlotSpec, theme: Theme, live: LiveState?, locale: PlotLocale): BuiltPlot {
         val locale = spec.locale ?: locale
         val diag = DiagnosticsCollector()
-        val resolved = (live ?: LiveState()).apply(spec.layers.mapIndexed { i, layer -> BuiltLayer(layer, i, Resolver(spec, layer, diag).rows()) })
+        val resolved = (live ?: LiveState()).apply(spec.layers.mapIndexed { i, layer -> BuiltLayer(layer, i, Resolver(spec, layer, diag, steps).rows()) })
         checkKinds(resolved)
-        val placed = resolved.map { place(it.with(rows = Stats.apply(it, spec.x.zone))) }
+        val placed = resolved.map { place(it.with(rows = Stats.apply(it, spec.x.zone))).also { steps.next() } }
         // A stat can change the kind: a count of numbers makes categories.
         checkKinds(placed)
 
         val polar = spec.coord as? CoordSpec.Polar
-        val x = trainPosition(spec.x, placed, diag, isX = true, polarRole(polar, isX = true)).inLocale(locale)
+        steps.next()
+        val x = trainPosition(steps, spec.x, placed, diag, isX = true, polarRole(polar, isX = true)).inLocale(locale)
         // Function layers sample over the trained x range, then y trains with their values.
         val layers = placed.map { if (it.spec.stat is StatSpec.Sample) it.with(rows = Stats.sample(it, x)) else it }
         val secondary = if (polar == null) layers.filter { it.spec.secondaryY } else emptyList()
         val primary = layers.filter { it !in secondary }
-        val y = trainPosition(spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false)).inLocale(locale)
-        val y2 = if (secondary.isEmpty()) null else trainPosition(spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null).inLocale(locale)
+        val y = trainPosition(steps, spec.y, primary.ifEmpty { layers }, diag, isX = false, polarRole(polar, isX = false)).inLocale(locale)
+        val y2 = if (secondary.isEmpty()) null else trainPosition(steps, spec.y2 ?: AxisSpec.Default, secondary, diag, isX = false, null).inLocale(locale)
+        steps.next()
         val color = trainColor(layers, theme, spec.colormap ?: theme.colormap, spec.colorLevels, spec.colorRange, locale.numbers, spec.colorUnit, spec.fixedColors, spec.sharedColor)
         val markers = spec.markers ?: trainMarkers(layers, color, spec.sizeUnit)
         checkTicks(spec.x, x, "x")
@@ -156,7 +162,7 @@ internal object Builder {
             throw PlotSpecException("the line '${layer.spec.name}' has a slope, so the $wrong axis must hold numbers.")
         }
         checkMath(spec, diag)
-        return BuiltPlot(spec, theme, paint(layers, theme, color, markers, spec.seriesNames), x, y, color, diag.build(), y2 = y2, markers = markers, locale = locale)
+        return BuiltPlot(spec, theme, paint(steps, layers, theme, color, markers, spec.seriesNames), x, y, color, diag.build(), y2 = y2, markers = markers, locale = locale)
     }
 
     // The layer with its groups stacked, or with the edges that its shape needs.
@@ -242,7 +248,7 @@ internal object Builder {
         return UnitFormat(unit, even = transform.isLinear, inner = axis.format)
     }
 
-    private fun trainPosition(axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
+    private suspend fun trainPosition(steps: Steps, axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
         val parts = layers.mapNotNull { l -> (if (isX) l.x else l.y)?.let { l to it } }
         val kind = parts.firstOrNull()?.second?.kind ?: ScaleKind.Continuous
         val hasBars = layers.any { it.spec.shape === BarMark }
@@ -266,7 +272,8 @@ internal object Builder {
                 var hi = Long.MIN_VALUE
                 fun add(t: Long) { if (t != MISSING_TIME) { lo = minOf(lo, t); hi = maxOf(hi, t) } }
                 for ((layer, r) in parts) {
-                    for (v in r.times!!) add(timeIn(v, r.unit, unit))
+                    val times = r.times!!
+                    steps.each(times.size) { add(timeIn(times[it], r.unit, unit)) }
                     // Bounds such as the start of a Gantt bar also widen the time domain.
                     val bounds = if (isX) listOf(layer.xStart, layer.xEnd, layer.extentX) else listOf(layer.yMin, layer.yMax, layer.extentY)
                     for (arr in bounds) arr?.forEach { add(timeOf(it, unit)) }
@@ -303,15 +310,16 @@ internal object Builder {
                 val builder = DomainBuilder(transform)
                 for ((layer, r) in parts) {
                     val before = builder.build().rejectedCount
-                    r.numbers!!.forEach { builder.add(it) }
+                    suspend fun addAll(values: DoubleArray) = steps.each(values.size) { builder.add(values[it]) }
+                    addAll(r.numbers!!)
                     if (isX) {
-                        layer.xStart?.forEach { builder.add(it) }
-                        layer.xEnd?.forEach { builder.add(it) }
-                        layer.extentX?.forEach { builder.add(it) }
+                        layer.xStart?.let { addAll(it) }
+                        layer.xEnd?.let { addAll(it) }
+                        layer.extentX?.let { addAll(it) }
                     } else {
-                        layer.yMin?.forEach { builder.add(it) }
-                        layer.yMax?.forEach { builder.add(it) }
-                        layer.extentY?.forEach { builder.add(it) }
+                        layer.yMin?.let { addAll(it) }
+                        layer.yMax?.let { addAll(it) }
+                        layer.extentY?.let { addAll(it) }
                     }
                     val after = builder.build().rejectedCount
                     if (after > before) diag.add(layer.spec.name, if (isX) "x" else "y", DropReason.OutOfScale, after - before)
@@ -404,7 +412,7 @@ internal object Builder {
     }
 
     // The layers with their colors and sizes.
-    private fun paint(layers: List<BuiltLayer>, theme: Theme, scales: ColorScales, markers: MarkerScales, names: List<String>?): List<BuiltLayer> {
+    private suspend fun paint(steps: Steps, layers: List<BuiltLayer>, theme: Theme, scales: ColorScales, markers: MarkerScales, names: List<String>?): List<BuiltLayer> {
         val keyed = scales.keyed
         val continuous = scales.continuous
         val offset = keyed?.levels?.size ?: 0
@@ -443,7 +451,8 @@ internal object Builder {
             val keys = layer.colorKeys
             // A layer in one color keeps no color per row, which would cost 4 bytes for each of its rows.
             val plain = ownAlpha == null && (ch is ChannelSpec.Constant || (ch == null && keys?.kind != ScaleKind.Continuous))
-            val colors = if (plain) IntArray(0) else IntArray(layer.n) { i ->
+            val colors = IntArray(if (plain) 0 else layer.n)
+            steps.each(colors.size) { i ->
                 val c = when (ch) {
                     is ChannelSpec.Constant -> seriesColor
                     is ChannelSpec.Literal -> literal(ch, layer, i) as? PlotColor ?: default
@@ -454,7 +463,7 @@ internal object Builder {
                         else -> null
                     } ?: default
                 }
-                faded(c, alphaOf(i)).argb
+                colors[i] = faded(c, alphaOf(i)).argb
             }
             val raster = layer.spec.raster
             val pixels = if (raster?.grid != null && continuous != null) colorGrid(raster.grid, continuous.scale, alpha) else raster?.image

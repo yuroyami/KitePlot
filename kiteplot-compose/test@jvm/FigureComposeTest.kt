@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.compose
 
+import io.github.yuroyami.kiteplot.line
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -57,6 +59,13 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class, ExperimentalKitePlotApi::class)
 class FigureComposeTest {
+    @Test
+    fun aLargeFigureReadsItsDataInSlicesAndAppears() = runComposeUiTest {
+        val rows = List(30_000) { it.toDouble() }
+        setContent { Figure(figure(1, 2) { for (c in 0..1) panel(0, c) { title = "Many"; line(rows, x = { it }, y = { it % 100 }) } }, Modifier.size(300.dp, 200.dp)) }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasContentDescription("Many", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     @Test
     fun aFigureShowsTheMessageOfAWrongSpec() = runComposeUiTest {
         val wrong = figure(1, 1) {

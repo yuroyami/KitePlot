@@ -8,6 +8,7 @@ import io.github.yuroyami.kiteplot.interact.DrawingTool
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -549,6 +550,30 @@ class PlotTest {
         // The layout ran with the fonts of the screen, not with the guess of the first round.
         val measured = readout.host!!.frame!!.scene.layers.first { it.id == "text" }.items.filterIsInstance<io.github.yuroyami.kiteplot.scene.TextRun>().single { it.text == "Large" }
         assertNotEquals(io.github.yuroyami.kiteplot.text.TextShaper.Monospace.measure("Large", measured.style), measured.metrics)
+    }
+
+    /** On the web there is one thread. A large plot then reads its data in slices, and the plot before it stays until it is ready. */
+    @Test
+    fun aLargePlotWithNoOtherThreadReadsItsDataBetweenFrames() = runComposeUiTest {
+        fun large(name: String, n: Int) = List(n) { it.toDouble() }.let { rows -> plot { title = name; line(rows, x = { it }, y = { sin(it / 1000) }) } }
+        val readout = PlotReadout()
+        var spec by mutableStateOf(plot { title = "Small"; line(listOf(1.0, 2.0), x = { it }, y = { it }) })
+        setContent { CompositionLocalProvider(LocalHasBackgroundThreads provides false) { Plot(spec, Modifier.size(300.dp, 200.dp), readout = readout, animate = false) } }
+        waitForIdle()
+        fun shown() = readout.host!!.frame!!.spec.title.toString()
+        assertEquals("Small", shown())
+        mainClock.autoAdvance = false
+        spec = large("First", 2_000_000)
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        assertEquals("Small", shown(), "the old plot stays while the new one is read")
+        // The newest spec wins, and the one before it never shows.
+        spec = large("Second", 60_000)
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = 10_000) { shown() != "Small" }
+        assertEquals("Second", shown())
+        waitForIdle()
+        assertEquals("Second", shown())
     }
 
     @Test

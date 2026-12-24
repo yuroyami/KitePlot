@@ -144,7 +144,8 @@ public fun Plot(
     val audio = LocalPlotAudio.current
     val moves = animate && !reducedMotion()
     val throwsErrors = plotErrorsThrow()
-    val host = remember(measurer, density) { PlotHost(measurer, density.density) }
+    val hasThreads = LocalHasBackgroundThreads.current
+    val host = remember(measurer, density) { PlotHost(measurer, density.density, hasThreads) }
     SideEffect {
         host.state = state
         host.dark = dark
@@ -158,7 +159,7 @@ public fun Plot(
         host.show(spec.inTimeZone(zone))
         readout.host = host
     }
-    LaunchedEffect(host) { launch { host.animate() }; launch { host.makeLargeFrames() }; launch { host.calm.settle { host.moves } } }
+    LaunchedEffect(host) { launch { host.animate() }; launch { host.makeLargeFrames() }; launch { host.prepareLargeSpecs() }; launch { host.calm.settle { host.moves } } }
     LaunchedEffect(host, readout) { host.follow(readout) }
     DisposableEffect(host) { onDispose { if (host.pointer != null) host.pointer = null } }
     // A live plot draws again on each display frame.

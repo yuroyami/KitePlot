@@ -2128,6 +2128,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/FigurePipeline {
 	public final fun frame (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Lio/github/yuroyami/kiteplot/format/PlotLocale;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
 	public static synthetic fun frame$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/interact/FigureView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Lio/github/yuroyami/kiteplot/format/PlotLocale;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/FigureFrame;
 	public final fun getMarginHold ()F
+	public final fun prepare (Lio/github/yuroyami/kiteplot/FigureSpec;ZLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/format/PlotLocale;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun prepare$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;ZLio/github/yuroyami/kiteplot/theme/Theme;Lio/github/yuroyami/kiteplot/format/PlotLocale;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun scene (Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/FigurePipeline;Lio/github/yuroyami/kiteplot/FigureSpec;FFZFLio/github/yuroyami/kiteplot/theme/Theme;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public final fun setMarginHold (F)V
@@ -2223,6 +2225,8 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun getSceneRuns ()I
 	public final fun getStreamAnimate ()Z
 	public final fun getStreamPausedAt ()Ljava/lang/Long;
+	public final fun prepare (Lio/github/yuroyami/kiteplot/PlotSpec;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun prepare$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun remeasureText ()V
 	public final fun scene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun scene$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;FFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;

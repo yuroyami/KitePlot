@@ -44,6 +44,7 @@ import io.github.yuroyami.kiteplot.pipeline.FigureHit
 import io.github.yuroyami.kiteplot.pipeline.FigurePipeline
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
 import io.github.yuroyami.kiteplot.scene.SceneRect
+import kotlinx.coroutines.flow.collectLatest
 import io.github.yuroyami.kiteplot.theme.Theme
 
 /**
@@ -95,6 +96,7 @@ public fun Figure(
         host.locale = locale
         host.throwsErrors = throwsErrors
     }
+    LaunchedEffect(host) { host.prepareLargeSpecs() }
     LaunchedEffect(host, readout) { host.follow(readout) }
     LaunchedEffect(host, moves) { host.calm.settle { moves } }
     val ink = theme?.typography?.legend?.color?.toColor() ?: if (dark) Color(0xFFE6EDF3) else Color(0xFF1F2328)
@@ -142,10 +144,39 @@ private class FigureHost(measurer: TextMeasurer, override val density: Float) : 
     var size: IntSize by mutableStateOf(IntSize.Zero)
 
     private val pipeline = FigurePipeline(ComposeTextShaper(measurer, density))
+
+    /** What a build depends on. Two keys with the same spec object are equal, so a comparison reads no data. */
+    private class BuildKey(val spec: FigureSpec, val dark: Boolean, val theme: Theme?, val locale: PlotLocale) {
+        override fun equals(other: Any?): Boolean = other is BuildKey && other.spec === spec && other.dark == dark && other.theme == theme && other.locale == locale
+        override fun hashCode(): Int = locale.hashCode()
+    }
+
+    // The large figure that still has to be read in slices, or null when a frame can be made at once.
+    private val toPrepare: BuildKey?
+        get() = spec?.takeIf { s -> s.panels.sumOf { it.spec.rowCount.toLong() } > LARGE_ROWS && s.panels.none { it.spec.isLive } }?.let { BuildKey(it, dark, theme, locale) }
+    private var prepared: BuildKey? by mutableStateOf(null)
+    private var last: Pair<FigureFrame?, PlotSpecException?> = null to null
+
+    /** Reads the data of a large figure between the frames of the screen. A new figure ends the work on the one before it. */
+    suspend fun prepareLargeSpecs(): Unit = snapshotFlow { toPrepare }.collectLatest { key ->
+        if (key == null) return@collectLatest
+        val budget = FrameBudget()
+        try {
+            pipeline.prepare(key.spec, key.dark, key.theme, key.locale) { budget.pause() }
+        } catch (_: PlotSpecException) {
+            // The frame throws it again, where the error shows.
+        }
+        prepared = key
+    }
+
     private val shown: Pair<FigureFrame?, PlotSpecException?> by derivedStateOf {
+        if (toPrepare.let { it != null && it != prepared }) last else make().also { last = it }
+    }
+
+    private fun make(): Pair<FigureFrame?, PlotSpecException?> {
         val spec = spec
         pipeline.marginHold = calm.hold
-        if (spec == null || size.width <= 0 || size.height <= 0) null to null
+        return if (spec == null || size.width <= 0 || size.height <= 0) null to null
         else try {
             pipeline.frame(spec, size.width / density, size.height / density, dark, density, theme, state.view, state.rules, locale) to null
         } catch (e: PlotSpecException) {

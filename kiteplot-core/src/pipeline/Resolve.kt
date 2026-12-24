@@ -43,12 +43,12 @@ import kotlinx.datetime.toInstant
 
 /** Reads the data of one layer into [Rows]. */
 @OptIn(ExperimentalTime::class, ExperimentalTransitionHandlerApi::class)
-internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec, private val diag: DiagnosticsCollector) {
+internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec, private val diag: DiagnosticsCollector, private val steps: Steps = Steps.None) {
     private val n = spec.data.size
     private val xZone = plot.x.zone
     private val yZone = (if (spec.secondaryY) plot.y2 ?: AxisSpec.Default else plot.y).zone
 
-    fun rows(): Rows {
+    suspend fun rows(): Rows {
         // The corners of a shape are its place on the axes.
         val shapes = spec.shapes
         fun corner(read: (PlotShape) -> Double) = shapes?.let { s -> DoubleArray(n) { read(s[it]) } }
@@ -78,17 +78,19 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             sizeValues = (spec.channels[Aes.Size] as? ChannelSpec.Scaled)?.let { sizes(it) },
             labels = labels(),
             ids = (spec.channels[Aes.Key] as? ChannelSpec.Literal)?.let { ch ->
-                Array(n) { i -> read(ch.read, spec.data, i)?.let { levelKey(it) } ?: i.toString() }
+                val ids = arrayOfNulls<String>(n)
+                steps.each(n) { i -> ids[i] = read(ch.read, spec.data, i)?.let { levelKey(it) } ?: i.toString() }
+                ids.requireNoNulls()
             },
             path = spec.shape.inRowOrder,
         )
     }
 
-    private fun channel(aes: Aes, name: String, zone: TimeZone): Values? = spec.channels[aes]?.let { resolve(it, name, zone) }
+    private suspend fun channel(aes: Aes, name: String, zone: TimeZone): Values? = spec.channels[aes]?.let { resolve(it, name, zone) }
 
-    private fun labels(): Array<String?>? = when (val ch = spec.channels[Aes.Label]) {
-        is ChannelSpec.Literal -> Array(n) { i -> read(ch.read, spec.data, i)?.let { markupOf(it) } }
-        is ChannelSpec.Scaled -> (spec.data as? LayerData.Table)?.let { d -> Array(n) { i -> cellValue(d.table[ch.column!!], i)?.let { markupOf(it) } } }
+    private suspend fun labels(): Array<String?>? = when (val ch = spec.channels[Aes.Label]) {
+        is ChannelSpec.Literal -> arrayOfNulls<String>(n).also { out -> steps.each(n) { i -> out[i] = read(ch.read, spec.data, i)?.let { markupOf(it) } } }
+        is ChannelSpec.Scaled -> (spec.data as? LayerData.Table)?.let { d -> arrayOfNulls<String>(n).also { out -> steps.each(n) { i -> out[i] = cellValue(d.table[ch.column!!], i)?.let { markupOf(it) } } } }
         else -> null
     }
 
@@ -96,13 +98,14 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
      * One group for each pair of a `group { }` value and a color level. The groups follow the order of the color
      * levels in the legend, and then the order of their first rows.
      */
-    private fun groups(colorKeys: Values?, dashKeys: Values?): Pair<IntArray?, Int> {
+    private suspend fun groups(colorKeys: Values?, dashKeys: Values?): Pair<IntArray?, Int> {
         val byGroup = (spec.channels[Aes.Group] as? ChannelSpec.Scaled)?.let { resolve(it, "group", TimeZone.UTC).categories }
         val byColor = colorKeys?.categories
         val byDash = dashKeys?.categories
         if (byGroup == null && byColor == null && byDash == null) return null to 1
         val found = LinkedHashMap<Triple<String?, String?, String?>, Int>()
-        val raw = IntArray(n) { i -> found.getOrPut(Triple(byGroup?.get(i), byColor?.get(i), byDash?.get(i))) { found.size } }
+        val raw = IntArray(n)
+        steps.each(n) { i -> raw[i] = found.getOrPut(Triple(byGroup?.get(i), byColor?.get(i), byDash?.get(i))) { found.size } }
         val levels = LinkedHashSet<String>()
         if (byColor != null) {
             plot.colorLevels?.let { levels += it }
@@ -115,29 +118,29 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         return IntArray(n) { place[raw[it]] } to maxOf(1, found.size)
     }
 
-    private fun sizes(ch: ChannelSpec.Scaled): DoubleArray {
+    private suspend fun sizes(ch: ChannelSpec.Scaled): DoubleArray {
         val data = spec.data
         if (ch.column != null && data is LayerData.Table) {
             val column = data.table[ch.column] as? NumericColumn
             return DoubleArray(n) { column?.getDouble(it) ?: Double.NaN }
         }
         val fn = ch.read ?: return DoubleArray(n) { Double.NaN }
-        return DoubleArray(n) { read(fn, data, it)?.let { v -> numberOf(v) } ?: Double.NaN }
+        return DoubleArray(n).also { out -> steps.each(n) { i -> out[i] = read(fn, data, i)?.let { v -> numberOf(v) } ?: Double.NaN } }
     }
 
-    private fun resolve(ch: ChannelSpec, name: String, zone: TimeZone): Values {
+    private suspend fun resolve(ch: ChannelSpec, name: String, zone: TimeZone): Values {
         val data = spec.data
         return when (ch) {
-            is ChannelSpec.Constant -> convert(List(n) { ch.value }, kindOfValue(ch.value), name, zone)
-            is ChannelSpec.Literal -> convert(List(n) { read(ch.read, data, it) }, ScaleKind.Category, name, zone)
+            is ChannelSpec.Constant -> convert(kindOfValue(ch.value), name, zone) { ch.value }
+            is ChannelSpec.Literal -> convert(ScaleKind.Category, name, zone) { read(ch.read, data, it) }
             is ChannelSpec.Scaled -> when {
                 ch.column != null && data is LayerData.Table -> data.table[ch.column].let { column ->
                     // A mark that needs categories takes a column of any type.
                     if (column is CategoryColumn) fromLevels(column, name)
-                    else if (ch.kind == ScaleKind.Category) convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
+                    else if (ch.kind == ScaleKind.Category) convert(ScaleKind.Category, name, zone) { cellValue(column, it) }
                     else fromColumn(column, name, zone)
                 }
-                ch.read != null -> convert(List(n) { read(ch.read, data, it) }, ch.kind ?: ScaleKind.Category, name, zone)
+                ch.read != null -> convert(ch.kind ?: ScaleKind.Category, name, zone) { read(ch.read, data, it) }
                 else -> throw PlotSpecException("channel $name of layer '${spec.name}' has no data")
             }
         }
@@ -149,34 +152,44 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         else -> ScaleKind.Category
     }
 
-    private fun fromColumn(column: Column, name: String, zone: TimeZone): Values = when (column) {
+    private suspend fun fromColumn(column: Column, name: String, zone: TimeZone): Values = when (column) {
         is InstantColumn -> times { i -> if (column.isMissing(i)) missing(name) else TimeTickGenerator.toInstant(column.getEpoch(i), column.unit) }
         is DateColumn -> times { i -> if (column.isMissing(i)) missing(name) else LocalDate.fromEpochDays(column.getEpochDay(i)).atStartOfDayIn(zone) }
-        is NumericColumn -> Values((column as? DoubleColumn)?.whole?.also { for (v in it) checked(v, name) }
-            ?: DoubleArray(n) { checked(column.getDouble(it), name) }, column is IntColumn || column is LongColumn)
-        else -> List(n) { cellValue(column, it) }.let { cells ->
-            convert(cells, if (cells.firstNotNullOfOrNull { it } is Duration) ScaleKind.Continuous else ScaleKind.Category, name, zone)
+        is NumericColumn -> {
+            val whole = (column as? DoubleColumn)?.whole
+            val out = whole ?: DoubleArray(n)
+            steps.each(n) { i -> val v = checked(column.getDouble(i), name); if (whole == null) out[i] = v }
+            Values(out, column is IntColumn || column is LongColumn)
+        }
+        else -> {
+            val first = (0 until n).firstNotNullOfOrNull { cellValue(column, it) }
+            convert(if (first is Duration) ScaleKind.Continuous else ScaleKind.Category, name, zone) { cellValue(column, it) }
         }
     }
 
     // The column says the order of its levels. Only the levels that a row has get a place.
-    private fun fromLevels(column: CategoryColumn, name: String): Values {
+    private suspend fun fromLevels(column: CategoryColumn, name: String): Values {
         val used = BooleanArray(column.levels.size)
-        val categories = Array(n) { i -> column.getLevel(i).also { if (it == null) diag.add(spec.name, name, DropReason.Missing) else used[column.getCode(i)] = true } }
+        val categories = arrayOfNulls<String>(n)
+        steps.each(n) { i -> categories[i] = column.getLevel(i).also { if (it == null) diag.add(spec.name, name, DropReason.Missing) else used[column.getCode(i)] = true } }
         val ranks = column.levels.withIndex().associate { it.value to it.index.toDouble() }
         return Values(categories, column.levels.filterIndexed { i, _ -> used[i] }.distinct(), LevelRanks(column.levels, ranks))
     }
 
-    private fun convert(values: List<Any?>, kind: ScaleKind, name: String, zone: TimeZone): Values = when (kind) {
-        ScaleKind.Continuous -> Values(DoubleArray(n) { i ->
-            when (val v = values[i]) {
-                null -> checked(Double.NaN, name)
-                is Number, is Duration -> checked(numberOf(v)!!, name)
-                else -> Double.NaN.also { diag.add(spec.name, name, DropReason.WrongType) }
+    // Each value goes into its array at once. A list of a million boxed numbers would stop a browser for tens of milliseconds to collect them.
+    private suspend fun convert(kind: ScaleKind, name: String, zone: TimeZone, at: (Int) -> Any?): Values = when (kind) {
+        ScaleKind.Continuous -> {
+            val out = DoubleArray(n)
+            var whole = true
+            steps.each(n) { i ->
+                val v = at(i)
+                out[i] = numberIn(v, name)
+                if (whole && !(v == null || v is Int || v is Long || v is Short || v is Byte)) whole = false
             }
-        }, values.all { it == null || it is Int || it is Long || it is Short || it is Byte })
+            Values(out, whole)
+        }
         ScaleKind.Time -> times { i ->
-            when (val v = values[i]) {
+            when (val v = at(i)) {
                 null -> missing(name)
                 is Instant -> v
                 // A date or a local date-time shows at its own wall-clock time, in the zone of the axis.
@@ -187,15 +200,19 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             }
         }
         ScaleKind.Category -> {
-            for (v in values) if (v == null) diag.add(spec.name, name, DropReason.Missing)
-            val order = orderOf(values)
-            Values(Array(values.size) { i -> values[i]?.let { levelKey(it) } }, order?.first, order?.second)
+            val keys = arrayOfNulls<String>(n)
+            val levels = LinkedHashMap<Any, String>()
+            steps.each(n) { i ->
+                val v = at(i)
+                if (v == null) diag.add(spec.name, name, DropReason.Missing) else keys[i] = levels.getOrPut(v) { levelKey(v) }
+            }
+            val order = orderOf(levels.keys.toList())
+            Values(keys, order?.first, order?.second)
         }
     }
 
     // Enums keep the order of their declaration, and numbers and times are sorted. Null: the order of first appearance.
-    private fun orderOf(values: List<Any?>): Pair<List<String>, LevelRanks>? {
-        val levels = values.filterNotNull().distinct()
+    private fun orderOf(levels: List<Any>): Pair<List<String>, LevelRanks>? {
         if (levels.isEmpty()) return null
         val family: Any
         val rank: (Any) -> Double
@@ -213,6 +230,15 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         return ranks.keys.toList() to LevelRanks(family, ranks)
     }
 
+    private fun numberIn(v: Any?, name: String): Double = when (v) {
+        null -> checked(Double.NaN, name)
+        // numberOf makes a box for its result, which a long line would pay for each row.
+        is Double -> checked(v, name)
+        is Number -> checked(v.toDouble(), name)
+        is Duration -> checked(numberOf(v)!!, name)
+        else -> Double.NaN.also { diag.add(spec.name, name, DropReason.WrongType) }
+    }
+
     // Reports a number that the plot can not draw.
     private fun checked(v: Double, name: String): Double {
         if (v.isNaN()) diag.add(spec.name, name, DropReason.Missing) else if (v.isInfinite()) diag.add(spec.name, name, DropReason.Infinite)
@@ -225,8 +251,9 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
     }
 
     // The unit is the coarsest one, from milliseconds down, that holds every value without rounding.
-    private inline fun times(at: (Int) -> Instant?): Values {
-        val instants = Array(n) { i -> at(i) }
+    private suspend inline fun times(at: (Int) -> Instant?): Values {
+        val instants = arrayOfNulls<Instant>(n)
+        steps.each(n) { i -> instants[i] = at(i) }
         var unit = EpochUnit.Milliseconds
         for (t in instants) {
             val nanos = t?.nanosecondsOfSecond ?: continue
@@ -235,7 +262,9 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         }
         // A Long of nanoseconds reaches 292 years from 1970.
         if (unit == EpochUnit.Nanoseconds && instants.any { it != null && abs(it.epochSeconds) > MAX_NANO_SECONDS }) unit = EpochUnit.Microseconds
-        return Values(LongArray(n) { i -> instants[i]?.let { TimeTickGenerator.fromInstant(it, unit) } ?: MISSING_TIME }, unit)
+        val out = LongArray(n)
+        steps.each(n) { i -> out[i] = instants[i]?.let { TimeTickGenerator.fromInstant(it, unit) } ?: MISSING_TIME }
+        return Values(out, unit)
     }
 
     // The finite range of a grid. A log norm skips zero and negative values.

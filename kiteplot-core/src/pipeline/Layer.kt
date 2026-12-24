@@ -11,6 +11,7 @@ import io.github.yuroyami.kiteplot.PositionSpec
 import io.github.yuroyami.kiteplot.StatSpec
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.MarkKey
+import io.github.yuroyami.kiteplot.lod.M4
 import io.github.yuroyami.kiteplot.lod.MinMaxIndex
 import io.github.yuroyami.kiteplot.lod.PointIndex
 import io.github.yuroyami.kiteplot.mark.shape
@@ -346,7 +347,15 @@ internal class BuiltLayer(
     val slots: Int by lazy { if (position is PositionSpec.Dodge) Positions.slots(rows) else 1 }
 
     /** The min and max pyramid over y for long lines. Null when y is not a number. */
-    val lodIndex: MinMaxIndex? by lazy { y?.numbers?.let { MinMaxIndex(it) } }
+    val lodIndex: MinMaxIndex? get() = madeIndex ?: y?.numbers?.let { v -> Steps.now { MinMaxIndex.of(v, it) } }?.also { madeIndex = it }
+    private var madeIndex: MinMaxIndex? = null
+
+    /** Makes in small steps what a long line needs for its first scene. */
+    suspend fun prepare(steps: Steps) {
+        if (n <= M4.THRESHOLD) return
+        val v = y?.numbers ?: return
+        if (isSorted(steps).also { sorted = it }) madeIndex = MinMaxIndex.of(v, steps)
+    }
 
     /** A spatial index over x and y in data units, for hover on large scatters. Null for category axes. */
     val pointIndex: PointIndex? by lazy {
@@ -356,14 +365,22 @@ internal class BuiltLayer(
     }
 
     /** Whether x never decreases and has no missing value. */
-    val sortedX: Boolean by lazy {
-        val r = x
-        val v = r?.numbers
-        val t = r?.times
-        when {
-            v != null -> (0 until n).none { v[it].isNaN() || (it > 0 && v[it] < v[it - 1]) }
-            t != null -> (0 until n).none { t[it] == MISSING_TIME || (it > 0 && t[it] < t[it - 1]) }
-            else -> false
+    val sortedX: Boolean get() = sorted ?: Steps.now { isSorted(it) }.also { sorted = it }
+    private var sorted: Boolean? = null
+
+    private suspend fun isSorted(steps: Steps): Boolean {
+        val v = x?.numbers
+        val t = x?.times
+        if (v == null && t == null) return false
+        // Each step looks at the pairs that end in it.
+        var i = 0
+        while (i < n) {
+            val end = minOf(n, i + Steps.CHUNK)
+            if (v != null) for (k in i until end) if (v[k].isNaN() || (k > 0 && v[k] < v[k - 1])) return false
+            if (t != null) for (k in i until end) if (t[k] == MISSING_TIME || (k > 0 && t[k] < t[k - 1])) return false
+            i = end
+            steps.next()
         }
+        return true
     }
 }

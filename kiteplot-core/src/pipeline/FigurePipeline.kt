@@ -205,7 +205,14 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         view: FigureView = FigureView.Initial, rules: ViewRules = ViewRules.Default, locale: PlotLocale = PlotLocale.English,
     ): FigureFrame {
         require(width > 0f && height > 0f) { "a figure needs a positive size, got $width by $height" }
-        return draw(prepare(figure, figure.theme ?: theme ?: Theme.default(dark), locale), width, height, pixelScale, view, rules)
+        val from = figure.theme ?: theme ?: Theme.default(dark)
+        return draw(kept(figure, from, locale) ?: Steps.now { build(it, figure, from, locale) }, width, height, pixelScale, view, rules)
+    }
+
+    /** Reads the data of [figure], so the next [frame] of it only has to draw. It calls [pause] after each small step. See [PlotPipeline.prepare]. */
+    public suspend fun prepare(figure: FigureSpec, dark: Boolean = false, theme: Theme? = null, locale: PlotLocale = PlotLocale.English, pause: suspend () -> Unit) {
+        val from = figure.theme ?: theme ?: Theme.default(dark)
+        if (kept(figure, from, locale) == null) build(Steps(pause), figure, from, locale)
     }
 
     /** What a figure needs from its data, the same for every size and every view. The lists follow the grid panels. */
@@ -214,24 +221,26 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
         val insets: Map<Int, BuiltPlot>, val withLegend: List<BuiltPlot>, val models: List<LegendModel>, val sharesX: List<List<Int>>, val sharesY: List<List<Int>>,
     )
 
-    private fun prepare(figure: FigureSpec, theme: Theme, locale: PlotLocale): Prepared {
-        prepared?.let { if (it.figure === figure && it.theme == theme && it.locale == locale) return it }
-        buildRuns++
+    private fun kept(figure: FigureSpec, theme: Theme, locale: PlotLocale): Prepared? = prepared?.takeIf { it.figure === figure && it.theme == theme && it.locale == locale }
+
+    private suspend fun build(steps: Steps, figure: FigureSpec, theme: Theme, locale: PlotLocale): Prepared {
         val grid = figure.panels.filter { !it.isInset }
         val gridIndex = figure.panels.indices.filter { !figure.panels[it].isInset }
-        val joined = shared(figure, grid, theme, locale)
+        val joined = shared(steps, figure, grid, theme, locale)
         val hasOneLegend = figure.legend == FigureLegend.Shared
         val withLegend = (if (hasOneLegend) joined.specs else emptyList()).filter { it.legend != LegendPosition.None }.map { spec ->
-            spec.copy(legend = LegendPosition.Right).let { Builder.build(it, it.theme ?: theme, locale = locale) }
+            spec.copy(legend = LegendPosition.Right).let { Builder.buildIn(steps, it, it.theme ?: theme, null, locale) }
         }
         val insets = figure.panels.withIndex().filter { it.value.isInset }
-            .associate { (k, p) -> k to Builder.build(p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme, locale = locale) }
+            .associate { (k, p) -> k to Builder.buildIn(steps, p.spec.copy(legend = LegendPosition.None), p.spec.theme ?: theme, null, locale) }
         fun others(groups: List<List<Int>?>) = groups.mapIndexed { i, group -> group.orEmpty().filter { it != i }.map { gridIndex[it] } }
         val made = Prepared(
-            figure, theme, locale, grid, gridIndex, joined.specs.map { spec -> (if (hasOneLegend) spec.copy(legend = LegendPosition.None) else spec).let { Builder.build(it, it.theme ?: theme, locale = locale) } },
+            figure, theme, locale, grid, gridIndex, joined.specs.map { spec -> (if (hasOneLegend) spec.copy(legend = LegendPosition.None) else spec).let { Builder.buildIn(steps, it, it.theme ?: theme, null, locale) } },
             insets, withLegend, withLegend.map { layoutEngine.legendOf(it) }, others(joined.xGroups), others(joined.yGroups),
         )
+        for (built in made.builts) for (layer in built.layers) layer.prepare(steps)
         // The rows of a stream change while its spec stays the same.
+        buildRuns++
         prepared = made.takeIf { figure.panels.none { p -> p.spec.layers.any { it.stream != null } } }
         return made
     }
@@ -379,9 +388,9 @@ public class FigurePipeline(shaper: TextShaper = TextShaper.Monospace) {
     }
 
     // The specs of the grid panels with shared domains, shared category and color levels, and the inner labels hidden.
-    private fun shared(figure: FigureSpec, grid: List<FigurePanel>, theme: Theme, locale: PlotLocale): Joined {
+    private suspend fun shared(steps: Steps, figure: FigureSpec, grid: List<FigurePanel>, theme: Theme, locale: PlotLocale): Joined {
         if (grid.isEmpty()) return Joined(emptyList(), emptyList(), emptyList())
-        val built = grid.map { Builder.build(it.spec, it.spec.theme ?: theme) }
+        val built = grid.map { Builder.buildIn(steps, it.spec, it.spec.theme ?: theme, null, PlotLocale.English) }
         val layers = built.flatMap { it.layers }
         fun arranged(levels: List<String>, values: List<Values>) = LevelRanks.arrange(levels.distinct(), values, null, isNatural = false)
         val colorLevels = arranged(built.flatMap { it.color.keyed?.levels.orEmpty() }, layers.mapNotNull { l -> l.colorKeys?.takeIf { it.kind == ScaleKind.Category } })
