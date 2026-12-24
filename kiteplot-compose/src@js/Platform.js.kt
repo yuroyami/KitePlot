@@ -20,16 +20,19 @@ internal actual val hasSystemFonts: Boolean = false
 internal actual fun localeData(tag: String): LocaleData = webLocaleData(askIntl(tag))
 
 // The pattern of a date comes from a sample date: each part gives its letter, and the text between stays.
+// The function inside has other names than this one: Kotlin/JS gives a name that both use a new name on the outside only.
 private fun askIntl(tag: String): String = js(
     """
-    (function(tag) {
-        var parts = new Intl.NumberFormat(tag).formatToParts(-1234567.5);
+    (function(language) {
+        // Kotlin/JS writes a call right after "new X()" wrong, so each formatter comes from a function.
+        var number = function(options) { return new Intl.NumberFormat(language, options); };
+        var parts = number().formatToParts(-1234567.5);
         var part = function(type) { var p = parts.find(function(x) { return x.type === type; }); return p ? p.value : ''; };
         var date = new Date(Date.UTC(2026, 3, 6));
         var letters = { day: 'd', year: 'y', relatedYear: 'y' };
         var format = function(options) {
             options.timeZone = 'UTC'; options.calendar = 'gregory';
-            return new Intl.DateTimeFormat(tag, options);
+            return new Intl.DateTimeFormat(language, options);
         };
         var pattern = function(options) {
             return format(options).formatToParts(date).map(function(p) {
@@ -38,11 +41,11 @@ private fun askIntl(tag: String): String = js(
                 return letters[p.type] || (p.type === 'literal' ? "'" + p.value.split("'").join("''") + "'" : '');
             }).join('');
         };
-        var money = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' }).formatToParts(1).map(function(p) {
+        var money = number({ style: 'currency', currency: 'EUR' }).formatToParts(1).map(function(p) {
             return p.type === 'currency' ? '\u00a4' : p.type === 'integer' ? '#' : p.type === 'literal' ? p.value : '';
         }).join('');
         var digits = '';
-        for (var i = 0; i < 10; i++) digits += new Intl.NumberFormat(tag).format(i);
+        for (var i = 0; i < 10; i++) digits += number().format(i);
         var months = [];
         var standalone = [];
         for (var m = 0; m < 12; m++) {
@@ -53,7 +56,7 @@ private fun askIntl(tag: String): String = js(
             var own = format({ month: 'short', year: 'numeric' }).formatToParts(day).find(function(x) { return x.type === 'month'; });
             standalone.push(own && !/^[0-9]+$/.test(own.value) ? own.value : months[m]);
         }
-        return [part('decimal'), part('group'), part('minusSign'), new Intl.NumberFormat(tag, { style: 'percent' }).format(0.25), digits, months.join('|'),
+        return [part('decimal'), part('group'), part('minusSign'), number({ style: 'percent' }).format(0.25), digits, months.join('|'),
             pattern({ month: 'short', day: 'numeric' }), pattern({ year: 'numeric', month: 'short' }).replace('MMM', 'LLL'), pattern({ year: 'numeric', month: 'short', day: 'numeric' }), money, standalone.join('|')
         ].join('\n');
     })(tag)
