@@ -59,4 +59,5 @@ final object io.github.yuroyami.kiteplot.test/ConformanceScene { // io.github.yu
     }
 }
 
+final fun (io.github.yuroyami.kiteplot.scene/Scene).io.github.yuroyami.kiteplot.test/pixelHash(kotlin/Float = ...): kotlin/String // io.github.yuroyami.kiteplot.test/pixelHash|pixelHash@io.github.yuroyami.kiteplot.scene.Scene(kotlin.Float){}[0]
 final fun io.github.yuroyami.kiteplot.test/assertSceneDump(kotlin/String, io.github.yuroyami.kiteplot.scene/Scene) // io.github.yuroyami.kiteplot.test/assertSceneDump|assertSceneDump(kotlin.String;io.github.yuroyami.kiteplot.scene.Scene){}[0]

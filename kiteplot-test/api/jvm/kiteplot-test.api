@@ -30,6 +30,11 @@ public final class io/github/yuroyami/kiteplot/test/GoldenImagesJvmKt {
 	public static synthetic fun fromEnvironment$default (Lio/github/yuroyami/kiteplot/test/GoldenImages$Companion;Ljava/lang/String;IILjava/lang/Object;)Lio/github/yuroyami/kiteplot/test/GoldenImages;
 }
 
+public final class io/github/yuroyami/kiteplot/test/PixelHashKt {
+	public static final fun pixelHash (Lio/github/yuroyami/kiteplot/scene/Scene;F)Ljava/lang/String;
+	public static synthetic fun pixelHash$default (Lio/github/yuroyami/kiteplot/scene/Scene;FILjava/lang/Object;)Ljava/lang/String;
+}
+
 public final class io/github/yuroyami/kiteplot/test/SceneAssertionsKt {
 	public static final fun assertSceneDump (Ljava/lang/String;Lio/github/yuroyami/kiteplot/scene/Scene;)V
 }

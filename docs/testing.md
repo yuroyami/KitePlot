@@ -22,3 +22,14 @@ fun looksTheSame() = goldens.assertMatches("steps", stepsPlot().toScene(640f, 32
 Run the tests with `KITEPLOT_RECORD_GOLDENS=1` to write the files, and look at them before you commit. When a test fails, it writes `steps.actual.png` and `steps.diff.png` next to the golden image. Red pixels in the diff are different.
 
 The PNG has no text yet. The text dump catches a wrong label.
+
+## One hash for every platform
+
+In common code, `pixelHash` is enough for a plot with plain data:
+
+```kotlin
+@Test
+fun hasTheSamePixels() = assertEquals("28286765db0d4aa7", stepsPlot().toScene(400f, 300f).pixelHash())
+```
+
+The hash is the same on the JVM, in native code and in Wasm when the data and the plot need no sine, cosine or logarithm. Kotlin/JS can differ, because it computes a `Float` with 64 bits.
