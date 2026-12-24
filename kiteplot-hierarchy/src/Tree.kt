@@ -75,9 +75,11 @@ public fun <T> treemap(root: TreeNode<T>, width: Double, height: Double, padding
     var i = 0
     while (i < out.size) {
         val b = out[i++]
-        val p = min(padding, min(b.right - b.left, b.top - b.bottom) / 2)
+        // A box that is thinner than its padding gives up the padding on that side only.
+        val px = min(padding, (b.right - b.left) / 2)
+        val py = min(padding, (b.top - b.bottom) / 2)
         // The layout counts y from the top.
-        squarify(b.node, b.left + p, height - b.top + p, b.right - p, height - b.bottom - p) { n, x0, y0, x1, y1 -> out += TreeBox(n, x0, height - y1, x1, height - y0) }
+        squarify(b.node, b.left + px, height - b.top + py, b.right - px, height - b.bottom - py) { n, x0, y0, x1, y1 -> out += TreeBox(n, x0, height - y1, x1, height - y0) }
     }
     return out
 }

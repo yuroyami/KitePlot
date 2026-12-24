@@ -3,41 +3,41 @@ layer background version=0
   rects count=1 bounds=[0,0,480,300] fills=#ffffff
 layer grid version=0
 layer marks clip=[8,8,464,292] version=0
-  path verbs=67 bounds=[17.12,86.37,231.44,132.58] fill=#662c29e2
-  path verbs=67 bounds=[17.12,132.58,231.44,199.66] fill=#668a0700
-  path verbs=67 bounds=[17.12,195.45,231.44,243.11] fill=#66a088cb
+  path verbs=67 bounds=[17.12,86.37,231.44,132.56] fill=#662c29e2
+  path verbs=67 bounds=[17.12,132.56,231.44,199.66] fill=#668a0700
+  path verbs=67 bounds=[17.12,195.42,231.44,243.11] fill=#66a088cb
   path verbs=67 bounds=[17.12,243.11,231.44,292] fill=#66a088cb
-  path verbs=67 bounds=[17.12,8,454.88,78.28] fill=#665b2c82
-  path verbs=67 bounds=[240.56,111.63,454.88,171.72] fill=#66eb6c0e
-  path verbs=67 bounds=[240.56,167.51,454.88,278.03] fill=#66eb6c0e
-  path verbs=67 bounds=[240.56,78.28,454.88,111.63] fill=#66eb6c0e
+  path verbs=67 bounds=[17.12,8,454.88,78.27] fill=#665b2c82
+  path verbs=67 bounds=[240.56,111.6,454.88,171.72] fill=#66eb6c0e
+  path verbs=67 bounds=[240.56,167.48,454.88,278.03] fill=#66eb6c0e
+  path verbs=67 bounds=[240.56,78.27,454.88,111.6] fill=#66eb6c0e
   path verbs=67 bounds=[240.56,171.72,454.88,278.03] fill=#667b5088
   path verbs=67 bounds=[240.56,278.03,454.88,292] fill=#667b5088
   path verbs=5 bounds=[8,86.37,17.12,128.28] fill=#2c29e2 stroke=#ffffff w=0.6
-  path verbs=5 bounds=[231.44,90.67,240.56,230.37] fill=#eb6c0e stroke=#ffffff w=0.6
+  path verbs=5 bounds=[231.44,90.65,240.56,230.34] fill=#eb6c0e stroke=#ffffff w=0.6
   path verbs=5 bounds=[8,136.8,17.12,199.66] fill=#8a0700 stroke=#ffffff w=0.6
   path verbs=5 bounds=[8,208.18,17.12,292] fill=#a088cb stroke=#ffffff w=0.6
   path verbs=5 bounds=[231.44,243.11,240.56,292] fill=#7b5088 stroke=#ffffff w=0.6
   path verbs=5 bounds=[8,8,17.12,77.85] fill=#5b2c82 stroke=#ffffff w=0.6
-  path verbs=5 bounds=[454.88,8.43,464,99.23] fill=#ba480d stroke=#ffffff w=0.6
+  path verbs=5 bounds=[454.88,8.42,464,99.22] fill=#ba480d stroke=#ffffff w=0.6
   path verbs=5 bounds=[454.88,115.84,464,206.65] fill=#39a678 stroke=#ffffff w=0.6
   path verbs=5 bounds=[454.88,215.17,464,292] fill=#7668c6 stroke=#ffffff w=0.6
 layer above clip=[8,8,464,292] version=0
   text "Solar" at=21.12,110.62 align=Start width=33 size=11 color=#1f2328
-  text "Power" at=244.56,163.82 align=Start width=33 size=11 color=#1f2328
+  text "Power" at=244.56,163.79 align=Start width=33 size=11 color=#1f2328
   text "Wind" at=21.12,171.53 align=Start width=26.4 size=11 color=#1f2328
   text "Gas" at=21.12,253.39 align=Start width=19.8 size=11 color=#1f2328
   text "Heat" at=244.56,270.85 align=Start width=26.4 size=11 color=#1f2328
   text "Oil" at=21.12,46.22 align=Start width=19.8 size=11 color=#1f2328
-  text "Transport" at=450.88,57.13 align=End width=59.4 size=11 color=#1f2328
+  text "Transport" at=450.88,57.12 align=End width=59.4 size=11 color=#1f2328
   text "Homes" at=450.88,164.54 align=End width=33 size=11 color=#1f2328
   text "Industry" at=450.88,256.88 align=End width=52.8 size=11 color=#1f2328
 layer axes version=0
 layer text version=0
 layer semantics version=0
-  anchor role=shape label="Solar to Power: 30" bounds=[17.12,86.37,231.44,132.58]
-  anchor role=shape label="Wind to Power: 45" bounds=[17.12,132.58,231.44,199.66]
-  anchor role=shape label="Gas to Power: 25" bounds=[17.12,195.45,231.44,243.11]
+  anchor role=shape label="Solar to Power: 30" bounds=[17.12,86.37,231.44,132.56]
+  anchor role=shape label="Wind to Power: 45" bounds=[17.12,132.56,231.44,199.66]
+  anchor role=shape label="Gas to Power: 25" bounds=[17.12,195.42,231.44,243.11]
   anchor role=shape label="Gas to Heat: 35" bounds=[17.12,243.11,231.44,292]
-  anchor role=shape label="Oil to Transport: 50" bounds=[17.12,8,454.88,78.28]
+  anchor role=shape label="Oil to Transport: 50" bounds=[17.12,8,454.88,78.27]
   anchors +14

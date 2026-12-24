@@ -37,7 +37,7 @@ public class SankeyNode internal constructor(public val name: String, internal v
 }
 
 /** The band of a [link] in a [sankey], with the same [width] from [startY] at its left end to [endY] at its right end. */
-public class SankeyLink internal constructor(public val link: Link, public val from: SankeyNode, public val to: SankeyNode) {
+public class SankeyLink internal constructor(public val link: Link, public val from: SankeyNode, public val to: SankeyNode, internal val index: Int) {
     public var width: Double = 0.0
         internal set
     internal var y0 = 0.0
@@ -61,7 +61,7 @@ public fun sankey(links: List<Link>, width: Double, height: Double, nodeWidth: D
     require(width > nodeWidth && nodeWidth > 0 && height > 0 && gap >= 0) { "a Sankey diagram needs a positive size, and room for its nodes" }
     val nodes = LinkedHashMap<String, SankeyNode>()
     fun node(name: String) = nodes.getOrPut(name) { SankeyNode(name, nodes.size) }
-    val bands = links.usable().map { l -> SankeyLink(l, node(l.from), node(l.to)).also { it.from.outgoing += it; it.to.incoming += it } }
+    val bands = links.usable().mapIndexed { i, l -> SankeyLink(l, node(l.from), node(l.to), i).also { it.from.outgoing += it; it.to.incoming += it } }
     val all = nodes.values.toList()
     if (all.isEmpty()) return SankeyLayout(emptyList(), emptyList())
     for (n in all) {
@@ -121,7 +121,6 @@ private class Relaxation(private val columns: List<MutableList<SankeyNode>>, pri
             for (c in columns.drop(1)) relax(c, pull, push) { n -> n.incoming.map { Triple(endTop(it.from, n), it, n.column - it.from.column) } }
         }
         for (c in columns) for (n in c) {
-            n.sortLinks()
             var y = n.y0
             for (l in n.outgoing) { l.y0 = y + l.width / 2; y += l.width }
             y = n.y0
@@ -132,8 +131,8 @@ private class Relaxation(private val columns: List<MutableList<SankeyNode>>, pri
     private fun SankeyNode.move(by: Double) { y0 += by; y1 += by }
 
     private fun SankeyNode.sortLinks() {
-        outgoing.sortWith(compareBy({ it.to.y0 }, { it.to.index }))
-        incoming.sortWith(compareBy({ it.from.y0 }, { it.from.index }))
+        outgoing.sortWith(compareBy({ it.to.y0 }, { it.index }))
+        incoming.sortWith(compareBy({ it.from.y0 }, { it.index }))
     }
 
     private fun relax(column: MutableList<SankeyNode>, pull: Double, push: Double, wishes: (SankeyNode) -> List<Triple<Double, SankeyLink, Int>>) {
@@ -144,18 +143,19 @@ private class Relaxation(private val columns: List<MutableList<SankeyNode>>, pri
                 y += top * l.link.value * distance
                 w += l.link.value * distance
             }
-            if (w > 0) n.move((y / w - n.y0) * pull)
+            if (w > 0) {
+                n.move((y / w - n.y0) * pull)
+                // The next node of the column already sees the new order, as in d3-sankey.
+                for (l in n.incoming) l.from.outgoing.sortWith(compareBy({ it.to.y0 }, { it.index }))
+                for (l in n.outgoing) l.to.incoming.sortWith(compareBy({ it.from.y0 }, { it.index }))
+            }
         }
-        column.sortWith(compareBy({ it.y0 }, { it.index }))
+        column.sortBy { it.y0 }
         val middle = column.size / 2
         up(column, column[middle].y0 - gap, middle - 1, push)
         down(column, column[middle].y1 + gap, middle + 1, push)
         up(column, height, column.size - 1, push)
         down(column, 0.0, 0, push)
-        for (n in column) {
-            for (l in n.outgoing) l.to.sortLinks()
-            for (l in n.incoming) l.from.sortLinks()
-        }
     }
 
     private fun down(column: List<SankeyNode>, from: Double, first: Int, push: Double) {
