@@ -11,6 +11,7 @@ modules:
   - kiteplot-locale-cldr
   - kiteplot-render-raster
   - kiteplot-render-svg
+  - kiteplot-export-video
   - kiteplot-test
   - kiteplot-dataframe
   - kiteplot-notebook

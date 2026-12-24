@@ -18,6 +18,7 @@ First version. Nothing is published yet.
 - `signal` draws hundreds of millions of evenly spaced samples as a line, or as an image of where they are.
 - A scatter of a million points pans about ten times faster, and `density` picks the colors of its image.
 - `toSvg`, `toPng`, `toWebp` and `toJpeg` take a `view`, so a file can show the zoom and the drawings of the screen.
+- `kiteplot-export-video` writes a moving plot as an MP4 file, one frame at a time, so it can be as long as you want.
 - `PlotJson` writes a plot with column names as versioned JSON and reads it back. A JSON Schema describes the format.
 - On the web, a plot with more than 20,000 rows reads its data in slices of about 4 ms, so the page keeps moving. Large figures do so on every platform. `PlotPipeline.prepare` does the same outside of Compose.
 - `streamRaster` draws a live grid of colors from a `TimeSeriesRing`, such as a waterfall of spectra.

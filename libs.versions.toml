@@ -24,6 +24,8 @@ skiko = "0.156.1"
 # Kite libraries: the raster surface and the image encoders.
 kitecanvas = "0.3.0"
 imagekodec = "0.5.0"
+kiteffmpeg = "0.8.0"
+kotlinxCoroutines = "1.11.0"
 # 3D matrices and the camera for kiteplot-3d.
 kite3d = "0.2.0"
 # Reads the SVG files of the gallery back in a test.
@@ -44,6 +46,8 @@ kitecanvas-vector = { module = "io.github.yuroyami:kitecanvas-vector", version.r
 dataframe-core = { module = "org.jetbrains.kotlinx:dataframe-core", version.ref = "dataframe" }
 kotlin-jupyter-api = { module = "org.jetbrains.kotlinx:kotlin-jupyter-api", version.ref = "kotlinJupyter" }
 kotlin-jupyter-test-kit = { module = "org.jetbrains.kotlinx:kotlin-jupyter-test-kit", version.ref = "kotlinJupyter" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kiteffmpeg = { module = "io.github.yuroyami:kiteffmpeg", version.ref = "kiteffmpeg" }
 imagekodec = { module = "io.github.yuroyami:imagekodec", version.ref = "imagekodec" }
 kite3d = { module = "io.github.yuroyami:kite3d", version.ref = "kite3d" }
 kitepdf-svg = { module = "io.github.yuroyami:kitepdf-svg", version.ref = "kitepdf" }

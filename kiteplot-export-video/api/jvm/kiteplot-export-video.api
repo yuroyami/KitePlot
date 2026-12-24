@@ -1,0 +1,17 @@
+public final class io/github/yuroyami/kiteplot/export/video/Mp4Kt {
+	public static final fun toMp4 (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;Lio/github/yuroyami/kiteplot/export/video/VideoFormat;ILjava/lang/Long;)[B
+	public static synthetic fun toMp4$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;Lio/github/yuroyami/kiteplot/export/video/VideoFormat;ILjava/lang/Long;ILjava/lang/Object;)[B
+	public static final fun writeMp4 (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;Ljava/lang/String;Lio/github/yuroyami/kiteplot/export/video/VideoFormat;ILjava/lang/Long;)V
+	public static synthetic fun writeMp4$default (Lio/github/yuroyami/kiteplot/render/raster/PlotAnimation;Ljava/lang/String;Lio/github/yuroyami/kiteplot/export/video/VideoFormat;ILjava/lang/Long;ILjava/lang/Object;)V
+}
+
+public final class io/github/yuroyami/kiteplot/export/video/VideoFormat : java/lang/Enum {
+	public static final field H264 Lio/github/yuroyami/kiteplot/export/video/VideoFormat;
+	public static final field Mpeg4 Lio/github/yuroyami/kiteplot/export/video/VideoFormat;
+	public static final field Vp9 Lio/github/yuroyami/kiteplot/export/video/VideoFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isAvailable ()Z
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/export/video/VideoFormat;
+	public static fun values ()[Lio/github/yuroyami/kiteplot/export/video/VideoFormat;
+}
+

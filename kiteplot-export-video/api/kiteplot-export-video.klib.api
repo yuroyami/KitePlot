@@ -1,0 +1,24 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-export-video>
+final enum class io.github.yuroyami.kiteplot.export.video/VideoFormat : kotlin/Enum<io.github.yuroyami.kiteplot.export.video/VideoFormat> { // io.github.yuroyami.kiteplot.export.video/VideoFormat|null[0]
+    enum entry H264 // io.github.yuroyami.kiteplot.export.video/VideoFormat.H264|null[0]
+    enum entry Mpeg4 // io.github.yuroyami.kiteplot.export.video/VideoFormat.Mpeg4|null[0]
+    enum entry Vp9 // io.github.yuroyami.kiteplot.export.video/VideoFormat.Vp9|null[0]
+
+    final val entries // io.github.yuroyami.kiteplot.export.video/VideoFormat.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.yuroyami.kiteplot.export.video/VideoFormat> // io.github.yuroyami.kiteplot.export.video/VideoFormat.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val isAvailable // io.github.yuroyami.kiteplot.export.video/VideoFormat.isAvailable|{}isAvailable[0]
+        final fun <get-isAvailable>(): kotlin/Boolean // io.github.yuroyami.kiteplot.export.video/VideoFormat.isAvailable.<get-isAvailable>|<get-isAvailable>(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.yuroyami.kiteplot.export.video/VideoFormat // io.github.yuroyami.kiteplot.export.video/VideoFormat.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.yuroyami.kiteplot.export.video/VideoFormat> // io.github.yuroyami.kiteplot.export.video/VideoFormat.values|values#static(){}[0]
+}
+
+final fun (io.github.yuroyami.kiteplot.render.raster/PlotAnimation).io.github.yuroyami.kiteplot.export.video/toMp4(io.github.yuroyami.kiteplot.export.video/VideoFormat? = ..., kotlin/Int = ..., kotlin/Long? = ...): kotlin/ByteArray // io.github.yuroyami.kiteplot.export.video/toMp4|toMp4@io.github.yuroyami.kiteplot.render.raster.PlotAnimation(io.github.yuroyami.kiteplot.export.video.VideoFormat?;kotlin.Int;kotlin.Long?){}[0]
+final fun (io.github.yuroyami.kiteplot.render.raster/PlotAnimation).io.github.yuroyami.kiteplot.export.video/writeMp4(kotlin/String, io.github.yuroyami.kiteplot.export.video/VideoFormat? = ..., kotlin/Int = ..., kotlin/Long? = ...) // io.github.yuroyami.kiteplot.export.video/writeMp4|writeMp4@io.github.yuroyami.kiteplot.render.raster.PlotAnimation(kotlin.String;io.github.yuroyami.kiteplot.export.video.VideoFormat?;kotlin.Int;kotlin.Long?){}[0]

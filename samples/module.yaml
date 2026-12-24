@@ -5,6 +5,7 @@ product: jvm/lib
 dependencies:
   - //kiteplot-core: exported
   - //kiteplot-3d
+  - //kiteplot-export-video
   - //kiteplot-finance
   - //kiteplot-geo
   - //kiteplot-locale-cldr

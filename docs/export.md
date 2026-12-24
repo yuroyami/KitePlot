@@ -11,6 +11,24 @@
     - A JPEG file is lossy and leaves faint marks around thin lines. Use it only where nothing else works.
 - **GIF, APNG and WebP** come from `PlotAnimation`. `between` changes one plot into the next. `PlotAnimation(durationMillis) { millis -> scene }` draws anything that depends on time.
 
+## Video
+
+`kiteplot-export-video` writes an animation as an MP4 file. It holds one frame in memory at a time, so a long animation is fine:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:video"
+```
+
+| Format | Plays in | Encoder |
+|---|---|---|
+| `VideoFormat.H264` | everything | of the system or the graphics card |
+| `VideoFormat.Vp9` | browsers and most players, but not QuickTime | in the library on macOS, Linux and Windows |
+| `VideoFormat.Mpeg4` | desktop players, but not browsers | in the library everywhere |
+
+With no format, the first one that works on the machine is taken. `VideoFormat.H264.isAvailable` tells you before you start. The module has no web targets.
+
+## The whole plot or the view
+
 A file shows the plot in full. To save what a person sees, with the zoom, the hidden series and the drawings, pass the view: `spec.toSvg(640f, 320f, view = state.view)`.
 
 The theme paints the background. For a file with transparent pixels, use a theme with a transparent one: `Theme.KiteLight.copy(background = PlotColor.Transparent)`.

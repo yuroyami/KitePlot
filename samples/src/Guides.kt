@@ -13,6 +13,7 @@ import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
+import io.github.yuroyami.kiteplot.export.video.writeMp4
 import io.github.yuroyami.kiteplot.facetWrap
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.histogram
@@ -261,3 +262,9 @@ fun asWebp(): ByteArray = firstPlot().toWebp(width = 640f, height = 400f)   // o
 fun asGif(before: PlotSpec, after: PlotSpec): ByteArray =
     PlotAnimation.between(listOf(before, after), width = 640f, height = 400f).toGif()
 // --8<-- [end:export]
+
+// --8<-- [start:video]
+fun writeVideo(before: PlotSpec, after: PlotSpec, path: String) {
+    PlotAnimation.between(listOf(before, after), width = 640f, height = 400f, pixelScale = 2f).writeMp4(path)
+}
+// --8<-- [end:video]
