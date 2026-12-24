@@ -38,6 +38,11 @@ jobs:
       - name: Check the JVM API against the dumps
         run: ./kotlin check abi
 
+      - name: Check the size after R8
+        run: |
+          ./kotlin build -p jvm -m kiteplot-compose
+          tools/dex-size.sh
+
       - name: Core tests in a browser
         run: ./kotlin test -p wasmJs -m kiteplot-core
 

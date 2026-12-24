@@ -18,6 +18,19 @@ The time is the middle value of all frames, after the JIT compiled the code. A s
 
 A line with a lot of noise takes much longer to turn into pixels, up to about a second for 1,000 points. Drawing on screen and SVG output do not have this problem.
 
+## Large data on the web
+
+A web page has one thread, so a plot with more than 20,000 rows reads its data in slices between the frames of the page. For a line of 1,000,000 rows from lambdas, the longest step took 3.0 ms in headless Chromium with Wasm, on a cloud server and not on the M2.
+
+## Size
+
+| Android code after R8 | Size |
+|---|---|
+| `kiteplot-core` and `kiteplot-compose`, with every public declaration kept | 1.21 MB |
+| Only `Plot`, the spec and all 2D marks | 0.65 MB |
+
+Compose, `kotlinx-datetime` and `kotlinx-serialization-json` are not in these numbers. `tools/dex-size.sh` measures the first row and fails above 1.5 MB.
+
 ## Run them
 
 With no other work on the machine:
