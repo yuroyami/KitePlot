@@ -97,6 +97,13 @@ internal data class Rows(
     /** For a stream: the time of the newest sample shown. */
     val streamNow: Long = 0L,
 ) {
+    /** The rows in x order once a zoom asked for them, or null. */
+    var byX: RowsByX? = null
+        private set
+
+    /** Sorts the rows by x, once. Null when x or y holds no numbers, or when there are few rows. */
+    fun sortedByX(): RowsByX? = byX ?: (if (n < RowsByX.FROM || x?.numbers == null || y?.numbers == null) null else RowsByX(this).also { byX = it })
+
     /** The data row behind row [i]. */
     fun sourceOf(i: Int): Int = source?.get(i) ?: i
 
@@ -154,6 +161,49 @@ private inline fun mergeSort(a: IntArray, scratch: IntArray, from: Int, to: Int,
         }
         scratch.copyInto(a, from, from, to)
         width *= 2
+    }
+}
+
+/**
+ * The x and y numbers of a large layer in x order, so a view reads only the rows between its edges. The layers that differ in
+ * their paint share it.
+ */
+internal class RowsByX(rows: Rows) {
+    val xs: DoubleArray
+    val ys: DoubleArray
+    val index: MinMaxIndex
+
+    init {
+        val x = rows.x!!.numbers!!
+        val y = rows.y!!.numbers!!
+        val order = IntArray(rows.n) { it }
+        mergeSort(order, IntArray(rows.n), 0, rows.n) { a, b -> !x[b].isNaN() && (x[a].isNaN() || x[b] < x[a]) }
+        xs = DoubleArray(rows.n) { x[order[it]] }
+        ys = DoubleArray(rows.n) { y[order[it]] }
+        index = MinMaxIndex(ys)
+    }
+
+    /** The first row at [x] or above it, or above it with [isAfter]. A missing x comes last. */
+    fun firstAt(x: Double, isAfter: Boolean = false): Int {
+        var lo = 0
+        var hi = xs.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (xs[mid] < x || (isAfter && xs[mid] == x)) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    /** The rows in the view of [scale], a number axis. */
+    fun between(scale: PositionScale): IntRange {
+        val a = scale.valueAt(0.0)!!
+        val b = scale.valueAt(1.0)!!
+        return firstAt(minOf(a, b)) until firstAt(maxOf(a, b), isAfter = true)
+    }
+
+    companion object {
+        /** Layers with fewer rows are fast enough without it. */
+        const val FROM = 100_000
     }
 }
 

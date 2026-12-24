@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DoubleColumn
+import io.github.yuroyami.kiteplot.data.Signal
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.stat.Aggregate
 import io.github.yuroyami.kiteplot.stat.TimeStep
@@ -568,6 +569,19 @@ public fun CartesianScope.image(
     )
     addLayer(MarkKind.Raster, null, table, columnChannel(table, "x"), columnChannel(table, "y"), LayerScope<TableRow>(table).apply(style),
         raster = RasterSpec(null, ColorNorm.Linear, smooth, bottomUp, width, height))
+}
+
+/**
+ * A line through the evenly spaced samples of [signal], for data from thousands to hundreds of millions of samples, such
+ * as audio or a vibration log. It costs about the same at every size, and it draws the lowest and the highest sample of
+ * each pixel, so no peak is lost. The mouse shows the range of the samples in its pixel.
+ *
+ * With [density], a view with very many samples draws as an image of how many samples share each spot, which shows
+ * where a noisy signal spends its time. A zoom turns it back into the line. It needs linear axes.
+ */
+public fun CartesianScope.signal(signal: Signal, density: ColorNorm? = null, style: StrokeScope<TableRow>.() -> Unit = {}) {
+    val table = signal.outline()
+    addLayer(MarkKind.Signal, null, table, columnChannel(table, "x"), columnChannel(table, "y"), StrokeScope<TableRow>(table).apply(style), signal = SignalSpec(signal, density))
 }
 
 /**

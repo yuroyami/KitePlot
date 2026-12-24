@@ -121,7 +121,7 @@ internal sealed class LayerData {
 
 /** The geometry a layer draws. */
 @PublishedApi
-internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, SlopeRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
+internal enum class MarkKind { Point, Line, Area, Bar, HRule, VRule, SlopeRule, HBand, VBand, Text, Function, Tile, Raster, Stream, Signal, Box, Violin, Range, Hex, Mesh, Polygon, Candle, Segment, Trail, Shape, Custom }
 
 /** How a line goes from one point to the next. */
 public enum class Curve {
@@ -372,6 +372,10 @@ public class LayerSpec internal constructor(
     internal val named: Boolean = true,
     /** True gives the layer the color of the layer before it. */
     internal val sharesColor: Boolean = false,
+    /** For evenly spaced samples: the samples, and the colors of their density image. */
+    internal val signal: SignalSpec? = null,
+    /** For points: how the counts of a density image map to colors. */
+    internal val densityNorm: ColorNorm = ColorNorm.Log,
 ) {
     override fun equals(other: Any?): Boolean = other is LayerSpec && other.name == name && other.mark == mark &&
         other.data == data && other.channels == channels && other.stat == stat && other.position == position &&
@@ -381,7 +385,8 @@ public class LayerSpec internal constructor(
         other.pieLabels == pieLabels && other.lineLabels == lineLabels && other.ohlc == ohlc &&
         other.link == link && other.capWidth == capWidth && other.secondaryY == secondaryY && other.custom === custom &&
         other.legendLabel == legendLabel && other.fade == fade && other.ruleEnd == ruleEnd &&
-        other.shapes == shapes && other.keysInLegend == keysInLegend && other.named == named && other.sharesColor == sharesColor
+        other.shapes == shapes && other.keysInLegend == keysInLegend && other.named == named && other.sharesColor == sharesColor &&
+        other.signal == signal && other.densityNorm == densityNorm
 
     override fun hashCode(): Int = ((name.hashCode() * 31 + mark.hashCode()) * 31 + data.hashCode()) * 31 + channels.hashCode()
     override fun toString(): String = "LayerSpec($name, ${mark.name.lowercase()})"
@@ -389,7 +394,7 @@ public class LayerSpec internal constructor(
     internal fun renamed(name: String): LayerSpec = LayerSpec(
         name, mark, data, channels, stat, position, curve, lineWidth, dash, barRadius, showInLegend, ruleValue, raster, stream,
         arrow, pieLabels, lineLabels, ohlc, link, capWidth, secondaryY, custom, legendLabel, fade, ruleEnd, shapes, keysInLegend, named,
-        sharesColor,
+        sharesColor, signal, densityNorm,
     )
 }
 
@@ -551,8 +556,8 @@ public class PlotSpec internal constructor(
      */
     public fun inTimeZone(zone: TimeZone): PlotSpec = copy(x = x.inTimeZone(zone), y = y.inTimeZone(zone), y2 = y2?.inTimeZone(zone))
 
-    /** The number of rows in all layers, before any stat. */
-    public val rowCount: Int get() = layers.sumOf { it.data.size }
+    /** The number of rows in all layers, before any stat. Each sample of a [signal] is a row. */
+    public val rowCount: Int get() = layers.sumOf { (it.signal?.signal?.size ?: it.data.size).toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
     /** True when a layer is a [stream], so a host draws the plot again on each frame. */
     public val isLive: Boolean get() = layers.any { it.stream != null }
@@ -711,6 +716,12 @@ public class StreamTrigger(public val level: Float, public val rising: Boolean =
         other is StreamTrigger && other.level == level && other.rising == rising && other.holdoff == holdoff
 
     override fun hashCode(): Int = (level.hashCode() * 31 + rising.hashCode()) * 31 + holdoff.hashCode()
+}
+
+/** The samples of a layer. With [density], many samples in view draw as an image of how many share each spot. */
+internal class SignalSpec(val signal: io.github.yuroyami.kiteplot.data.Signal, val density: ColorNorm?) {
+    override fun equals(other: Any?): Boolean = other is SignalSpec && other.signal === signal && other.density == density
+    override fun hashCode(): Int = signal.hashCode() * 31 + density.hashCode()
 }
 
 // The ring compares by identity: the same ring with new samples is the same spec.

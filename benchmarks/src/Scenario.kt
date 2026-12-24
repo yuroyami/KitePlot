@@ -2,11 +2,13 @@
 
 package io.github.yuroyami.kiteplot.benchmarks
 
+import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.TableRow
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DoubleColumn
+import io.github.yuroyami.kiteplot.data.Signal
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRange
@@ -17,6 +19,7 @@ import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.render.raster.RasterRenderer
+import io.github.yuroyami.kiteplot.signal
 import io.github.yuroyami.kiteplot.stream
 import kotlin.math.sin
 import kotlin.random.Random
@@ -55,6 +58,12 @@ fun scenarios(): List<Scenario> {
         }
     }
     val batch = wave(1_000_000).let { t -> plot { mark(spikes, t, x = "x", y = "y") } }
+    val cloud = Random(3).let { rnd -> DataTable.of("x" to DoubleColumn(DoubleArray(1_000_000) { rnd.nextDouble() * 1e6 }), "y" to DoubleColumn(DoubleArray(1_000_000) { rnd.nextDouble() + rnd.nextDouble() })) }
+        .let { t -> plot { point(t, x = "x", y = "y") } }
+    val samples = Random(4).let { rnd -> Signal(FloatArray(10_000_000) { sin(it / 50_000f) + rnd.nextFloat() / 5 }) }
+    val signalLine = plot { signal(samples) }
+    val signalImage = plot { signal(samples, density = ColorNorm.Log) }
+    val cloudPipe = PlotPipeline(); val signalPipe = PlotPipeline(); val imagePipe = PlotPipeline()
     val batchPipe = PlotPipeline()
     val smallPipe = PlotPipeline(); val scatterPipe = PlotPipeline(); val millionPipe = PlotPipeline(); val livePipe = PlotPipeline(); val tweenPipe = PlotPipeline()
     val still = PlotPipeline().frame(plot { line(thousand, x = { it.x }, y = { sin(it.x / 50) }) }, 800f, 400f).scene
@@ -63,6 +72,9 @@ fun scenarios(): List<Scenario> {
         Scenario("pan of a line with 1,000 points", 200) { smallPipe.frame(smallSpec, 800f, 400f, view = panned(it, 1_000)) },
         Scenario("pan of 10,000 points in three colors", 60) { scatterPipe.frame(scatter, 800f, 400f, view = panned(it, 10_000)) },
         Scenario("pan of a line with 1,000,000 points", 60) { millionPipe.frame(million, 800f, 400f, view = panned(it, 1_000_000)) },
+        Scenario("pan of a density image of 1,000,000 points", 20) { cloudPipe.frame(cloud, 800f, 400f, view = panned(it, 1_000_000)) },
+        Scenario("pan of a signal with 10,000,000 samples", 60) { signalPipe.frame(signalLine, 800f, 400f, view = panned(it, 10_000_000)) },
+        Scenario("pan of a density image of 10,000,000 samples", 60) { imagePipe.frame(signalImage, 800f, 400f, view = panned(it, 10_000_000)) },
         Scenario("batch mark with 1,000,000 rows", 10) { batchPipe.frame(batch, 800f + it % 2, 400f) },
         Scenario("live frame of 8 channels at 10 kHz", 200) { push(166); livePipe.frame(live, 800f, 400f) },
         Scenario("frame between two lines with 1,000 points", 100) { tweenPipe.tween(smallSpec, changed, (it % 98 + 1) / 100.0, 800f, 400f) },

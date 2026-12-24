@@ -5,7 +5,6 @@ package io.github.yuroyami.kiteplot.mark
 import io.github.yuroyami.kiteplot.scene.MarkerShape
 import io.github.yuroyami.kiteplot.scene.RasterImage
 import kotlin.math.ceil
-import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 
@@ -39,28 +38,37 @@ internal object PointMark : Mark("scatter") {
         return sentence(groupText(i), levelText(i), xText(i), yText(i), size)
     }
 
-    // A count of points per bin of two device pixels, colored on a log scale. Empty bins stay clear.
+    // A count of points per bin of two device pixels, Empty bins stay clear.
     private fun MarkFrame.density(canvas: MarkCanvas) {
         val bw = max(1, ceil(panel.width * canvas.pixelScale / 2f).toInt())
         val bh = max(1, ceil(panel.height * canvas.pixelScale / 2f).toInt())
         val counts = IntArray(bw * bh)
-        var most = 0
-        for (i in 0 until layer.n) {
+        val xs = layer.x?.numbers
+        val ys = layer.y?.numbers
+        val ex = plot.x.evenSteps()
+        val ey = plot.y.evenSteps()
+        if (xs != null && ys != null && ex != null && ey != null && plot.hidden.isEmpty()) {
+            val (x0, kx) = ex
+            val (y0, ky) = ey
+            val byX = layer.rows.byX
+            val xn = byX?.xs ?: xs
+            val yn = byX?.ys ?: ys
+            for (i in byX?.between(plot.x) ?: (0 until layer.n)) {
+                val u = (xn[i] - x0) * kx
+                val v = (yn[i] - y0) * ky
+                // A NaN fails each test.
+                if (u >= 0.0 && u <= 1.0 && v >= 0.0 && v <= 1.0) counts[min(bh - 1, ((1.0 - v) * bh).toInt()) * bw + min(bw - 1, (u * bw).toInt())]++
+            }
+        } else for (i in 0 until layer.n) {
             val u = u(i)
             if (u !in 0.0..1.0) continue
             val v = v(i)
             if (v !in 0.0..1.0) continue
             val bx = min(bw - 1, (u * bw).toInt())
             val by = min(bh - 1, ((1.0 - v) * bh).toInt())
-            most = max(most, ++counts[by * bw + bx])
+            counts[by * bw + bx]++
         }
-        if (most == 0) return
-        val colormap = plot.spec.colormap ?: plot.theme.colormap
-        val logMost = ln(1.0 + most)
-        fun color(c: Int) = if (c == 0) 0 else colormap.map(ln(1.0 + c) / logMost).argb
-        // One color per count, up to a limit, so each bin is a table lookup.
-        val table = IntArray(min(most, 65_536) + 1) { color(it) }
-        val pixels = IntArray(counts.size) { k -> counts[k].let { if (it < table.size) table[it] else color(it) } }
+        val pixels = CountColors.of(counts, plot.spec.colormap ?: plot.theme.colormap, spec.densityNorm) ?: return
         canvas.add(RasterImage(pixels, bw, bh, panel, smooth = false))
     }
 }

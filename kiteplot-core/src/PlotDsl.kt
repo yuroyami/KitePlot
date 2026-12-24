@@ -160,6 +160,7 @@ public abstract class PlotScope internal constructor() {
         custom: CustomMark<*>? = null,
         ruleEnd: Any? = null,
         shapes: List<PlotShape>? = null,
+        signal: SignalSpec? = null,
     ) {
         val channels = LinkedHashMap<Aes, ChannelSpec>()
         x?.let { channels[Aes.X] = it }
@@ -185,7 +186,7 @@ public abstract class PlotScope internal constructor() {
                 mark != MarkKind.Tile,
             ruleValue, raster, stream, scope.arrow, scope.pieLabels, scope.lineLabels, scope.ohlc, scope.link, scope.capWidth,
             secondaryY = addingSecondaryY, custom = custom, legendLabel = scope.legendLabel?.let { labelOf(it) }, fade = scope.fade, ruleEnd = ruleEnd, shapes = shapes, keysInLegend = scope.showInLegend,
-            named = scope.name != null, sharesColor = scope.sharesColor,
+            named = scope.name != null, sharesColor = scope.sharesColor, signal = signal, densityNorm = scope.densityNorm,
         )
     }
 

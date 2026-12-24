@@ -2,28 +2,30 @@ scene 400x300
 layer background version=0
   rects count=1 bounds=[0,0,400,300] fills=#ffffff
 layer grid version=0
-  polylines lines=5 points=10 bounds=[38.5,13.5,350.5,257] stroke=#e6e8eb w=1
-  polylines lines=5 points=10 bounds=[38.6,13.5,350.8,257.5] stroke=#e6e8eb w=1
-layer marks clip=[38.6,13.5,350.8,257] version=0
-  image 120x80 into=[38.6,13.5,350.8,257]
+  polylines lines=5 points=10 bounds=[22.5,13.5,296.5,273] stroke=#e6e8eb w=1
+  polylines lines=9 points=18 bounds=[22.6,13.5,350.8,273.5] stroke=#e6e8eb w=1
+layer marks clip=[22.6,13.5,350.8,273] version=0
+  image 120x80 into=[22.6,13.5,350.8,273]
 layer axes version=0
-  polylines lines=1 points=2 bounds=[38.6,257.5,350.8,257.5] stroke=#8c959f w=1
-  polylines lines=5 points=10 bounds=[38.5,257,350.5,261] stroke=#8c959f w=1
-  polylines lines=1 points=2 bounds=[38.5,13.5,38.5,257] stroke=#8c959f w=1
-  polylines lines=5 points=10 bounds=[34.6,13.5,38.6,257.5] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[22.6,273.5,350.8,273.5] stroke=#8c959f w=1
+  polylines lines=5 points=10 bounds=[22.5,273,296.5,277] stroke=#8c959f w=1
+  polylines lines=1 points=2 bounds=[22.5,13.5,22.5,273] stroke=#8c959f w=1
+  polylines lines=9 points=18 bounds=[18.6,13.5,22.6,273.5] stroke=#8c959f w=1
 layer text version=0
-  text "0" at=38.6,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "3" at=116.65,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "6" at=194.7,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "9" at=272.75,272.8 align=Center width=6.6 size=11 color=#57606a
-  text "12" at=350.8,272.8 align=Center width=13.2 size=11 color=#57606a
-  text "x" at=194.7,289.6 align=Center width=7.2 size=12 color=#57606a
-  text "0" at=30.6,260.3 align=End width=6.6 size=11 color=#57606a
-  text "2" at=30.6,199.43 align=End width=6.6 size=11 color=#57606a
-  text "4" at=30.6,138.55 align=End width=6.6 size=11 color=#57606a
-  text "6" at=30.6,77.68 align=End width=6.6 size=11 color=#57606a
-  text "8" at=30.6,16.8 align=End width=6.6 size=11 color=#57606a
-  text "y" at=17.6,135.25 align=Center width=7.2 size=12 color=#57606a rotation=-90
+  text "0.0" at=22.6,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "2.5" at=90.97,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "5.0" at=159.35,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "7.5" at=227.72,288.8 align=Center width=19.8 size=11 color=#57606a
+  text "10.0" at=296.1,288.8 align=Center width=26.4 size=11 color=#57606a
+  text "0" at=14.6,276.3 align=End width=6.6 size=11 color=#57606a
+  text "1" at=14.6,243.86 align=End width=6.6 size=11 color=#57606a
+  text "2" at=14.6,211.43 align=End width=6.6 size=11 color=#57606a
+  text "3" at=14.6,178.99 align=End width=6.6 size=11 color=#57606a
+  text "4" at=14.6,146.55 align=End width=6.6 size=11 color=#57606a
+  text "5" at=14.6,114.11 align=End width=6.6 size=11 color=#57606a
+  text "6" at=14.6,81.68 align=End width=6.6 size=11 color=#57606a
+  text "7" at=14.6,49.24 align=End width=6.6 size=11 color=#57606a
+  text "8" at=14.6,16.8 align=End width=6.6 size=11 color=#57606a
 layer legend version=0
   image 1x64 into=[366.8,8,378.8,168] smooth
   text "0" at=384.8,114.34 align=Start width=7.2 size=12 color=#1f2328

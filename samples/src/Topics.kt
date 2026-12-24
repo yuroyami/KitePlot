@@ -2,7 +2,9 @@
 
 package io.github.yuroyami.kiteplot.samples
 
+import io.github.yuroyami.kiteplot.ColorNorm
 import io.github.yuroyami.kiteplot.FigureSpec
+import io.github.yuroyami.kiteplot.LegendPosition
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.Share
 import io.github.yuroyami.kiteplot.candlestick
@@ -11,6 +13,7 @@ import io.github.yuroyami.kiteplot.color.Palette
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.DataTable
 import io.github.yuroyami.kiteplot.data.DoubleColumn
+import io.github.yuroyami.kiteplot.data.Signal
 import io.github.yuroyami.kiteplot.figure
 import io.github.yuroyami.kiteplot.finance.Indicators
 import io.github.yuroyami.kiteplot.format.CalendarNames
@@ -32,6 +35,7 @@ import io.github.yuroyami.kiteplot.locale.cldrLocale
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.render.svg.toSvg
+import io.github.yuroyami.kiteplot.signal
 import io.github.yuroyami.kiteplot.theme.Theme
 import io.github.yuroyami.kiteplot.theme.ThemeValidator
 import kotlin.math.sin
@@ -50,6 +54,28 @@ fun aMillionPoints(): PlotSpec {
     return plot { line(table, x = "seconds", y = "volts") }
 }
 // --8<-- [end:million]
+
+// --8<-- [start:signal]
+fun vibration(): FigureSpec {
+    val random = Random(8)
+    // Ten seconds at 100 kHz: a machine that shakes more and more.
+    val samples = FloatArray(1_000_000) { i ->
+        val swing = sin(i / 2_500f) * (0.4f + i / 1_000_000f)
+        swing + (random.nextFloat() + random.nextFloat() + random.nextFloat() - 1.5f) * 0.5f
+    }
+    val shake = Signal(samples, step = 1 / 100_000.0)
+    return figure(rows = 2, columns = 1) {
+        shareX = Share.All
+        panel(row = 0, column = 0) { signal(shake); yAxis { title = "g" } }
+        panel(row = 1, column = 0) {
+            signal(shake, density = ColorNorm.EqualHistogram)
+            legend = LegendPosition.None
+            xAxis { title = "Seconds" }
+            yAxis { title = "g" }
+        }
+    }
+}
+// --8<-- [end:signal]
 
 class Bar(val date: LocalDate, val open: Double, val high: Double, val low: Double, val close: Double)
 

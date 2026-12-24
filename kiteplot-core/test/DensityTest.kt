@@ -80,4 +80,31 @@ class DensityTest {
         val each = pipeline.last!!.hoverRowsRead / probes.size
         assertTrue(each < n / 100, "each hover read $each rows")
     }
+
+    @Test
+    fun aZoomedMillionCountsTheSamePointsAsAFullScan() {
+        val rnd = Random(12)
+        val n = 150_000
+        val xs = DoubleArray(n) { if (it % 501 == 3) Double.NaN else rnd.nextDouble() * 100 }
+        val ys = DoubleArray(n) { if (it % 701 == 3) Double.NaN else xs[it] + rnd.nextDouble() * 10 }
+        val view = PlotView.Initial.zoomedTo(io.github.yuroyami.kiteplot.interact.ViewRange(20.0, 45.0), null)
+        // Half of the points only, so both layers go their own way: one sorts its rows and one is too small for it.
+        fun image(from: Int, to: Int): Pair<RasterImage, String> {
+            val part = io.github.yuroyami.kiteplot.data.DataTable.of("x" to io.github.yuroyami.kiteplot.data.DoubleColumn(xs.copyOfRange(from, to)), "y" to io.github.yuroyami.kiteplot.data.DoubleColumn(ys.copyOfRange(from, to)))
+            val f = PlotPipeline(densityThreshold = 1_000).frame(plot { point(part, "x", "y") { density(ColorNorm.Linear) } }, 400f, 300f, view = view)
+            return f.scene.marks().single() as RasterImage to f.scene.layers.first { it.id == "axes" }.items.filterIsInstance<TextRun>().joinToString { it.text }
+        }
+        val (all, labels) = image(0, n)
+        val (some, _) = image(0, 90_000)
+        val inView = xs.indices.filter { xs[it] in 20.0..45.0 && !ys[it].isNaN() }
+        val lo = inView.minOf { ys[it] }; val hi = inView.maxOf { ys[it] }; val pad = (hi - lo) * 0.05
+        fun filled(rows: Int, image: RasterImage) = (0 until rows).filter { xs[it] in 20.0..45.0 && !ys[it].isNaN() }.map { i ->
+            val v = (ys[i] - (lo - pad)) / (hi - lo + 2 * pad)
+            ((1 - v) * image.pixelHeight).toInt() * image.pixelWidth + ((xs[i] - 20.0) / 25.0 * image.pixelWidth).toInt()
+        }.toSet()
+        val want = filled(n, all)
+        val got = all.pixels.indices.filter { all.pixels[it] != 0 }.toSet()
+        assertTrue((want - got).size + (got - want).size <= 4, "${(want - got).size} and ${(got - want).size} of ${want.size}, $labels")
+        assertTrue(some.pixels.count { it != 0 } < got.size)
+    }
 }

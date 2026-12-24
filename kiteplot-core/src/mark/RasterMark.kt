@@ -2,12 +2,9 @@
 
 package io.github.yuroyami.kiteplot.mark
 
-import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.pipeline.HitTester
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.pipeline.PlotHit
-import io.github.yuroyami.kiteplot.scene.RasterImage
-import io.github.yuroyami.kiteplot.scene.SceneRect
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -29,22 +26,10 @@ internal object RasterMark : Mark("heatmap") {
         val (r0, r1) = visible(e[2], e[3], grid.rows) ?: return
         val w = c1 - c0
         val h = r1 - r0
-        val corner = { c: Int, r: Int, second: Boolean -> at(e[0] + (e[1] - e[0]) * c / grid.columns, e[2] + (e[3] - e[2]) * r / grid.rows, second) }
-        corner(c0, r0, false)
-        corner(c1, r1, true)
-        // With a flipped plot, x runs down the screen and the image turns.
-        val turned = (lay.coords as? Cartesian)?.flip == true
-        val columnsForward = if (turned) buf[3] > buf[1] else buf[2] > buf[0]
-        val rowsForward = if (turned) buf[2] > buf[0] else buf[3] > buf[1]
-        val outW = if (turned) h else w
-        val out = IntArray(w * h)
-        for (r in 0 until h) for (c in 0 until w) {
-            val a = if (columnsForward) c else w - 1 - c
-            val b = if (rowsForward) r else h - 1 - r
-            out[if (turned) a * outW + b else b * outW + a] = pixels[(r0 + r) * grid.columns + c0 + c]
-        }
-        val dest = SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3]))
-        canvas.add(RasterImage(out, outW, if (turned) w else h, dest, smooth = grid.smooth))
+        val shown = IntArray(w * h) { k -> pixels[(r0 + k / w) * grid.columns + c0 + k % w] }
+        fun u(c: Int) = e[0] + (e[1] - e[0]) * c / grid.columns
+        fun v(r: Int) = e[2] + (e[3] - e[2]) * r / grid.rows
+        canvas.add(imageOf(shown, w, h, u(c0), v(r0), u(c1), v(r1), grid.smooth))
     }
 
     /** The grid cell under the pointer. Its key is the layer name and the cell index, row times columns plus column. */

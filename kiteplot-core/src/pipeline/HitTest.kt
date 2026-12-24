@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.mark.SignalMark
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.coord.Cartesian
 import io.github.yuroyami.kiteplot.data.EpochUnit
@@ -98,6 +99,7 @@ internal class HitTester(private val frames: List<MarkFrame>) {
     fun atX(px: Float): List<PlotHit> = frames.flatMap { frame ->
         val groups = frame.layer.groupCount
         if (frame.isHidden || !frame.spec.shape.inSharedTooltip) emptyList()
+        else if (frame.spec.signal != null) with(SignalMark) { listOfNotNull(frame.hitAt(px, null)) }
         else (0 until groups).mapNotNull { g -> nearestRow(frame, px, null, Float.MAX_VALUE, if (groups > 1) g else -1) }
     }
 

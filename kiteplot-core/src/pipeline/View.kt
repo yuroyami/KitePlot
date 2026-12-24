@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.mark.SignalMark
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.interact.PlotAxes
 import io.github.yuroyami.kiteplot.interact.PlotView
@@ -63,6 +64,10 @@ internal object ViewStage {
             val ys = layer.y?.takeIf { it.kind == ScaleKind.Continuous }?.numbers ?: continue
             if (layer.spec.shape.isRule) continue
             fills = fills || layer.fromZero
+            layer.spec.signal?.signal?.let { s ->
+                if (!plot.isHidden(layer, 0)) SignalMark.rangeIn(s, x)?.let { lo = min(lo, it.first); hi = max(hi, it.second) }
+                continue
+            }
             val inView = { i: Int -> x.position(xr, i).let { it >= 0.0 && it <= 1.0 } }
             if (layer.sortedX && !x.reversed && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty() && layer.n > PYRAMID_FROM) {
                 val first = firstIn(layer.n) { x.position(xr, it) >= 0.0 }
@@ -71,6 +76,25 @@ internal object ViewStage {
                     layer.lodIndex!!.query(first, end, q)
                     if (q[0] >= 0) lo = min(lo, ys[q[0]])
                     if (q[1] >= 0) hi = max(hi, ys[q[1]])
+                }
+                continue
+            }
+            val even = x.evenSteps()
+            val xs = xr.numbers
+            if (even != null && xs != null && layer.yMin == null && layer.yMax == null && view.hidden.isEmpty()) {
+                val byX = layer.rows.sortedByX()
+                if (byX != null) {
+                    val inX = byX.between(x)
+                    byX.index.query(inX.first, inX.last + 1, q)
+                    if (q[0] >= 0) lo = min(lo, byX.ys[q[0]])
+                    if (q[1] >= 0) hi = max(hi, byX.ys[q[1]])
+                    continue
+                }
+                val (x0, k) = even
+                for (i in 0 until layer.n) {
+                    val u = (xs[i] - x0) * k
+                    val v = ys[i]
+                    if (u >= 0.0 && u <= 1.0 && v - v == 0.0) { if (v < lo) lo = v; if (v > hi) hi = v }
                 }
                 continue
             }

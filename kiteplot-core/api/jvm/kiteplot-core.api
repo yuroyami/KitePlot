@@ -452,6 +452,7 @@ public final class io/github/yuroyami/kiteplot/MarkKind : java/lang/Enum {
 	public static final field Raster Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Segment Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Shape Lio/github/yuroyami/kiteplot/MarkKind;
+	public static final field Signal Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field SlopeRule Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Stream Lio/github/yuroyami/kiteplot/MarkKind;
 	public static final field Text Lio/github/yuroyami/kiteplot/MarkKind;
@@ -500,6 +501,8 @@ public final class io/github/yuroyami/kiteplot/MarksKt {
 	public static final fun rollingStat (I)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun shape (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun shape$default (Lio/github/yuroyami/kiteplot/CartesianScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun signal (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/Signal;Lio/github/yuroyami/kiteplot/ColorNorm;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun signal$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/Signal;Lio/github/yuroyami/kiteplot/ColorNorm;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun smoothStat (Ljava/lang/Double;Lio/github/yuroyami/kiteplot/SmoothMethod;DI)Lio/github/yuroyami/kiteplot/StatSpec;
 	public static final fun stream (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun stream$default (Lio/github/yuroyami/kiteplot/CartesianScope;Lio/github/yuroyami/kiteplot/data/stream/TimeSeriesRing;JILio/github/yuroyami/kiteplot/StreamMode;Lio/github/yuroyami/kiteplot/StreamTrigger;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
@@ -587,8 +590,8 @@ public final class io/github/yuroyami/kiteplot/PlotDslKt {
 }
 
 public abstract class io/github/yuroyami/kiteplot/PlotScope {
-	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;)V
-	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun addLayer (Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;Lio/github/yuroyami/kiteplot/SignalSpec;)V
+	public static synthetic fun addLayer$default (Lio/github/yuroyami/kiteplot/PlotScope;Lio/github/yuroyami/kiteplot/MarkKind;Ljava/util/List;Lio/github/yuroyami/kiteplot/data/DataTable;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/ChannelSpec;Lio/github/yuroyami/kiteplot/LayerScope;Lio/github/yuroyami/kiteplot/StatSpec;Ljava/lang/Object;Lio/github/yuroyami/kiteplot/RasterSpec;Lio/github/yuroyami/kiteplot/StreamSpec;Lio/github/yuroyami/kiteplot/CustomMark;Ljava/lang/Object;Ljava/util/List;Lio/github/yuroyami/kiteplot/SignalSpec;ILjava/lang/Object;)V
 	public final fun categoryColors (Ljava/util/Map;)V
 	public final fun colorQuantiles (I)V
 	public final fun colorRange (Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
@@ -668,6 +671,7 @@ public final class io/github/yuroyami/kiteplot/PointScope : io/github/yuroyami/k
 	public fun <init> ()V
 	public fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;)V
 	public synthetic fun <init> (Lio/github/yuroyami/kiteplot/data/DataTable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun density (Lio/github/yuroyami/kiteplot/ColorNorm;)V
 	public final fun dodge (F)V
 	public static synthetic fun dodge$default (Lio/github/yuroyami/kiteplot/PointScope;FILjava/lang/Object;)V
 	public final fun jitter (FFI)V
@@ -1565,6 +1569,17 @@ public final class io/github/yuroyami/kiteplot/data/PlotData {
 	public static synthetic fun remove$default (Lio/github/yuroyami/kiteplot/data/PlotData;IIILjava/lang/Object;)V
 	public final fun snapshot ()Lio/github/yuroyami/kiteplot/data/DataTable;
 	public final fun update (ILjava/lang/String;D)V
+}
+
+public final class io/github/yuroyami/kiteplot/data/Signal {
+	public fun <init> ([FDD)V
+	public synthetic fun <init> ([FDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> ([FLkotlin/time/Instant;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getSamples ()[F
+	public final fun getSize ()I
+	public final fun getStart ()D
+	public final fun getStep ()D
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/data/StringColumn : io/github/yuroyami/kiteplot/data/Column {

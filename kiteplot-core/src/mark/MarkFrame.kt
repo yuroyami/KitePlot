@@ -19,6 +19,7 @@ import io.github.yuroyami.kiteplot.pipeline.RowReader
 import io.github.yuroyami.kiteplot.pipeline.Slots
 import io.github.yuroyami.kiteplot.pipeline.smallestStep
 import io.github.yuroyami.kiteplot.pipeline.valueText
+import io.github.yuroyami.kiteplot.scene.RasterImage
 import io.github.yuroyami.kiteplot.scene.SceneItem
 import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.scene.SemanticAnchor
@@ -69,6 +70,26 @@ internal class MarkFrame(base: BuiltPlot, val layer: BuiltLayer, val lay: Layout
         at(u1, v1, second = true)
         out[0] = min(buf[0], buf[2]); out[1] = min(buf[1], buf[3])
         out[2] = max(buf[0], buf[2]); out[3] = max(buf[1], buf[3])
+    }
+
+    /**
+     * An image of [w] by [h] cells between two corners, row 0 at the first one. [pixels] is taken as it is when the image is upright. With
+     * a flipped plot, x runs down the screen and the image turns.
+     */
+    fun imageOf(pixels: IntArray, w: Int, h: Int, u0: Double, v0: Double, u1: Double, v1: Double, smooth: Boolean): RasterImage {
+        at(u0, v0)
+        at(u1, v1, second = true)
+        val turned = (lay.coords as? Cartesian)?.flip == true
+        val columnsForward = if (turned) buf[3] > buf[1] else buf[2] > buf[0]
+        val rowsForward = if (turned) buf[2] > buf[0] else buf[3] > buf[1]
+        val outW = if (turned) h else w
+        val out = IntArray(w * h)
+        for (r in 0 until h) for (c in 0 until w) {
+            val a = if (columnsForward) c else w - 1 - c
+            val b = if (rowsForward) r else h - 1 - r
+            out[if (turned) a * outW + b else b * outW + a] = pixels[r * w + c]
+        }
+        return RasterImage(out, outW, if (turned) w else h, SceneRect(min(buf[0], buf[2]), min(buf[1], buf[3]), max(buf[0], buf[2]), max(buf[1], buf[3])), smooth = smooth)
     }
 
     /** The position of zero on the y axis, inside the panel. */

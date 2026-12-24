@@ -3,9 +3,12 @@
 package io.github.yuroyami.kiteplot.render.raster
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.data.Signal
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.plot
+import io.github.yuroyami.kiteplot.signal
 import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.test.Test
@@ -31,9 +34,15 @@ class LodRasterTest {
      * 68 pixels had no match. With four per pixel, none do.
      */
     @Test
-    fun aReducedLineMatchesTheFullLineWithinOnePixel() {
+    fun aReducedLineMatchesTheFullLineWithinOnePixel() = matchesTheFullLine(spec)
+
+    @Test
+    fun aSignalMatchesTheFullLineWithinOnePixel() =
+        matchesTheFullLine(plot { signal(Signal(FloatArray(n) { ys[it].toFloat() })) { name = "line 1" } })
+
+    private fun matchesTheFullLine(short: PlotSpec) {
         for (scale in listOf(1f, 2f)) {
-            val reduced = RasterRenderer.renderToPixelBuffer(PlotPipeline().scene(spec, 400f, 250f, pixelScale = scale), scale)
+            val reduced = RasterRenderer.renderToPixelBuffer(PlotPipeline().scene(short, 400f, 250f, pixelScale = scale), scale)
             val full = RasterRenderer.renderToPixelBuffer(PlotPipeline(lodThreshold = Int.MAX_VALUE).scene(spec, 400f, 250f, pixelScale = scale), scale)
             val w = full.width
             val h = full.height

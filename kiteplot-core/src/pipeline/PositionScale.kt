@@ -91,6 +91,17 @@ internal sealed class PositionScale {
     fun positionOf(value: Double): Double = turned(place(value))
 
     /**
+     * The value at position 0, and the share of the panel that one unit takes. With them, a loop over a million numbers finds a position
+     * without a call for each. Null when equal steps are not equal lengths, or when the axis holds no numbers.
+     */
+    fun evenSteps(): DoubleArray? {
+        if (kind != ScaleKind.Continuous || !isEven) return null
+        val start = valueAt(0.0) ?: return null
+        val end = valueAt(1.0) ?: return null
+        return doubleArrayOf(start, 1.0 / (end - start)).takeIf { it[0].isFinite() && it[1].isFinite() }
+    }
+
+    /**
      * [positionOf] for an edge of a shape. A finite value that the scale cannot show, such as zero on a log scale,
      * goes to the end of the axis on its side, so the shape still reaches the edge of the panel.
      */

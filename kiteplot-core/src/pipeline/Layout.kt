@@ -2,6 +2,7 @@
 
 package io.github.yuroyami.kiteplot.pipeline
 
+import io.github.yuroyami.kiteplot.mark.SignalMark
 import io.github.yuroyami.kiteplot.Aes
 import io.github.yuroyami.kiteplot.AxisSpec
 import io.github.yuroyami.kiteplot.ChannelSpec
@@ -278,11 +279,27 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
         if (plot.spec.coord !is CoordSpec.Cartesian) return emptySet()
         val out = HashSet<String>()
         for (layer in plot.layers) {
+            val signal = layer.spec.signal
+            if (signal?.density != null && layer.spec.name !in plot.hidden && plot.x.isEven && plot.y.isEven && SignalMark.countIn(signal.signal, plot.x) > densityThreshold) out += layer.spec.name
             if (layer.spec.shape !== PointMark || layer.n <= densityThreshold || layer.spec.name in plot.hidden) continue
             val xs = layer.x ?: continue
             val ys = layer.y ?: continue
             var visible = 0
-            for (i in 0 until layer.n) {
+            val ex = plot.x.evenSteps()
+            val ey = plot.y.evenSteps()
+            val xn = xs.numbers
+            val yn = ys.numbers
+            if (ex != null && ey != null && xn != null && yn != null) {
+                val byX = layer.rows.byX
+                val inX = if (byX == null) 0 until layer.n else byX.between(plot.x)
+                val xn = byX?.xs ?: xn
+                val yn = byX?.ys ?: yn
+                if (inX.last - inX.first >= densityThreshold) for (i in inX) {
+                    val u = (xn[i] - ex[0]) * ex[1]
+                    val v = (yn[i] - ey[0]) * ey[1]
+                    if (u >= 0.0 && u <= 1.0 && v >= 0.0 && v <= 1.0 && ++visible > densityThreshold) break
+                }
+            } else for (i in 0 until layer.n) {
                 val u = plot.x.position(xs, i)
                 if (u !in 0.0..1.0) continue
                 val v = plot.y.position(ys, i)
@@ -378,5 +395,5 @@ internal class LayoutEngine(internal val shaper: TextShaper, private val density
 /** The default count of visible points above which a scatter draws as a density image. */
 internal const val DENSITY_THRESHOLD: Int = 200_000
 
-/** The title of an axis with no title of its own: the name of the first column that it shows. */
-internal fun BuiltPlot.defaultTitle(aes: Aes): String? = spec.layers.firstNotNullOfOrNull { (it.channels[aes] as? ChannelSpec.Scaled)?.column }
+/** The title of an axis with no title of its own: the name of the first column that it shows. The columns of a grid, an image and a signal have names that the library made. */
+internal fun BuiltPlot.defaultTitle(aes: Aes): String? = spec.layers.firstNotNullOfOrNull { l -> (l.channels[aes] as? ChannelSpec.Scaled)?.column?.takeIf { l.signal == null && l.raster == null } }

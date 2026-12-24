@@ -31,6 +31,7 @@ public open class LayerScope<T> @PublishedApi internal constructor(private val t
     internal var fade: Float? = null
 
     internal var sharesColor: Boolean = false
+    internal var densityNorm: ColorNorm = ColorNorm.Log
 
     @PublishedApi
     internal var lineWidth: Float? = null
@@ -141,6 +142,14 @@ public class PointScope<T> @PublishedApi internal constructor(table: DataTable? 
      */
     public inline fun <reified K : Number> sizeBy(noinline read: (T) -> K) {
         setScaled(Aes.Size, read, ScaleKind.Continuous)
+    }
+
+    /**
+     * How the colors of the density image grow with the count of points. A plot draws that image in place of the points
+     * when it shows very many of them. [ColorNorm.Log] is the default.
+     */
+    public fun density(norm: ColorNorm) {
+        densityNorm = norm
     }
 
     /** One marker shape for every point. */

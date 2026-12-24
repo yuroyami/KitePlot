@@ -15,7 +15,10 @@ First version. Nothing is published yet.
 - `kiteplot-hierarchy` draws trees as treemap, icicle, sunburst and circle packing charts. `cluster` and `dendrogram` show which rows are alike, and `clusteredHeatmap` puts them around a matrix.
 - Shapes can show their label inside, with `showLabels`.
 - Drawing tools for any plot with straight axes: `PlotState.tool` makes a drag draw a trend line, a horizontal line or Fibonacci levels. The drawings are part of the view.
+- `signal` draws hundreds of millions of evenly spaced samples as a line, or as an image of where they are.
+- A scatter of a million points pans about ten times faster, and `density` picks the colors of its image.
 - `toSvg`, `toPng`, `toWebp` and `toJpeg` take a `view`, so a file can show the zoom and the drawings of the screen.
+- Fix: a `raster` and an `image` no longer write "x" and "y" as axis titles.
 - Fix: `showInLegend = false` now also hides the categories, shapes and sizes of the layer.
 - `kiteplot-network` draws links as Sankey, alluvial, chord, arc and force-directed graph charts.
 - `kiteplot-sonify` turns a plot into sound: a high value is a high tone, and short cues mark the lowest and the highest value.

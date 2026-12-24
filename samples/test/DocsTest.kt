@@ -31,6 +31,7 @@ class DocsTest {
         "mark" to windMap().toSvg(640f, 320f),
         "batch" to spikePlot().toSvg(640f, 320f),
         "coordinates" to floorPlot().toSvg(640f, 320f),
+        "signal" to vibration().toSvg(640f, 420f),
         "million" to aMillionPoints().toSvg(640f, 320f),
         "finance" to priceAndRsi().toSvg(640f, 420f),
         "map" to flightsFromLisbon().toSvg(640f, 360f),
