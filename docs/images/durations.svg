@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp9j1tkb-desc">
+<desc id="kp9j1tkb-desc">Plot plot. 3 series. x (Kilometer) from 1 to 10. y from 4m 51s to 5m 42s. Line 1: no clear trend, lowest 4m 51s at 10, highest 5m 42s at 7, last 4m 51s. Point 2: lowest 4m 51s at 10, highest 5m 42s at 7. Text 3: lowest 5m 42s at 7, highest 5m 42s at 7.</desc>
+<defs>
+<clipPath id="kp9j1tkb-clip-0"><rect x="55.6" y="13.5" width="520.8" height="263.5"/></clipPath>
+<circle id="kp9j1tkb-m-circle" r="0.5"/>
+</defs>
+<g id="kp9j1tkb-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="320"/>
+</g>
+</g>
+<g id="kp9j1tkb-grid">
+<path d="M79.5 13.5l 0 263.5M131.5 13.5l 0 263.5M184.5 13.5l 0 263.5M237.5 13.5l 0 263.5M289.5 13.5l 0 263.5M342.5 13.5l 0 263.5M394.5 13.5l 0 263.5M447.5 13.5l 0 263.5M500.5 13.5l 0 263.5M552.5 13.5l 0 263.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.6 269.5l 520.8 0M55.6 222.5l 520.8 0M55.6 175.5l 520.8 0M55.6 128.5l 520.8 0M55.6 81.5l 520.8 0M55.6 34.5l 520.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp9j1tkb-marks" clip-path="url(#kp9j1tkb-clip-0)">
+<path d="M79.27 166.39l 52.61 32.88 52.6 18.78 52.61 9.4 52.61-23.49 52.6-122.12 52.61-56.36 52.61 112.72 52.6 84.55 52.61 42.27" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g>
+<use href="#kp9j1tkb-m-circle" transform="translate(79.27 166.39)scale(7)" fill="#440154"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(131.88 199.27)scale(7)" fill="#46327e"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(184.48 218.05)scale(7)" fill="#365c8d"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(237.09 227.45)scale(7)" fill="#277f8e"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(289.7 203.96)scale(7)" fill="#1fa187"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(342.3 81.84)scale(7)" fill="#2c738e"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(394.91 25.48)scale(7)" fill="#1f968b"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(447.52 138.2)scale(7)" fill="#fde725"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(500.12 222.75)scale(7)" fill="#fde725"/>
+<use href="#kp9j1tkb-m-circle" transform="translate(552.73 265.02)scale(7)" fill="#fde725"/>
+</g>
+<path d="M359.91 25.48l 30 0" fill="none" stroke="#1f2328" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
+<text x="324.91" y="28.78" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#1f2328">Steep hill</text>
+</g>
+<g id="kp9j1tkb-axes">
+<path d="M55.6 277.5l 520.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M79.5 277l 0 4M131.5 277l 0 4M184.5 277l 0 4M237.5 277l 0 4M289.5 277l 0 4M342.5 277l 0 4M394.5 277l 0 4M447.5 277l 0 4M500.5 277l 0 4M552.5 277l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.5 13.5l 0 263.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.6 269.5l 4 0M51.6 222.5l 4 0M51.6 175.5l 4 0M51.6 128.5l 4 0M51.6 81.5l 4 0M51.6 34.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp9j1tkb-text">
+<text x="79.27" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="131.88" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="184.48" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="237.09" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="289.7" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">5</text>
+<text x="342.3" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
+<text x="394.91" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">7</text>
+<text x="447.52" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">8</text>
+<text x="500.12" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">9</text>
+<text x="552.73" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="316" y="309.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Kilometer</text>
+<text x="47.6" y="273.02" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4m 50s</text>
+<text x="47.6" y="226.05" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">5m</text>
+<text x="47.6" y="179.08" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">5m 10s</text>
+<text x="47.6" y="132.11" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">5m 20s</text>
+<text x="47.6" y="85.14" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">5m 30s</text>
+<text x="47.6" y="38.17" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">5m 40s</text>
+</g>
+<g id="kp9j1tkb-legend">
+<image x="592.4" y="17" width="12" height="151" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAdklEQVR4nGWKwRGDMAwE5TOYQtJ/XakASGzJysk4w4PHzt7OnLT3C0evOFyJY/fMXumCvW/c23QZe9gKzoC/01Z8Al3oBV9SuatlNM1QA0yBPhG2aBqkwMIC6LTJbHn0hd9u/3ak1tmx+9xGG2RY6UYuew1q8AMCU3MfEVq90AAAAABJRU5ErkJggg=="/>
+<g>
+<path d="M592.4,17L598.4,8L604.4,17Z" fill="#fde725"/>
+</g>
+<text x="610.4" y="164.41" font-size="12" font-family="sans-serif" fill="#1f2328">130</text>
+<text x="610.4" y="128.46" font-size="12" font-family="sans-serif" fill="#1f2328">140</text>
+<text x="610.4" y="92.5" font-size="12" font-family="sans-serif" fill="#1f2328">150</text>
+<text x="610.4" y="56.55" font-size="12" font-family="sans-serif" fill="#1f2328">160</text>
+<text x="610.4" y="20.6" font-size="12" font-family="sans-serif" fill="#1f2328">170</text>
+</g>
+<g id="kp9j1tkb-semantics">
+</g>
+</svg>

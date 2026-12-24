@@ -358,4 +358,4 @@ private fun stroke(element: LineElement, color: PlotColor): Stroke = Stroke(colo
 
 /** This style at [share] of its own opacity. */
 internal fun TextStyle.faded(share: Float): TextStyle =
-    if (share >= 1f) this else TextStyle(size, color.withAlpha(color.alpha / 255f * share), weight, family, italic)
+    if (share >= 1f) this else TextStyle(size, color.withAlpha(color.alpha / 255f * share), weight, family, italic, tabularFigures)

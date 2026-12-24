@@ -8,6 +8,8 @@ import io.github.yuroyami.kiteplot.data.DoubleColumn
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.stat.Aggregate
 import io.github.yuroyami.kiteplot.stat.TimeStep
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -377,9 +379,32 @@ public fun CartesianScope.function(
     addLayer(MarkKind.Function, null, null, null, null, CurveScope<Double>().apply(style), StatSpec.Sample(f, from, to, points))
 }
 
+/**
+ * One [text] about the place ([x], [y]), with a line that leads to it. The text stands [right] and [up] from the place, in the unit of
+ * a text size, and stays inside the panel. The place is a value of each axis: a number, a duration, a time, a date or a category.
+ */
+public fun CartesianScope.callout(x: Any, y: Any, text: CharSequence, right: Float = 36f, up: Float = 28f, style: TextScope<CharSequence>.() -> Unit = {}) {
+    addLayer(MarkKind.Text, listOf(text), null, rowChannel<Any?>({ x }, scaleKindOf(x::class)), rowChannel<Any?>({ y }, scaleKindOf(y::class)), TextScope<CharSequence>().apply {
+        label { it }
+        nudge(right, up)
+        leader()
+        style()
+    })
+}
+
 /** A horizontal reference line at [y]. */
 public fun CartesianScope.hline(y: Double, style: SegmentScope<Nothing>.() -> Unit = {}) {
     addLayer(MarkKind.HRule, null, null, null, null, SegmentScope<Nothing>().apply(style), ruleValue = y)
+}
+
+/** A horizontal reference line at the duration [y]. */
+public fun CartesianScope.hline(y: Duration, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    hline(y.toDouble(DurationUnit.SECONDS), style)
+}
+
+/** A vertical reference line at the duration [x]. */
+public fun CartesianScope.vline(x: Duration, style: SegmentScope<Nothing>.() -> Unit = {}) {
+    vline(x.toDouble(DurationUnit.SECONDS), style)
 }
 
 /** A vertical reference line at [x]. */

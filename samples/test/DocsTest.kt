@@ -23,6 +23,7 @@ class DocsTest {
         "facets" to facets().toSvg(640f, 320f),
         "histogram" to distribution().toSvg(640f, 320f),
         "reference" to predictions().toSvg(640f, 320f),
+        "durations" to splitTimes().toSvg(640f, 320f),
         "streamgraph" to streamGraph().toSvg(640f, 320f),
         "math" to mathLabels().toSvg(640f, 320f),
         "mark" to windMap().toSvg(640f, 320f),

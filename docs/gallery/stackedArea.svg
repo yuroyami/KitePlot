@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpxqqi8u-title kpxqqi8u-desc">
-<title id="kpxqqi8u-title">Power over one day</title>
-<desc id="kpxqqi8u-desc">Area plot: Power over one day. 3 series. x (Hour) from 0 to 24. y (GW) from 10 to 54.22. Area 1: no clear trend, lowest 0 at 0, highest 30 at 2, last 30.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1o591os-title kp1o591os-desc">
+<title id="kp1o591os-title">Power over one day</title>
+<desc id="kp1o591os-desc">Area plot: Power over one day. 3 series. x (Hour) from 0 to 24. y (GW) from 10 to 54.22. Area 1: no clear trend, lowest 0 at 0, highest 30 at 2, last 30.</desc>
 <defs>
-<clipPath id="kpxqqi8u-clip-0"><rect x="45.2" y="33.5" width="510.8" height="323.5"/></clipPath>
+<clipPath id="kp1o591os-clip-0"><rect x="45.2" y="33.5" width="510.8" height="323.5"/></clipPath>
 </defs>
-<g id="kpxqqi8u-background">
+<g id="kp1o591os-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kpxqqi8u-grid">
+<g id="kp1o591os-grid">
 <path d="M45.5 33.5l 0 323.5M172.5 33.5l 0 323.5M300.5 33.5l 0 323.5M428.5 33.5l 0 323.5M556.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.2 357.5l 510.8 0M45.2 300.5l 510.8 0M45.2 243.5l 510.8 0M45.2 186.5l 510.8 0M45.2 129.5l 510.8 0M45.2 72.5l 510.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpxqqi8u-marks" clip-path="url(#kpxqqi8u-clip-0)">
+<g id="kp1o591os-marks" clip-path="url(#kp1o591os-clip-0)">
 <path d="M45.2 277.45l21.28-5.63l21.29-5.27l21.28-4.6l21.28-3.63l21.29-2.44l21.28-1.1l21.28 0.3l21.29 1.7l21.28 2.98l21.28 4.08l21.29 4.93l21.28 5.47l21.28 5.67l21.29 5.51l21.28 5.02l21.28 4.21l21.29 3.14l21.28 1.88l21.28 0.49l21.29-0.92l21.28-2.27l21.28-3.49l21.29-4.48l21.28-5.2l0 73.2l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0l-21.28 0l-21.29 0l-21.28 0z" fill="#2c29e2" fill-opacity="0.85"/>
 <path d="M45.2 277.45l 21.28-5.63 21.29-5.27 21.28-4.6 21.28-3.63 21.29-2.44 21.28-1.1 21.28 0.3 21.29 1.7 21.28 2.98 21.28 4.08 21.29 4.93 21.28 5.47 21.28 5.67 21.29 5.51 21.28 5.02 21.28 4.21 21.29 3.14 21.28 1.88 21.28 0.49 21.29-0.92 21.28-2.27 21.28-3.49 21.29-4.48 21.28-5.2" fill="none" stroke="#2c29e2" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M45.2 277.45l21.28-5.63l21.29-5.27l21.28-4.6l21.28-3.63l21.29-2.44l21.28-1.1l21.28-37.94l21.29-33.93l21.28-27.62l21.28-19.39l21.29-9.83l21.28 0.43l21.28 10.7l21.29 20.27l21.28 28.5l21.28 34.81l21.29 38.77l21.28 40.12l21.28 0.49l21.29-0.92l21.28-2.27l21.28-3.49l21.29-4.48l21.28-5.2l0 0l-21.28 5.2l-21.29 4.48l-21.28 3.49l-21.28 2.27l-21.29 0.92l-21.28-0.49l-21.28-1.88l-21.29-3.14l-21.28-4.21l-21.28-5.02l-21.29-5.51l-21.28-5.67l-21.28-5.47l-21.29-4.93l-21.28-4.08l-21.28-2.98l-21.29-1.7l-21.28-0.3l-21.28 1.1l-21.29 2.44l-21.28 3.63l-21.28 4.6l-21.29 5.27l-21.28 5.63z" fill="#eb6c0e" fill-opacity="0.85"/>
@@ -21,29 +21,29 @@
 <path d="M45.2 106.98l21.28-5.63l21.29-5.27l21.28-4.6l21.28-3.63l21.29-2.44l21.28-1.1l21.28-12.93l21.29-10.64l21.28-7.61l21.28-4.04l21.29-0.19l21.28 3.73l21.28 7.41l21.29 10.62l21.28 13.15l21.28 14.8l21.29 15.47l21.28 15.12l21.28 0.49l21.29-0.92l21.28-2.27l21.28-3.49l21.29-4.48l21.28-5.2l0 170.47l-21.28 5.2l-21.29 4.48l-21.28 3.49l-21.28 2.27l-21.29 0.92l-21.28-0.49l-21.28-40.12l-21.29-38.77l-21.28-34.81l-21.28-28.5l-21.29-20.27l-21.28-10.7l-21.28-0.43l-21.29 9.83l-21.28 19.39l-21.28 27.62l-21.29 33.93l-21.28 37.94l-21.28 1.1l-21.29 2.44l-21.28 3.63l-21.28 4.6l-21.29 5.27l-21.28 5.63z" fill="#8a0700" fill-opacity="0.85"/>
 <path d="M45.2 106.98l 21.28-5.63 21.29-5.27 21.28-4.6 21.28-3.63 21.29-2.44 21.28-1.1 21.28-12.93 21.29-10.64 21.28-7.61 21.28-4.04 21.29-0.19 21.28 3.73 21.28 7.41 21.29 10.62 21.28 13.15 21.28 14.8 21.29 15.47 21.28 15.12 21.28 0.49 21.29-0.92 21.28-2.27 21.28-3.49 21.29-4.48 21.28-5.2" fill="none" stroke="#8a0700" stroke-width="1.5" stroke-linejoin="round"/>
 </g>
-<g id="kpxqqi8u-axes">
+<g id="kp1o591os-axes">
 <path d="M45.2 357.5l 510.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.5 357l 0 4M172.5 357l 0 4M300.5 357l 0 4M428.5 357l 0 4M556.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M41.2 357.5l 4 0M41.2 300.5l 4 0M41.2 243.5l 4 0M41.2 186.5l 4 0M41.2 129.5l 4 0M41.2 72.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpxqqi8u-text">
+<g id="kp1o591os-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Power over one day</text>
-<text x="45.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="172.9" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">6</text>
-<text x="300.6" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">12</text>
-<text x="428.3" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">18</text>
-<text x="556" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">24</text>
+<text x="45.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="172.9" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
+<text x="300.6" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">12</text>
+<text x="428.3" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">18</text>
+<text x="556" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">24</text>
 <text x="300.6" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Hour</text>
-<text x="37.2" y="360.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="37.2" y="303.48" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
-<text x="37.2" y="246.65" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">20</text>
-<text x="37.2" y="189.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">30</text>
-<text x="37.2" y="133.01" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">40</text>
-<text x="37.2" y="76.18" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">50</text>
+<text x="37.2" y="360.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="37.2" y="303.48" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="37.2" y="246.65" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">20</text>
+<text x="37.2" y="189.83" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">30</text>
+<text x="37.2" y="133.01" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">40</text>
+<text x="37.2" y="76.18" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">50</text>
 <text x="17.6" y="195.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 195.25)" fill="#57606a">GW</text>
 </g>
-<g id="kpxqqi8u-legend">
+<g id="kp1o591os-legend">
 <g fill="#2c29e2">
 <rect x="574" y="31" width="14" height="12" rx="2"/>
 </g>
@@ -57,6 +57,6 @@
 </g>
 <text x="596" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">Gas</text>
 </g>
-<g id="kpxqqi8u-semantics">
+<g id="kp1o591os-semantics">
 </g>
 </svg>

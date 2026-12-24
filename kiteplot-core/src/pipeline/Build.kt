@@ -25,6 +25,7 @@ import io.github.yuroyami.kiteplot.color.Norm
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.data.cellValue
+import io.github.yuroyami.kiteplot.data.numberOf
 import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.NumberSymbols
@@ -40,6 +41,7 @@ import io.github.yuroyami.kiteplot.scale.BandScale
 import io.github.yuroyami.kiteplot.scale.ContinuousScale
 import io.github.yuroyami.kiteplot.scale.DomainBuilder
 import io.github.yuroyami.kiteplot.scale.DomainPolicy
+import io.github.yuroyami.kiteplot.scale.DurationTransform
 import io.github.yuroyami.kiteplot.scale.Interval
 import io.github.yuroyami.kiteplot.scale.OpenTime
 import io.github.yuroyami.kiteplot.scale.ScaleTransform
@@ -56,10 +58,15 @@ import kotlin.math.floor
 internal class ColorScales(val keyed: Keyed? = null, val continuous: Continuous? = null) {
     class Keyed(val keys: KeyedColors, val levels: List<String>)
     /** Colors along [domain]. With [whole], every value is a whole number, and so is every label of the colorbar. */
-    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English, unit: ValueUnit? = null, even: Boolean = true) {
-            /** Writes the values with their unit, or null when they have none. */
-            val format: NumberFormat? = unit?.let { UnitFormat(it, even = even, symbols = symbols) }
-        }
+    class Continuous(val scale: ColorScale, val domain: Interval, val whole: Boolean = false, val symbols: NumberSymbols = NumberSymbols.English, unit: ValueUnit? = null, even: Boolean = true,
+        /** True when a value lies below or above the domain, so the colorbar gets a tip in the color of such values. */
+        val hasUnder: Boolean = false, val hasOver: Boolean = false, inDurations: Boolean = false,
+    ) {
+        /** True when the labels sit on whole parts of a minute, an hour and a day. */
+        val countsTime: Boolean = inDurations && even && unit == null
+        /** Writes the values with their unit or as durations, or null when they are plain numbers. */
+        val format: NumberFormat? = unit?.let { UnitFormat(it, even = even, symbols = symbols) } ?: if (inDurations) NumberFormat.duration(symbols = symbols) else null
+    }
 }
 
 /** The output of the build stage: layers with trained scales. */
@@ -218,10 +225,16 @@ internal object Builder {
         return units.firstOrNull()
     }
 
+    // Shares of durations are plain numbers.
+    private fun holdsDurations(layers: List<BuiltLayer>, aes: Aes): Boolean = layers.any {
+        Resolver.holdsDurations(it.spec, aes) && !(aes == Aes.Y && (it.spec.position as? PositionSpec.Stack)?.normalize == true)
+    }
+
     // The format of a number axis with the unit of the axis, or else of the columns that it shows.
     private fun formatOf(axis: AxisSpec, layers: List<BuiltLayer>, isX: Boolean, transform: ScaleTransform): NumberFormat? {
         val unit = axis.unit ?: columnUnit(layers, if (isX) Aes.X else Aes.Y, "the ${if (isX) "x" else "y"} axis", ", or use a second axis")
-        return if (unit == null) axis.format else UnitFormat(unit, even = transform == ScaleTransform.Linear, inner = axis.format)
+        if (unit == null) return axis.format ?: if (holdsDurations(layers, if (isX) Aes.X else Aes.Y)) NumberFormat.duration() else null
+        return UnitFormat(unit, even = transform.isLinear, inner = axis.format)
     }
 
     private fun trainPosition(axis: AxisSpec, layers: List<BuiltLayer>, diag: DiagnosticsCollector, isX: Boolean, role: PolarRole?): PositionScale {
@@ -279,7 +292,9 @@ internal object Builder {
                 PositionScale.Time(TimeScale.around(lo, hi, unit, axis.zone, axis.calendar), axis.reversed, daily)
             }
             ScaleKind.Continuous -> {
-                val transform = axis.transform ?: ScaleTransform.Linear
+                // An axis with a format or a unit of its own counts in plain seconds.
+                val inDurations = axis.format == null && axis.unit == null && holdsDurations(layers, if (isX) Aes.X else Aes.Y)
+                val transform = axis.transform ?: if (inDurations) DurationTransform else ScaleTransform.Linear
                 val builder = DomainBuilder(transform)
                 for ((layer, r) in parts) {
                     val before = builder.build().rejectedCount
@@ -298,13 +313,13 @@ internal object Builder {
                 }
                 // A bar is centered on its x and spans most of the smallest gap, so the domain grows by half a gap
                 // at both ends. Otherwise the first and the last bar stick out of the panel.
-                if (isX && role == null && transform == ScaleTransform.Linear) {
+                if (isX && role == null && transform.isLinear) {
                     for ((layer, r) in parts) layer.spec.shape.roomX(layer, r)?.let { (a, b) -> builder.add(a); builder.add(b) }
                 }
                 // A function shows over the whole range that it names.
                 if (isX) for (layer in layers) (layer.spec.stat as? StatSpec.Sample)?.let { s -> s.from?.let { builder.add(it) }; s.to?.let { builder.add(it) } }
                 // Reference lines widen the domain so they stay in view.
-                for (v in ruleValues(layers, isX)) builder.add((v as? Number ?: throw wrongRule(v, isX, "numbers")).toDouble())
+                for (v in ruleValues(layers, isX)) builder.add(numberOf(v) ?: throw wrongRule(v, isX, "numbers"))
                 val fills = layers.any { it.fromZero }
                 // A log scale cannot hold zero. A symlog or a square root scale can, so its bars also start at zero.
                 val zeroFits = transform.accepts(0.0)
@@ -381,6 +396,8 @@ internal object Builder {
             var hi = Double.NEGATIVE_INFINITY
             for (l in byNumber) l.colorKeys!!.numbers!!.forEach { if (it.isFinite()) { lo = minOf(lo, it); hi = maxOf(hi, it) } }
             if (lo > hi) { lo = 0.0; hi = 1.0 }
+            val lowest = lo
+            val highest = hi
             val center = range?.center
             if (center != null) {
                 val reach = maxOf(abs(lo - center), abs(hi - center)).let { if (it > 0) it else 0.5 }
@@ -398,7 +415,8 @@ internal object Builder {
                 center != null -> Norm.twoSlope(lo, center, hi)
                 else -> Norm.linear(lo, hi)
             }
-            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole }, symbols, unit ?: columnUnit(byNumber, Aes.Color, "the color scale"), even = kind == ColorNorm.Linear)
+            ColorScales.Continuous(ColorScale(norm, colormap), Interval(lo, hi), byNumber.all { it.colorKeys!!.whole }, symbols, unit ?: columnUnit(byNumber, Aes.Color, "the color scale"), even = kind == ColorNorm.Linear,
+                hasUnder = lowest < lo, hasOver = highest > hi, inDurations = holdsDurations(byNumber, Aes.Color))
         }
         return ColorScales(keyed, continuous)
     }

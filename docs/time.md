@@ -1,5 +1,19 @@
 # Time and live data
 
+## Durations
+
+A `Duration` gets a number axis with ticks on whole seconds, minutes, hours or days. This plot also has a callout, and a colorbar whose
+pointed end stands for the values above `colorRange`:
+
+```kotlin
+--8<-- "samples/src/Guides.kt:durations"
+```
+
+![Times of ten kilometers in minutes and seconds, colored by pulse](images/durations.svg)
+
+- `NumberFormat.duration(DurationUnit.MILLISECONDS)` writes plain numbers as durations.
+- With a `format` or a `unit` of your own, the axis counts in seconds.
+
 ## Time zones and formats
 
 An `Instant` shows at the local time of the axis zone. Without a `timeZone` on the axis, a plot in Compose uses the zone of the device, and a file uses UTC. Ticks sit on whole local hours and days, also across a change to daylight saving time.

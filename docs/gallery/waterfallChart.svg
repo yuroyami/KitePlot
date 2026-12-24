@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpvnu182-title kpvnu182-desc">
-<title id="kpvnu182-title">From revenue to profit</title>
-<desc id="kpvnu182-desc">Bar plot: From revenue to profit. 1 series. x: Revenue, Costs, Wages, Grants, Tax, Profit. y from 135 to 420. Bar 1: lowest 135 at Tax, highest 420 at Revenue.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp12lb1ac-title kp12lb1ac-desc">
+<title id="kp12lb1ac-title">From revenue to profit</title>
+<desc id="kp12lb1ac-desc">Bar plot: From revenue to profit. 1 series. x: Revenue, Costs, Wages, Grants, Tax, Profit. y from 135 to 420. Bar 1: lowest 135 at Tax, highest 420 at Revenue.</desc>
 <defs>
-<clipPath id="kpvnu182-clip-0"><rect x="35.8" y="33.5" width="588.2" height="339.5"/></clipPath>
+<clipPath id="kp12lb1ac-clip-0"><rect x="35.8" y="33.5" width="588.2" height="339.5"/></clipPath>
 </defs>
-<g id="kpvnu182-background">
+<g id="kp12lb1ac-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kpvnu182-grid">
+<g id="kp12lb1ac-grid">
 <path d="M84.5 33.5l 0 339.5M182.5 33.5l 0 339.5M280.5 33.5l 0 339.5M378.5 33.5l 0 339.5M476.5 33.5l 0 339.5M574.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.8 373.5l 588.2 0M35.8 334.5l 588.2 0M35.8 296.5l 588.2 0M35.8 257.5l 588.2 0M35.8 219.5l 588.2 0M35.8 180.5l 588.2 0M35.8 142.5l 588.2 0M35.8 103.5l 588.2 0M35.8 65.5l 588.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpvnu182-marks" clip-path="url(#kpvnu182-clip-0)">
+<g id="kp12lb1ac-marks" clip-path="url(#kp12lb1ac-clip-0)">
 <g>
 <rect x="45.6" y="49.67" width="78.43" height="323.33" fill="#26a69a"/>
 <rect x="143.64" y="49.67" width="78.43" height="138.57" fill="#ef5350"/>
@@ -23,30 +23,30 @@
 <rect x="535.77" y="269.07" width="78.43" height="103.93" fill="#5c6bc0"/>
 </g>
 </g>
-<g id="kpvnu182-axes">
+<g id="kp12lb1ac-axes">
 <path d="M35.8 373.5l 588.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M84.5 373l 0 4M182.5 373l 0 4M280.5 373l 0 4M378.5 373l 0 4M476.5 373l 0 4M574.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M31.8 373.5l 4 0M31.8 334.5l 4 0M31.8 296.5l 4 0M31.8 257.5l 4 0M31.8 219.5l 4 0M31.8 180.5l 4 0M31.8 142.5l 4 0M31.8 103.5l 4 0M31.8 65.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpvnu182-text">
+<g id="kp12lb1ac-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">From revenue to profit</text>
-<text x="84.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Revenue</text>
-<text x="182.85" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Costs</text>
-<text x="280.88" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Wages</text>
-<text x="378.92" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Grants</text>
-<text x="476.95" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Tax</text>
-<text x="574.98" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Profit</text>
-<text x="27.8" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="27.8" y="337.81" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">50</text>
-<text x="27.8" y="299.32" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">100</text>
-<text x="27.8" y="260.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">150</text>
-<text x="27.8" y="222.33" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">200</text>
-<text x="27.8" y="183.84" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">250</text>
-<text x="27.8" y="145.35" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">300</text>
-<text x="27.8" y="106.86" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">350</text>
-<text x="27.8" y="68.36" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">400</text>
+<text x="84.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Revenue</text>
+<text x="182.85" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Costs</text>
+<text x="280.88" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Wages</text>
+<text x="378.92" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Grants</text>
+<text x="476.95" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Tax</text>
+<text x="574.98" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Profit</text>
+<text x="27.8" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="27.8" y="337.81" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">50</text>
+<text x="27.8" y="299.32" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">100</text>
+<text x="27.8" y="260.82" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">150</text>
+<text x="27.8" y="222.33" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">200</text>
+<text x="27.8" y="183.84" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">250</text>
+<text x="27.8" y="145.35" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">300</text>
+<text x="27.8" y="106.86" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">350</text>
+<text x="27.8" y="68.36" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">400</text>
 </g>
-<g id="kpvnu182-semantics">
+<g id="kp12lb1ac-semantics">
 </g>
 </svg>

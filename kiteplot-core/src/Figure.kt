@@ -131,6 +131,32 @@ public class FigureScope internal constructor(private val rows: Int, private val
     /** The space between cells, in scene units. */
     public var gap: Float = 8f
 
+    private var tag: ((Int) -> String)? = null
+
+    /**
+     * Puts a tag such as (a) before the title of each panel, so a text can name it. [text] gives the tag of a panel from its number,
+     * which counts from 0 in the order of the calls. An inset gets no tag.
+     */
+    public fun panelTags(text: (Int) -> String = { "(${letters(it)})" }) {
+        tag = text
+    }
+
+    // a to z, then aa, ab and so on.
+    private fun letters(number: Int): String = (if (number >= 26) letters(number / 26 - 1) else "") + ('a' + number % 26)
+
+    // The spec with its tag before the title, or before the subtitle when it has no title.
+    private fun tagged(): List<FigurePanel> {
+        val tag = tag ?: return panels.toList()
+        var number = 0
+        return panels.map { p ->
+            if (p.isInset) return@map p
+            val name = tag(number++)
+            val title = p.spec.title
+            val spec = if (title != null) p.spec.copy(title = labelOf(name, " ", title)) else p.spec.copy(subtitle = p.spec.subtitle?.let { labelOf(name, " ", it) } ?: labelOf(name))
+            FigurePanel(spec, p.row, p.column, p.rowSpan, p.columnSpan)
+        }
+    }
+
     private var widths = FloatArray(columns) { 1f }
     private var heights = FloatArray(rows) { 1f }
     private val panels = ArrayList<FigurePanel>()
@@ -171,7 +197,7 @@ public class FigureScope internal constructor(private val rows: Int, private val
         panels += FigurePanel(spec, -1, -1, 1, 1, floatArrayOf(left, top, right, bottom))
     }
 
-    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, panels.toList(), shareX, shareY, theme, gap, shareSelection, legend)
+    internal fun build(): FigureSpec = FigureSpec(title?.let { labelOf(it) }, rows, columns, widths, heights, tagged(), shareX, shareY, theme, gap, shareSelection, legend)
 }
 
 /** A figure with a grid of [rows] by [columns] cells. */

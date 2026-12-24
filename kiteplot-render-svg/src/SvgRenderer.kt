@@ -438,6 +438,7 @@ private class SvgWriter(private val scene: Scene, private val options: SvgOption
             TextAnchor.Horizontal.End -> sink.append(" text-anchor=\"end\"")
         }
         if (s.weight.value != 400) sink.append(" font-weight=\"").append(s.weight.value).append('"')
+        if (s.tabularFigures) sink.append(" style=\"font-variant-numeric:tabular-nums\"")
         if (s.italic) sink.append(" font-style=\"italic\"")
         if (item.rotation != 0f) sink.append(" transform=\"rotate(").append(num(item.rotation)).append(' ').append(num(item.x)).append(' ').append(num(item.y)).append(")\"")
         fill(s.color)

@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1nc4isx-title kp1nc4isx-desc">
-<title id="kp1nc4isx-title">Sales by region</title>
-<desc id="kp1nc4isx-desc">Bar plot: Sales by region. 3 series. x: Jan, Feb, Mar, Apr, May, Jun. y (Thousand euros) from 20.83 to 60.32. Bar 1: lowest 20.83 at Mar, highest 60.32 at Jun.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1rfhcer-title kp1rfhcer-desc">
+<title id="kp1rfhcer-title">Sales by region</title>
+<desc id="kp1rfhcer-desc">Bar plot: Sales by region. 3 series. x: Jan, Feb, Mar, Apr, May, Jun. y (Thousand euros) from 20.83 to 60.32. Bar 1: lowest 20.83 at Mar, highest 60.32 at Jun.</desc>
 <defs>
-<clipPath id="kp1nc4isx-clip-0"><rect x="45.2" y="33.5" width="510.8" height="339.5"/></clipPath>
+<clipPath id="kp1rfhcer-clip-0"><rect x="45.2" y="33.5" width="510.8" height="339.5"/></clipPath>
 </defs>
-<g id="kp1nc4isx-background">
+<g id="kp1rfhcer-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp1nc4isx-grid">
+<g id="kp1rfhcer-grid">
 <path d="M87.5 33.5l 0 339.5M172.5 33.5l 0 339.5M258.5 33.5l 0 339.5M343.5 33.5l 0 339.5M428.5 33.5l 0 339.5M513.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.2 373.5l 510.8 0M45.2 319.5l 510.8 0M45.2 265.5l 510.8 0M45.2 212.5l 510.8 0M45.2 158.5l 510.8 0M45.2 104.5l 510.8 0M45.2 51.5l 510.8 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1nc4isx-marks" clip-path="url(#kp1nc4isx-clip-0)">
+<g id="kp1rfhcer-marks" clip-path="url(#kp1rfhcer-clip-0)">
 <g>
 <rect x="54.85" y="118.27" width="20.43" height="254.73" rx="2" fill="#2c29e2"/>
 <rect x="77.55" y="182.55" width="20.43" height="190.45" rx="2" fill="#eb6c0e"/>
@@ -35,30 +35,30 @@
 <rect x="525.92" y="192.75" width="20.43" height="180.25" rx="2" fill="#8a0700"/>
 </g>
 </g>
-<g id="kp1nc4isx-axes">
+<g id="kp1rfhcer-axes">
 <path d="M45.2 373.5l 510.8 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M87.5 373l 0 4M172.5 373l 0 4M258.5 373l 0 4M343.5 373l 0 4M428.5 373l 0 4M513.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M41.2 373.5l 4 0M41.2 319.5l 4 0M41.2 265.5l 4 0M41.2 212.5l 4 0M41.2 158.5l 4 0M41.2 104.5l 4 0M41.2 51.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1nc4isx-text">
+<g id="kp1rfhcer-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Sales by region</text>
-<text x="87.77" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Jan</text>
-<text x="172.9" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Feb</text>
-<text x="258.03" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Mar</text>
-<text x="343.17" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Apr</text>
-<text x="428.3" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">May</text>
-<text x="513.43" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">Jun</text>
-<text x="37.2" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="37.2" y="322.69" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
-<text x="37.2" y="269.09" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">20</text>
-<text x="37.2" y="215.49" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">30</text>
-<text x="37.2" y="161.88" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">40</text>
-<text x="37.2" y="108.28" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">50</text>
-<text x="37.2" y="54.67" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">60</text>
+<text x="87.77" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Jan</text>
+<text x="172.9" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Feb</text>
+<text x="258.03" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Mar</text>
+<text x="343.17" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Apr</text>
+<text x="428.3" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">May</text>
+<text x="513.43" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Jun</text>
+<text x="37.2" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="37.2" y="322.69" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="37.2" y="269.09" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">20</text>
+<text x="37.2" y="215.49" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">30</text>
+<text x="37.2" y="161.88" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">40</text>
+<text x="37.2" y="108.28" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">50</text>
+<text x="37.2" y="54.67" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">60</text>
 <text x="17.6" y="203.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 203.25)" fill="#57606a">Thousand euros</text>
 </g>
-<g id="kp1nc4isx-legend">
+<g id="kp1rfhcer-legend">
 <g fill="#2c29e2">
 <rect x="574" y="31" width="14" height="12" rx="2"/>
 </g>
@@ -72,6 +72,6 @@
 </g>
 <text x="596" y="76.6" font-size="12" font-family="sans-serif" fill="#1f2328">East</text>
 </g>
-<g id="kp1nc4isx-semantics">
+<g id="kp1rfhcer-semantics">
 </g>
 </svg>

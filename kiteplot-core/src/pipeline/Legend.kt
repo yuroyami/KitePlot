@@ -9,6 +9,7 @@ import io.github.yuroyami.kiteplot.coord.Coordinates
 import io.github.yuroyami.kiteplot.format.TickLabels
 import io.github.yuroyami.kiteplot.mark.LegendKey
 import io.github.yuroyami.kiteplot.mark.faded
+import io.github.yuroyami.kiteplot.scale.DurationTransform
 import io.github.yuroyami.kiteplot.scale.Ticks
 import io.github.yuroyami.kiteplot.scene.Group
 import io.github.yuroyami.kiteplot.scene.MarkerShape
@@ -22,6 +23,7 @@ import io.github.yuroyami.kiteplot.scene.SemanticAnchor
 import io.github.yuroyami.kiteplot.scene.Stroke
 import io.github.yuroyami.kiteplot.scene.TextAnchor
 import io.github.yuroyami.kiteplot.scene.TextStyle
+import io.github.yuroyami.kiteplot.scene.TriangleMesh
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -91,26 +93,40 @@ internal class PlacedLegend(
     }
 
     private fun colorbar(bar: ColorScales.Continuous, left: Float, top: Float, mirrored: Boolean, out: MutableList<SceneItem>) {
-        val labels = colorbarLabels(bar, if (isVertical) height else width)
+        // The tips take their room from the ends of the bar.
+        val before = if (bar.hasUnder) TIP else 0f
+        val after = if (bar.hasOver) TIP else 0f
+        val length = (if (isVertical) height else width) - before - after
+        val labels = colorbarLabels(bar, length)
         // Labels sit where the norm puts them, so they match the colors of a log or histogram norm.
         fun share(value: Double) = bar.scale.norm.normalize(value).toFloat()
         if (isVertical) {
             val x = if (mirrored) left + width - BAR else left
             val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map(1.0 - (it + 0.5) / BAR_STEPS).argb }
-            out += RasterImage(pixels, 1, BAR_STEPS, SceneRect(x, top, x + BAR, top + height), smooth = true)
+            val bottom = top + height - before
+            out += RasterImage(pixels, 1, BAR_STEPS, SceneRect(x, top + after, x + BAR, bottom), smooth = true)
+            if (bar.hasUnder) out += tip(bar.scale.colormap.under, x, bottom, x + BAR, bottom, x + BAR / 2, bottom + TIP)
+            if (bar.hasOver) out += tip(bar.scale.colormap.over, x, top + TIP, x + BAR, top + TIP, x + BAR / 2, top)
             for ((v, label) in labels) {
-                out += text.place(label, if (mirrored) x - BAR_GAP else x + BAR + BAR_GAP, top + height - share(v) * height, style, if (mirrored) TextAnchor.MiddleEnd else TextAnchor.MiddleStart)
+                out += text.place(label, if (mirrored) x - BAR_GAP else x + BAR + BAR_GAP, bottom - share(v) * length, style, if (mirrored) TextAnchor.MiddleEnd else TextAnchor.MiddleStart)
             }
             return
         }
         val pixels = IntArray(BAR_STEPS) { bar.scale.colormap.map((it + 0.5) / BAR_STEPS).argb }
-        out += RasterImage(pixels, BAR_STEPS, 1, SceneRect(left, top, left + width, top + BAR), smooth = true)
+        val start = left + before
+        val end = start + length
+        out += RasterImage(pixels, BAR_STEPS, 1, SceneRect(start, top, end, top + BAR), smooth = true)
+        if (bar.hasUnder) out += tip(bar.scale.colormap.under, start, top, start, top + BAR, left, top + BAR / 2)
+        if (bar.hasOver) out += tip(bar.scale.colormap.over, end, top, end, top + BAR, end + TIP, top + BAR / 2)
         for ((v, label) in labels) {
             // A label near an end of the bar moves in, so it stays over the bar.
             val half = min(text.w(label, style), width) / 2
-            out += text.place(label, left + (share(v) * width).coerceIn(half, width - half), top + BAR + 4f, style, TextAnchor.TopCenter)
+            out += text.place(label, (start + share(v) * length).coerceIn(left + half, left + width - half), top + BAR + 4f, style, TextAnchor.TopCenter)
         }
     }
+
+    private fun tip(color: PlotColor, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) =
+        TriangleMesh(floatArrayOf(x1, y1, x2, y2, x3, y3), IntArray(3) { color.argb })
 
     // A legend key draws the mark itself, so it always matches: a dashed line stays dashed.
     private fun key(plot: BuiltPlot, coords: Coordinates, panel: SceneRect, e: LegendEntry, x: Float, cy: Float, color: PlotColor): SceneItem {
@@ -135,6 +151,7 @@ internal class PlacedLegend(
         private const val ENTRY_GAP = 12f
         private const val BAR = 12f
         private const val BAR_GAP = 6f
+        private const val TIP = 9f
         private const val BAR_LENGTH = 160f
         private const val SHORTEST_BAR = 40f
         private const val BAR_STEPS = 64
@@ -229,6 +246,6 @@ internal fun colorbarLabels(bar: ColorScales.Continuous, length: Float): List<Pa
         // The search ends next to zero, not on it.
         return hi.let { if (abs(it) < (d.high - d.low) * 1e-12) 0.0 else it }
     }
-    val ticks = Ticks.alongBar(d.low, d.high, count, bar.whole, ::valueAt) { norm.normalize(it) }
+    val ticks = if (bar.countsTime) DurationTransform.ticks(d.low, d.high, count).filter { it.toDouble() in d.low..d.high } else Ticks.alongBar(d.low, d.high, count, bar.whole, ::valueAt) { norm.normalize(it) }
     return ticks.map { it.toDouble() }.zip(bar.format?.formatAll(ticks) ?: TickLabels.of(ticks, bar.symbols))
 }

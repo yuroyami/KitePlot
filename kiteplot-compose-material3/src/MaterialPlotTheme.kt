@@ -59,7 +59,7 @@ public fun MaterialPlotTheme(content: @Composable () -> Unit) {
     val type = MaterialTheme.typography
     val theme = remember(scheme, type) {
         val t = scheme.toPlotTheme()
-        fun TextStyle.sized(size: androidx.compose.ui.unit.TextUnit) = if (size.isSp) TextStyle(size.value, color, weight, family, italic) else this
+        fun TextStyle.sized(size: androidx.compose.ui.unit.TextUnit) = if (size.isSp) TextStyle(size.value, color, weight, family, italic, tabularFigures) else this
         val ty = t.typography
         t.copy(
             typography = Typography(

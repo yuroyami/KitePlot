@@ -27,3 +27,7 @@ Figure(pairPlot(birds, variables), brush = BrushMode.Select)
 
 Rows belong together when their layers have the same `key { }`, or when they have the same number in layers without one. A bar of a
 histogram, a box or a cell of a 2D histogram stands for all rows in it. So a brush over one bar shows where its rows are in every other panel.
+
+## Tags for the panels
+
+`panelTags()` puts (a), (b) and so on before the title of each panel, so a text can name one. Give it a function for other tags: `panelTags { "${it + 1}." }`.

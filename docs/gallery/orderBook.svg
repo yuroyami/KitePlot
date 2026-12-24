@@ -1,52 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1o47xe0-title kp1o47xe0-desc">
-<title id="kp1o47xe0-title">Order book</title>
-<desc id="kp1o47xe0-desc">Area plot: Order book. 2 series. x from 96 to 104. y from 1.264 to 200.9. Bids: falling, lowest 1.264 at 99.9, highest 187 at 96, last 1.264. Asks: rising, lowest 8.8 at 100.1, highest 200.9 at 104, last 200.9.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpf20kso-title kpf20kso-desc">
+<title id="kpf20kso-title">Order book</title>
+<desc id="kpf20kso-desc">Area plot: Order book. 2 series. x from 96 to 104. y from 1.264 to 200.9. Bids: falling, lowest 1.264 at 99.9, highest 187 at 96, last 1.264. Asks: rising, lowest 8.8 at 100.1, highest 200.9 at 104, last 200.9.</desc>
 <defs>
-<clipPath id="kp1o47xe0-clip-0"><rect x="35.8" y="33.5" width="527.4" height="339.5"/></clipPath>
+<clipPath id="kpf20kso-clip-0"><rect x="35.8" y="33.5" width="527.4" height="339.5"/></clipPath>
 </defs>
-<g id="kp1o47xe0-background">
+<g id="kpf20kso-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp1o47xe0-grid">
+<g id="kpf20kso-grid">
 <path d="M35.5 33.5l 0 339.5M101.5 33.5l 0 339.5M167.5 33.5l 0 339.5M233.5 33.5l 0 339.5M299.5 33.5l 0 339.5M365.5 33.5l 0 339.5M431.5 33.5l 0 339.5M497.5 33.5l 0 339.5M563.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.8 373.5l 527.4 0M35.8 332.5l 527.4 0M35.8 292.5l 527.4 0M35.8 252.5l 527.4 0M35.8 212.5l 527.4 0M35.8 171.5l 527.4 0M35.8 131.5l 527.4 0M35.8 91.5l 527.4 0M35.8 51.5l 527.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1o47xe0-marks" clip-path="url(#kp1o47xe0-clip-0)">
+<g id="kpf20kso-marks" clip-path="url(#kpf20kso-clip-0)">
 <path d="M35.8 72.07l0 11.51l6.59 0l0 6.62l6.6 0l0 9.26l6.59 0l0 10.54l6.59 0l0 5.02l6.59 0l0 11.23l6.6 0l0 7.14l6.59 0l0 10.16l6.59 0l0 11.36l6.59 0l0 9.33l6.6 0l0 11.19l6.59 0l0 6.02l6.59 0l0 12.25l6.59 0l0 11.42l6.6 0l0 9.23l6.59 0l0 1.97l6.59 0l0 7.59l6.59 0l0 3.78l6.6 0l0 10.5l6.59 0l0 14.13l6.59 0l0 2.97l6.59 0l0 10.02l6.6 0l0 5.85l6.59 0l0 2.98l6.59 0l0 6.92l6.59 0l0 5.32l6.6 0l0 12.57l6.59 0l0 5.47l6.59 0l0 4.61l6.59 0l0 4.79l6.6 0l0 2.46l6.59 0l0 1.8l6.59 0l0 4.7l6.59 0l0 3.01l6.6 0l0 8.2l6.59 0l0 13.94l6.59 0l0 3.75l6.59 0l0 8.64l6.6 0l0 10.64l6.59 0l0 2.04l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0z" fill="#26a69a" fill-opacity="0.15"/>
 <path d="M35.8 72.07l 0 11.51 6.59 0 0 6.62 6.6 0 0 9.26 6.59 0 0 10.54 6.59 0 0 5.02 6.59 0 0 11.23 6.6 0 0 7.14 6.59 0 0 10.16 6.59 0 0 11.36 6.59 0 0 9.33 6.6 0 0 11.19 6.59 0 0 6.02 6.59 0 0 12.25 6.59 0 0 11.42 6.6 0 0 9.23 6.59 0 0 1.97 6.59 0 0 7.59 6.59 0 0 3.78 6.6 0 0 10.5 6.59 0 0 14.13 6.59 0 0 2.97 6.59 0 0 10.02 6.6 0 0 5.85 6.59 0 0 2.98 6.59 0 0 6.92 6.59 0 0 5.32 6.6 0 0 12.57 6.59 0 0 5.47 6.59 0 0 4.61 6.59 0 0 4.79 6.6 0 0 2.46 6.59 0 0 1.8 6.59 0 0 4.7 6.59 0 0 3.01 6.6 0 0 8.2 6.59 0 0 13.94 6.59 0 0 3.75 6.59 0 0 8.64 6.6 0 0 10.64 6.59 0" fill="none" stroke="#26a69a" stroke-opacity="0.5" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M306.09 358.84l6.6 0l0-14.15l6.59 0l0-12.12l6.59 0l0-12.99l6.59 0l0-5.43l6.6 0l0-4.25l6.59 0l0-4.53l6.59 0l0-8.72l6.59 0l0-6.68l6.6 0l0-2.24l6.59 0l0-1.91l6.59 0l0-13.16l6.59 0l0-5.02l6.6 0l0-13.99l6.59 0l0-2.36l6.59 0l0-4.72l6.59 0l0-12.01l6.6 0l0-5.15l6.59 0l0-5.18l6.59 0l0-7.78l6.59 0l0-2.75l6.6 0l0-10.12l6.59 0l0-8.97l6.59 0l0-3.57l6.59 0l0-10.27l6.6 0l0-14.12l6.59 0l0-12.98l6.59 0l0-12.9l6.59 0l0-2.64l6.6 0l0-2.97l6.59 0l0-8.03l6.59 0l0-10.6l6.59 0l0-7.42l6.6 0l0-8.63l6.59 0l0-11.4l6.59 0l0-5.84l6.59 0l0-3.82l6.6 0l0-9.51l6.59 0l0-12.84l6.59 0l0-7.4l0 323.33l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.59 0l0 0l-6.6 0z" fill="#ef5350" fill-opacity="0.15"/>
 <path d="M306.09 358.84l 6.6 0 0-14.15 6.59 0 0-12.12 6.59 0 0-12.99 6.59 0 0-5.43 6.6 0 0-4.25 6.59 0 0-4.53 6.59 0 0-8.72 6.59 0 0-6.68 6.6 0 0-2.24 6.59 0 0-1.91 6.59 0 0-13.16 6.59 0 0-5.02 6.6 0 0-13.99 6.59 0 0-2.36 6.59 0 0-4.72 6.59 0 0-12.01 6.6 0 0-5.15 6.59 0 0-5.18 6.59 0 0-7.78 6.59 0 0-2.75 6.6 0 0-10.12 6.59 0 0-8.97 6.59 0 0-3.57 6.59 0 0-10.27 6.6 0 0-14.12 6.59 0 0-12.98 6.59 0 0-12.9 6.59 0 0-2.64 6.6 0 0-2.97 6.59 0 0-8.03 6.59 0 0-10.6 6.59 0 0-7.42 6.6 0 0-8.63 6.59 0 0-11.4 6.59 0 0-5.84 6.59 0 0-3.82 6.6 0 0-9.51 6.59 0 0-12.84 6.59 0 0-7.4" fill="none" stroke="#ef5350" stroke-opacity="0.5" stroke-width="1.5" stroke-linejoin="round"/>
 </g>
-<g id="kp1o47xe0-axes">
+<g id="kpf20kso-axes">
 <path d="M35.8 373.5l 527.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.5 373l 0 4M101.5 373l 0 4M167.5 373l 0 4M233.5 373l 0 4M299.5 373l 0 4M365.5 373l 0 4M431.5 373l 0 4M497.5 373l 0 4M563.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M31.8 373.5l 4 0M31.8 332.5l 4 0M31.8 292.5l 4 0M31.8 252.5l 4 0M31.8 212.5l 4 0M31.8 171.5l 4 0M31.8 131.5l 4 0M31.8 91.5l 4 0M31.8 51.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1o47xe0-text">
+<g id="kpf20kso-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Order book</text>
-<text x="35.8" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">96</text>
-<text x="101.73" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">97</text>
-<text x="167.65" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">98</text>
-<text x="233.58" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">99</text>
-<text x="299.5" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">100</text>
-<text x="365.43" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">101</text>
-<text x="431.35" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">102</text>
-<text x="497.28" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">103</text>
-<text x="563.2" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">104</text>
-<text x="27.8" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="27.8" y="336.06" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">25</text>
-<text x="27.8" y="295.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">50</text>
-<text x="27.8" y="255.58" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">75</text>
-<text x="27.8" y="215.34" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">100</text>
-<text x="27.8" y="175.1" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">125</text>
-<text x="27.8" y="134.85" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">150</text>
-<text x="27.8" y="94.61" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">175</text>
-<text x="27.8" y="54.37" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">200</text>
+<text x="35.8" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">96</text>
+<text x="101.73" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">97</text>
+<text x="167.65" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">98</text>
+<text x="233.58" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">99</text>
+<text x="299.5" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">100</text>
+<text x="365.43" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">101</text>
+<text x="431.35" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">102</text>
+<text x="497.28" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">103</text>
+<text x="563.2" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">104</text>
+<text x="27.8" y="376.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="27.8" y="336.06" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">25</text>
+<text x="27.8" y="295.82" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">50</text>
+<text x="27.8" y="255.58" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">75</text>
+<text x="27.8" y="215.34" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">100</text>
+<text x="27.8" y="175.1" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">125</text>
+<text x="27.8" y="134.85" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">150</text>
+<text x="27.8" y="94.61" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">175</text>
+<text x="27.8" y="54.37" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">200</text>
 </g>
-<g id="kp1o47xe0-legend">
+<g id="kpf20kso-legend">
 <g fill="#26a69a" fill-opacity="0.5">
 <rect x="581.2" y="31" width="14" height="12" rx="2"/>
 </g>
@@ -56,6 +56,6 @@
 </g>
 <text x="603.2" y="58.6" font-size="12" font-family="sans-serif" fill="#1f2328">Asks</text>
 </g>
-<g id="kp1o47xe0-semantics">
+<g id="kpf20kso-semantics">
 </g>
 </svg>

@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.format
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log10
+import kotlin.time.DurationUnit
 
 /** The characters a number format writes for one locale. */
 public class NumberSymbols(
@@ -95,6 +96,13 @@ public abstract class NumberFormat {
         /** Byte counts: `1.5 KiB` with [binary], else `1.5 kB`. */
         public fun bytes(binary: Boolean = true, symbols: NumberSymbols? = null): NumberFormat =
             BytesFormat(binary, symbols ?: NumberSymbols.English, symbols == null)
+
+        /**
+         * A number of [unit] as a duration: `45s`, `1h 30m`, `250ms`. An axis of `Duration` values has this format from the start, and
+         * counts in seconds. The letters d, h, m and s are the same in every language.
+         */
+        public fun duration(unit: DurationUnit = DurationUnit.SECONDS, symbols: NumberSymbols? = null): NumberFormat =
+            DurationFormat(unit, symbols ?: NumberSymbols.English, symbols == null)
 
         /** English ordinals: `1st`, `2nd`, `3rd`, `11th`. Fractions are rounded down. */
         public fun ordinal(symbols: NumberSymbols? = null): NumberFormat = OrdinalFormat(symbols ?: NumberSymbols.English, symbols == null)

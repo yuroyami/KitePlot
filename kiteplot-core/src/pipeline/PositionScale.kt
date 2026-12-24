@@ -4,6 +4,7 @@ package io.github.yuroyami.kiteplot.pipeline
 
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.TickRule
+import io.github.yuroyami.kiteplot.data.numberOf
 import io.github.yuroyami.kiteplot.format.Decimal
 import io.github.yuroyami.kiteplot.format.NumberFormat
 import io.github.yuroyami.kiteplot.format.PlotLocale
@@ -130,11 +131,11 @@ internal sealed class PositionScale {
     ) : PositionScale() {
         override fun inLocale(locale: PlotLocale): Continuous = Continuous(scale, reversed, format?.inLocale(locale.numbers), whole, locale)
         override val kind: ScaleKind get() = ScaleKind.Continuous
-        override val isEven: Boolean get() = scale.transform === ScaleTransform.Linear
+        override val isEven: Boolean get() = scale.transform.isLinear
         override fun place(value: Double): Double = scale.map(value)
         override fun position(r: Values, i: Int): Double = positionOf(r.numbers!![i])
-        override fun positionOfAny(value: Any?): Double? = (value as? Number)?.let { positionOf(it.toDouble()) }?.takeIf { it.isFinite() }
-        override fun plainOf(value: Any): Double? = (value as? Number)?.toDouble()
+        override fun positionOfAny(value: Any?): Double? = value?.let { numberOf(it) }?.let { positionOf(it) }?.takeIf { it.isFinite() }
+        override fun plainOf(value: Any): Double? = numberOf(value)
         override fun labelsOf(values: List<Double>): List<String> = values.map { Decimal.significant(it, 12) }.let { format?.formatAll(it) ?: TickLabels.of(it, locale.numbers) }
         override fun valueAt(position: Double): Double = scale.invert(turned(position))
 

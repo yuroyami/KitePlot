@@ -192,6 +192,11 @@ public class TextScope<T> @PublishedApi internal constructor(table: DataTable? =
         position = PositionSpec.Nudge(right, up)
     }
 
+    /** Draws a thin line from each text to its place, when [nudge] moves the text far enough away. */
+    public fun leader() {
+        lineLabels = true
+    }
+
     /** One text size for every row. */
     public fun size(size: Float) {
         channels[Aes.Size] = ChannelSpec.Constant(size)

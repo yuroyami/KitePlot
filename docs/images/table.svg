@@ -1,43 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kplcllwx-desc">
-<desc id="kplcllwx-desc">Bar plot. 1 series. x (region): North, South, West. y (total) from 105 to 135. Bar 1: lowest 105 at North, highest 135 at West.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1d6gdmb-desc">
+<desc id="kp1d6gdmb-desc">Bar plot. 1 series. x (region): North, South, West. y (total) from 105 to 135. Bar 1: lowest 105 at North, highest 135 at West.</desc>
 <defs>
-<clipPath id="kplcllwx-clip-0"><rect x="51.8" y="13.5" width="572.2" height="263.5"/></clipPath>
+<clipPath id="kp1d6gdmb-clip-0"><rect x="51.8" y="13.5" width="572.2" height="263.5"/></clipPath>
 </defs>
-<g id="kplcllwx-background">
+<g id="kp1d6gdmb-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="320"/>
 </g>
 </g>
-<g id="kplcllwx-grid">
+<g id="kp1d6gdmb-grid">
 <path d="M147.5 13.5l 0 263.5M337.5 13.5l 0 263.5M528.5 13.5l 0 263.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M51.8 277.5l 572.2 0M51.8 230.5l 572.2 0M51.8 184.5l 572.2 0M51.8 137.5l 572.2 0M51.8 91.5l 572.2 0M51.8 44.5l 572.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kplcllwx-marks" clip-path="url(#kplcllwx-clip-0)">
+<g id="kp1d6gdmb-marks" clip-path="url(#kp1d6gdmb-clip-0)">
 <g fill="#2c29e2">
 <rect x="70.87" y="81.81" width="152.59" height="195.19"/>
 <rect x="261.61" y="53.93" width="152.59" height="223.07"/>
 <rect x="452.34" y="26.05" width="152.59" height="250.95"/>
 </g>
 </g>
-<g id="kplcllwx-axes">
+<g id="kp1d6gdmb-axes">
 <path d="M51.8 277.5l 572.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M147.5 277l 0 4M337.5 277l 0 4M528.5 277l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M51.5 13.5l 0 263.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M47.8 277.5l 4 0M47.8 230.5l 4 0M47.8 184.5l 4 0M47.8 137.5l 4 0M47.8 91.5l 4 0M47.8 44.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kplcllwx-text">
-<text x="147.17" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">North</text>
-<text x="337.9" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">South</text>
-<text x="528.63" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">West</text>
+<g id="kp1d6gdmb-text">
+<text x="147.17" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">North</text>
+<text x="337.9" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">South</text>
+<text x="528.63" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">West</text>
 <text x="337.9" y="309.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">region</text>
-<text x="43.8" y="280.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="43.8" y="233.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">25</text>
-<text x="43.8" y="187.35" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">50</text>
-<text x="43.8" y="140.88" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">75</text>
-<text x="43.8" y="94.41" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">100</text>
-<text x="43.8" y="47.94" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">125</text>
+<text x="43.8" y="280.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="43.8" y="233.83" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">25</text>
+<text x="43.8" y="187.35" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">50</text>
+<text x="43.8" y="140.88" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">75</text>
+<text x="43.8" y="94.41" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">100</text>
+<text x="43.8" y="47.94" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">125</text>
 <text x="17.6" y="145.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 145.25)" fill="#57606a">total</text>
 </g>
-<g id="kplcllwx-semantics">
+<g id="kp1d6gdmb-semantics">
 </g>
 </svg>

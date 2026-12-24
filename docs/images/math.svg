@@ -1,28 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kpts3vwy-title kpts3vwy-desc">
-<title id="kpts3vwy-title">Decay e^(−t/τ)</title>
-<desc id="kpts3vwy-desc">Line plot: Decay e^(−t/τ). 1 series. x (Time t) from 0 to 5.9. y from 0.05234 to 1. Line 1: falling, lowest 0.05234 at 5.9, highest 1 at 0, last 0.05234.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kpmo7v3g-title kpmo7v3g-desc">
+<title id="kpmo7v3g-title">Decay e^(−t/τ)</title>
+<desc id="kpmo7v3g-desc">Line plot: Decay e^(−t/τ). 1 series. x (Time t) from 0 to 5.9. y from 0.05234 to 1. Line 1: falling, lowest 0.05234 at 5.9, highest 1 at 0, last 0.05234.</desc>
 <defs>
-<clipPath id="kpts3vwy-clip-0"><rect x="35.8" y="35.8" width="588.2" height="241.2"/></clipPath>
+<clipPath id="kpmo7v3g-clip-0"><rect x="35.8" y="35.8" width="588.2" height="241.2"/></clipPath>
 </defs>
-<g id="kpts3vwy-background">
+<g id="kpmo7v3g-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="320"/>
 </g>
 </g>
-<g id="kpts3vwy-grid">
+<g id="kpmo7v3g-grid">
 <path d="M35.5 35.8l 0 241.2M135.5 35.8l 0 241.2M235.5 35.8l 0 241.2M334.5 35.8l 0 241.2M434.5 35.8l 0 241.2M534.5 35.8l 0 241.2" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.8 231.5l 588.2 0M35.8 185.5l 588.2 0M35.8 139.5l 588.2 0M35.8 93.5l 588.2 0M35.8 46.5l 588.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpts3vwy-marks" clip-path="url(#kpts3vwy-clip-0)">
+<g id="kpmo7v3g-marks" clip-path="url(#kpmo7v3g-clip-0)">
 <path d="M35.8 46.77l 9.97 11.28 9.97 10.74 9.97 10.21 9.97 9.71 9.97 9.24 9.97 8.79 9.97 8.36 9.97 7.95 9.97 7.56 9.96 7.2 9.97 6.84 9.97 6.51 9.97 6.2 9.97 5.89 9.97 5.6 9.97 5.33 9.97 5.07 9.97 4.83 9.97 4.58 9.97 4.37 9.97 4.15 9.97 3.95 9.97 3.75 9.97 3.58 9.97 3.4 9.97 3.23 9.97 3.07 9.97 2.93 9.97 2.78 9.96 2.65 9.97 2.52 9.97 2.39 9.97 2.28 9.97 2.17 9.97 2.06 9.97 1.96 9.97 1.87 9.97 1.77 9.97 1.69 9.97 1.6 9.97 1.53 9.97 1.45 9.97 1.38 9.97 1.32 9.97 1.25 9.97 1.19 9.97 1.13 9.97 1.08 9.97 1.02 9.96 0.97 9.97 0.93 9.97 0.88 9.97 0.84 9.97 0.8 9.97 0.76 9.97 0.72 9.97 0.68 9.97 0.66 9.97 0.62" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g id="kpts3vwy-axes">
+<g id="kpmo7v3g-axes">
 <path d="M35.8 277.5l 588.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.5 277l 0 4M135.5 277l 0 4M235.5 277l 0 4M334.5 277l 0 4M434.5 277l 0 4M534.5 277l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M35.5 35.8l 0 241.2" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M31.8 231.5l 4 0M31.8 185.5l 4 0M31.8 139.5l 4 0M31.8 93.5l 4 0M31.8 46.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpts3vwy-text">
+<g id="kpmo7v3g-text">
 <g transform="matrix(1 0 0 1 8 22.78)">
 <text x="0" y="0" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Decay </text>
 <text x="57.6" y="0" font-size="16" font-family="sans-serif" font-style="italic" fill="#1f2328">e</text>
@@ -31,22 +31,22 @@
 <text x="81.6" y="-6.72" font-size="11.2" font-family="sans-serif" fill="#1f2328">/</text>
 <text x="88.32" y="-6.72" font-size="11.2" font-family="sans-serif" font-style="italic" fill="#1f2328">τ</text>
 </g>
-<text x="35.8" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="135.49" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
-<text x="235.19" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
-<text x="334.88" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3</text>
-<text x="434.58" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4</text>
-<text x="534.27" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
+<text x="35.8" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="135.49" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="235.19" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="334.88" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="434.58" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="534.27" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">5</text>
 <g transform="matrix(1 0 0 1 308.3 309.6)">
 <text x="0" y="0" font-size="12" font-family="sans-serif" fill="#57606a">Time </text>
 <text x="36" y="0" font-size="12" font-family="sans-serif" font-style="italic" fill="#57606a">t</text>
 </g>
-<text x="27.8" y="235.17" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.2</text>
-<text x="27.8" y="188.9" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.4</text>
-<text x="27.8" y="142.62" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.6</text>
-<text x="27.8" y="96.34" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0.8</text>
-<text x="27.8" y="50.07" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1.0</text>
+<text x="27.8" y="235.17" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0.2</text>
+<text x="27.8" y="188.9" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0.4</text>
+<text x="27.8" y="142.62" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0.6</text>
+<text x="27.8" y="96.34" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0.8</text>
+<text x="27.8" y="50.07" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">1.0</text>
 </g>
-<g id="kpts3vwy-semantics">
+<g id="kpmo7v3g-semantics">
 </g>
 </svg>

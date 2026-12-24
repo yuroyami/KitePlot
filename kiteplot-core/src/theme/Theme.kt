@@ -58,7 +58,7 @@ public class Typography(
             subtitle = TextStyle(13f * scale, mutedInk),
             caption = TextStyle(11f * scale, mutedInk),
             axisTitle = TextStyle(12f * scale, mutedInk),
-            tickLabel = TextStyle(11f * scale, mutedInk),
+            tickLabel = TextStyle(11f * scale, mutedInk, tabularFigures = true),
             legend = TextStyle(12f * scale, ink),
             dataLabel = TextStyle(11f * scale, ink),
             annotation = TextStyle(11f * scale, ink),

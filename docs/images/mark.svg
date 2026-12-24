@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1lcu2dc-desc">
-<desc id="kp1lcu2dc-desc">Wind barb plot. 1 series. x from 0 to 10. y from 0 to 6. Custom 1: no clear trend, lowest 0 at 0, highest 6 at 0.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1l1ro3w-desc">
+<desc id="kp1l1ro3w-desc">Wind barb plot. 1 series. x from 0 to 10. y from 0 to 6. Custom 1: no clear trend, lowest 0 at 0, highest 6 at 0.</desc>
 <defs>
-<clipPath id="kp1lcu2dc-clip-0"><rect x="22.6" y="13.5" width="601.4" height="279.5"/></clipPath>
+<clipPath id="kp1l1ro3w-clip-0"><rect x="22.6" y="13.5" width="601.4" height="279.5"/></clipPath>
 </defs>
-<g id="kp1lcu2dc-background">
+<g id="kp1l1ro3w-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="320"/>
 </g>
 </g>
-<g id="kp1lcu2dc-grid">
+<g id="kp1l1ro3w-grid">
 <path d="M49.5 13.5l 0 279.5M104.5 13.5l 0 279.5M159.5 13.5l 0 279.5M213.5 13.5l 0 279.5M268.5 13.5l 0 279.5M323.5 13.5l 0 279.5M377.5 13.5l 0 279.5M432.5 13.5l 0 279.5M487.5 13.5l 0 279.5M541.5 13.5l 0 279.5M596.5 13.5l 0 279.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M22.6 280.5l 601.4 0M22.6 237.5l 601.4 0M22.6 195.5l 601.4 0M22.6 153.5l 601.4 0M22.6 110.5l 601.4 0M22.6 68.5l 601.4 0M22.6 26.5l 601.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1lcu2dc-marks" clip-path="url(#kp1lcu2dc-clip-0)">
+<g id="kp1l1ro3w-marks" clip-path="url(#kp1l1ro3w-clip-0)">
 <path d="M49.94 280.3l 16 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M159.28 280.3l 15.5-3.96" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M268.63 280.3l 14.04-7.68" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -44,32 +44,32 @@
 <path d="M487.32 26.2l 12.06-10.51" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M596.66 26.2l 9.09-13.16" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g id="kp1lcu2dc-axes">
+<g id="kp1l1ro3w-axes">
 <path d="M22.6 293.5l 601.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M49.5 293l 0 4M104.5 293l 0 4M159.5 293l 0 4M213.5 293l 0 4M268.5 293l 0 4M323.5 293l 0 4M377.5 293l 0 4M432.5 293l 0 4M487.5 293l 0 4M541.5 293l 0 4M596.5 293l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M22.5 13.5l 0 279.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M18.6 280.5l 4 0M18.6 237.5l 4 0M18.6 195.5l 4 0M18.6 153.5l 4 0M18.6 110.5l 4 0M18.6 68.5l 4 0M18.6 26.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1lcu2dc-text">
-<text x="49.94" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="104.61" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
-<text x="159.28" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
-<text x="213.95" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3</text>
-<text x="268.63" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4</text>
-<text x="323.3" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
-<text x="377.97" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">6</text>
-<text x="432.65" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">7</text>
-<text x="487.32" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">8</text>
-<text x="541.99" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">9</text>
-<text x="596.66" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">10</text>
-<text x="14.6" y="283.6" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="14.6" y="241.25" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1</text>
-<text x="14.6" y="198.9" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2</text>
-<text x="14.6" y="156.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3</text>
-<text x="14.6" y="114.2" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4</text>
-<text x="14.6" y="71.85" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">5</text>
-<text x="14.6" y="29.5" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6</text>
+<g id="kp1l1ro3w-text">
+<text x="49.94" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="104.61" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="159.28" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="213.95" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="268.63" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="323.3" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">5</text>
+<text x="377.97" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
+<text x="432.65" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">7</text>
+<text x="487.32" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">8</text>
+<text x="541.99" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">9</text>
+<text x="596.66" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="14.6" y="283.6" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="14.6" y="241.25" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="14.6" y="198.9" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="14.6" y="156.55" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="14.6" y="114.2" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="14.6" y="71.85" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">5</text>
+<text x="14.6" y="29.5" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
 </g>
-<g id="kp1lcu2dc-semantics">
+<g id="kp1l1ro3w-semantics">
 </g>
 </svg>

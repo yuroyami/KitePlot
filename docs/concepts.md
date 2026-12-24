@@ -67,6 +67,8 @@ A column wraps its array and does not copy it, so do not change the array while 
 
 ![Predicted against measured values with the line where both are equal](images/reference.svg)
 
+`callout` writes one text about a place, with a line that leads to it. `leader()` draws the same line for each text of a `text` mark.
+
 ## Stacks
 
 `stack()` puts the groups of bars or areas on each other, and `stack(normalize = true)` shows shares. With `centered = true`, the middle of each stack is at zero, which makes a stream graph:

@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kpy6eja8-desc">
-<desc id="kpy6eja8-desc">Area plot. 4 series. x from 0 to 39. y from −58.46 to 106.4. Area 1: no clear trend, lowest 12.01 at 19, highest 59.98 at 28, last 41.16.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1qwz7fs-desc">
+<desc id="kp1qwz7fs-desc">Area plot. 4 series. x from 0 to 39. y from −58.46 to 106.4. Area 1: no clear trend, lowest 12.01 at 19, highest 59.98 at 28, last 41.16.</desc>
 <defs>
-<clipPath id="kpy6eja8-clip-0"><rect x="8" y="8" width="555.2" height="285"/></clipPath>
+<clipPath id="kp1qwz7fs-clip-0"><rect x="8" y="8" width="555.2" height="285"/></clipPath>
 </defs>
-<g id="kpy6eja8-background">
+<g id="kp1qwz7fs-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="320"/>
 </g>
 </g>
-<g id="kpy6eja8-grid">
+<g id="kp1qwz7fs-grid">
 <path d="M8.5 8l 0 285M79.5 8l 0 285M150.5 8l 0 285M221.5 8l 0 285M292.5 8l 0 285M363.5 8l 0 285M435.5 8l 0 285M506.5 8l 0 285" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpy6eja8-marks" clip-path="url(#kpy6eja8-clip-0)">
+<g id="kp1qwz7fs-marks" clip-path="url(#kp1qwz7fs-clip-0)">
 <path d="M8 210.33l14.24-5.04l14.23-5.23l14.24-5.21l14.23-4.97l14.24-4.52l14.24-3.88l14.23-3.11l14.24-2.23l14.23-1.29l14.24-0.32l14.23 0.6l14.24 1.48l14.24 2.24l14.23 2.89l14.24 3.38l14.23 3.73l14.24 3.92l14.24 3.96l14.23 3.88l14.24 3.68l14.23 3.39l14.24 3.04l14.24 2.65l14.23 2.25l14.24 1.85l14.23 1.47l14.24 1.12l14.24 0.81l14.23 0.52l14.24 0.28l14.23 0.03l14.24-0.2l14.23-0.44l14.24-0.7l14.24-1l14.23-1.34l14.24-1.71l14.23-2.12l14.24-2.55l0 29.53l-14.24 7.92l-14.23 7.57l-14.24 6.94l-14.23 5.99l-14.24 4.81l-14.24 3.43l-14.23 1.9l-14.24 0.32l-14.23-1.28l-14.24-2.79l-14.23-4.17l-14.24-5.35l-14.24-6.27l-14.23-6.91l-14.24-7.25l-14.23-7.26l-14.24-6.98l-14.24-6.4l-14.23-5.59l-14.24-4.56l-14.23-3.4l-14.24-2.16l-14.24-0.89l-14.23 0.34l-14.24 1.45l-14.23 2.44l-14.24 3.22l-14.24 3.8l-14.23 4.15l-14.24 4.26l-14.23 4.16l-14.24 3.87l-14.23 3.4l-14.24 2.83l-14.24 2.16l-14.23 1.46l-14.24 0.78l-14.23 0.15l-14.24-0.39z" fill="#2c29e2" fill-opacity="0.85"/>
 <path d="M8 210.33l 14.24-5.04 14.23-5.23 14.24-5.21 14.23-4.97 14.24-4.52 14.24-3.88 14.23-3.11 14.24-2.23 14.23-1.29 14.24-0.32 14.23 0.6 14.24 1.48 14.24 2.24 14.23 2.89 14.24 3.38 14.23 3.73 14.24 3.92 14.24 3.96 14.23 3.88 14.24 3.68 14.23 3.39 14.24 3.04 14.24 2.65 14.23 2.25 14.24 1.85 14.23 1.47 14.24 1.12 14.24 0.81 14.23 0.52 14.24 0.28 14.23 0.03 14.24-0.2 14.23-0.44 14.24-0.7 14.24-1 14.23-1.34 14.24-1.71 14.23-2.12 14.24-2.55" fill="none" stroke="#2c29e2" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M8 147.79l14.24-5.77l14.23-5.11l14.24-4.22l14.23-3.14l14.24-1.94l14.24-0.66l14.23 0.64l14.24 1.9l14.23 3.04l14.24 4.05l14.23 4.84l14.24 5.39l14.24 5.71l14.23 5.74l14.24 5.53l14.23 5.08l14.24 4.41l14.24 3.58l14.23 2.64l14.24 1.62l14.23 0.62l14.24-0.36l14.24-1.22l14.23-1.96l14.24-2.51l14.23-2.88l14.24-3.04l14.24-2.99l14.23-2.78l14.24-2.39l14.23-1.88l14.24-1.3l14.23-0.68l14.24-0.06l14.24 0.48l14.23 0.94l14.24 1.26l14.23 1.43l14.24 1.43l0 48.41l-14.24 2.55l-14.23 2.12l-14.24 1.71l-14.23 1.34l-14.24 1l-14.24 0.7l-14.23 0.44l-14.24 0.2l-14.23-0.03l-14.24-0.28l-14.23-0.52l-14.24-0.81l-14.24-1.12l-14.23-1.47l-14.24-1.85l-14.23-2.25l-14.24-2.65l-14.24-3.04l-14.23-3.39l-14.24-3.68l-14.23-3.88l-14.24-3.96l-14.24-3.92l-14.23-3.73l-14.24-3.38l-14.23-2.89l-14.24-2.24l-14.24-1.48l-14.23-0.6l-14.24 0.32l-14.23 1.29l-14.24 2.23l-14.23 3.11l-14.24 3.88l-14.24 4.52l-14.23 4.97l-14.24 5.21l-14.23 5.23l-14.24 5.04z" fill="#eb6c0e" fill-opacity="0.85"/>
@@ -21,21 +21,21 @@
 <path d="M8 54.13l14.24-0.39l14.23 0.15l14.24 0.78l14.23 1.46l14.24 2.16l14.24 2.83l14.23 3.4l14.24 3.87l14.23 4.16l14.24 4.26l14.23 4.15l14.24 3.8l14.24 3.22l14.23 2.44l14.24 1.45l14.23 0.34l14.24-0.89l14.24-2.16l14.23-3.4l14.24-4.56l14.23-5.59l14.24-6.4l14.24-6.98l14.23-7.26l14.24-7.25l14.23-6.91l14.24-6.27l14.24-5.35l14.23-4.17l14.24-2.79l14.23-1.28l14.24 0.32l14.23 1.9l14.24 3.43l14.24 4.81l14.23 5.99l14.24 6.94l14.23 7.57l14.24 7.92l0 50.13l-14.24-4.79l-14.23-4.49l-14.24-3.95l-14.23-3.19l-14.24-2.22l-14.24-1.11l-14.23 0.09l-14.24 1.31l-14.23 2.5l-14.24 3.6l-14.23 4.53l-14.24 5.27l-14.24 5.75l-14.23 5.95l-14.24 5.88l-14.23 5.51l-14.24 4.86l-14.24 3.99l-14.23 2.91l-14.24 1.68l-14.23 0.38l-14.24-0.96l-14.24-2.23l-14.23-3.42l-14.24-4.44l-14.23-5.24l-14.24-5.81l-14.24-6.11l-14.23-6.13l-14.24-5.89l-14.23-5.39l-14.24-4.66l-14.23-3.77l-14.24-2.74l-14.24-1.63l-14.23-0.5l-14.24 0.59l-14.23 1.62l-14.24 2.5z" fill="#a088cb" fill-opacity="0.85"/>
 <path d="M8 54.13l 14.24-0.39 14.23 0.15 14.24 0.78 14.23 1.46 14.24 2.16 14.24 2.83 14.23 3.4 14.24 3.87 14.23 4.16 14.24 4.26 14.23 4.15 14.24 3.8 14.24 3.22 14.23 2.44 14.24 1.45 14.23 0.34 14.24-0.89 14.24-2.16 14.23-3.4 14.24-4.56 14.23-5.59 14.24-6.4 14.24-6.98 14.23-7.26 14.24-7.25 14.23-6.91 14.24-6.27 14.24-5.35 14.23-4.17 14.24-2.79 14.23-1.28 14.24 0.32 14.23 1.9 14.24 3.43 14.24 4.81 14.23 5.99 14.24 6.94 14.23 7.57 14.24 7.92" fill="none" stroke="#a088cb" stroke-width="1.5" stroke-linejoin="round"/>
 </g>
-<g id="kpy6eja8-axes">
+<g id="kp1qwz7fs-axes">
 <path d="M8 293.5l 555.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M8.5 293l 0 4M79.5 293l 0 4M150.5 293l 0 4M221.5 293l 0 4M292.5 293l 0 4M363.5 293l 0 4M435.5 293l 0 4M506.5 293l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kpy6eja8-text">
-<text x="8" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="79.18" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">5</text>
-<text x="150.36" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">10</text>
-<text x="221.54" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">15</text>
-<text x="292.72" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">20</text>
-<text x="363.9" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">25</text>
-<text x="435.08" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">30</text>
-<text x="506.26" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">35</text>
+<g id="kp1qwz7fs-text">
+<text x="8" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="79.18" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">5</text>
+<text x="150.36" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="221.54" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">15</text>
+<text x="292.72" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">20</text>
+<text x="363.9" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">25</text>
+<text x="435.08" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">30</text>
+<text x="506.26" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">35</text>
 </g>
-<g id="kpy6eja8-legend">
+<g id="kp1qwz7fs-legend">
 <g fill="#2c29e2">
 <rect x="581.2" y="11" width="14" height="12" rx="2"/>
 </g>
@@ -53,6 +53,6 @@
 </g>
 <text x="603.2" y="74.6" font-size="12" font-family="sans-serif" fill="#1f2328">Soul</text>
 </g>
-<g id="kpy6eja8-semantics">
+<g id="kp1qwz7fs-semantics">
 </g>
 </svg>

@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp9r33ft-title kp9r33ft-desc">
-<title id="kp9r33ft-title">Volume at each price</title>
-<desc id="kp9r33ft-desc">Shape plot: Volume at each price. 1 series. x from 0 to 0. y from 87.15 to 106.6. Shape 1: lowest 87.15 at 0, highest 106.6 at 0.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kpm1uqb1-title kpm1uqb1-desc">
+<title id="kpm1uqb1-title">Volume at each price</title>
+<desc id="kpm1uqb1-desc">Shape plot: Volume at each price. 1 series. x from 0 to 0. y from 87.15 to 106.6. Shape 1: lowest 87.15 at 0, highest 106.6 at 0.</desc>
 <defs>
-<clipPath id="kp9r33ft-clip-0"><rect x="49" y="33.5" width="575" height="339.5"/></clipPath>
+<clipPath id="kpm1uqb1-clip-0"><rect x="49" y="33.5" width="575" height="339.5"/></clipPath>
 </defs>
-<g id="kp9r33ft-background">
+<g id="kpm1uqb1-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp9r33ft-grid">
+<g id="kpm1uqb1-grid">
 <path d="M49.5 33.5l 0 339.5M136.5 33.5l 0 339.5M224.5 33.5l 0 339.5M312.5 33.5l 0 339.5M400.5 33.5l 0 339.5M488.5 33.5l 0 339.5M575.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M49 352.5l 575 0M49 314.5l 575 0M49 276.5l 575 0M49 237.5l 575 0M49 199.5l 575 0M49 161.5l 575 0M49 123.5l 575 0M49 85.5l 575 0M49 47.5l 575 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp9r33ft-marks" clip-path="url(#kp9r33ft-clip-0)">
+<g id="kpm1uqb1-marks" clip-path="url(#kpm1uqb1-clip-0)">
 <path d="M49 357.57l44.28 0l0-12.86l-44.28 0z" fill="#5b8def" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
 <path d="M49 344.71l75.77 0l0-12.86l-75.77 0z" fill="#5b8def" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
 <path d="M49 331.85l121.67 0l0-12.86l-121.67 0z" fill="#5b8def" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
@@ -39,31 +39,31 @@
 <path d="M49 74.65l84.22 0l0-12.86l-84.22 0z" fill="#5b8def" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
 <path d="M49 61.79l61.6 0l0-12.86l-61.6 0z" fill="#5b8def" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
 </g>
-<g id="kp9r33ft-axes">
+<g id="kpm1uqb1-axes">
 <path d="M49 373.5l 575 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M49.5 373l 0 4M136.5 373l 0 4M224.5 373l 0 4M312.5 373l 0 4M400.5 373l 0 4M488.5 373l 0 4M575.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M49.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45 352.5l 4 0M45 314.5l 4 0M45 276.5l 4 0M45 237.5l 4 0M45 199.5l 4 0M45 161.5l 4 0M45 123.5l 4 0M45 85.5l 4 0M45 47.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp9r33ft-text">
+<g id="kpm1uqb1-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Volume at each price</text>
-<text x="49" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="136.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">200</text>
-<text x="224.64" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">400</text>
-<text x="312.46" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">600</text>
-<text x="400.29" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">800</text>
-<text x="488.11" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1,000</text>
-<text x="575.93" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1,200</text>
-<text x="41" y="355.48" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">87.5</text>
-<text x="41" y="317.4" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">90.0</text>
-<text x="41" y="279.32" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">92.5</text>
-<text x="41" y="241.23" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">95.0</text>
-<text x="41" y="203.15" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">97.5</text>
-<text x="41" y="165.07" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">100.0</text>
-<text x="41" y="126.99" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">102.5</text>
-<text x="41" y="88.9" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">105.0</text>
-<text x="41" y="50.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">107.5</text>
+<text x="49" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="136.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">200</text>
+<text x="224.64" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">400</text>
+<text x="312.46" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">600</text>
+<text x="400.29" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">800</text>
+<text x="488.11" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1,000</text>
+<text x="575.93" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1,200</text>
+<text x="41" y="355.48" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">87.5</text>
+<text x="41" y="317.4" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">90.0</text>
+<text x="41" y="279.32" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">92.5</text>
+<text x="41" y="241.23" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">95.0</text>
+<text x="41" y="203.15" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">97.5</text>
+<text x="41" y="165.07" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">100.0</text>
+<text x="41" y="126.99" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">102.5</text>
+<text x="41" y="88.9" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">105.0</text>
+<text x="41" y="50.82" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">107.5</text>
 </g>
-<g id="kp9r33ft-semantics">
+<g id="kpm1uqb1-semantics">
 </g>
 </svg>

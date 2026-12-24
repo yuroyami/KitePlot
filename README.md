@@ -67,6 +67,10 @@ plot {
 }
 ```
 
+`callout(x, y, "Steep hill")` writes a text about one place, with a line that leads to it.
+
+A `Duration` gets an axis with ticks on whole seconds, minutes and hours, such as `1h 30m`.
+
 A histogram picks its bins, or takes them from you: `histogram(rows, x = { it.age }) { binWidth(5.0) }`. Its block also
 has `edges`, `rule` and `cumulative`.
 

@@ -151,9 +151,11 @@ public class TextStyle(
     public val weight: FontWeight = FontWeight.Normal,
     public val family: String? = null,
     public val italic: Boolean = false,
+    /** True for digits of one width, so numbers do not shift when they change. A font without such digits ignores it. */
+    public val tabularFigures: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean = other is TextStyle && other.size == size && other.color == color &&
-        other.weight == weight && other.family == family && other.italic == italic
+        other.weight == weight && other.family == family && other.italic == italic && other.tabularFigures == tabularFigures
 
     override fun hashCode(): Int = ((size.hashCode() * 31 + color.hashCode()) * 31 + weight.hashCode()) * 31 + (family?.hashCode() ?: 0)
 }

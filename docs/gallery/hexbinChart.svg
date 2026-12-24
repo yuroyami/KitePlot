@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp8h32ba-title kp8h32ba-desc">
-<title id="kp8h32ba-title">12,000 points as hexagons</title>
-<desc id="kp8h32ba-desc">Hexagon plot: 12,000 points as hexagons. 1 series. x from −3.527 to 4.162. y from −2.03 to 11.21. Hex 1: no clear trend, lowest −2.03 at 0.3178, highest 11.21 at 4.162.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp19lo456-title kp19lo456-desc">
+<title id="kp19lo456-title">12,000 points as hexagons</title>
+<desc id="kp19lo456-desc">Hexagon plot: 12,000 points as hexagons. 1 series. x from −3.527 to 4.162. y from −2.03 to 11.21. Hex 1: no clear trend, lowest −2.03 at 0.3178, highest 11.21 at 4.162.</desc>
 <defs>
-<clipPath id="kp8h32ba-clip-0"><rect x="29.2" y="33.5" width="547.2" height="339.5"/></clipPath>
+<clipPath id="kp19lo456-clip-0"><rect x="29.2" y="33.5" width="547.2" height="339.5"/></clipPath>
 </defs>
-<g id="kp8h32ba-background">
+<g id="kp19lo456-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp8h32ba-grid">
+<g id="kp19lo456-grid">
 <path d="M74.5 33.5l 0 339.5M143.5 33.5l 0 339.5M212.5 33.5l 0 339.5M280.5 33.5l 0 339.5M349.5 33.5l 0 339.5M418.5 33.5l 0 339.5M487.5 33.5l 0 339.5M555.5 33.5l 0 339.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M29.2 350.5l 547.2 0M29.2 305.5l 547.2 0M29.2 261.5l 547.2 0M29.2 216.5l 547.2 0M29.2 171.5l 547.2 0M29.2 127.5l 547.2 0M29.2 82.5l 547.2 0M29.2 37.5l 547.2 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp8h32ba-marks" clip-path="url(#kp8h32ba-clip-0)">
+<g id="kp19lo456-marks" clip-path="url(#kp19lo456-clip-0)">
 <g>
 <path d="M208.46,302.01L208.46,308.19L199.02,311.27L189.59,308.19L189.59,302.01L199.02,298.93Z" fill="#3f4889"/>
 <path d="M387.71,255.72L387.71,261.89L378.28,264.98L368.84,261.89L368.84,255.72L378.28,252.63Z" fill="#472f7d"/>
@@ -200,37 +200,37 @@
 <path d="M236.76,348.31L236.76,354.48L227.32,357.57L217.89,354.48L217.89,348.31L227.32,345.22ZM95.24,209.42L95.24,215.6L85.81,218.68L76.37,215.6L76.37,209.42L85.81,206.34ZM491.49,209.42L491.49,215.6L482.06,218.68L472.62,215.6L472.62,209.42L482.06,206.34L482.06,200.16L491.49,197.08L500.92,200.16L500.92,206.34ZM48.07,126.09L48.07,132.26L38.63,135.35L29.2,132.26L29.2,126.09L38.63,123L38.63,116.83L48.07,113.75L57.5,116.83L57.5,123ZM104.68,181.65L104.68,187.82L95.24,190.9L85.81,187.82L85.81,181.65L95.24,178.56ZM227.32,246.46L227.32,252.63L217.89,255.72L208.46,252.63L208.46,246.46L217.89,243.37ZM151.85,209.42L151.85,215.6L142.41,218.68L132.98,215.6L132.98,209.42L142.41,206.34ZM434.88,190.9L434.88,197.08L444.32,200.16L444.32,206.34L434.88,209.42L425.45,206.34L425.45,200.16L416.01,197.08L416.01,190.9L425.45,187.82ZM387.71,311.27L387.71,317.45L378.28,320.53L368.84,317.45L368.84,311.27L378.28,308.19ZM548.1,98.31L548.1,104.49L538.66,107.57L529.23,104.49L529.23,98.31L538.66,95.23ZM66.94,163.13L66.94,169.3L57.5,172.39L48.07,169.3L48.07,163.13L57.5,160.04ZM312.23,255.72L312.23,261.89L302.8,264.98L293.37,261.89L293.37,255.72L302.8,252.63ZM217.89,329.79L217.89,335.96L208.46,339.05L199.02,335.96L199.02,329.79L208.46,326.7ZM482.06,163.13L482.06,169.3L472.62,172.39L463.19,169.3L463.19,163.13L472.62,160.04ZM274.5,348.31L274.5,354.48L265.06,357.57L255.63,354.48L255.63,348.31L265.06,345.22ZM519.79,144.61L519.79,150.78L510.36,153.87L500.92,150.78L500.92,144.61L510.36,141.52Z" fill="#440154"/>
 </g>
 </g>
-<g id="kp8h32ba-axes">
+<g id="kp19lo456-axes">
 <path d="M29.2 373.5l 547.2 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M74.5 373l 0 4M143.5 373l 0 4M212.5 373l 0 4M280.5 373l 0 4M349.5 373l 0 4M418.5 373l 0 4M487.5 373l 0 4M555.5 373l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M29.5 33.5l 0 339.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M25.2 350.5l 4 0M25.2 305.5l 4 0M25.2 261.5l 4 0M25.2 216.5l 4 0M25.2 171.5l 4 0M25.2 127.5l 4 0M25.2 82.5l 4 0M25.2 37.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp8h32ba-text">
+<g id="kp19lo456-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">12,000 points as hexagons</text>
-<text x="74.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">−3</text>
-<text x="143.53" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">−2</text>
-<text x="212.25" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">−1</text>
-<text x="280.96" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="349.68" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
-<text x="418.39" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
-<text x="487.1" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3</text>
-<text x="555.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">4</text>
-<text x="21.2" y="354.03" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−2</text>
-<text x="21.2" y="309.28" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="21.2" y="264.54" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2</text>
-<text x="21.2" y="219.8" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4</text>
-<text x="21.2" y="175.06" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">6</text>
-<text x="21.2" y="130.31" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8</text>
-<text x="21.2" y="85.57" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">10</text>
-<text x="21.2" y="40.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12</text>
+<text x="74.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">−3</text>
+<text x="143.53" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">−2</text>
+<text x="212.25" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">−1</text>
+<text x="280.96" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="349.68" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="418.39" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="487.1" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
+<text x="555.82" y="388.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="21.2" y="354.03" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">−2</text>
+<text x="21.2" y="309.28" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="21.2" y="264.54" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="21.2" y="219.8" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="21.2" y="175.06" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">6</text>
+<text x="21.2" y="130.31" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">8</text>
+<text x="21.2" y="85.57" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">10</text>
+<text x="21.2" y="40.83" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">12</text>
 </g>
-<g id="kp8h32ba-legend">
+<g id="kp19lo456-legend">
 <image x="592.4" y="28" width="12" height="160" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAdklEQVR4nGWKwRGDMAwE5TOYQtJ/XakASGzJysk4w4PHzt7OnLT3C0evOFyJY/fMXumCvW/c23QZe9gKzoC/01Z8Al3oBV9SuatlNM1QA0yBPhG2aBqkwMIC6LTJbHn0hd9u/3ak1tmx+9xGG2RY6UYuew1q8AMCU3MfEVq90AAAAABJRU5ErkJggg=="/>
 <text x="610.4" y="147.23" font-size="12" font-family="sans-serif" fill="#1f2328">100</text>
 <text x="610.4" y="102.41" font-size="12" font-family="sans-serif" fill="#1f2328">200</text>
 <text x="610.4" y="57.59" font-size="12" font-family="sans-serif" fill="#1f2328">300</text>
 </g>
-<g id="kp8h32ba-semantics">
+<g id="kp19lo456-semantics">
 </g>
 </svg>

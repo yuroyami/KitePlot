@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1taxbu-desc">
-<desc id="kp1taxbu-desc">Bar plot. 3 series. x (Flipper length (mm)) from 177.5 to 227.5. y from 0 to 16. Bar 1: lowest 0 at 207.5, highest 8 at 182.5.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1cmy9gk-desc">
+<desc id="kp1cmy9gk-desc">Bar plot. 3 series. x (Flipper length (mm)) from 177.5 to 227.5. y from 0 to 16. Bar 1: lowest 0 at 207.5, highest 8 at 182.5.</desc>
 <defs>
-<clipPath id="kp1taxbu-clip-0"><rect x="29.2" y="13.5" width="498" height="263.5"/></clipPath>
+<clipPath id="kp1cmy9gk-clip-0"><rect x="29.2" y="13.5" width="498" height="263.5"/></clipPath>
 </defs>
-<g id="kp1taxbu-background">
+<g id="kp1cmy9gk-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="320"/>
 </g>
 </g>
-<g id="kp1taxbu-grid">
+<g id="kp1cmy9gk-grid">
 <path d="M74.5 13.5l 0 263.5M165.5 13.5l 0 263.5M255.5 13.5l 0 263.5M346.5 13.5l 0 263.5M436.5 13.5l 0 263.5M527.5 13.5l 0 263.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M29.2 277.5l 498 0M29.2 214.5l 498 0M29.2 151.5l 498 0M29.2 88.5l 498 0M29.2 26.5l 498 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1taxbu-marks" clip-path="url(#kp1taxbu-clip-0)">
+<g id="kp1cmy9gk-marks" clip-path="url(#kp1cmy9gk-clip-0)">
 <g>
 <rect x="29.2" y="198.58" width="45.27" height="78.42" fill="#2c29e2"/>
 <rect x="74.47" y="151.52" width="45.27" height="125.48" fill="#2c29e2"/>
@@ -49,27 +49,27 @@
 <rect x="481.93" y="167.21" width="45.27" height="109.79" fill="#8a0700"/>
 </g>
 </g>
-<g id="kp1taxbu-axes">
+<g id="kp1cmy9gk-axes">
 <path d="M29.2 277.5l 498 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M74.5 277l 0 4M165.5 277l 0 4M255.5 277l 0 4M346.5 277l 0 4M436.5 277l 0 4M527.5 277l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M29.5 13.5l 0 263.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M25.2 277.5l 4 0M25.2 214.5l 4 0M25.2 151.5l 4 0M25.2 88.5l 4 0M25.2 26.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1taxbu-text">
-<text x="74.47" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">180</text>
-<text x="165.02" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">190</text>
-<text x="255.56" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">200</text>
-<text x="346.11" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">210</text>
-<text x="436.65" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">220</text>
-<text x="527.2" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">230</text>
+<g id="kp1cmy9gk-text">
+<text x="74.47" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">180</text>
+<text x="165.02" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">190</text>
+<text x="255.56" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">200</text>
+<text x="346.11" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">210</text>
+<text x="436.65" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">220</text>
+<text x="527.2" y="292.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">230</text>
 <text x="278.2" y="309.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Flipper length (mm)</text>
-<text x="21.2" y="280.3" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="21.2" y="217.56" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4</text>
-<text x="21.2" y="154.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">8</text>
-<text x="21.2" y="92.09" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">12</text>
-<text x="21.2" y="29.35" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">16</text>
+<text x="21.2" y="280.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="21.2" y="217.56" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4</text>
+<text x="21.2" y="154.82" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">8</text>
+<text x="21.2" y="92.09" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">12</text>
+<text x="21.2" y="29.35" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">16</text>
 </g>
-<g id="kp1taxbu-legend">
+<g id="kp1cmy9gk-legend">
 <g fill="#2c29e2">
 <rect x="545.2" y="11" width="14" height="12" rx="2"/>
 </g>
@@ -83,6 +83,6 @@
 </g>
 <text x="567.2" y="56.6" font-size="12" font-family="sans-serif" fill="#1f2328">Gentoo</text>
 </g>
-<g id="kp1taxbu-semantics">
+<g id="kp1cmy9gk-semantics">
 </g>
 </svg>

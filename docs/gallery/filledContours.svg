@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp3fi3fb-title kp3fi3fb-desc">
-<title id="kp3fi3fb-title">Two peaks</title>
-<desc id="kp3fi3fb-desc">Filled contour plot: Two peaks. 1 series. x (x) from −3 to −3. y (y) from −3 to −3. Mesh 1: flat, lowest −3 at −3, highest −3 at −3.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1ylbd83-title kp1ylbd83-desc">
+<title id="kp1ylbd83-title">Two peaks</title>
+<desc id="kp1ylbd83-desc">Filled contour plot: Two peaks. 1 series. x (x) from −3 to −3. y (y) from −3 to −3. Mesh 1: flat, lowest −3 at −3, highest −3 at −3.</desc>
 <defs>
-<clipPath id="kp3fi3fb-clip-0"><rect x="45.2" y="33.5" width="524" height="323.5"/></clipPath>
+<clipPath id="kp1ylbd83-clip-0"><rect x="45.2" y="33.5" width="524" height="323.5"/></clipPath>
 </defs>
-<g id="kp3fi3fb-background">
+<g id="kp1ylbd83-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp3fi3fb-grid">
+<g id="kp1ylbd83-grid">
 <path d="M45.5 33.5l 0 323.5M132.5 33.5l 0 323.5M219.5 33.5l 0 323.5M307.5 33.5l 0 323.5M394.5 33.5l 0 323.5M481.5 33.5l 0 323.5M569.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.2 342.5l 524 0M45.2 293.5l 524 0M45.2 244.5l 524 0M45.2 195.5l 524 0M45.2 146.5l 524 0M45.2 97.5l 524 0M45.2 48.5l 524 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp3fi3fb-marks" clip-path="url(#kp3fi3fb-clip-0)">
+<g id="kp1ylbd83-marks" clip-path="url(#kp1ylbd83-clip-0)">
 <g>
 <path d="M205.31,159.63L204.34,159.3L202.06,158.49L200.41,157.72L199.49,157.26L196.98,155.7L193.78,153.59L193.73,153.54L193.67,153.47L191.42,150.58L190.01,148.69L189.62,147.19L189.02,144.77L188.77,143.78L188.99,142.82L189.57,140.33L189.91,138.88L191.32,136.91L193.23,134.35L193.5,133.98L193.58,133.91L193.67,133.85L194.52,133.26L196.79,131.71L199.49,129.93L200.11,129.6L201.14,129.08L204.01,127.98L205.31,127.51L208.03,126.79L208.32,126.71L211.13,125.99L212.95,125.71L215.6,125.32L216.96,125.11L218.02,125.07L221.9,124.92L222.78,124.88L223.69,124.95L227.39,125.2L228.6,125.29L230.29,125.6L232.31,125.96L234.42,126.36L236.8,127.08L238.52,127.63L240.24,128.16L240.97,128.47L242.33,129.08L244.5,130.4L246.07,131.41L247.63,132.67L249.16,133.98L250.13,135.46L251.89,138.34L252.09,138.72L252.16,138.88L252.17,139.12L252.45,143.31L252.47,143.78L252.33,144.15L251.89,145.35L250.84,147.8L250.48,148.69L248.58,150.8L246.25,153.43L246.11,153.59L246.09,153.61L246.07,153.62L245.91,153.72L242.72,155.67L240.24,157.18L239.24,157.64L237.39,158.49L235.3,159.23L234.42,159.54L232.68,159.95L230.85,160.38L228.6,160.92L226.02,161.22L225.24,161.32L222.78,161.61L220.67,161.61L219.05,161.63L216.96,161.63L214.54,161.36L213.66,161.27L211.13,160.98L208.8,160.45L207.18,160.06Z" fill="#440154"/>
 <path d="M205.31,178.5L204.9,178.44L202.72,178.09L200,177.66L199.49,177.57L198.63,177.37L195.37,176.66L193.67,176.24L190.97,175.46L190.27,175.23L187.84,174.49L186.76,174.11L184.37,173.19L182.78,172.55L182.02,172.22L179.3,170.9L179.06,170.79L176.2,169.31L175.47,168.91L174.44,168.29L172.17,166.78L170.38,165.49L169.06,164.5L167.71,163.39L166.24,161.97L164.56,160.2L163.66,159.24L163,158.49L161.48,156.17L161.14,155.61L159.87,153.59L159.59,152.86L158.73,150.53L158.22,149.12L158.06,148.69L157.99,148.06L157.58,144.75L157.47,143.78L157.58,142.81L157.98,139.52L158.05,138.88L158.21,138.44L158.73,136.99L159.57,134.69L159.85,133.98L161.07,132.02L161.46,131.37L162.95,129.08L163.63,128.3L164.56,127.3L166.2,125.56L167.61,124.18L169.01,123.02L170.38,121.99L172.1,120.72L174.24,119.28L175.38,118.58L176.2,118.13L178.94,116.68L179.75,116.29L182.02,115.17L182.63,114.89L183.87,114.38L186.57,113.3L187.84,112.83L190.73,111.9L190.81,111.87L193.67,110.99L195.04,110.63L199.35,109.59L199.49,109.56L199.57,109.54L199.92,109.47L204.33,108.65L205.31,108.48L206.69,108.31L209.33,107.96L211.13,107.74L213.39,107.57L214.59,107.48L216.96,107.31L219.6,107.25L220.12,107.24L222.78,107.18L225.41,107.25L225.99,107.27L228.6,107.35L230.91,107.53L232.25,107.65L234.42,107.82L236.12,108.05L239.04,108.46L240.24,108.62L241.08,108.77L244.59,109.47L245.78,109.71L246.07,109.78L246.6,109.92L250.24,110.86L251.89,111.33L254.48,112.2L255.63,112.62L257.71,113.36L258.53,113.68L260.11,114.38L262.31,115.4L263.53,116.04L265.84,117.33L268.96,119.28L269.18,119.43L269.36,119.57L272.1,121.87L274.59,124.18L274.83,124.47L275.18,124.93L277.04,127.51L278.04,129.08L278.79,130.94L279.33,132.58L279.85,133.98L279.95,134.87L280.19,138.2L280.26,138.88L280.15,139.6L279.61,142.62L279.44,143.78L278.67,145.75L278.37,146.47L277.53,148.69L276.73,149.99L275.18,152.63L274.79,153.26L274.59,153.59L273.22,155.24L272.43,156.18L270.53,158.49L269.99,159.02L269.36,159.65L267.22,161.59L265.23,163.39L264.36,164.08L263.53,164.72L261.21,166.34L258.34,168.29L257.98,168.52L257.71,168.69L256.42,169.38L254.44,170.44L251.89,171.78L250.79,172.27L248.64,173.19L246.92,173.91L246.07,174.25L244.02,174.92L242.78,175.33L240.24,176.14L238.45,176.58L235.34,177.33L234.42,177.55L233.88,177.64L231.13,178.09L229.02,178.45L228.6,178.51L228.04,178.57L223.82,178.97L222.78,179.07L221.57,179.11L218.28,179.21L216.96,179.25L215.63,179.21L212.32,179.09L211.13,179.06L210.1,178.97L205.85,178.55ZM204.34,159.3L205.31,159.63L207.18,160.06L208.8,160.45L211.13,160.98L213.66,161.27L214.54,161.36L216.96,161.63L219.05,161.63L220.67,161.61L222.78,161.61L225.24,161.32L226.02,161.22L228.6,160.92L230.85,160.38L232.68,159.95L234.42,159.54L235.3,159.23L237.39,158.49L239.24,157.64L240.24,157.18L242.72,155.67L245.91,153.72L246.07,153.62L246.09,153.61L246.11,153.59L246.25,153.43L248.58,150.8L250.48,148.69L250.84,147.8L251.89,145.35L252.33,144.15L252.47,143.78L252.45,143.31L252.17,139.12L252.16,138.88L252.09,138.72L251.89,138.34L250.13,135.46L249.16,133.98L247.63,132.67L246.07,131.41L244.5,130.4L242.33,129.08L240.97,128.47L240.24,128.16L238.52,127.63L236.8,127.08L234.42,126.36L232.31,125.96L230.29,125.6L228.6,125.29L227.39,125.2L223.69,124.95L222.78,124.88L221.9,124.92L218.02,125.07L216.96,125.11L215.6,125.32L212.95,125.71L211.13,125.99L208.32,126.71L208.03,126.79L205.31,127.51L204.01,127.98L201.14,129.08L200.11,129.6L199.49,129.93L196.79,131.71L194.52,133.26L193.67,133.85L193.58,133.91L193.5,133.98L193.23,134.35L191.32,136.91L189.91,138.88L189.57,140.33L188.99,142.82L188.77,143.78L189.02,144.77L189.62,147.19L190.01,148.69L191.42,150.58L193.67,153.47L193.73,153.54L193.78,153.59L196.98,155.7L199.49,157.26L200.41,157.72L202.06,158.49Z" fill="#482374"/>
@@ -26,37 +26,37 @@
 <path d="M379.98,213.45L379.06,213.18L376.66,212.41L374.94,211.74L374.16,211.42L371.25,209.95L371.23,209.94L368.33,208.4L367.72,208.02L366.94,207.5L364.8,205.58L362.51,203.38L362.1,202.94L361.81,202.6L361.3,201.58L360.27,199.58L359.38,197.7L359.18,195.6L359.12,194.85L358.93,192.8L359.64,190.38L359.66,190.29L360.36,187.9L361.12,186.73L362.51,184.63L363.26,183.63L363.74,183L366,181.03L368.33,179.04L368.94,178.61L369.66,178.09L372.39,176.61L374.16,175.67L376.11,174.83L379.9,173.26L379.98,173.22L380.01,173.22L380.08,173.19L384.45,172.06L385.8,171.72L387.97,171.37L389.21,171.16L391.62,170.77L394.33,170.57L394.77,170.54L397.44,170.35L399.93,170.39L400.77,170.4L403.27,170.43L406.16,170.73L406.19,170.73L409.09,171.04L411.18,171.43L413.33,171.86L414.91,172.17L415.83,172.42L418.51,173.19L420.09,173.74L420.73,173.97L422.77,174.91L423.91,175.42L426.56,176.69L427.56,177.25L428.97,178.09L430.73,179.48L432.38,180.85L433.59,181.98L434.62,183L435.87,184.96L437.07,186.95L437.65,187.9L437.74,188.29L438.2,190.56L438.56,192.49L438.62,192.8L438.56,193.11L438.2,195.11L437.76,197.33L437.68,197.7L437.15,198.59L435.9,200.67L434.69,202.6L433.63,203.66L432.38,204.84L430.8,206.17L429.14,207.5L427.64,208.42L426.56,209.04L424.03,210.28L422.33,211.06L420.73,211.81L420.25,212L419.11,212.41L416.02,213.34L414.91,213.66L412.94,214.07L411.45,214.39L409.09,214.87L406.56,215.18L405.67,215.28L403.27,215.57L401.3,215.65L399.33,215.72L397.44,215.79L395.54,215.7L393.63,215.62L391.62,215.52L389.1,215.19L388.42,215.1L385.8,214.75L383.58,214.27L381.67,213.83Z" fill="#fde725"/>
 </g>
 </g>
-<g id="kp3fi3fb-axes">
+<g id="kp1ylbd83-axes">
 <path d="M45.2 357.5l 524 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.5 357l 0 4M132.5 357l 0 4M219.5 357l 0 4M307.5 357l 0 4M394.5 357l 0 4M481.5 357l 0 4M569.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M45.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M41.2 342.5l 4 0M41.2 293.5l 4 0M41.2 244.5l 4 0M41.2 195.5l 4 0M41.2 146.5l 4 0M41.2 97.5l 4 0M41.2 48.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp3fi3fb-text">
+<g id="kp1ylbd83-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Two peaks</text>
-<text x="45.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">−3</text>
-<text x="132.53" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">−2</text>
-<text x="219.87" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">−1</text>
-<text x="307.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">0</text>
-<text x="394.53" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">1</text>
-<text x="481.87" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">2</text>
-<text x="569.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">3</text>
+<text x="45.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">−3</text>
+<text x="132.53" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">−2</text>
+<text x="219.87" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">−1</text>
+<text x="307.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="394.53" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="481.87" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="569.2" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
 <text x="307.2" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">x</text>
-<text x="37.2" y="345.6" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−3</text>
-<text x="37.2" y="296.58" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−2</text>
-<text x="37.2" y="247.57" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">−1</text>
-<text x="37.2" y="198.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">0</text>
-<text x="37.2" y="149.53" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">1</text>
-<text x="37.2" y="100.52" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2</text>
-<text x="37.2" y="51.5" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3</text>
+<text x="37.2" y="345.6" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">−3</text>
+<text x="37.2" y="296.58" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">−2</text>
+<text x="37.2" y="247.57" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">−1</text>
+<text x="37.2" y="198.55" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="37.2" y="149.53" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">1</text>
+<text x="37.2" y="100.52" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2</text>
+<text x="37.2" y="51.5" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">3</text>
 <text x="17.6" y="195.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 195.25)" fill="#57606a">y</text>
 </g>
-<g id="kp3fi3fb-legend">
+<g id="kp1ylbd83-legend">
 <image x="585.2" y="28" width="12" height="160" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAdklEQVR4nGWKwRGDMAwE5TOYQtJ/XakASGzJysk4w4PHzt7OnLT3C0evOFyJY/fMXumCvW/c23QZe9gKzoC/01Z8Al3oBV9SuatlNM1QA0yBPhG2aBqkwMIC6LTJbHn0hd9u/3ak1tmx+9xGG2RY6UYuew1q8AMCU3MfEVq90AAAAABJRU5ErkJggg=="/>
 <text x="603.2" y="176.41" font-size="12" font-family="sans-serif" fill="#1f2328">−0.5</text>
 <text x="603.2" y="124.6" font-size="12" font-family="sans-serif" fill="#1f2328">0.0</text>
 <text x="603.2" y="72.8" font-size="12" font-family="sans-serif" fill="#1f2328">0.5</text>
 </g>
-<g id="kp3fi3fb-semantics">
+<g id="kp1ylbd83-semantics">
 </g>
 </svg>

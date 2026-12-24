@@ -28,6 +28,11 @@ First version. Nothing is published yet.
 - `BrushMode.Lasso` selects marks inside a free outline.
 - A long press on a legend entry shows only that series, and a mouse over it fades the others.
 - `abline` draws a reference line with a slope and an intercept.
+- `Duration` values get an axis in minutes, hours and days. `NumberFormat.duration` writes plain numbers the same way.
+- `callout` writes a text about one place with a line to it, and `leader` draws such a line for each text of `text`.
+- `panelTags` puts (a), (b) and so on before the titles of the panels in a figure.
+- A colorbar has a pointed end where values lie beyond `colorRange`.
+- Tick labels use digits of one width, when the font has them.
 - `nudge` moves the texts of `text` away from their points, and `stack(centered = true)` makes a stream graph.
 - Fix: a text mark near the edge of the panel is no longer cut off.
 - `order` and `naturalOrder` on an axis set the order of its categories.

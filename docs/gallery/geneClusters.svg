@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1ultjj7-title kp1ultjj7-desc">
-<title id="kp1ultjj7-title">Genes in nine samples</title>
-<desc id="kp1ultjj7-desc">Genes in nine samples, 3 panels. Panel 1: Shape plot. 1 series. x from 0 to 7. y from 0 to 2.901. Shape 1: lowest 0 at 7, highest 2.901 at 0.75. Panel 2: Shape plot. 1 series. x from 0 to 2.204. y from 0 to 12. Shape 1: lowest 0 at 0, highest 12 at 0. Panel 3: Heatmap plot. 1 series. x from 0 to 8. y from 0 to 13. Tile 1: no clear trend, lowest 0 at 0, highest 13 at 0.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1uqyy3x-title kp1uqyy3x-desc">
+<title id="kp1uqyy3x-title">Genes in nine samples</title>
+<desc id="kp1uqyy3x-desc">Genes in nine samples, 3 panels. Panel 1: Shape plot. 1 series. x from 0 to 7. y from 0 to 2.901. Shape 1: lowest 0 at 7, highest 2.901 at 0.75. Panel 2: Shape plot. 1 series. x from 0 to 2.204. y from 0 to 12. Shape 1: lowest 0 at 0, highest 12 at 0. Panel 3: Heatmap plot. 1 series. x from 0 to 8. y from 0 to 13. Tile 1: no clear trend, lowest 0 at 0, highest 13 at 0.</desc>
 <defs>
-<clipPath id="kp1ultjj7-clip-0"><rect x="62.2" y="8" width="380.36" height="57.6"/></clipPath>
-<clipPath id="kp1ultjj7-clip-1"><rect x="8" y="13.5" width="90.64" height="253.9"/></clipPath>
-<clipPath id="kp1ultjj7-clip-2"><rect x="62.2" y="13.5" width="380.36" height="253.9"/></clipPath>
+<clipPath id="kp1uqyy3x-clip-0"><rect x="62.2" y="8" width="380.36" height="57.6"/></clipPath>
+<clipPath id="kp1uqyy3x-clip-1"><rect x="8" y="13.5" width="90.64" height="253.9"/></clipPath>
+<clipPath id="kp1uqyy3x-clip-2"><rect x="62.2" y="13.5" width="380.36" height="253.9"/></clipPath>
 </defs>
-<g id="kp1ultjj7-figure-background">
+<g id="kp1uqyy3x-figure-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp1ultjj7-panel-0/background" transform="matrix(1 0 0 1 118.64 28)">
+<g id="kp1uqyy3x-panel-0/background" transform="matrix(1 0 0 1 118.64 28)">
 <g fill="#ffffff">
 <rect x="0" y="0" width="458.56" height="73.6"/>
 </g>
 </g>
-<g id="kp1ultjj7-panel-0/grid" transform="matrix(1 0 0 1 118.64 28)">
+<g id="kp1uqyy3x-panel-0/grid" transform="matrix(1 0 0 1 118.64 28)">
 </g>
-<g id="kp1ultjj7-panel-0/marks" clip-path="url(#kp1ultjj7-clip-0)" transform="matrix(1 0 0 1 118.64 28)">
+<g id="kp1uqyy3x-panel-0/marks" clip-path="url(#kp1uqyy3x-clip-0)" transform="matrix(1 0 0 1 118.64 28)">
 <path d="M379.17 65.6l0-14.28l42.26 0l0 14.28" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <path d="M252.38 65.6l0-11.08l42.26 0l0 11.08" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <path d="M336.9 65.6l0-17.93l63.4 0l0 3.65" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
@@ -28,20 +28,20 @@
 <path d="M83.33 65.6l0-17.84l63.39 0l0 4.41" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <path d="M115.03 47.76l0-37.54l190.18 0l0 4.87" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 </g>
-<g id="kp1ultjj7-panel-0/axes" transform="matrix(1 0 0 1 118.64 28)">
+<g id="kp1uqyy3x-panel-0/axes" transform="matrix(1 0 0 1 118.64 28)">
 </g>
-<g id="kp1ultjj7-panel-0/text" transform="matrix(1 0 0 1 118.64 28)">
+<g id="kp1uqyy3x-panel-0/text" transform="matrix(1 0 0 1 118.64 28)">
 </g>
-<g id="kp1ultjj7-panel-0/semantics" transform="matrix(1 0 0 1 118.64 28)">
+<g id="kp1uqyy3x-panel-0/semantics" transform="matrix(1 0 0 1 118.64 28)">
 </g>
-<g id="kp1ultjj7-panel-1/background" transform="matrix(1 0 0 1 0 105.6)">
+<g id="kp1uqyy3x-panel-1/background" transform="matrix(1 0 0 1 0 105.6)">
 <g fill="#ffffff">
 <rect x="0" y="0" width="114.64" height="294.4"/>
 </g>
 </g>
-<g id="kp1ultjj7-panel-1/grid" transform="matrix(1 0 0 1 0 105.6)">
+<g id="kp1uqyy3x-panel-1/grid" transform="matrix(1 0 0 1 0 105.6)">
 </g>
-<g id="kp1ultjj7-panel-1/marks" clip-path="url(#kp1ultjj7-clip-1)" transform="matrix(1 0 0 1 0 105.6)">
+<g id="kp1uqyy3x-panel-1/marks" clip-path="url(#kp1uqyy3x-clip-1)" transform="matrix(1 0 0 1 0 105.6)">
 <path d="M98.64 240.2l-17.72 0l0 18.13l17.72 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <path d="M98.64 222.06l-21.26 0l0 27.2l3.54 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <path d="M98.64 149.52l-19.67 0l0 18.13l19.67 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
@@ -56,22 +56,22 @@
 <path d="M80.48 31.64l-8.59 0l0 40.8l1.5 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 <path d="M71.89 52.04l-60.4 0l0 113.91l5.82 0" fill="none" stroke="#2c29e2" stroke-width="2" stroke-linejoin="round"/>
 </g>
-<g id="kp1ultjj7-panel-1/axes" transform="matrix(1 0 0 1 0 105.6)">
+<g id="kp1uqyy3x-panel-1/axes" transform="matrix(1 0 0 1 0 105.6)">
 </g>
-<g id="kp1ultjj7-panel-1/text" transform="matrix(1 0 0 1 0 105.6)">
+<g id="kp1uqyy3x-panel-1/text" transform="matrix(1 0 0 1 0 105.6)">
 </g>
-<g id="kp1ultjj7-panel-1/semantics" transform="matrix(1 0 0 1 0 105.6)">
+<g id="kp1uqyy3x-panel-1/semantics" transform="matrix(1 0 0 1 0 105.6)">
 </g>
-<g id="kp1ultjj7-panel-2/background" transform="matrix(1 0 0 1 118.64 105.6)">
+<g id="kp1uqyy3x-panel-2/background" transform="matrix(1 0 0 1 118.64 105.6)">
 <g fill="#ffffff">
 <rect x="0" y="0" width="458.56" height="294.4"/>
 </g>
 </g>
-<g id="kp1ultjj7-panel-2/grid" transform="matrix(1 0 0 1 118.64 105.6)">
+<g id="kp1uqyy3x-panel-2/grid" transform="matrix(1 0 0 1 118.64 105.6)">
 <path d="M83.5 13.5l 0 253.9M125.5 13.5l 0 253.9M167.5 13.5l 0 253.9M210.5 13.5l 0 253.9M252.5 13.5l 0 253.9M294.5 13.5l 0 253.9M336.5 13.5l 0 253.9M379.5 13.5l 0 253.9M421.5 13.5l 0 253.9" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M62.2 22.5l 380.36 0M62.2 40.5l 380.36 0M62.2 58.5l 380.36 0M62.2 76.5l 380.36 0M62.2 95.5l 380.36 0M62.2 113.5l 380.36 0M62.2 131.5l 380.36 0M62.2 149.5l 380.36 0M62.2 167.5l 380.36 0M62.2 185.5l 380.36 0M62.2 203.5l 380.36 0M62.2 222.5l 380.36 0M62.2 240.5l 380.36 0M62.2 258.5l 380.36 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1ultjj7-panel-2/marks" clip-path="url(#kp1ultjj7-clip-2)" transform="matrix(1 0 0 1 118.64 105.6)">
+<g id="kp1uqyy3x-panel-2/marks" clip-path="url(#kp1uqyy3x-clip-2)" transform="matrix(1 0 0 1 118.64 105.6)">
 <g>
 <rect x="62.2" y="13.5" width="42.26" height="18.14" fill="#3783bb"/>
 <rect x="104.46" y="13.5" width="42.26" height="18.14" fill="#124984"/>
@@ -201,43 +201,43 @@
 <rect x="400.3" y="249.26" width="42.26" height="18.14" fill="#2e77b5"/>
 </g>
 </g>
-<g id="kp1ultjj7-panel-2/axes" transform="matrix(1 0 0 1 118.64 105.6)">
+<g id="kp1uqyy3x-panel-2/axes" transform="matrix(1 0 0 1 118.64 105.6)">
 <path d="M62.2 267.5l 380.36 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M83.5 267.4l 0 4M125.5 267.4l 0 4M167.5 267.4l 0 4M210.5 267.4l 0 4M252.5 267.4l 0 4M294.5 267.4l 0 4M336.5 267.4l 0 4M379.5 267.4l 0 4M421.5 267.4l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M62.5 13.5l 0 253.9" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M58.2 22.5l 4 0M58.2 40.5l 4 0M58.2 58.5l 4 0M58.2 76.5l 4 0M58.2 95.5l 4 0M58.2 113.5l 4 0M58.2 131.5l 4 0M58.2 149.5l 4 0M58.2 167.5l 4 0M58.2 185.5l 4 0M58.2 203.5l 4 0M58.2 222.5l 4 0M58.2 240.5l 4 0M58.2 258.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1ultjj7-panel-2/text" transform="matrix(1 0 0 1 118.64 105.6)">
-<text x="83.33" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S7</text>
-<text x="125.59" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S1</text>
-<text x="167.86" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S4</text>
-<text x="210.12" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S5</text>
-<text x="252.38" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S2</text>
-<text x="294.64" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S8</text>
-<text x="336.9" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S6</text>
-<text x="379.17" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S0</text>
-<text x="421.43" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">S3</text>
-<text x="54.2" y="25.87" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 1</text>
-<text x="54.2" y="44" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 13</text>
-<text x="54.2" y="62.14" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 4</text>
-<text x="54.2" y="80.28" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 7</text>
-<text x="54.2" y="98.41" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 10</text>
-<text x="54.2" y="116.55" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 2</text>
-<text x="54.2" y="134.68" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 11</text>
-<text x="54.2" y="152.82" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 5</text>
-<text x="54.2" y="170.95" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 8</text>
-<text x="54.2" y="189.09" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 6</text>
-<text x="54.2" y="207.22" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 12</text>
-<text x="54.2" y="225.36" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 9</text>
-<text x="54.2" y="243.5" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 0</text>
-<text x="54.2" y="261.63" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">Gene 3</text>
+<g id="kp1uqyy3x-panel-2/text" transform="matrix(1 0 0 1 118.64 105.6)">
+<text x="83.33" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S7</text>
+<text x="125.59" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S1</text>
+<text x="167.86" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S4</text>
+<text x="210.12" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S5</text>
+<text x="252.38" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S2</text>
+<text x="294.64" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S8</text>
+<text x="336.9" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S6</text>
+<text x="379.17" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S0</text>
+<text x="421.43" y="283.2" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">S3</text>
+<text x="54.2" y="25.87" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 1</text>
+<text x="54.2" y="44" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 13</text>
+<text x="54.2" y="62.14" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 4</text>
+<text x="54.2" y="80.28" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 7</text>
+<text x="54.2" y="98.41" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 10</text>
+<text x="54.2" y="116.55" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 2</text>
+<text x="54.2" y="134.68" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 11</text>
+<text x="54.2" y="152.82" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 5</text>
+<text x="54.2" y="170.95" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 8</text>
+<text x="54.2" y="189.09" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 6</text>
+<text x="54.2" y="207.22" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 12</text>
+<text x="54.2" y="225.36" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 9</text>
+<text x="54.2" y="243.5" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 0</text>
+<text x="54.2" y="261.63" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">Gene 3</text>
 </g>
-<g id="kp1ultjj7-panel-2/semantics" transform="matrix(1 0 0 1 118.64 105.6)">
+<g id="kp1uqyy3x-panel-2/semantics" transform="matrix(1 0 0 1 118.64 105.6)">
 </g>
-<g id="kp1ultjj7-figure-title">
+<g id="kp1uqyy3x-figure-title">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Genes in nine samples</text>
 </g>
-<g id="kp1ultjj7-legend">
+<g id="kp1uqyy3x-legend">
 <image x="585.2" y="36" width="12" height="160" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAABACAIAAABUc4oXAAAAeElEQVR4nF3ISxKDIBREUWk+YkI2kzVl/yOfoCDmAVoWDk7drh7M9wc1OWj7PuugCt5mVNCV7PZkFT7MWQ03Xrt5afmAWiPBxA2tasgQaWUBIvY9AiF74i5nGTctHpE8N3CbROVbsdHGIuIcu01px5wyO2ppLzv/AXClWQ5/FvUGAAAAAElFTkSuQmCC"/>
 <text x="603.2" y="192.51" font-size="12" font-family="sans-serif" fill="#1f2328">−2.5</text>
 <text x="603.2" y="119.6" font-size="12" font-family="sans-serif" fill="#1f2328">0.0</text>

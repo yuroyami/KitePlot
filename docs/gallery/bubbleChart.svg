@@ -1,95 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp1z9rfa-title kp1z9rfa-desc">
-<title id="kp1z9rfa-title">Rent and pay by city</title>
-<desc id="kp1z9rfa-desc">Scatter plot: Rent and pay by city. 2 series. x (Rent per square meter) from 8.328 to 25.78. y (Pay per month) from 1,817 to 4,335. Point 1: lowest 1,817 at 8.328, highest 4,335 at 25.78.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="kp75xxgg-title kp75xxgg-desc">
+<title id="kp75xxgg-title">Rent and pay by city</title>
+<desc id="kp75xxgg-desc">Scatter plot: Rent and pay by city. 2 series. x (Rent per square meter) from 8.328 to 25.78. y (Pay per month) from 1,817 to 4,335. Point 1: lowest 1,817 at 8.328, highest 4,335 at 25.78.</desc>
 <defs>
-<clipPath id="kp1z9rfa-clip-0"><rect x="65" y="33.5" width="482.47" height="323.5"/></clipPath>
-<circle id="kp1z9rfa-m-circle" r="0.5"/>
+<clipPath id="kp75xxgg-clip-0"><rect x="65" y="33.5" width="482.47" height="323.5"/></clipPath>
+<circle id="kp75xxgg-m-circle" r="0.5"/>
 </defs>
-<g id="kp1z9rfa-background">
+<g id="kp75xxgg-background">
 <g fill="#ffffff">
 <rect x="0" y="0" width="640" height="400"/>
 </g>
 </g>
-<g id="kp1z9rfa-grid">
+<g id="kp75xxgg-grid">
 <path d="M66.5 33.5l 0 323.5M128.5 33.5l 0 323.5M191.5 33.5l 0 323.5M254.5 33.5l 0 323.5M317.5 33.5l 0 323.5M380.5 33.5l 0 323.5M443.5 33.5l 0 323.5M506.5 33.5l 0 323.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 <path d="M65 320.5l 482.47 0M65 262.5l 482.47 0M65 204.5l 482.47 0M65 145.5l 482.47 0M65 87.5l 482.47 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1z9rfa-marks" clip-path="url(#kp1z9rfa-clip-0)">
+<g id="kp75xxgg-marks" clip-path="url(#kp75xxgg-clip-0)">
 <g>
-<use href="#kp1z9rfa-m-circle" transform="translate(434.4 49.39)scale(21)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(421.6 109.26)scale(9.38)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(331 215.71)scale(19.59)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(470.22 116.96)scale(14.63)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(258.25 203.91)scale(19.95)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(337.36 212.86)scale(6.21)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(168.71 275.14)scale(4.2)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(380.34 130.92)scale(11.77)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(439.83 124.49)scale(7.75)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(266.63 238.3)scale(16.96)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(296.16 227.3)scale(20.57)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(264.1 184.01)scale(6.92)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(260.91 222.42)scale(12.7)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(176.97 238.98)scale(10.82)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(262.04 280.22)scale(6.77)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(86.93 342.3)scale(11.04)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(170.41 260.12)scale(11.24)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(327.74 181.97)scale(14.78)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(263.51 235.58)scale(12.63)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(525.54 48.2)scale(18.03)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(173.46 206.63)scale(8.95)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(492.41 93.31)scale(13.62)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(386.78 169.81)scale(4.8)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(428.79 121.52)scale(17.78)" fill="#eb6c0e" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(321 205.54)scale(13.84)" fill="#2c29e2" fill-opacity="0.7"/>
-<use href="#kp1z9rfa-m-circle" transform="translate(103.39 310.1)scale(5.82)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(434.4 49.39)scale(21)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(421.6 109.26)scale(9.38)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(331 215.71)scale(19.59)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(470.22 116.96)scale(14.63)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(258.25 203.91)scale(19.95)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(337.36 212.86)scale(6.21)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(168.71 275.14)scale(4.2)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(380.34 130.92)scale(11.77)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(439.83 124.49)scale(7.75)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(266.63 238.3)scale(16.96)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(296.16 227.3)scale(20.57)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(264.1 184.01)scale(6.92)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(260.91 222.42)scale(12.7)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(176.97 238.98)scale(10.82)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(262.04 280.22)scale(6.77)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(86.93 342.3)scale(11.04)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(170.41 260.12)scale(11.24)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(327.74 181.97)scale(14.78)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(263.51 235.58)scale(12.63)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(525.54 48.2)scale(18.03)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(173.46 206.63)scale(8.95)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(492.41 93.31)scale(13.62)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(386.78 169.81)scale(4.8)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(428.79 121.52)scale(17.78)" fill="#eb6c0e" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(321 205.54)scale(13.84)" fill="#2c29e2" fill-opacity="0.7"/>
+<use href="#kp75xxgg-m-circle" transform="translate(103.39 310.1)scale(5.82)" fill="#eb6c0e" fill-opacity="0.7"/>
 </g>
 </g>
-<g id="kp1z9rfa-axes">
+<g id="kp75xxgg-axes">
 <path d="M65 357.5l 482.47 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M66.5 357l 0 4M128.5 357l 0 4M191.5 357l 0 4M254.5 357l 0 4M317.5 357l 0 4M380.5 357l 0 4M443.5 357l 0 4M506.5 357l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M65.5 33.5l 0 323.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 <path d="M61 320.5l 4 0M61 262.5l 4 0M61 204.5l 4 0M61 145.5l 4 0M61 87.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<g id="kp1z9rfa-text">
+<g id="kp75xxgg-text">
 <text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Rent and pay by city</text>
-<text x="66.11" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">7.5</text>
-<text x="128.96" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">10.0</text>
-<text x="191.8" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">12.5</text>
-<text x="254.65" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">15.0</text>
-<text x="317.49" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">17.5</text>
-<text x="380.34" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">20.0</text>
-<text x="443.19" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">22.5</text>
-<text x="506.03" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" fill="#57606a">25.0</text>
+<text x="66.11" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">7.5</text>
+<text x="128.96" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">10.0</text>
+<text x="191.8" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">12.5</text>
+<text x="254.65" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">15.0</text>
+<text x="317.49" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">17.5</text>
+<text x="380.34" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">20.0</text>
+<text x="443.19" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">22.5</text>
+<text x="506.03" y="372.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">25.0</text>
 <text x="306.23" y="389.6" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#57606a">Rent per square meter</text>
-<text x="57" y="324.24" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2,000</text>
-<text x="57" y="265.83" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">2,500</text>
-<text x="57" y="207.42" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3,000</text>
-<text x="57" y="149.02" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">3,500</text>
-<text x="57" y="90.61" font-size="11" font-family="sans-serif" text-anchor="end" fill="#57606a">4,000</text>
+<text x="57" y="324.24" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2,000</text>
+<text x="57" y="265.83" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2,500</text>
+<text x="57" y="207.42" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">3,000</text>
+<text x="57" y="149.02" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">3,500</text>
+<text x="57" y="90.61" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4,000</text>
 <text x="17.6" y="195.25" font-size="12" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 17.6 195.25)" fill="#57606a">Pay per month</text>
 </g>
-<g id="kp1z9rfa-legend">
+<g id="kp75xxgg-legend">
 <g>
-<use href="#kp1z9rfa-m-circle" transform="translate(573.13 38.67)scale(7)" fill="#2c29e2"/>
+<use href="#kp75xxgg-m-circle" transform="translate(573.13 38.67)scale(7)" fill="#2c29e2"/>
 </g>
 <text x="588.8" y="42.27" font-size="12" font-family="sans-serif" fill="#1f2328">Coast</text>
 <g>
-<use href="#kp1z9rfa-m-circle" transform="translate(573.13 60)scale(7)" fill="#eb6c0e"/>
+<use href="#kp75xxgg-m-circle" transform="translate(573.13 60)scale(7)" fill="#eb6c0e"/>
 </g>
 <text x="588.8" y="63.6" font-size="12" font-family="sans-serif" fill="#1f2328">Inland</text>
 <g>
-<use href="#kp1z9rfa-m-circle" transform="translate(573.13 81.33)scale(10.61)" fill="#1f2328"/>
+<use href="#kp75xxgg-m-circle" transform="translate(573.13 81.33)scale(10.61)" fill="#1f2328"/>
 </g>
 <text x="588.8" y="84.93" font-size="12" font-family="sans-serif" fill="#1f2328">1</text>
 <g>
-<use href="#kp1z9rfa-m-circle" transform="translate(573.13 102.67)scale(15.6)" fill="#1f2328"/>
+<use href="#kp75xxgg-m-circle" transform="translate(573.13 102.67)scale(15.6)" fill="#1f2328"/>
 </g>
 <text x="588.8" y="106.27" font-size="12" font-family="sans-serif" fill="#1f2328">2</text>
 <g>
-<use href="#kp1z9rfa-m-circle" transform="translate(573.13 124)scale(19.33)" fill="#1f2328"/>
+<use href="#kp75xxgg-m-circle" transform="translate(573.13 124)scale(19.33)" fill="#1f2328"/>
 </g>
 <text x="588.8" y="127.6" font-size="12" font-family="sans-serif" fill="#1f2328">3</text>
 </g>
-<g id="kp1z9rfa-semantics">
+<g id="kp75xxgg-semantics">
 </g>
 </svg>

@@ -20,15 +20,17 @@ import io.github.yuroyami.kiteplot.data.DateColumn
 import io.github.yuroyami.kiteplot.data.DoubleColumn
 import io.github.yuroyami.kiteplot.data.EpochUnit
 import io.github.yuroyami.kiteplot.data.InstantColumn
-import io.github.yuroyami.kiteplot.data.LongColumn
 import io.github.yuroyami.kiteplot.data.IntColumn
+import io.github.yuroyami.kiteplot.data.LongColumn
 import io.github.yuroyami.kiteplot.data.NumericColumn
 import io.github.yuroyami.kiteplot.data.cellValue
+import io.github.yuroyami.kiteplot.data.numberOf
 import io.github.yuroyami.kiteplot.levelKey
 import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.markupOf
 import io.github.yuroyami.kiteplot.scale.TimeTickGenerator
 import kotlin.math.abs
+import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.ExperimentalTransitionHandlerApi
@@ -117,7 +119,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
             return DoubleArray(n) { column?.getDouble(it) ?: Double.NaN }
         }
         val fn = ch.read ?: return DoubleArray(n) { Double.NaN }
-        return DoubleArray(n) { (read(fn, data, it) as? Number)?.toDouble() ?: Double.NaN }
+        return DoubleArray(n) { read(fn, data, it)?.let { v -> numberOf(v) } ?: Double.NaN }
     }
 
     private fun resolve(ch: ChannelSpec, name: String, zone: TimeZone): Values {
@@ -139,7 +141,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
     }
 
     private fun kindOfValue(v: Any): ScaleKind = when (v) {
-        is Number -> ScaleKind.Continuous
+        is Number, is Duration -> ScaleKind.Continuous
         is Instant, is LocalDate, is LocalDateTime -> ScaleKind.Time
         else -> ScaleKind.Category
     }
@@ -149,7 +151,9 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         is DateColumn -> times { i -> if (column.isMissing(i)) missing(name) else LocalDate.fromEpochDays(column.getEpochDay(i)).atStartOfDayIn(zone) }
         is NumericColumn -> Values((column as? DoubleColumn)?.whole?.also { for (v in it) checked(v, name) }
             ?: DoubleArray(n) { checked(column.getDouble(it), name) }, column is IntColumn || column is LongColumn)
-        else -> convert(List(n) { cellValue(column, it) }, ScaleKind.Category, name, zone)
+        else -> List(n) { cellValue(column, it) }.let { cells ->
+            convert(cells, if (cells.firstNotNullOfOrNull { it } is Duration) ScaleKind.Continuous else ScaleKind.Category, name, zone)
+        }
     }
 
     // The column says the order of its levels. Only the levels that a row has get a place.
@@ -164,7 +168,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         ScaleKind.Continuous -> Values(DoubleArray(n) { i ->
             when (val v = values[i]) {
                 null -> checked(Double.NaN, name)
-                is Number -> checked(v.toDouble(), name)
+                is Number, is Duration -> checked(numberOf(v)!!, name)
                 else -> Double.NaN.also { diag.add(spec.name, name, DropReason.WrongType) }
             }
         }, values.all { it == null || it is Int || it is Long || it is Short || it is Byte })
@@ -194,6 +198,7 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
         val rank: (Any) -> Double
         when {
             levels.all { it is Enum<*> } -> { family = Enum::class; rank = { (it as Enum<*>).ordinal.toDouble() } }
+            levels.all { it is Duration } -> { family = Duration::class; rank = { numberOf(it)!! } }
             levels.all { it is Number } -> { family = ScaleKind.Continuous; rank = { (it as Number).toDouble() } }
             levels.all { it is Instant } -> { family = ScaleKind.Time; rank = { (it as Instant).let { t -> t.epochSeconds * 1000.0 + t.nanosecondsOfSecond / 1e6 } } }
             levels.all { it is LocalDate } -> { family = LocalDate::class; rank = { (it as LocalDate).toEpochDays().toDouble() } }
@@ -240,6 +245,16 @@ internal class Resolver(private val plot: PlotSpec, private val spec: LayerSpec,
     }
 
     companion object {
+        /** True when [spec] reads durations for [aes]. The first value that is not missing tells. */
+        fun holdsDurations(spec: LayerSpec, aes: Aes): Boolean {
+            val ch = spec.channels[aes] as? ChannelSpec.Scaled ?: return false
+            if (ch.kind == ScaleKind.Category || ch.kind == ScaleKind.Time) return false
+            val data = spec.data
+            return (0 until data.size).firstNotNullOfOrNull { i ->
+                if (ch.column != null && data is LayerData.Table) cellValue(data.table[ch.column], i) else ch.read?.let { read(it, data, i) }
+            } is Duration
+        }
+
         private const val MAX_NANO_SECONDS = 9_200_000_000L
 
         /** The value that [read] returns for data row [i]. */

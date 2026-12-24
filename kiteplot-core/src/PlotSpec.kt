@@ -16,6 +16,7 @@ import io.github.yuroyami.kiteplot.stat.BinRule
 import io.github.yuroyami.kiteplot.theme.Theme
 import kotlin.math.sqrt
 import kotlin.reflect.KClass
+import kotlin.time.Duration
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -39,7 +40,7 @@ internal data class MarkerScales(val levels: List<String> = emptyList(), val siz
 
 /** The kind of scale a channel needs. It comes from the type that the accessor returns. */
 public enum class ScaleKind {
-    /** Numbers. */
+    /** Numbers, and `Duration` as a number of seconds. */
     Continuous,
 
     /** `Instant`, `LocalDate` and `LocalDateTime`. */
@@ -53,7 +54,7 @@ public enum class ScaleKind {
 @OptIn(ExperimentalTime::class)
 @PublishedApi
 internal fun scaleKindOf(type: KClass<*>): ScaleKind = when (type) {
-    Double::class, Float::class, Int::class, Long::class, Short::class, Byte::class, Number::class -> ScaleKind.Continuous
+    Double::class, Float::class, Int::class, Long::class, Short::class, Byte::class, Number::class, Duration::class -> ScaleKind.Continuous
     Instant::class, LocalDate::class, LocalDateTime::class -> ScaleKind.Time
     else -> ScaleKind.Category
 }
@@ -335,7 +336,8 @@ public class LayerSpec internal constructor(
     internal val arrow: Boolean = false,
     /** For a pie: where the slices get their labels. */
     internal val pieLabels: PieLabels = PieLabels.None,
-    /** For contour lines: true writes the level on each line. For shapes: true writes the label inside. */
+    /** For contour lines: true writes the level on each line. For shapes: true writes the label inside.
+     *  For texts: true draws a line to the place. */
     internal val lineLabels: Boolean = false,
     /** For a candlestick: true draws OHLC ticks instead of bodies. */
     internal val ohlc: Boolean = false,
@@ -521,7 +523,7 @@ public class PlotSpec internal constructor(
 ) {
     internal fun copy(
         x: AxisSpec = this.x, y: AxisSpec = this.y, legend: LegendPosition = this.legend, colorLevels: List<String>? = this.colorLevels,
-        title: Label? = this.title, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
+        title: Label? = this.title, subtitle: Label? = this.subtitle, theme: Theme? = this.theme, seriesNames: List<String>? = this.seriesNames,
         markers: MarkerScales? = this.markers, y2: AxisSpec? = this.y2,
     ): PlotSpec = PlotSpec(title, subtitle, caption, theme, layers, x, y, legend, coord, colormap, description, colorLevels, y2, hooks, seriesNames, markers, colorRange, locale, colorUnit, sizeUnit)
 

@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.data
 
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -39,4 +41,11 @@ private object Math {
     }
 
     fun floorMod(a: Long, b: Long): Long = a - floorDiv(a, b) * b
+}
+
+/** [value] as a number, with a duration in seconds. Null for any other type. */
+internal fun numberOf(value: Any): Double? = when (value) {
+    is Number -> value.toDouble()
+    is Duration -> value.toDouble(DurationUnit.SECONDS)
+    else -> null
 }

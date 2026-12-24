@@ -330,6 +330,7 @@ internal fun SceneTextStyle.toCompose(): ComposeTextStyle = ComposeTextStyle(
     textDirection = TextDirection.ContentOrLtr,
     fontWeight = FontWeight(weight.value),
     fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+    fontFeatureSettings = if (tabularFigures) "tnum" else null,
     fontFamily = when (family?.lowercase()) {
         null -> null
         "monospace" -> FontFamily.Monospace

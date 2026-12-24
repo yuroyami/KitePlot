@@ -20,6 +20,9 @@ public abstract class ScaleTransform {
     /** A short name for messages, for example "log10". */
     public abstract val name: String
 
+    /** True when equal steps in the data are equal steps on the axis. */
+    internal open val isLinear: Boolean get() = false
+
     /** Maps a data value into transformed space. NaN when the value is outside what the transform accepts. */
     public abstract fun forward(value: Double): Double
 
@@ -73,6 +76,7 @@ public abstract class ScaleTransform {
 
 internal object LinearTransform : ScaleTransform() {
     override val name: String get() = "linear"
+    override val isLinear: Boolean get() = true
     override fun forward(value: Double): Double = value
     override fun inverse(value: Double): Double = value
     override fun ticks(min: Double, max: Double, count: Int): List<Decimal> = Ticks.linear(min, max, count)

@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.abline
 import io.github.yuroyami.kiteplot.area
 import io.github.yuroyami.kiteplot.bar
+import io.github.yuroyami.kiteplot.callout
 import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.data.stream.TimeSeriesRing
 import io.github.yuroyami.kiteplot.facetWrap
@@ -27,7 +28,9 @@ import io.github.yuroyami.kiteplot.stream
 import io.github.yuroyami.kiteplot.text
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZoneContext
 
@@ -93,6 +96,20 @@ fun predictions(): PlotSpec = plot {
     text(trials, x = { it.measured }, y = { it.predicted }) { label { it.name }; nudge(up = 10f) }
 }
 // --8<-- [end:reference]
+
+class Split(val km: Int, val time: Duration, val pulse: Int)
+
+val splits = listOf(312, 305, 301, 299, 304, 330, 342, 318, 300, 291).mapIndexed { i, s -> Split(i + 1, s.seconds, 128 + i * 6 - (if (i in 5..6) 14 else 0)) }
+
+// --8<-- [start:durations]
+fun splitTimes(): PlotSpec = plot {
+    line(splits, x = { it.km }, y = { it.time })
+    point(splits, x = { it.km }, y = { it.time }) { colorBy { it.pulse } }
+    colorRange(max = 170.0)
+    callout(7, 342.seconds, "Steep hill", right = -70f, up = 0f)
+    xAxis { title = "Kilometer" }
+}
+// --8<-- [end:durations]
 
 class Plays(val week: Int, val genre: String, val count: Double)
 

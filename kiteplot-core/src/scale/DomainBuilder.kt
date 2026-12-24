@@ -70,7 +70,7 @@ public class DomainBuilder(public val transform: ScaleTransform = ScaleTransform
 
     /** Adds every value of [column]. A linear transform reads the cached column extent and skips the scan. */
     public fun add(column: NumericColumn) {
-        if (transform === ScaleTransform.Linear) {
+        if (transform.isLinear) {
             val s = column.stats
             missing += s.missingCount + s.infiniteCount
             if (s.hasExtent) {
@@ -121,7 +121,7 @@ public class DomainBuilder(public val transform: ScaleTransform = ScaleTransform
             if (transform is LogTransform) {
                 lo = floor(lo)
                 hi = ceil(hi)
-            } else if (transform === ScaleTransform.Linear) {
+            } else if (transform.isLinear) {
                 val step = niceStep(hi - lo, 5)
                 lo = floor(lo / step) * step
                 hi = ceil(hi / step) * step
