@@ -16,6 +16,7 @@ dependencies:
   - //kiteplot-compose-material3
   - //kiteplot-finance
   - //kiteplot-geo
+  - //kiteplot-geo-data
   - //kiteplot-hierarchy
   - //kiteplot-network
   - $libs.compose.foundation

@@ -1220,6 +1220,7 @@ public final class io/github/yuroyami/kiteplot/color/Colormap {
 }
 
 public final class io/github/yuroyami/kiteplot/color/Colormap$Companion {
+	public final fun getBatlow ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getBlues ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getBrBG ()Lio/github/yuroyami/kiteplot/color/Colormap;
 	public final fun getCividis ()Lio/github/yuroyami/kiteplot/color/Colormap;

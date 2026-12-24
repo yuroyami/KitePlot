@@ -24,6 +24,7 @@ import io.github.yuroyami.kiteplot.format.ShortForm
 import io.github.yuroyami.kiteplot.geo.MapTile
 import io.github.yuroyami.kiteplot.geo.MapTilePicture
 import io.github.yuroyami.kiteplot.geo.Projection
+import io.github.yuroyami.kiteplot.geo.data.NaturalEarth
 import io.github.yuroyami.kiteplot.geo.geoMap
 import io.github.yuroyami.kiteplot.geo.greatCirclePath
 import io.github.yuroyami.kiteplot.hband
@@ -228,6 +229,15 @@ fun flightsFromLisbon(): PlotSpec = plot {
     }
 }
 // --8<-- [end:map]
+
+// --8<-- [start:countries]
+fun continents(): PlotSpec = plot {
+    geoMap(Projection.equalEarth()) {
+        sphere()
+        regions(NaturalEarth.countries) { colorBy { it.properties["continent"] as String } }
+    }
+}
+// --8<-- [end:countries]
 
 // --8<-- [start:hexmap]
 fun strikes(places: List<Pair<Double, Double>>): PlotSpec = plot {

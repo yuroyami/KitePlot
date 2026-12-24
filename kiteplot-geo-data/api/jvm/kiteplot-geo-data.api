@@ -1,0 +1,6 @@
+public final class io/github/yuroyami/kiteplot/geo/data/NaturalEarth {
+	public static final field INSTANCE Lio/github/yuroyami/kiteplot/geo/data/NaturalEarth;
+	public final fun country (Ljava/lang/String;)Lio/github/yuroyami/kiteplot/geo/GeoFeature;
+	public final fun getCountries ()Ljava/util/List;
+}
+

@@ -8,6 +8,7 @@ dependencies:
   - //kiteplot-export-video
   - //kiteplot-finance
   - //kiteplot-geo
+  - //kiteplot-geo-data
   - //kiteplot-locale-cldr
   - //kiteplot-render-raster
   - //kiteplot-render-svg

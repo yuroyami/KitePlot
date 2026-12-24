@@ -1092,6 +1092,22 @@ fun globe(): PlotSpec = plot {
 }
 ```
 
+### Countries
+
+![Countries](gallery/worldMap.svg)
+
+```kotlin
+fun worldMap(): PlotSpec = plot {
+    title = "Letters in the name of each country"
+    colormap = Colormap.Batlow
+    geoMap(Projection.robinson()) {
+        sphere()
+        graticule()
+        regions(NaturalEarth.countries) { colorBy { country -> (country.properties["name"] as String).count { it.isLetter() } } }
+    }
+}
+```
+
 ## 3D
 
 ### Surface

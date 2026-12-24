@@ -3,8 +3,10 @@
 package io.github.yuroyami.kiteplot.gallery
 
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.color.Colormap
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.geo.Projection
+import io.github.yuroyami.kiteplot.geo.data.NaturalEarth
 import io.github.yuroyami.kiteplot.geo.geoMap
 import io.github.yuroyami.kiteplot.geo.greatCirclePath
 import io.github.yuroyami.kiteplot.plot
@@ -36,5 +38,15 @@ fun globe(): PlotSpec = plot {
         sphere()
         graticule(15.0)
         regions(islands) { colorBy { it.properties["name"] as String }; showInLegend = false }
+    }
+}
+
+fun worldMap(): PlotSpec = plot {
+    title = "Letters in the name of each country"
+    colormap = Colormap.Batlow
+    geoMap(Projection.robinson()) {
+        sphere()
+        graticule()
+        regions(NaturalEarth.countries) { colorBy { country -> (country.properties["name"] as String).count { it.isLetter() } } }
     }
 }

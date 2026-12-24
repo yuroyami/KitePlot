@@ -95,6 +95,7 @@ val entries: List<Entry> = listOf(
     Entry.plot("choropleth", "Maps", "Choropleth", ::choropleth),
     Entry.plot("flightRoutes", "Maps", "Routes", ::flightRoutes),
     Entry.plot("globe", "Maps", "Globe", ::globe),
+    Entry.plot("worldMap", "Maps", "Countries", ::worldMap),
     Entry.plot3D("rippleSurface", "3D", "Surface", ::rippleSurface),
     Entry.plot3D("penguinCloud", "3D", "3D scatter", ::penguinCloud),
     Entry.plot3D("lorenzAttractor", "3D", "3D line", ::lorenzAttractor),

@@ -132,3 +132,5 @@ First version. Nothing is published yet.
 - `Plot3D` draws with a depth buffer on every platform, in plain Kotlin, so surfaces that cross each other are right. It is coarser while the view moves and sharp at rest. `SoftwareRenderer3D` does the same in `toScene`.
 - `volume` in a 3D plot shows a `ValueCube` as a cloud.
 - The tooltip of a surface with a million nodes takes a fraction of a millisecond after the first one in a view.
+- `kiteplot-geo-data` has the countries of the world, so a world map needs no file. `NaturalEarth.countries` goes right into `regions`.
+- `Colormap.Batlow`, a sequential colormap with even steps for every reader.

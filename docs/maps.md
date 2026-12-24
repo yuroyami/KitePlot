@@ -10,7 +10,17 @@ The module `kiteplot-geo` draws maps. `geoMap` takes a projection, and every mar
 
 ## Regions
 
-KitePlot has no borders of countries built in. Read them from a GeoJSON file, and color each region by a value:
+The module `kiteplot-geo-data` has the countries of the world, from the public domain map Natural Earth:
+
+```kotlin
+--8<-- "samples/src/Topics.kt:countries"
+```
+
+![The countries of the world, colored by their continent](images/countries.svg)
+
+The `id` of a country is its ISO code of three letters, so `colorBy { income[it.id] }` colors it by your own data. The map is for a scale of 1:110 million, so very small countries are not on it. Its borders show who controls a place, and not who claims it.
+
+For other regions, more detail or other borders, read a GeoJSON file:
 
 ```kotlin
 val world = GeoJson.parse(text)

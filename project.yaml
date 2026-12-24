@@ -5,6 +5,7 @@ modules:
   - kiteplot-3d
   - kiteplot-gpu
   - kiteplot-geo
+  - kiteplot-geo-data
   - kiteplot-finance
   - kiteplot-hierarchy
   - kiteplot-network

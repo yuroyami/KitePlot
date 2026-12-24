@@ -713,6 +713,8 @@ final class io.github.yuroyami.kiteplot.color/Colormap { // io.github.yuroyami.k
     final fun withExtremes(io.github.yuroyami.kiteplot.color/PlotColor = ..., io.github.yuroyami.kiteplot.color/PlotColor = ..., io.github.yuroyami.kiteplot.color/PlotColor = ...): io.github.yuroyami.kiteplot.color/Colormap // io.github.yuroyami.kiteplot.color/Colormap.withExtremes|withExtremes(io.github.yuroyami.kiteplot.color.PlotColor;io.github.yuroyami.kiteplot.color.PlotColor;io.github.yuroyami.kiteplot.color.PlotColor){}[0]
 
     final object Companion { // io.github.yuroyami.kiteplot.color/Colormap.Companion|null[0]
+        final val Batlow // io.github.yuroyami.kiteplot.color/Colormap.Companion.Batlow|{}Batlow[0]
+            final fun <get-Batlow>(): io.github.yuroyami.kiteplot.color/Colormap // io.github.yuroyami.kiteplot.color/Colormap.Companion.Batlow.<get-Batlow>|<get-Batlow>(){}[0]
         final val Blues // io.github.yuroyami.kiteplot.color/Colormap.Companion.Blues|{}Blues[0]
             final fun <get-Blues>(): io.github.yuroyami.kiteplot.color/Colormap // io.github.yuroyami.kiteplot.color/Colormap.Companion.Blues.<get-Blues>|<get-Blues>(){}[0]
         final val BrBG // io.github.yuroyami.kiteplot.color/Colormap.Companion.BrBG|{}BrBG[0]

@@ -128,6 +128,7 @@ The [gallery](docs/gallery.md) shows every chart with its code. `./kotlin run -m
 | `kiteplot-3d` | Draws 3D surfaces, meshes, points, lines and volumes in an axis box, from any side, into the same scene as a 2D plot. | the same 17 |
 | `kiteplot-gpu` | Draws the marks of a 3D plot on the GPU. For now in the browser, through WebGL 2. Elsewhere the plot draws in plain Kotlin. | 7: JVM, Android, iOS, macOS, JS, wasmJs |
 | `kiteplot-geo` | Maps: regions, symbols, routes, hexagons, map tiles and a graticule in ten projections, and a GeoJSON reader. | the same 17 |
+| `kiteplot-geo-data` | The countries of the world for these maps, from Natural Earth at 1:110 million. It needs no download. | the same 17 |
 | `kiteplot-finance` | Finance indicators such as RSI and MACD, and Renko, Kagi, point and figure, volume profile and depth charts. | the same 17 |
 | `kiteplot-hierarchy` | Charts for trees: treemap, icicle, sunburst and circle packing. Clustering with a dendrogram. Venn and Euler diagrams for sets. | the same 17 |
 | `kiteplot-network` | Charts for links: Sankey, chord, arc diagram and force-directed graph. | the same 17 |

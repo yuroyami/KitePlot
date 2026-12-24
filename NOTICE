@@ -8,6 +8,10 @@ Viridis, magma, inferno, plasma and cividis colormaps
   Ryan Anderton and Ryan Renslow. CC0 1.0 (public domain dedication).
   The tables come from matplotlib (_cm_listed.py).
 
+Batlow colormap
+  Copyright (c) 2020 Fabio Crameri. MIT License, with its text at the end of this file.
+  The table comes from cmcrameri 2.0.2 (batlow.txt).
+
 Twilight colormap
   Bastian Bechtold, from matplotlib. MIT License.
 
@@ -144,3 +148,27 @@ Unicode CLDR 47, for the number marks, month names and date orders of kiteplot-l
   not be used in advertising or otherwise to promote the sale, use or other
   dealings in these Data Files or Software without prior written
   authorization of the copyright holder.
+
+kiteplot-geo-data has the countries of Natural Earth at 1:110 million (naturalearthdata.com), by Tom Patterson,
+Nathaniel Vaughn Kelso and others. The data is in the public domain.
+
+MIT License of the batlow colormap
+  Copyright (c) 2020 Fabio Crameri
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.

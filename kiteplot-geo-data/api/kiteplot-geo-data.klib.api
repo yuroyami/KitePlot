@@ -1,0 +1,14 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-geo-data>
+final object io.github.yuroyami.kiteplot.geo.data/NaturalEarth { // io.github.yuroyami.kiteplot.geo.data/NaturalEarth|null[0]
+    final val countries // io.github.yuroyami.kiteplot.geo.data/NaturalEarth.countries|{}countries[0]
+        final fun <get-countries>(): kotlin.collections/List<io.github.yuroyami.kiteplot.geo/GeoFeature> // io.github.yuroyami.kiteplot.geo.data/NaturalEarth.countries.<get-countries>|<get-countries>(){}[0]
+
+    final fun country(kotlin/String): io.github.yuroyami.kiteplot.geo/GeoFeature? // io.github.yuroyami.kiteplot.geo.data/NaturalEarth.country|country(kotlin.String){}[0]
+}

@@ -69,6 +69,9 @@ public class Colormap private constructor(
         public val Inferno: Colormap by lazy { fromHex("inferno", ColormapData.inferno) }
         public val Plasma: Colormap by lazy { fromHex("plasma", ColormapData.plasma) }
 
+        /** From dark blue over green to light pink. Even steps for every reader, also with a color vision deficiency (Crameri, MIT). */
+        public val Batlow: Colormap by lazy { fromHex("batlow", ColormapData.batlow) }
+
         /** Cyclic, for angles and phases. */
         public val Twilight: Colormap by lazy { fromHex("twilight", ColormapData.twilight) }
 
@@ -112,7 +115,7 @@ public class Colormap private constructor(
 
         /** The colormaps of this file by name. */
         internal val named: Map<String, Colormap> by lazy {
-            listOf(Viridis, Cividis, Magma, Inferno, Plasma, Twilight, Turbo, Blues, Greens, Greys, Reds, YlOrRd, YlGnBu, RdBu, PuOr, BrBG, PiYG, RdYlBu, Spectral, CoolWarm).associateBy { it.name }
+            listOf(Viridis, Cividis, Magma, Inferno, Plasma, Batlow, Twilight, Turbo, Blues, Greens, Greys, Reds, YlOrRd, YlGnBu, RdBu, PuOr, BrBG, PiYG, RdYlBu, Spectral, CoolWarm).associateBy { it.name }
         }
 
         internal fun ofTable(name: String, table: IntArray, under: PlotColor, over: PlotColor, bad: PlotColor): Colormap = Colormap(name, table, under, over, bad)

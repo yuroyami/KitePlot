@@ -1,0 +1,176 @@
+# The countries of the world at 1:110 million. Plain Kotlin on every target of the core.
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - android
+    - iosArm64
+    - iosSimulatorArm64
+    - iosX64
+    - macosArm64
+    - tvosArm64
+    - tvosSimulatorArm64
+    - watchosArm64
+    - watchosDeviceArm64
+    - watchosSimulatorArm64
+    - linuxX64
+    - linuxArm64
+    - mingwX64
+    - js
+    - wasmJs
+    - wasmWasi
+
+apply:
+  - //library.module-template.yaml
+
+dependencies:
+  - //kiteplot-geo: exported
+
+settings:
+  android:
+    namespace: io.github.yuroyami.kiteplot.geo.data
+  publishing:
+    pom:
+      name: KitePlot Geo Data
+      description: >-
+        The countries of the world from Natural Earth, for maps with KitePlot.
+
+# Pin the klib name to "io.github.yuroyami:kiteplot-geo-data", the group and artifact name.
+# Set it per platform: on @native, it also renames the klibs of shared native code,
+# which must keep their own names.
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@watchosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@watchosDeviceArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@watchosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@mingwX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-geo-data, -Xshort-module-name=kiteplot-geo-data ]
+
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-geo-data ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-geo-data ]
+
+settings@wasmWasi:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-geo-data ]
+
+# Tests compile into their own klib, which needs a different name. The test blocks name the
+# same platforms as the blocks above, so the toolchain applies them last.
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@watchosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@watchosDeviceArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@watchosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@mingwX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-geo-data_test, -Xshort-module-name=kiteplot-geo-data_test ]
+
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-geo-data_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-geo-data_test ]
+
+test-settings@wasmWasi:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-geo-data_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
+    # one platform for each call: `./kotlin task :kiteplot-geo-data:compile<Platform>Release`.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, linuxX64, linuxArm64, mingwX64, js, wasmJs, wasmWasi ]
+  dokka:
+    enabled: true
+    moduleName: kiteplot-geo-data
+    includes: [ Module.md ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KitePlot is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KitePlot/blob/main/kiteplot-geo-data/src

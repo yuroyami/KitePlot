@@ -101,8 +101,16 @@ class ColorTest {
     }
 
     @Test
+    fun batlowMatchesThePublishedTable() {
+        // Rows 0, 32, 64 and so on of batlow.txt in cmcrameri 2.0.2.
+        val table = listOf("#011959", "#114360", "#226061", "#4d734d", "#828231", "#c09036", "#f29d6d", "#fdb4b6", "#faccfa")
+        assertEquals(table, List(9) { Colormap.Batlow.map(minOf(it * 32, 255) / 255.0).toHex() })
+        assertEquals(256, Colormap.Batlow.size)
+    }
+
+    @Test
     fun sequentialMapsRiseInLightness() {
-        for (map in listOf(Colormap.Viridis, Colormap.Cividis, Colormap.Magma, Colormap.Inferno, Colormap.Plasma)) {
+        for (map in listOf(Colormap.Viridis, Colormap.Cividis, Colormap.Magma, Colormap.Inferno, Colormap.Plasma, Colormap.Batlow)) {
             var last = -1.0
             for (i in 0 until 256 step 8) {
                 val l = map.map(i / 255.0).toOklab().l
