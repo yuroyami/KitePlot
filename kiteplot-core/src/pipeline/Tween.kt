@@ -5,6 +5,7 @@ package io.github.yuroyami.kiteplot.pipeline
 import io.github.yuroyami.kiteplot.CoordSpec
 import io.github.yuroyami.kiteplot.ScaleKind
 import io.github.yuroyami.kiteplot.color.PlotColor
+import io.github.yuroyami.kiteplot.interact.Motion
 import io.github.yuroyami.kiteplot.mark.Morph
 import io.github.yuroyami.kiteplot.mark.shape
 import io.github.yuroyami.kiteplot.scale.BandScale
@@ -27,12 +28,27 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
         for (nb in b.layers) old[nb.spec.name]?.let { la -> match(la, nb)?.let { put(nb.spec.name, it) } }
     }
 
-    /** The rows of a morph. Row k comes from row `old[k]` of the old layer and row `new[k]` of the new one, or -1. */
-    private class Match(val old: IntArray, val new: IntArray) {
+    /**
+     * The rows of a morph. Row k comes from row `old[k]` of the old layer and row `new[k]` of the new one, or -1. In a staggered
+     * animation it starts `rank[k]` steps after the first one.
+     */
+    private class Match(val old: IntArray, val new: IntArray, val rank: IntArray) {
         val size: Int get() = new.size
+
+        /** The number of steps until the last row starts, at least 1. */
+        val steps: Int = maxOf(1, rank.maxOrNull() ?: 0)
     }
 
-    fun at(t: Double): BuiltPlot {
+    /** How far row k of a morph is. An interface, because a lambda makes an object for each number. */
+    private fun interface RowProgress {
+        fun at(k: Int): Double
+    }
+
+    /**
+     * The plot at progress [t]. With [linear], the marks of a layer start one after another from left to right: [linear] is the
+     * share of [Motion.MAX_STAGGER_MILLIS] that has passed, and [t] still moves the axes, the lines and the layers that fade.
+     */
+    fun at(t: Double, linear: Double? = null): BuiltPlot {
         if (t <= 0.0) return a
         if (t >= 1.0) return b
         val layers = ArrayList<BuiltLayer>()
@@ -42,7 +58,7 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
             val rows = matches[nb.spec.name]
             when {
                 la == null -> layers += faded(nb, t, layers.size)
-                rows != null -> layers += morph(la, nb, rows, t, layers.size)
+                rows != null -> layers += morph(la, nb, rows, RowProgress { k -> if (linear == null || nb.spec.shape.morph != Morph.Rows) t else ownProgress(rows, k, linear) }, t, layers.size)
                 else -> {
                     if (fits(la)) layers += faded(la, 1 - t, layers.size)
                     layers += faded(nb, t, layers.size)
@@ -78,7 +94,28 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
         // The new rows in their order, then the rows that leave.
         val gone = ka.indices.filter { !kept[it] }.toIntArray()
         if (morph == Morph.Line && (gone.isNotEmpty() || both.any { it < 0 })) return null
-        return Match(both + gone, IntArray(kb.size + gone.size) { if (it < kb.size) it else -1 })
+        val old = both + gone
+        val new = IntArray(old.size) { if (it < kb.size) it else -1 }
+        val place = DoubleArray(old.size) { k -> if (new[k] >= 0) placeOf(this.b, b, new[k]) else placeOf(this.a, a, old[k]) }
+        val rank = IntArray(old.size)
+        // Marks at one x start together.
+        var last = Double.NaN
+        var steps = -1
+        for (k in place.indices.sortedBy { place[it] }) {
+            if (steps < 0 || place[k] != last) steps++
+            last = place[k]
+            rank[k] = steps
+        }
+        return Match(old, new, rank)
+    }
+
+    private fun placeOf(plot: BuiltPlot, layer: BuiltLayer, i: Int): Double = layer.x?.let { plot.x.position(it, i) }?.takeIf { it.isFinite() } ?: 0.0
+
+    // The steps are STEP_MILLIS long, or shorter when the last mark would end after the limit.
+    private fun ownProgress(rows: Match, k: Int, linear: Double): Double {
+        val room = (Motion.MAX_STAGGER_MILLIS - Motion.DURATION_MILLIS).toDouble()
+        val step = minOf(STEP_MILLIS, room / rows.steps)
+        return Motion.fastOutSlowIn((linear * Motion.MAX_STAGGER_MILLIS - rows.rank[k] * step) / Motion.DURATION_MILLIS)
     }
 
     private fun byId(a: BuiltLayer, b: BuiltLayer): Boolean = a.ids != null && b.ids != null
@@ -120,13 +157,13 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
     // The value of row k from the new layer, or from the old one for a row that leaves.
     private inline fun <V> Match.newest(k: Int, new: (Int) -> V, old: (Int) -> V): V = if (this.new[k] >= 0) new(this.new[k]) else old(this.old[k])
 
-    private fun morph(a: BuiltLayer, b: BuiltLayer, rows: Match, t: Double, index: Int): BuiltLayer {
+    private fun morph(a: BuiltLayer, b: BuiltLayer, rows: Match, of: RowProgress, all: Double, index: Int): BuiltLayer {
         val n = rows.size
         val mixed = Rows(
             n = n,
-            x = values(a.x, b.x, rows, t),
-            y = values(a.y, b.y, rows, t),
-            yMin = if (a.yMin == null && b.yMin == null) null else DoubleArray(n) { k -> mix(rows, k, { a.yMin?.get(it) ?: 0.0 }, { b.yMin?.get(it) ?: 0.0 }, t) },
+            x = values(a.x, b.x, rows, of),
+            y = values(a.y, b.y, rows, of),
+            yMin = if (a.yMin == null && b.yMin == null) null else DoubleArray(n) { k -> mix(rows, k, { a.yMin?.get(it) ?: 0.0 }, { b.yMin?.get(it) ?: 0.0 }, of.at(k)) },
             groups = IntArray(n) { k -> rows.newest(k, { b.rows.groupOf(it) }, { a.rows.groupOf(it) }) },
             groupCount = maxOf(a.groupCount, b.groupCount),
             colorKeys = if (a.colorKeys?.categories == null && b.colorKeys?.categories == null) null
@@ -140,6 +177,7 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
         val colors = IntArray(n) { k ->
             val i = rows.old[k]
             val j = rows.new[k]
+            val t = of.at(k)
             when {
                 i >= 0 && j >= 0 -> mixColor(a.colorOf(i), b.colorOf(j), t).argb
                 j >= 0 -> fade(b.colorOf(j), t).argb
@@ -147,10 +185,10 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
             }
         }
         val sizes = if (a.sizes == null && b.sizes == null) null else FloatArray(n) { k ->
-            mix(rows, k, { (sizeOf(a, it) ?: sizeOf(b, 0) ?: 0f).toDouble() }, { (sizeOf(b, it) ?: sizeOf(a, 0) ?: 0f).toDouble() }, t).toFloat()
+            mix(rows, k, { (sizeOf(a, it) ?: sizeOf(b, 0) ?: 0f).toDouble() }, { (sizeOf(b, it) ?: sizeOf(a, 0) ?: 0f).toDouble() }, of.at(k)).toFloat()
         }
         val shapes = if (a.paint.shapes == null && b.paint.shapes == null) null else List(n) { k -> rows.newest(k, { b.shapeOf(it) }, { a.shapeOf(it) }) }
-        return BuiltLayer(b.spec, index, mixed, b.position, paint = Paint(colors, mixColor(a.seriesColor, b.seriesColor, t), sizes, shapes = shapes))
+        return BuiltLayer(b.spec, index, mixed, b.position, paint = Paint(colors, mixColor(a.seriesColor, b.seriesColor, all), sizes, shapes = shapes))
     }
 
     private fun sizeOf(layer: BuiltLayer, i: Int): Float? = layer.sizes?.let { if (it.size == 1) it[0] else it.getOrNull(i) }
@@ -161,14 +199,14 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
         return if (i >= 0 && j >= 0) lerp(old(i), new(j), t) else if (j >= 0) new(j) else old(i)
     }
 
-    private fun values(a: Values?, b: Values?, rows: Match, t: Double): Values? {
+    private fun values(a: Values?, b: Values?, rows: Match, of: RowProgress): Values? {
         if (a == null || b == null) return b ?: a
         return when (b.kind) {
-            ScaleKind.Continuous -> Values(DoubleArray(rows.size) { k -> mix(rows, k, { a.numbers!![it] }, { b.numbers!![it] }, t) })
+            ScaleKind.Continuous -> Values(DoubleArray(rows.size) { k -> mix(rows, k, { a.numbers!![it] }, { b.numbers!![it] }, of.at(k)) })
             ScaleKind.Time -> Values(LongArray(rows.size) { k ->
                 val i = rows.old[k]
                 val j = rows.new[k]
-                if (i >= 0 && j >= 0 && a.isValid(i) && b.isValid(j)) timeOf(lerp(a.plain(i), b.plain(j), t), b.unit)
+                if (i >= 0 && j >= 0 && a.isValid(i) && b.isValid(j)) timeOf(lerp(a.plain(i), b.plain(j), of.at(k)), b.unit)
                 else if (j >= 0) b.times!![j] else timeIn(a.times!![i], a.unit, b.unit)
             }, b.unit)
             ScaleKind.Category -> Values(Array(rows.size) { k -> rows.newest(k, { b.categories!![it] }, { a.categories!![it] }) }, b.order, b.ranks)
@@ -192,4 +230,8 @@ internal class Tween(private val a: BuiltPlot, private val b: BuiltPlot) {
     }
 
     private fun lerp(a: Double, b: Double, t: Double): Double = a + (b - a) * t
+
+    private companion object {
+        const val STEP_MILLIS = 30.0
+    }
 }

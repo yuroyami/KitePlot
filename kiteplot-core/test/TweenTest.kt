@@ -47,6 +47,27 @@ class TweenTest {
     }
 
     @Test
+    fun staggeredBarsStartFromLeftToRightAndEndInTime() {
+        val names = List(40) { "n$it" }
+        val from = bars(*names.map { it to 1.0 }.toTypedArray())
+        val to = bars(*names.map { it to 3.0 }.toTypedArray(), "z" to 4.0)
+        val p = PlotPipeline()
+        // How far each bar is on its way, from the height of the box against its scale: the axis moves too.
+        fun shares(progress: Double): List<Float> {
+            val r = p.tween(from, to, progress, 800f, 300f, stagger = true).scene.marks().single() as RectBatch
+            return (0 until 40).map { r.rects[it * 4 + 3] - r.rects[it * 4 + 1] }
+        }
+        val middle = shares(0.5)
+        assertTrue(middle.zipWithNext().all { (a, b) -> a >= b - 0.01f }, "a bar on the left is further: $middle")
+        assertTrue(middle.first() > middle.last() * 1.5f, "$middle")
+        val end = shares(0.999)
+        assertTrue(end.max() - end.min() < 1f, "all end with the animation: $end")
+        // A plain animation keeps every bar at one height.
+        val plain = p.tween(from, to, 0.5, 800f, 300f).scene.marks().single() as RectBatch
+        assertEquals(1, (0 until 40).map { plain.rects[it * 4 + 1] }.distinct().size)
+    }
+
+    @Test
     fun rowsThatComeFadeInAndRowsThatGoFadeOut() {
         val from = bars("a" to 2.0, "b" to 2.0)
         val to = bars("b" to 2.0, "c" to 2.0)

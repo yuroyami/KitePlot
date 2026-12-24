@@ -55,6 +55,7 @@ internal class FrameInputs(
     val rules: ViewRules,
     val pausedAt: Long?,
     val moves: Boolean,
+    val stagger: Boolean,
     val marginHold: Float,
 )
 
@@ -67,7 +68,7 @@ private fun PlotPipeline.frame(i: FrameInputs): PlotFrame {
     return if (i.from == null) {
         frame(i.spec, i.width, i.height, i.dark, i.pixelScale, i.view, i.rules)
     } else {
-        tween(i.from, i.spec, Motion.fastOutSlowIn(i.progress), i.width, i.height, i.dark, i.pixelScale, i.view, i.rules)
+        tween(i.from, i.spec, if (i.stagger) i.progress else Motion.fastOutSlowIn(i.progress), i.width, i.height, i.dark, i.pixelScale, i.view, i.rules, i.stagger)
     }
 }
 
@@ -92,6 +93,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     override val words: PlotWords get() = (spec?.locale ?: locale).words
     val isRightToLeft: Boolean get() = (spec?.locale ?: locale).isRightToLeft
     var moves: Boolean by mutableStateOf(true)
+    var stagger: Boolean by mutableStateOf(false)
     var audio: PlotAudio? = null
 
     /** The size of the plot in pixels. */
@@ -150,7 +152,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
     suspend fun animate(): Unit = snapshotFlow { spec to from }.collectLatest { (_, start) ->
         if (start == null) return@collectLatest
         progress.snapTo(0f)
-        progress.animateTo(1f, tween(Motion.DURATION_MILLIS, easing = LinearEasing))
+        progress.animateTo(1f, tween(if (stagger) Motion.MAX_STAGGER_MILLIS else Motion.DURATION_MILLIS, easing = LinearEasing))
         from = null
     }
 
@@ -160,7 +162,7 @@ internal class PlotHost(private val measurer: TextMeasurer, override val density
         if (spec.isLive) clock.longValue
         return FrameInputs(
             spec, from, if (from == null) 1.0 else progress.value.toDouble(), size.width / density, size.height / density, density, dark, theme, locale,
-            state.view, state.rules, state.streamPausedAt ?: pressPause, moves, calm.hold,
+            state.view, state.rules, state.streamPausedAt ?: pressPause, moves, stagger, calm.hold,
         )
     }
 

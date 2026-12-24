@@ -1453,6 +1453,8 @@ final class io.github.yuroyami.kiteplot.pipeline/PlotFrame { // io.github.yuroya
         final fun <get-streamWindow>(): kotlin/Long? // io.github.yuroyami.kiteplot.pipeline/PlotFrame.streamWindow.<get-streamWindow>|<get-streamWindow>(){}[0]
     final val summary // io.github.yuroyami.kiteplot.pipeline/PlotFrame.summary|{}summary[0]
         final fun <get-summary>(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/PlotFrame.summary.<get-summary>|<get-summary>(){}[0]
+    final val tracks // io.github.yuroyami.kiteplot.pipeline/PlotFrame.tracks|{}tracks[0]
+        final fun <get-tracks>(): kotlin.collections/List<io.github.yuroyami.kiteplot.pipeline/SeriesTrack> // io.github.yuroyami.kiteplot.pipeline/PlotFrame.tracks.<get-tracks>|<get-tracks>(){}[0]
     final val view // io.github.yuroyami.kiteplot.pipeline/PlotFrame.view|{}view[0]
         final fun <get-view>(): io.github.yuroyami.kiteplot.interact/PlotView // io.github.yuroyami.kiteplot.pipeline/PlotFrame.view.<get-view>|<get-view>(){}[0]
 
@@ -1521,7 +1523,23 @@ final class io.github.yuroyami.kiteplot.pipeline/PlotPipeline { // io.github.yur
     final fun frame(io.github.yuroyami.kiteplot/PlotSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.interact/PlotView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ...): io.github.yuroyami.kiteplot.pipeline/PlotFrame // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.frame|frame(io.github.yuroyami.kiteplot.PlotSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.interact.PlotView;io.github.yuroyami.kiteplot.interact.ViewRules){}[0]
     final fun remeasureText() // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.remeasureText|remeasureText(){}[0]
     final fun scene(io.github.yuroyami.kiteplot/PlotSpec, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.interact/PlotView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ...): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.scene|scene(io.github.yuroyami.kiteplot.PlotSpec;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.interact.PlotView;io.github.yuroyami.kiteplot.interact.ViewRules){}[0]
-    final fun tween(io.github.yuroyami.kiteplot/PlotSpec, io.github.yuroyami.kiteplot/PlotSpec, kotlin/Double, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.interact/PlotView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ...): io.github.yuroyami.kiteplot.pipeline/PlotFrame // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.tween|tween(io.github.yuroyami.kiteplot.PlotSpec;io.github.yuroyami.kiteplot.PlotSpec;kotlin.Double;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.interact.PlotView;io.github.yuroyami.kiteplot.interact.ViewRules){}[0]
+    final fun tween(io.github.yuroyami.kiteplot/PlotSpec, io.github.yuroyami.kiteplot/PlotSpec, kotlin/Double, kotlin/Float, kotlin/Float, kotlin/Boolean = ..., kotlin/Float = ..., io.github.yuroyami.kiteplot.interact/PlotView = ..., io.github.yuroyami.kiteplot.interact/ViewRules = ..., kotlin/Boolean = ...): io.github.yuroyami.kiteplot.pipeline/PlotFrame // io.github.yuroyami.kiteplot.pipeline/PlotPipeline.tween|tween(io.github.yuroyami.kiteplot.PlotSpec;io.github.yuroyami.kiteplot.PlotSpec;kotlin.Double;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;io.github.yuroyami.kiteplot.interact.PlotView;io.github.yuroyami.kiteplot.interact.ViewRules;kotlin.Boolean){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.pipeline/SeriesTrack { // io.github.yuroyami.kiteplot.pipeline/SeriesTrack|null[0]
+    final val label // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.label|{}label[0]
+        final fun <get-label>(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.label.<get-label>|<get-label>(){}[0]
+    final val series // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.series|{}series[0]
+        final fun <get-series>(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.series.<get-series>|<get-series>(){}[0]
+    final val x // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.x|{}x[0]
+        final fun <get-x>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.x.<get-x>|<get-x>(){}[0]
+    final val y // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.y|{}y[0]
+        final fun <get-y>(): kotlin/DoubleArray // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.y.<get-y>|<get-y>(){}[0]
+    final val zero // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.zero|{}zero[0]
+        final fun <get-zero>(): kotlin/Double // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.zero.<get-zero>|<get-zero>(){}[0]
+
+    final fun indexOf(io.github.yuroyami.kiteplot.pipeline/PlotHit): kotlin/Int // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.indexOf|indexOf(io.github.yuroyami.kiteplot.pipeline.PlotHit){}[0]
+    final fun toString(): kotlin/String // io.github.yuroyami.kiteplot.pipeline/SeriesTrack.toString|toString(){}[0]
 }
 
 final class io.github.yuroyami.kiteplot.scale/AxisBreaks : io.github.yuroyami.kiteplot.scale/ScaleTransform { // io.github.yuroyami.kiteplot.scale/AxisBreaks|null[0]

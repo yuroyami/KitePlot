@@ -10,3 +10,5 @@ You get most of this with no extra code:
 ## Sound
 
 `kiteplot-compose-sound` plays a plot as tones. A high value has a high pitch, and time runs from left to right. It starts with the S key or the screen reader action "Play sound". Nothing plays by itself.
+
+Short extra sounds mark the lowest and the highest value, a gap, and the place where a series crosses zero. Lines of different categories play one after another, each with its own timbre.

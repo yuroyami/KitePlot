@@ -3,6 +3,8 @@
 package io.github.yuroyami.kiteplot.sonify
 
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
+import io.github.yuroyami.kiteplot.bar
+import io.github.yuroyami.kiteplot.colorBy
 import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.pipeline.PlotPipeline
 import io.github.yuroyami.kiteplot.plot
@@ -85,6 +87,32 @@ class SonifyTest {
         // Equal steps on a log axis are equal steps in pitch.
         assertEquals(notes[1].frequency / notes[0].frequency, notes[2].frequency / notes[1].frequency, 0.01)
         assertTrue(notes[2].frequency > notes[0].frequency)
+    }
+
+    @Test
+    fun aPlotPlaysItsGapsAndItsZeroCrossings() {
+        val rows = listOf(-1.0, 2.0, Double.NaN, 3.0, -2.0)
+        fun cues(spec: io.github.yuroyami.kiteplot.PlotSpec) = sonify(PlotPipeline().frame(spec, 400f, 300f)).cues()
+        val frame = plot { line(rows.indices.toList(), x = { it }, y = { rows[it] }) }
+        assertEquals(sonify(listOf(series(*rows.toDoubleArray()))).cues(), cues(frame))
+        val positive = plot { line(rows.indices.toList(), x = { it }, y = { 5 + rows[it] }) }
+        assertEquals(setOf(Cue.Lowest, Cue.Highest, Cue.Gap), sonify(PlotPipeline().frame(positive, 400f, 300f)).tones.mapNotNull { it.cue }.toSet())
+        // On a log axis a value below zero has no place, so it is a gap, and nothing crosses zero.
+        val log = plot { line(rows.indices.toList(), x = { it }, y = { rows[it] }); yAxis { log() } }
+        assertTrue(sonify(PlotPipeline().frame(log, 400f, 300f)).tones.none { it.cue == Cue.ZeroCrossing })
+    }
+
+    @Test
+    fun linesOfDifferentCategoriesPlayInTurnAndColoredBarsPlayTogether() {
+        val rows = listOf("a", "b").flatMap { g -> (0..3).map { Triple(g, it, it * (if (g == "a") 1.0 else 2.0)) } }
+        val lines = sonify(PlotPipeline().frame(plot { line(rows, x = { it.second }, y = { it.third }) { colorBy { it.first } } }, 400f, 300f))
+        assertEquals(listOf("a", "b"), lines.values().map { it.series }.distinct())
+        assertEquals(10.5, lines.duration, 1e-9)
+        val bars = sonify(PlotPipeline().frame(plot { bar(rows.take(4), x = { "x" + it.second }, y = { it.third }) { colorBy { it.second.toString() } } }, 400f, 300f))
+        assertEquals(5.0, bars.duration, 1e-9)
+        // The pitch of a bar is its value, not the middle of its box.
+        val f = bars.values().map { it.frequency }
+        assertEquals(f[1] / f[0], f[2] / f[1], 1e-6)
     }
 
     @Test

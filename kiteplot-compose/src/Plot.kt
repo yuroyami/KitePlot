@@ -113,6 +113,8 @@ public val LocalPlotTheme: ProvidableCompositionLocal<Theme?> = staticCompositio
  *   the wheel scrolls the page unless Ctrl or Cmd is held.
  * @param loading shown over the plot while it is not null, for data that is still loading. The empty state is
  *   not shown then. [PlotLoading] is a default.
+ * @param stagger starts the marks of an animation one after another from left to right. All of them end within 600 ms. Lines move as
+ *   one. For a plot with a few dozen bars or points.
  * @throws io.github.yuroyami.kiteplot.PlotSpecException when the spec can not be built. [LocalPlotErrors] can show the message
  *   in its place.
  */
@@ -131,6 +133,7 @@ public fun Plot(
     brush: BrushMode = BrushMode.Zoom,
     wheelZoom: WheelZoom = WheelZoom.Always,
     loading: (@Composable () -> Unit)? = null,
+    stagger: Boolean = false,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 128)
     val density = LocalDensity.current
@@ -148,6 +151,7 @@ public fun Plot(
         host.theme = theme
         host.locale = locale
         host.moves = moves
+        host.stagger = stagger
         host.audio = audio
         host.throwsErrors = throwsErrors
         host.hover = hover
@@ -248,10 +252,11 @@ public fun Plot(
     brush: BrushMode = BrushMode.Zoom,
     wheelZoom: WheelZoom = WheelZoom.Always,
     loading: (@Composable () -> Unit)? = null,
+    stagger: Boolean = false,
     block: CartesianScope.() -> Unit,
 ) {
     val spec by remember(block) { derivedStateOf { plot(block) } }
-    Plot(spec, modifier, state, readout, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom, loading)
+    Plot(spec, modifier, state, readout, dark, animate, interactive, tooltip, empty, hover, brush, wheelZoom, loading, stagger)
 }
 
 /** When the mouse wheel zooms a [Plot]. */

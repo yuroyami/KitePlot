@@ -13,7 +13,13 @@ import kotlin.math.pow
 import kotlin.math.round
 
 /** Values for [sonify]. A value that is not finite is a gap. The rows can have any order of [x]. */
-public class SoundSeries(public val name: String, public val x: DoubleArray, public val y: DoubleArray) {
+public class SoundSeries internal constructor(
+    public val name: String, public val x: DoubleArray, public val y: DoubleArray,
+    /** The value where the sign changes, or NaN for none. */
+    internal val zero: Double,
+) {
+    public constructor(name: String, x: DoubleArray, y: DoubleArray) : this(name, x, y, 0.0)
+
     init {
         require(x.size == y.size) { "a series needs as many x as y values, got ${x.size} and ${y.size}" }
     }
@@ -71,15 +77,12 @@ public fun sonify(series: List<SoundSeries>, options: SoundOptions = SoundOption
 }
 
 /**
- * The sound of the marks that [frame] shows now, so a zoom or a hidden series changes it. The pitch follows the height on the
- * screen, which also fits a log axis. A frame knows no gaps and no zero, so [Cue.Gap] and [Cue.ZeroCrossing] need the other [sonify].
+ * The sound of the rows that [frame] shows now, so a zoom or a hidden series changes it. The pitch follows the place on the y
+ * axis, which also fits a log axis. The lines of different categories play one after another.
  */
 @ExperimentalKitePlotApi
 public fun sonify(frame: PlotFrame, options: SoundOptions = SoundOptions.Default): PlotSound = sonify(
-    frame.marks.groupBy { it.series }.map { (name, marks) ->
-        SoundSeries(name, DoubleArray(marks.size) { marks[it].x.toDouble() }, DoubleArray(marks.size) { -marks[it].y.toDouble() })
-    },
-    SoundOptions(options.secondsPerSeries, options.low, options.high, options.pitches, options.cues - Cue.ZeroCrossing - Cue.Gap),
+    frame.tracks.map { SoundSeries(it.label, it.x, it.y, it.zero) }, options,
 )
 
 /**
@@ -88,13 +91,17 @@ public fun sonify(frame: PlotFrame, options: SoundOptions = SoundOptions.Default
  */
 @ExperimentalKitePlotApi
 public fun sonify(frame: PlotFrame, mark: PlotHit, options: SoundOptions = SoundOptions.Default): PlotSound {
-    val marks = frame.marks
-    if (marks.none { it.key == mark.key }) return PlotSound(emptyList(), 0.0)
-    fun share(value: Float, from: Float, to: Float) = if (from != to) ((value - from) / (to - from)).toDouble() else 0.5
-    val pan = share(mark.x, marks.minOf { it.x }, marks.maxOf { it.x }) * 2 - 1
-    val pitch = options.frequency(share(mark.y, marks.maxOf { it.y }, marks.minOf { it.y }))
-    val timbre = Timbre.entries[marks.map { it.series }.distinct().indexOf(mark.series) % Timbre.entries.size]
-    return PlotSound(listOf(Tone(0.0, SINGLE, pitch, pan.toFloat(), 1f, timbre, mark.series)), SINGLE)
+    val tracks = frame.tracks.filter { t -> t.y.any { it.isFinite() } }
+    val index = tracks.indexOfFirst { it.indexOf(mark) >= 0 }
+    if (index < 0) return PlotSound(emptyList(), 0.0)
+    val track = tracks[index]
+    val row = track.indexOf(mark)
+    if (!track.y[row].isFinite()) return PlotSound(emptyList(), 0.0)
+    fun share(value: Double, from: Double, to: Double) = if (from != to) (value - from) / (to - from) else 0.5
+    val heights = tracks.flatMap { it.y.asIterable() }.filter { it.isFinite() }
+    val pan = share(track.x[row], track.x.min(), track.x.max()) * 2 - 1
+    val pitch = options.frequency(share(track.y[row], heights.min(), heights.max()))
+    return PlotSound(listOf(Tone(0.0, SINGLE, pitch, pan.toFloat(), 1f, Timbre.entries[index % Timbre.entries.size], track.label)), SINGLE)
 }
 
 // The length of the tone for one mark, in seconds.
@@ -172,7 +179,7 @@ private class Track(
         var last = -1
         for (i in order) {
             // A sign on the other side of a gap is no crossing.
-            val now = if (!s.has(i)) { sign = 0; continue } else if (s.y[i] > 0) 1 else if (s.y[i] < 0) -1 else 0
+            val now = if (!s.has(i)) { sign = 0; continue } else if (s.y[i] > s.zero) 1 else if (s.y[i] < s.zero) -1 else 0
             if (now == 0) continue
             // Noise around zero gives one click for each step, not hundreds.
             if (sign != 0 && now != sign && stepOf(i) != last) { last = stepOf(i); cue(out, Cue.ZeroCrossing, last, 2093.0, null) }

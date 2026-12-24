@@ -2086,6 +2086,7 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotFrame {
 	public final fun getStreamOldest ()Ljava/lang/Long;
 	public final fun getStreamWindow ()Ljava/lang/Long;
 	public final fun getSummary ()Ljava/lang/String;
+	public final fun getTracks ()Ljava/util/List;
 	public final fun getView ()Lio/github/yuroyami/kiteplot/interact/PlotView;
 	public final fun legendAt (FF)Ljava/lang/String;
 	public final fun lineAt (D)Lio/github/yuroyami/kiteplot/scene/SceneRect;
@@ -2134,13 +2135,23 @@ public final class io/github/yuroyami/kiteplot/pipeline/PlotPipeline {
 	public final fun setMarginHold (F)V
 	public final fun setStreamAnimate (Z)V
 	public final fun setStreamPausedAt (Ljava/lang/Long;)V
-	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
-	public static synthetic fun tween$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
+	public final fun tween (Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;Z)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
+	public static synthetic fun tween$default (Lio/github/yuroyami/kiteplot/pipeline/PlotPipeline;Lio/github/yuroyami/kiteplot/PlotSpec;Lio/github/yuroyami/kiteplot/PlotSpec;DFFZFLio/github/yuroyami/kiteplot/interact/PlotView;Lio/github/yuroyami/kiteplot/interact/ViewRules;ZILjava/lang/Object;)Lio/github/yuroyami/kiteplot/pipeline/PlotFrame;
 }
 
 public final class io/github/yuroyami/kiteplot/pipeline/PlotPipelineKt {
 	public static final fun toScene (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;F)Lio/github/yuroyami/kiteplot/scene/Scene;
 	public static synthetic fun toScene$default (Lio/github/yuroyami/kiteplot/PlotSpec;FFZLio/github/yuroyami/kiteplot/text/TextShaper;FILjava/lang/Object;)Lio/github/yuroyami/kiteplot/scene/Scene;
+}
+
+public final class io/github/yuroyami/kiteplot/pipeline/SeriesTrack {
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getSeries ()Ljava/lang/String;
+	public final fun getX ()[D
+	public final fun getY ()[D
+	public final fun getZero ()D
+	public final fun indexOf (Lio/github/yuroyami/kiteplot/pipeline/PlotHit;)I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/yuroyami/kiteplot/scale/AxisBreaks : io/github/yuroyami/kiteplot/scale/ScaleTransform {

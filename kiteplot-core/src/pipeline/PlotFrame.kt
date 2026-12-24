@@ -67,6 +67,9 @@ public class PlotFrame internal constructor(
         scene.anchors().mapNotNull { it.hit() }
     }
 
+    /** The rows in view as plain positions, for a use such as sound. Lines of different colors are different tracks. */
+    public val tracks: List<SeriesTrack> by lazy(LazyThreadSafetyMode.PUBLICATION) { frames.flatMap { SeriesTrack.of(it) } }
+
     /** The box around each of [marks], in the same order. */
     public val markBounds: List<SceneRect> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         scene.anchors().filter { it.isMark }.map { it.bounds }

@@ -7,6 +7,7 @@ import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
 import io.github.yuroyami.kiteplot.format.PlotLocale
 import io.github.yuroyami.kiteplot.guide.TickFade
+import io.github.yuroyami.kiteplot.interact.Motion
 import io.github.yuroyami.kiteplot.interact.PlotView
 import io.github.yuroyami.kiteplot.interact.ViewRules
 import io.github.yuroyami.kiteplot.lod.M4
@@ -170,6 +171,9 @@ public class PlotPipeline(
      * progress, for example from [io.github.yuroyami.kiteplot.interact.Motion.fastOutSlowIn]. Progress 0 is the
      * frame of [from], and 1 the frame of [to].
      *
+     * With [stagger], the marks start one after another from left to right. Pass the linear progress then, over
+     * [io.github.yuroyami.kiteplot.interact.Motion.MAX_STAGGER_MILLIS]. Each mark gets its own easing.
+     *
      * Frames between the ends are not cached. Both builds are, so each one runs only view, layout and scene.
      */
     public fun tween(
@@ -182,12 +186,14 @@ public class PlotPipeline(
         pixelScale: Float = 1f,
         view: PlotView = PlotView.Initial,
         rules: ViewRules = ViewRules.Default,
+        stagger: Boolean = false,
     ): PlotFrame {
         if (progress >= 1.0) return frame(to, width, height, dark, pixelScale, view, rules)
         if (progress <= 0.0) return frame(from, width, height, dark, pixelScale, view, rules)
+        val eased = if (stagger) Motion.fastOutSlowIn(progress) else progress
         val a = build(from, dark)
         val b = build(to, dark)
-        val mixed = ViewStage.apply(tweenOf(a, b, view.hidden).at(progress), view, rules)
+        val mixed = ViewStage.apply(tweenOf(a, b, view.hidden).at(eased, if (stagger) progress else null), view, rules)
         // Ticks of both ends, merged by label: shared ticks slide, the others fade out or in.
         val endsKey = listOf(a, b, view, rules, width, height)
         if (tweenEndsFor != endsKey) {
@@ -197,7 +203,7 @@ public class PlotPipeline(
         }
         val (la, lb) = tweenEnds!!
         val lay = layoutEngine.layout(mixed, width, height)
-            .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.takeIf { it.scale.kind == axis.scale.kind && it.countsIn == lb.axis(axis.side)?.countsIn }?.ticks, lb.axis(axis.side)?.ticks, axis.scale, progress) }
+            .withTicks { axis -> TickFade.merge(la.axis(axis.side)?.takeIf { it.scale.kind == axis.scale.kind && it.countsIn == lb.axis(axis.side)?.countsIn }?.ticks, lb.axis(axis.side)?.ticks, axis.scale, eased) }
         val marks = MarkFrame.all(mixed, lay)
         return PlotFrame(writer.write(mixed, lay, pixelScale, marks), view, b, mixed, lay, marks).also { last = it }
     }

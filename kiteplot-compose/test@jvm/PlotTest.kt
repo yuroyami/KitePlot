@@ -32,6 +32,7 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.PlotSpec
+import io.github.yuroyami.kiteplot.bar
 import io.github.yuroyami.kiteplot.color.PlotColor
 import io.github.yuroyami.kiteplot.interact.MarkKey
 import io.github.yuroyami.kiteplot.interact.PlotAction
@@ -173,6 +174,30 @@ class PlotTest {
         val after = onNodeWithTag("plot").captureToImage().toPixelMap()
         assertNotEquals(diff(before, after), 0, "the new spec draws")
         assertTrue(diff(middle, after) > 0 && diff(middle, before) > 0, "the middle frame differs from both ends")
+    }
+
+    @Test
+    fun staggeredBarsMoveOneAfterAnotherForUpTo600Millis() = runComposeUiTest {
+        fun bars(up: Boolean) = plot {
+            bar((0..9).toList(), x = { "b$it" }, y = { if (up) 9.0 else 2.0 })
+            yAxis { limits(0.0, 10.0) }
+        }
+        var spec by mutableStateOf(bars(false))
+        val state = PlotState()
+        mainClock.autoAdvance = false
+        setContent { Plot(spec, Modifier.size(300.dp, 200.dp).testTag("plot"), state = state, stagger = true) }
+        mainClock.advanceTimeBy(500)
+        spec = bars(true)
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeBy(300)
+        fun heights(): List<Float> {
+            onNodeWithTag("plot").captureToImage()
+            return state.frame!!.markBounds.map { it.height }
+        }
+        val middle = heights()
+        assertTrue(middle.first() > middle.last() * 2, "$middle")
+        mainClock.advanceTimeBy(350)
+        assertEquals(1, heights().distinct().size)
     }
 
     private fun diff(a: androidx.compose.ui.graphics.PixelMap, b: androidx.compose.ui.graphics.PixelMap): Int {
