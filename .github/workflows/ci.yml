@@ -51,7 +51,7 @@ jobs:
         run: ./kotlin build -p android
 
       - name: Check that the BOM can be written
-        run: xmllint --noout "$(python3 tools/bom.py write "$RUNNER_TEMP/bom")"
+        run: python3 -c 'import sys, xml.dom.minidom as x; x.parse(sys.argv[1])' "$(python3 tools/bom.py write "$RUNNER_TEMP/bom")"
 
       - name: Build the docs
         run: |

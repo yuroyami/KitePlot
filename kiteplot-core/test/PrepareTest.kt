@@ -21,23 +21,26 @@ class PrepareTest {
 
     private fun line() = plot { line(rows, x = { it.toDouble() }, y = { sin(it / 5_000.0) + (it % 97) / 500.0 }) }
 
-    /** Runs a build step by step. [during] runs in each pause. Returns the longest time between two pauses in milliseconds. */
+    /** Runs a build step by step. [during] runs in each pause. Returns the pauses and the share of the time that the longest step took. */
     private fun PlotPipeline.prepareIn(spec: PlotSpec, during: () -> Unit = {}): Pair<Int, Double> {
         var next: Continuation<Unit>? = null
         var result: Result<Unit>? = null
         suspend { prepare(spec) { suspendCoroutine { next = it } } }.startCoroutine(Continuation(EmptyCoroutineContext) { result = it })
         var pauses = 0
         var longest = 0.0
+        var total = 0.0
         while (result == null) {
             during()
             pauses++
             val c = next!!
             val start = TimeSource.Monotonic.markNow()
             c.resume(Unit)
-            longest = maxOf(longest, start.elapsedNow().inWholeMicroseconds / 1e3)
+            val ms = start.elapsedNow().inWholeMicroseconds / 1e3
+            longest = maxOf(longest, ms)
+            total += ms
         }
         result!!.getOrThrow()
-        return pauses to longest
+        return pauses to longest / total
     }
 
     @Test
@@ -57,10 +60,10 @@ class PrepareTest {
     fun theStepsOfAMillionRowsAreShort() {
         val runs = List(4) { PlotPipeline().prepareIn(line()) }
         val longest = runs.drop(1).minOf { it.second }
-        println("prepare a line of 1,000,000 rows: ${runs.last().first} pauses, longest step $longest ms")
+        println("prepare a line of 1,000,000 rows: ${runs.last().first} pauses, longest step $longest of the time")
         assertTrue(runs.all { it.first > 3 * n / 4096 })
-        // Far above the usual time, so a busy machine passes. One step for all rows takes longer.
-        assertTrue(longest < 25.0, "longest step $longest ms")
+        // A share of the time, because a limit in milliseconds fails on a slow machine.
+        assertTrue(longest < 0.25, "longest step $longest of the time")
     }
 
     @Test
