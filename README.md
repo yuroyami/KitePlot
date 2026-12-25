@@ -81,6 +81,8 @@ dependencies:
   - io.github.yuroyami:kiteplot-compose:0.1.0
 ```
 
+KitePlot needs Kotlin 2.5.0 or later with Gradle, or Kotlin Toolchain 0.15.0 or later.
+
 `toSvg` is in `kiteplot-render-svg` and `toPng` is in `kiteplot-render-raster`. Maps, finance and other charts have [modules of their own](docs/modules.md).
 
 The Compose modules run on Android, iOS, macOS, the JVM and the web. Files also work on Linux, Windows, tvOS and watchOS.

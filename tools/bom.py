@@ -3,23 +3,27 @@
 
 The Kotlin toolchain can not publish a BOM, so the release step uses this file.
 
-  tools/bom.py write DIR            writes the POM into DIR, with the folders of a Maven repository
-  tools/bom.py check REPOSITORY     checks that each artifact of the BOM is in a local Maven repository, and no other one
-  tools/bom.py bundle FILE.zip      writes the signed POM as a bundle for Maven Central. gpg must hold the key, and
-                                    SIGNING_KEY_PASSWORD its password
+  tools/bom.py write DIR      writes the POM into DIR, with the folders of a Maven repository
+  tools/bom.py sign DIR       does the same, and adds the signature and the checksums. gpg must hold the key, and
+                              KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE its password
+  tools/bom.py check DIR      checks that DIR holds each artifact of the BOM and no other one, a KAR for each
+                              multiplatform module, and a signature and checksums for each file
 """
-import hashlib, os, pathlib, re, subprocess, sys, tempfile, zipfile
+import hashlib, os, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = (ROOT / 'library.module-template.yaml').read_text()
 GROUP = re.search(r'^    group: (\S+)', TEMPLATE, re.M).group(1)
 VERSION = re.search(r'^    version: (\S+)', TEMPLATE[TEMPLATE.index('  publishing:'):], re.M).group(1)
 NAME = 'kiteplot-bom'
-SUFFIX = {'wasmJs': 'wasm-js', 'wasmWasi': 'wasm-wasi'}
+SIDE_FILES = ('.asc', '.md5', '.sha1')
 
 
 def artifacts():
-    """The artifacts of every module that applies the library template: the module, and one for each platform."""
+    """The artifacts of every module that applies the library template.
+
+    The module itself holds the KAR with all JS, Wasm and native platforms. JVM and Android have their own artifacts.
+    """
     out = []
     for module in re.findall(r'^  - (\S+)', (ROOT / 'project.yaml').read_text().split('plugins:')[0], re.M):
         file = ROOT / module / 'module.yaml'
@@ -29,7 +33,7 @@ def artifacts():
         out.append(module)
         platforms = re.search(r'^  platforms:\s*\n((?:    - \S+\n)+)', text, re.M)
         if platforms:
-            out += [f'{module}-{SUFFIX.get(p, p.lower())}' for p in re.findall(r'- (\S+)', platforms.group(1))]
+            out += [f'{module}-{p}' for p in re.findall(r'- (\S+)', platforms.group(1)) if p in ('jvm', 'android')]
         elif not re.search(r'^product: jvm/lib$', text, re.M):
             sys.exit(f'{file}: the list of platforms has a form that this script does not know')
     return out
@@ -82,31 +86,36 @@ def write(folder):
     return file
 
 
-def check(repository):
-    base = pathlib.Path(repository) / GROUP.replace('.', '/')
-    there = {p.parent.parent.name for p in base.glob(f'kiteplot-*/{VERSION}/*.pom')} - {NAME}
+def sign(folder):
+    file = write(folder)
+    subprocess.run(['gpg', '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--armor', '--detach-sign', str(file)],
+                   input=os.environ.get('KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE', '').encode() + b'\n', check=True)
+    for algorithm in ('md5', 'sha1'):
+        pathlib.Path(f'{file}.{algorithm}').write_text(hashlib.new(algorithm, file.read_bytes()).hexdigest())
+    return file
+
+
+def check(folder):
+    base = pathlib.Path(folder) / GROUP.replace('.', '/')
+    there = {p.parent.parent.name for p in base.glob(f'*/{VERSION}/*.pom')} - {NAME}
     listed = set(artifacts())
-    for name in sorted(listed - there):
-        print(f'in the BOM, but not published: {name}')
-    for name in sorted(there - listed):
-        print(f'published, but not in the BOM: {name}')
-    if listed != there:
-        sys.exit(1)
-    print(f'the BOM lists all {len(listed)} artifacts')
+    problems = [f'in the BOM, but not built: {name}' for name in sorted(listed - there)]
+    problems += [f'built, but not in the BOM: {name}' for name in sorted(there - listed)]
+    for name in sorted(listed):
+        if f'{name}-jvm' in listed and not (base / name / VERSION / f'{name}-{VERSION}.kar.xz').is_file():
+            problems.append(f'no KAR: {name}')
+    files = [p for p in pathlib.Path(folder).rglob('*') if p.is_file()]
+    names = set(map(str, files))
+    main = [n for n in sorted(names) if not n.endswith(SIDE_FILES + ('.sha256', '.sha512'))]
+    problems += [f'no {side} file: {n}' for n in main for side in SIDE_FILES if n + side not in names]
+    problems += [f'not version {VERSION}: {p}' for p in files if p.parent.name != VERSION]
+    if not (base / NAME / VERSION / f'{NAME}-{VERSION}.pom').is_file():
+        problems.append(f'no {NAME}')
+    if problems:
+        sys.exit('\n'.join(problems))
+    print(f'{len(listed)} artifacts and the BOM, {len(main)} files, each with a signature and checksums')
 
 
-def bundle(target):
-    with tempfile.TemporaryDirectory() as folder:
-        file = write(folder)
-        subprocess.run(['gpg', '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--armor', '--detach-sign', str(file)],
-                       input=os.environ.get('SIGNING_KEY_PASSWORD', '').encode() + b'\n', check=True)
-        for algorithm in ('md5', 'sha1', 'sha256', 'sha512'):
-            pathlib.Path(f'{file}.{algorithm}').write_text(hashlib.new(algorithm, file.read_bytes()).hexdigest())
-        with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as out:
-            for part in sorted(file.parent.iterdir()):
-                out.write(part, part.relative_to(folder))
-
-
-if len(sys.argv) != 3 or sys.argv[1] not in ('write', 'check', 'bundle'):
+if len(sys.argv) != 3 or sys.argv[1] not in ('write', 'sign', 'check'):
     sys.exit(__doc__)
-{'write': lambda a: print(write(a)), 'check': check, 'bundle': bundle}[sys.argv[1]](sys.argv[2])
+{'write': lambda a: print(write(a)), 'sign': lambda a: print(sign(a)), 'check': check}[sys.argv[1]](sys.argv[2])

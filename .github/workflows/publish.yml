@@ -1,7 +1,8 @@
 name: Publish
 
-# Builds, checks, signs and uploads all KitePlot modules and the BOM to Maven Central. It runs when a GitHub release is
-# published. Started by hand, it does everything except the upload. Central publishes the files after its own checks.
+# Builds, checks and signs all KitePlot modules and the BOM, and uploads them to Maven Central in one zip. The modules use
+# the Kotlin Archive (KAR) format. It runs when a GitHub release is published. Started by hand, it does everything except
+# the upload. Central publishes the zip after its own checks.
 #
 # Repository secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a Central Portal token),
 # SIGNING_KEY (an ASCII-armoured GPG private key) and SIGNING_KEY_PASSWORD.
@@ -16,6 +17,11 @@ permissions:
 
 env:
   KOTLIN_CLI_NO_WELCOME_BANNER: 1
+
+# Two uploads of one version must never run at the same time.
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -55,37 +61,17 @@ jobs:
           ./kotlin check abi
           ./kotlin check klibAbi
 
-      - name: Build and sign into Maven Local
+      - name: Build, sign and check the zip for Maven Central
         env:
           KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./kotlin publish mavenLocal
+        run: tools/central-zip.sh "$RUNNER_TEMP/central.zip"
 
-      - name: Check that the BOM lists what was built, and sign it
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          python3 tools/bom.py check ~/.m2/repository
-          printf '%s' "$SIGNING_KEY" | gpg --batch --import
-          python3 tools/bom.py bundle "$RUNNER_TEMP/bom.zip"
-
+      # AUTOMATIC: Central publishes the zip right after its checks.
       - name: Upload to Maven Central
         if: ${{ github.event_name == 'release' }}
         env:
-          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          KOTLIN_TOOLCHAIN_MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./kotlin publish mavenCentral
-
-      - name: Upload the BOM
-        if: ${{ github.event_name == 'release' }}
-        env:
-          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-        run: |
-          token=$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 | tr -d '\n')
-          echo "::add-mask::$token"
-          curl --fail-with-body -sS -H "Authorization: Bearer $token" -F "bundle=@$RUNNER_TEMP/bom.zip" \
-            "https://central.sonatype.com/api/v1/publisher/upload?name=kiteplot-bom&publishingType=AUTOMATIC"
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: tools/central-upload.sh "$RUNNER_TEMP/central.zip" "KitePlot ${TAG#v}" AUTOMATIC

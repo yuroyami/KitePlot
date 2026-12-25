@@ -161,6 +161,7 @@ test-settings@wasmWasi:
     freeCompilerArgs: [ -Xir-module-name=kiteplot-geo-data_test ]
 
 plugins:
+  kar-publish: enabled
   abi-check:
     enabled: true
     # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,

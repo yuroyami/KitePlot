@@ -12,4 +12,6 @@ The first release. The [gallery](docs/gallery.md) shows every chart, and the [gu
 - **Data**: your own objects, columns of numbers, Kotlin DataFrame, and plots as JSON.
 - **Languages**: numbers and dates in 76 languages, and right-to-left plots.
 
+KitePlot needs Kotlin 2.5.0 or later with Gradle, or Kotlin Toolchain 0.15.0 or later. Its web and native code is published as a Kotlin Archive (KAR), which older versions can not read.
+
 An API with the marker `ExperimentalKitePlotApi` can change in any release.

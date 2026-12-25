@@ -72,6 +72,7 @@ test-settings@macosArm64:
     freeCompilerArgs: [ -module-name=kiteplot-gpu_test, -Xshort-module-name=kiteplot-gpu_test ]
 
 plugins:
+  kar-publish: enabled
   abi-check:
     enabled: true
     klibPlatforms: [ iosArm64, iosSimulatorArm64, macosArm64, js, wasmJs ]

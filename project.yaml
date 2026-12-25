@@ -1,6 +1,7 @@
 modules:
   - build-plugins/abi-check
   - build-plugins/dokka
+  - build-plugins/kar-publish
   - kiteplot-core
   - kiteplot-3d
   - kiteplot-gpu
@@ -30,6 +31,8 @@ modules:
   - gallery-ios
   - benchmarks
 
+# build-plugins/kar-publish is an exact copy of that folder in https://github.com/yuroyami/kar-publish (v0.1.0).
 plugins:
   - //build-plugins/abi-check
   - //build-plugins/dokka
+  - //build-plugins/kar-publish

@@ -12,6 +12,7 @@ Facts that are easy to get wrong:
 - Two layers of one plot can not have the same `name`.
 - `Plot(spec)` is the composable in `kiteplot-compose`. `spec.toSvg(width, height)` and `spec.toPng(width, height)` make files, as do `toWebp` and `toJpeg`.
 - A Compose app needs one dependency: `io.github.yuroyami:kiteplot-compose:0.1.0`. `toSvg` is in `kiteplot-render-svg`, and `toPng` is in `kiteplot-render-raster`. The text in a PNG needs a font file and `kiteplot-text`.
+- KitePlot needs Kotlin 2.5.0 or later with Gradle, or Kotlin Toolchain 0.15.0 or later. Its web and native code is in the Kotlin Archive (KAR) format, which older versions can not read.
 - Each mark is an extension function with an import of its own, such as `io.github.yuroyami.kiteplot.line`.
 - `toPng`, `toWebp` and `toJpeg` draw no text. The module `kiteplot-text` adds it from a font file.
 - There is no PDF output.

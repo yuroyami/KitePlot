@@ -17,6 +17,8 @@ A Compose app needs one line. It brings `Plot` and all 2D marks.
       - io.github.yuroyami:kiteplot-compose:0.1.0
     ```
 
+KitePlot needs Kotlin 2.5.0 or later with Gradle, or Kotlin Toolchain 0.15.0 or later.
+
 For files, maps, finance and 3D there are [more modules](modules.md).
 
 ## Bring your data
