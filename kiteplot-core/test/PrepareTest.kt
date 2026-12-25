@@ -21,26 +21,21 @@ class PrepareTest {
 
     private fun line() = plot { line(rows, x = { it.toDouble() }, y = { sin(it / 5_000.0) + (it % 97) / 500.0 }) }
 
-    /** Runs a build step by step. [during] runs in each pause. Returns the pauses and the share of the time that the longest step took. */
-    private fun PlotPipeline.prepareIn(spec: PlotSpec, during: () -> Unit = {}): Pair<Int, Double> {
+    /** Runs a build step by step. [during] runs in each pause. Returns the milliseconds of each step. */
+    private fun PlotPipeline.prepareIn(spec: PlotSpec, during: () -> Unit = {}): List<Double> {
         var next: Continuation<Unit>? = null
         var result: Result<Unit>? = null
         suspend { prepare(spec) { suspendCoroutine { next = it } } }.startCoroutine(Continuation(EmptyCoroutineContext) { result = it })
-        var pauses = 0
-        var longest = 0.0
-        var total = 0.0
+        val steps = mutableListOf<Double>()
         while (result == null) {
             during()
-            pauses++
             val c = next!!
             val start = TimeSource.Monotonic.markNow()
             c.resume(Unit)
-            val ms = start.elapsedNow().inWholeMicroseconds / 1e3
-            longest = maxOf(longest, ms)
-            total += ms
+            steps += start.elapsedNow().inWholeMicroseconds / 1e3
         }
         result!!.getOrThrow()
-        return pauses to longest / total
+        return steps
     }
 
     @Test
@@ -59,11 +54,14 @@ class PrepareTest {
     @Test
     fun theStepsOfAMillionRowsAreShort() {
         val runs = List(4) { PlotPipeline().prepareIn(line()) }
-        val longest = runs.drop(1).minOf { it.second }
-        println("prepare a line of 1,000,000 rows: ${runs.last().first} pauses, longest step $longest of the time")
-        assertTrue(runs.all { it.first > 3 * n / 4096 })
+        val pauses = runs.map { it.size }.distinct().single()
+        assertTrue(pauses > 3 * n / 4096)
+        // The best time of each step, so a pause of the machine in one run does not count.
+        val best = List(pauses) { step -> runs.drop(1).minOf { it[step] } }
+        val share = best.max() / best.sum()
+        println("prepare a line of 1,000,000 rows: $pauses pauses, longest step ${best.max()} ms, $share of the time")
         // A share of the time, because a limit in milliseconds fails on a slow machine.
-        assertTrue(longest < 0.25, "longest step $longest of the time")
+        assertTrue(share < 0.25, "the longest step takes $share of the time")
     }
 
     @Test
