@@ -12,6 +12,7 @@ dependencies:
   - //kiteplot-locale-cldr
   - //kiteplot-render-raster
   - //kiteplot-render-svg
+  - //kiteplot-text
   - $libs.kotlinx.datetime
 
 test-dependencies:

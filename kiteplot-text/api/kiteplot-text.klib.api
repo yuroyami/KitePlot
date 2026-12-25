@@ -1,0 +1,32 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiteplot-text>
+final class io.github.yuroyami.kiteplot.text.font/PlotFontFace { // io.github.yuroyami.kiteplot.text.font/PlotFontFace|null[0]
+    constructor <init>(io.github.yuroyami.kitefont/KiteFont, kotlin/String? = ..., io.github.yuroyami.kiteplot.scene/FontWeight = ..., kotlin/Boolean = ...) // io.github.yuroyami.kiteplot.text.font/PlotFontFace.<init>|<init>(io.github.yuroyami.kitefont.KiteFont;kotlin.String?;io.github.yuroyami.kiteplot.scene.FontWeight;kotlin.Boolean){}[0]
+
+    final val family // io.github.yuroyami.kiteplot.text.font/PlotFontFace.family|{}family[0]
+        final fun <get-family>(): kotlin/String? // io.github.yuroyami.kiteplot.text.font/PlotFontFace.family.<get-family>|<get-family>(){}[0]
+    final val font // io.github.yuroyami.kiteplot.text.font/PlotFontFace.font|{}font[0]
+        final fun <get-font>(): io.github.yuroyami.kitefont/KiteFont // io.github.yuroyami.kiteplot.text.font/PlotFontFace.font.<get-font>|<get-font>(){}[0]
+    final val italic // io.github.yuroyami.kiteplot.text.font/PlotFontFace.italic|{}italic[0]
+        final fun <get-italic>(): kotlin/Boolean // io.github.yuroyami.kiteplot.text.font/PlotFontFace.italic.<get-italic>|<get-italic>(){}[0]
+    final val weight // io.github.yuroyami.kiteplot.text.font/PlotFontFace.weight|{}weight[0]
+        final fun <get-weight>(): io.github.yuroyami.kiteplot.scene/FontWeight // io.github.yuroyami.kiteplot.text.font/PlotFontFace.weight.<get-weight>|<get-weight>(){}[0]
+}
+
+final class io.github.yuroyami.kiteplot.text.font/PlotFonts : io.github.yuroyami.kiteplot.text/TextShaper { // io.github.yuroyami.kiteplot.text.font/PlotFonts|null[0]
+    constructor <init>(kotlin.collections/List<io.github.yuroyami.kiteplot.text.font/PlotFontFace>) // io.github.yuroyami.kiteplot.text.font/PlotFonts.<init>|<init>(kotlin.collections.List<io.github.yuroyami.kiteplot.text.font.PlotFontFace>){}[0]
+    constructor <init>(kotlin/Array<out io.github.yuroyami.kiteplot.text.font/PlotFontFace>...) // io.github.yuroyami.kiteplot.text.font/PlotFonts.<init>|<init>(kotlin.Array<out|io.github.yuroyami.kiteplot.text.font.PlotFontFace>...){}[0]
+
+    final val faces // io.github.yuroyami.kiteplot.text.font/PlotFonts.faces|{}faces[0]
+        final fun <get-faces>(): kotlin.collections/List<io.github.yuroyami.kiteplot.text.font/PlotFontFace> // io.github.yuroyami.kiteplot.text.font/PlotFonts.faces.<get-faces>|<get-faces>(){}[0]
+
+    final fun measure(kotlin/String, io.github.yuroyami.kiteplot.scene/TextStyle): io.github.yuroyami.kiteplot.text/TextMetrics // io.github.yuroyami.kiteplot.text.font/PlotFonts.measure|measure(kotlin.String;io.github.yuroyami.kiteplot.scene.TextStyle){}[0]
+    final fun outline(io.github.yuroyami.kiteplot.scene/Scene): io.github.yuroyami.kiteplot.scene/Scene // io.github.yuroyami.kiteplot.text.font/PlotFonts.outline|outline(io.github.yuroyami.kiteplot.scene.Scene){}[0]
+    final fun outline(io.github.yuroyami.kiteplot.scene/TextRun): io.github.yuroyami.kiteplot.scene/PathItem? // io.github.yuroyami.kiteplot.text.font/PlotFonts.outline|outline(io.github.yuroyami.kiteplot.scene.TextRun){}[0]
+}

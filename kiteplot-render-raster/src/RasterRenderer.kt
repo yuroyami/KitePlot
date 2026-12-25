@@ -67,8 +67,8 @@ public class RasterResult(
  * Draws a [Scene] into pixels with no UI. The result is the same on every platform, because KiteCanvas
  * draws in plain Kotlin.
  *
- * Text runs are not drawn yet: headless text needs the shared Kite font library. They are counted in
- * [RasterResult.skipped].
+ * Text runs need a font, so they are not drawn. They are counted in [RasterResult.skipped]. `PlotFonts` in the
+ * module `kiteplot-text` turns them into shapes first.
  */
 public object RasterRenderer {
     /**

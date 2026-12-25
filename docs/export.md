@@ -17,12 +17,7 @@
 An SVG names its font, and the program that shows it draws the text. A PNG holds only pixels, and `toPng` has no font to draw with, so it leaves the text out. The module `kiteplot-text` draws the text from the bytes of a font file, such as a `.ttf`:
 
 ```kotlin
-@OptIn(ExperimentalKitePlotApi::class)
-fun pngWithText(spec: PlotSpec, fontFile: ByteArray): ByteArray {
-    val fonts = PlotFonts(PlotFontFace(KiteFont.parse(fontFile)))
-    val scene = spec.toScene(640f, 400f, shaper = fonts)
-    return RasterRenderer.renderToPng(fonts.outline(scene), pixelScale = 2f)
-}
+--8<-- "samples/src/Guides.kt:text"
 ```
 
 - `shaper = fonts` measures the labels with your font, so the layout fits them.

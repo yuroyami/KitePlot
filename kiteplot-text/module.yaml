@@ -1,0 +1,185 @@
+# Text with no UI: measures labels with real fonts and turns the texts of a scene into outlines.
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - android
+    - iosArm64
+    - iosSimulatorArm64
+    - iosX64
+    - macosArm64
+    - tvosArm64
+    - tvosSimulatorArm64
+    - watchosArm64
+    - watchosDeviceArm64
+    - watchosSimulatorArm64
+    - linuxX64
+    - linuxArm64
+    - mingwX64
+    - js
+    - wasmJs
+    - wasmWasi
+
+apply:
+  - //library.module-template.yaml
+
+dependencies:
+  - //kiteplot-core: exported
+  # Reads fonts and shapes text.
+  - $libs.kitefont: exported
+
+test-dependencies@jvm:
+  # Draws the outlines, to check that ink appears.
+  - //kiteplot-render-raster
+
+settings:
+  kotlin:
+    # The module reads the scene, which is experimental.
+    optIns: [ io.github.yuroyami.kiteplot.ExperimentalKitePlotApi ]
+  android:
+    namespace: io.github.yuroyami.kiteplot.text.font
+  publishing:
+    pom:
+      name: KitePlot Text
+      description: >-
+        Measures and outlines the text of KitePlot plots with no UI.
+
+# Pin the klib name to "io.github.yuroyami:kiteplot-text", the group and artifact name.
+# Set it per platform: on @native, it also renames the klibs of shared native code,
+# which must keep their own names.
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@watchosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@watchosDeviceArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@watchosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@mingwX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiteplot-text, -Xshort-module-name=kiteplot-text ]
+
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-text ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-text ]
+
+settings@wasmWasi:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiteplot-text ]
+
+# Tests compile into their own klib, which needs a different name. The test blocks name the
+# same platforms as the blocks above, so the toolchain applies them last.
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@watchosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@watchosDeviceArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@watchosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@mingwX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiteplot-text_test, -Xshort-module-name=kiteplot-text_test ]
+
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-text_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-text_test ]
+
+test-settings@wasmWasi:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiteplot-text_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
+    # one platform for each call: `./kotlin task :kiteplot-text:compile<Platform>Release`.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, linuxX64, linuxArm64, mingwX64, js, wasmJs, wasmWasi ]
+  dokka:
+    enabled: true
+    moduleName: kiteplot-text
+    includes: [ Module.md ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KitePlot is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KitePlot/blob/main/kiteplot-text/src

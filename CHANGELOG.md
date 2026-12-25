@@ -8,7 +8,7 @@ The first release. The [gallery](docs/gallery.md) shows every chart, and the [gu
 - **3D**: surfaces, meshes, points, lines and volumes.
 - **More charts**: maps, finance, trees, networks and sets, each in a module of its own.
 - **Compose**: zoom, tooltips, selection, linked plots, keyboard control and screen reader support.
-- **Files**: SVG, PNG, WebP, JPEG, animated GIF, APNG and WebP, and MP4 video. There is no PDF output.
+- **Files**: SVG, PNG, WebP, JPEG, animated GIF, APNG and WebP, and MP4 video. A font file draws the text of a PNG. There is no PDF output.
 - **Data**: your own objects, columns of numbers, Kotlin DataFrame, and plots as JSON.
 - **Languages**: numbers and dates in 76 languages, and right-to-left plots.
 

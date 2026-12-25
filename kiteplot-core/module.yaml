@@ -187,4 +187,4 @@ plugins:
     sourceLinkUrl: https://github.com/yuroyami/KitePlot/blob/main/kiteplot-core/src
     # `./kotlin do dokkaSite` merges the pages of these modules into build/dokka/html.
     siteName: KitePlot
-    siteModules: [ kiteplot-core, kiteplot-3d, kiteplot-gpu, kiteplot-geo, kiteplot-geo-data, kiteplot-finance, kiteplot-hierarchy, kiteplot-network, kiteplot-sonify, kiteplot-locale-cldr, kiteplot-render-raster, kiteplot-render-svg, kiteplot-export-video, kiteplot-test, kiteplot-dataframe, kiteplot-notebook, kiteplot-compose, kiteplot-compose-3d, kiteplot-compose-material3, kiteplot-compose-sound ]
+    siteModules: [ kiteplot-core, kiteplot-3d, kiteplot-gpu, kiteplot-geo, kiteplot-geo-data, kiteplot-finance, kiteplot-hierarchy, kiteplot-network, kiteplot-sonify, kiteplot-locale-cldr, kiteplot-render-raster, kiteplot-render-svg, kiteplot-text, kiteplot-export-video, kiteplot-test, kiteplot-dataframe, kiteplot-notebook, kiteplot-compose, kiteplot-compose-3d, kiteplot-compose-material3, kiteplot-compose-sound ]

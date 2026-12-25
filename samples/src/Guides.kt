@@ -2,6 +2,8 @@
 
 package io.github.yuroyami.kiteplot.samples
 
+import io.github.yuroyami.kitefont.KiteFont
+import io.github.yuroyami.kiteplot.ExperimentalKitePlotApi
 import io.github.yuroyami.kiteplot.FigureSpec
 import io.github.yuroyami.kiteplot.KitePlotExtensionApi
 import io.github.yuroyami.kiteplot.PlotSpec
@@ -22,9 +24,11 @@ import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.mark
 import io.github.yuroyami.kiteplot.markOf
 import io.github.yuroyami.kiteplot.math
+import io.github.yuroyami.kiteplot.pipeline.toScene
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.render.raster.PlotAnimation
+import io.github.yuroyami.kiteplot.render.raster.RasterRenderer
 import io.github.yuroyami.kiteplot.render.raster.toPng
 import io.github.yuroyami.kiteplot.render.raster.toWebp
 import io.github.yuroyami.kiteplot.render.svg.toSvg
@@ -32,6 +36,8 @@ import io.github.yuroyami.kiteplot.scene.SceneRect
 import io.github.yuroyami.kiteplot.stream
 import io.github.yuroyami.kiteplot.streamRaster
 import io.github.yuroyami.kiteplot.text
+import io.github.yuroyami.kiteplot.text.font.PlotFontFace
+import io.github.yuroyami.kiteplot.text.font.PlotFonts
 import io.github.yuroyami.kiteplot.tile
 import kotlin.math.cos
 import kotlin.math.sin
@@ -262,6 +268,15 @@ fun asWebp(): ByteArray = firstPlot().toWebp(width = 640f, height = 400f)   // o
 fun asGif(before: PlotSpec, after: PlotSpec): ByteArray =
     PlotAnimation.between(listOf(before, after), width = 640f, height = 400f).toGif()
 // --8<-- [end:export]
+
+// --8<-- [start:text]
+@OptIn(ExperimentalKitePlotApi::class)
+fun pngWithText(spec: PlotSpec, fontFile: ByteArray): ByteArray {
+    val fonts = PlotFonts(PlotFontFace(KiteFont.parse(fontFile)))
+    val scene = spec.toScene(640f, 400f, shaper = fonts)
+    return RasterRenderer.renderToPng(fonts.outline(scene), pixelScale = 2f)
+}
+// --8<-- [end:text]
 
 // --8<-- [start:video]
 fun writeVideo(before: PlotSpec, after: PlotSpec, path: String) {

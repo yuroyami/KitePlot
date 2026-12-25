@@ -17,7 +17,7 @@ import kotlinx.io.readByteArray
 /**
  * Compares scenes with stored files in [directory]: a PNG file, the golden image, and a text dump of the scene.
  *
- * The raster backend draws no text yet, so the dump `<name>.scene.txt` is what catches a wrong label.
+ * The image has no text, because it is drawn without a font. The dump `<name>.scene.txt` catches a wrong label.
  *
  * For the image, a scene renders through the raster backend on a white background. The comparison allows [tolerance] steps per
  * channel. Use 0 for scenes with only straight lines and rectangles: their pixels are the same on every platform.
