@@ -140,14 +140,18 @@ private fun spec(format: VideoFormat, encoder: EncoderId, width: Int, height: In
     VideoEncoderSpec(format.codec, width, height, PixelFormat.Yuv420p, rate, bits, color = COLOR, encoder = encoder)
 
 /** An open file with one video track. */
-private class Video(private val sink: MediaSink, private val spec: VideoEncoderSpec) : AutoCloseable {
+private class Video(private val sink: MediaSink, spec: VideoEncoderSpec) : AutoCloseable {
     private val encoder = try {
         sink.addVideoEncoder(spec)
     } catch (e: Throwable) {
         closeQuietly()
         throw e
     }
-    private val rgba = ByteArray(spec.width * spec.height * 4)
+    // They are null only in a spec that follows a source, and spec() always sets them.
+    private val width = checkNotNull(spec.width)
+    private val height = checkNotNull(spec.height)
+    private val rate = checkNotNull(spec.frameRate)
+    private val rgba = ByteArray(width * height * 4)
 
     fun add(argb: IntArray, index: Int) {
         for (i in argb.indices) {
@@ -157,7 +161,7 @@ private class Video(private val sink: MediaSink, private val spec: VideoEncoderS
             rgba[i * 4 + 2] = c.toByte()
             rgba[i * 4 + 3] = -1
         }
-        encoder.encode(Frame.ofVideo(rgba, spec.width, spec.height, PixelFormat.Rgba, index * 1_000_000L / spec.frameRate.num))
+        encoder.encode(Frame.ofVideo(rgba, width, height, PixelFormat.Rgba, index * 1_000_000L / rate.num))
     }
 
     /** Finishes the file. A failure here means a broken file, so it is not hidden. */

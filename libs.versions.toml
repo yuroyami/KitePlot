@@ -26,7 +26,7 @@ kitecanvas = "0.4.0"
 imagekodec = "0.5.0"
 # Fonts and text shaping for kiteplot-text.
 kitefont = "0.1.0"
-kiteffmpeg = "0.8.0"
+kiteffmpeg = "0.9.0"
 kotlinxCoroutines = "1.12.0-rc01"
 # 3D matrices and the camera for kiteplot-3d.
 kite3d = "0.3.0"
