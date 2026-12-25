@@ -10,8 +10,8 @@ layer marks clip=[8,8,330.4,273] version=0
   polylines lines=1 points=200 bounds=[22.65,105.45,315.75,148.14] stroke=#cceb6c0e w=1.5
   path verbs=401 bounds=[22.65,180.84,315.75,229.91] fill=#3d8a0700
   polylines lines=1 points=200 bounds=[22.65,180.84,315.75,229.91] stroke=#cc8a0700 w=1.5
-  polylines lines=3 points=6 bounds=[57.69,76.18,281.08,239.72] stroke=#424242 w=1.2
-  polylines lines=3 points=6 bounds=[94.49,76.18,247.04,239.72] stroke=#424242 w=7
+  polylines lines=3 points=6 bounds=[57.69,76.18,281.08,239.72] stroke=#808080 w=1.2
+  polylines lines=3 points=6 bounds=[94.49,76.18,247.04,239.72] stroke=#808080 w=7
   points shape=tick count=3 bounds=[117.47,76.18,228.46,239.72] sizes=7 fills=#ffffff
   points shape=circle count=240 bounds=[57.69,86.04,281.08,260.95] sizes=2.5 fills=#b32c29e2,#b3eb6c0e,#b38a0700
 layer axes version=0

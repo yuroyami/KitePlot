@@ -13,3 +13,5 @@ val samples = sound.render(sampleRate = 48_000)
 - `PlotSound.render` gives stereo samples for an audio library. This module opens no audio device and plays nothing.
 
 # Package io.github.yuroyami.kiteplot.sonify
+
+`sonify`, and `PlotSound` with the tones and samples.

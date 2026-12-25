@@ -1,0 +1,62 @@
+/* What only the pages of KitePlot need, on top of the shared kite.css. */
+
+/* The pictures of the guide have a white background. In the dark scheme they show as cards. */
+[data-md-color-scheme="slate"] .md-typeset img[src$=".svg"] {
+    border-radius: 10px;
+}
+
+/* The dark pictures have the page color of GitHub. The lighter page color of this site shows through it. */
+.md-typeset img[src$="#only-dark"] {
+    mix-blend-mode: lighten;
+}
+
+/* The small pictures of the gallery page. */
+.md-typeset .kiteplot-gallery > p {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 44%), 1fr));
+    gap: 1.2rem 1rem;
+}
+
+.md-typeset .kiteplot-gallery a {
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.md-typeset .kiteplot-gallery a:hover {
+    color: var(--kite-violet);
+}
+
+.md-typeset .kiteplot-gallery img {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.35rem;
+    border: 1px solid var(--kite-rule);
+    border-radius: 8px;
+}
+
+.md-typeset .kiteplot-gallery a:hover img {
+    border-color: var(--kite-violet);
+}
+
+/* The first page: a picture over the full width, code next to its picture, and links that md_in_html puts into a paragraph. */
+.md-typeset img.kiteplot-wide {
+    width: 100%;
+}
+
+.kiteplot-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0 1.6rem;
+    align-items: center;
+}
+
+.kiteplot-pair > div {
+    min-width: 0;
+}
+
+.kite-hero-actions > p,
+.kite-cards > p {
+    display: contents;
+}

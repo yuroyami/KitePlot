@@ -15,3 +15,5 @@ PlotSounds {
 The tones come from the module `kiteplot-sonify`. They go to the speakers through KiteAudio, the audio library of the same family.
 
 # Package io.github.yuroyami.kiteplot.compose.sound
+
+`PlotSounds`, which gives the plots inside it a sound.

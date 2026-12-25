@@ -2,10 +2,13 @@
 
 package io.github.yuroyami.kiteplot.gallery
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.yuroyami.kiteplot.PlotSpec
@@ -13,6 +16,8 @@ import io.github.yuroyami.kiteplot.compose.Plot
 import io.github.yuroyami.kiteplot.compose.material3.MaterialPlotTheme
 import io.github.yuroyami.kiteplot.compose.rememberLinkedPlotState
 import io.github.yuroyami.kiteplot.compose.rememberPlotLink
+import io.github.yuroyami.kiteplot.compose.rememberPlotState
+import io.github.yuroyami.kiteplot.line
 
 // The Compose code of the pages in docs/.
 
@@ -35,3 +40,23 @@ fun AppPlots(price: PlotSpec, volume: PlotSpec) {
     }
 }
 // --8<-- [end:material]
+
+// --8<-- [start:state]
+@Composable
+fun PlotWithReset(spec: PlotSpec) {
+    val state = rememberPlotState()
+    Column {
+        Plot(spec, Modifier.fillMaxWidth().height(280.dp), state)
+        BasicText("Show all", Modifier.clickable { state.zoomTo(x = null, y = null) })
+    }
+}
+// --8<-- [end:state]
+
+// --8<-- [start:block]
+@Composable
+fun LivePlot(readings: State<List<Reading>>) {
+    Plot(Modifier.fillMaxWidth().height(280.dp)) {
+        line(readings.value, x = { it.date }, y = { it.value })
+    }
+}
+// --8<-- [end:block]

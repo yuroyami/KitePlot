@@ -57,9 +57,9 @@ class PixelHashTest {
         "histogram" to (plot { histogram(cloud, x = { it.first }, bins = 12) } to "0537e62e85217d13"),
         "boxes" to (plot { boxplot(cloud, x = { it.third }, y = { it.second }) } to "26a07897887dd466"),
         "fit" to (plot { smooth(cloud, x = { it.first }, y = { it.second }) } to "ce695b242c28d189"),
-        "tiles" to (plot { tile(sales, x = { it.first }, y = { it.second }, value = { it.third }) } to "3d02bab10532ca7b"),
-        "raster" to (plot { raster(hill, smooth = true) } to "68bf7f6402126259"),
-        "contours" to (plot { contour(hill, filled = true); contour(hill) { lineWidth(1f) } } to "749542e37d8a0997"),
+        "tiles" to (plot { tile(sales, x = { it.first }, y = { it.second }, value = { it.third }) } to "ceb4c6ba0efb8a7c"),
+        "raster" to (plot { raster(hill, smooth = true) } to "87eccf497df6c229"),
+        "contours" to (plot { contour(hill, filled = true); contour(hill) { lineWidth(1f) } } to "cc42bb1756e3c55c"),
         "candles" to (plot { candlestick(days, x = { it[0] }, open = { it[1] }, high = { it[2] }, low = { it[3] }, close = { it[4] }) } to "3f6540f6cc7acd9c"),
         "signal" to (plot { signal(Signal(FloatArray(2_000) { next().toFloat() })) { lineWidth(0.5f) } } to "8ba50fa89f0d2906"),
     )

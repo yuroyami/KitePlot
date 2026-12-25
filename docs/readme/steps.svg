@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="kp1f3pmay-title kp1f3pmay-desc">
+<title id="kp1f3pmay-title">Steps per day</title>
+<desc id="kp1f3pmay-desc">Bar plot: Steps per day. 1 series. x: 7 categories, Mon to Sun. y from 4,300 to 12,500. Bar 1: lowest 4,300 at Sun, highest 12,500 at Sat.</desc>
+<defs>
+<clipPath id="kp1f3pmay-clip-0"><rect x="55.6" y="33.5" width="568.4" height="259.5"/></clipPath>
+</defs>
+<g id="kp1f3pmay-background">
+<g fill="#ffffff">
+<rect x="0" y="0" width="640" height="320"/>
+</g>
+</g>
+<g id="kp1f3pmay-grid">
+<path d="M96.5 33.5l 0 259.5M177.5 33.5l 0 259.5M258.5 33.5l 0 259.5M339.5 33.5l 0 259.5M421.5 33.5l 0 259.5M502.5 33.5l 0 259.5M583.5 33.5l 0 259.5" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.6 293.5l 568.4 0M55.6 253.5l 568.4 0M55.6 213.5l 568.4 0M55.6 174.5l 568.4 0M55.6 134.5l 568.4 0M55.6 95.5l 568.4 0M55.6 55.5l 568.4 0" fill="none" stroke="#e6e8eb" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1f3pmay-marks" clip-path="url(#kp1f3pmay-clip-0)">
+<g fill="#2c29e2">
+<rect x="63.72" y="170.42" width="64.96" height="122.58"/>
+<rect x="144.92" y="132.85" width="64.96" height="160.15"/>
+<rect x="226.12" y="146.69" width="64.96" height="146.31"/>
+<rect x="307.32" y="69.58" width="64.96" height="223.42"/>
+<rect x="388.52" y="99.24" width="64.96" height="193.76"/>
+<rect x="469.72" y="45.86" width="64.96" height="247.14"/>
+<rect x="550.92" y="207.98" width="64.96" height="85.02"/>
+</g>
+</g>
+<g id="kp1f3pmay-axes">
+<path d="M55.6 293.5l 568.4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M96.5 293l 0 4M177.5 293l 0 4M258.5 293l 0 4M339.5 293l 0 4M421.5 293l 0 4M502.5 293l 0 4M583.5 293l 0 4" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M55.5 33.5l 0 259.5" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+<path d="M51.6 293.5l 4 0M51.6 253.5l 4 0M51.6 213.5l 4 0M51.6 174.5l 4 0M51.6 134.5l 4 0M51.6 95.5l 4 0M51.6 55.5l 4 0" fill="none" stroke="#8c959f" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<g id="kp1f3pmay-text">
+<text x="8" y="20.8" font-size="16" font-family="sans-serif" font-weight="500" fill="#1f2328">Steps per day</text>
+<text x="96.2" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Mon</text>
+<text x="177.4" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Tue</text>
+<text x="258.6" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Wed</text>
+<text x="339.8" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Thu</text>
+<text x="421" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Fri</text>
+<text x="502.2" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Sat</text>
+<text x="583.4" y="308.8" font-size="11" font-family="sans-serif" text-anchor="middle" style="font-variant-numeric:tabular-nums" fill="#57606a">Sun</text>
+<text x="47.6" y="296.3" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">0</text>
+<text x="47.6" y="256.76" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">2,000</text>
+<text x="47.6" y="217.21" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">4,000</text>
+<text x="47.6" y="177.67" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">6,000</text>
+<text x="47.6" y="138.13" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">8,000</text>
+<text x="47.6" y="98.59" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">10,000</text>
+<text x="47.6" y="59.04" font-size="11" font-family="sans-serif" text-anchor="end" style="font-variant-numeric:tabular-nums" fill="#57606a">12,000</text>
+</g>
+<g id="kp1f3pmay-semantics">
+</g>
+</svg>

@@ -21,7 +21,7 @@ fun looksTheSame() = goldens.assertMatches("steps", stepsPlot().toScene(640f, 32
 
 Run the tests with `KITEPLOT_RECORD_GOLDENS=1` to write the files, and look at them before you commit. When a test fails, it writes `steps.actual.png` and `steps.diff.png` next to the golden image. Red pixels in the diff are different.
 
-The PNG has no text yet. The text dump catches a wrong label.
+The golden image has no text. The text dump catches a wrong label.
 
 ## One hash for every platform
 

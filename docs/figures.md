@@ -8,6 +8,7 @@
 
 ![Three panels of bars, one for each region](images/facets.svg)
 
+- The plot areas of a row line up, and so do the ones of a column.
 - `facetGrid` makes one panel for each pair of two values.
 - `figure(rows, columns) { panel(row, column) { ... } }` builds a grid by hand, with spans, relative sizes and insets.
 - In Compose, `Figure(spec)` draws the result. A tooltip shows the mark under the mouse or under a tap.

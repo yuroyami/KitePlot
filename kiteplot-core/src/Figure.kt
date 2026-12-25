@@ -263,8 +263,7 @@ public fun <T> facetGrid(
     }
 }
 
-// The text that names a category level. An enum uses its name, also when it overrides toString.
-/** The name of [value] as a category. A number reads the same on every platform: 3.0 is "3". */
+/** The name of [value] as a category. An enum uses its `name`. A number reads the same on every platform: 3.0 is "3". */
 @PublishedApi
 internal fun levelKey(value: Any?): String = when (value) {
     is Enum<*> -> value.name

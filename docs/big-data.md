@@ -32,7 +32,7 @@ Audio, vibration and sensor logs have one value after each step. A `Signal` hold
 - Sort the rows by x. Rows in another order draw every point.
 - Build the spec once for each change of the data, not on every recomposition. In Compose, use `remember(data) { plot { ... } }`.
 - A scatter with more than 200,000 points in view draws as an image of their counts (50,000 on a phone), and a zoom brings the points back. `density(ColorNorm.EqualHistogram)` inside `point` picks other colors.
-- To count points in larger cells: `hexbin`, `bin2d` or `density2d`. See [Hexbin](gallery.md#hexbin).
+- To count points in larger cells: `hexbin`, `bin2d` or `density2d`. See [Hexbin](gallery/relations.md#hexbin).
 - For data that never stops, use `stream`. See [Time and live data](time.md).
 
 In Compose, a plot with more than 20,000 rows is computed on a background thread, except on the web, which has one thread. The last picture stays on screen until the next one is ready.

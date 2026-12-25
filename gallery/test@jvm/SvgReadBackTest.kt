@@ -5,8 +5,11 @@ package io.github.yuroyami.kiteplot.gallery
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
 import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
 import io.github.yuroyami.kitecanvas.vector.Cap
+import io.github.yuroyami.kitecanvas.vector.FillRule
+import io.github.yuroyami.kitecanvas.vector.GradientColors
 import io.github.yuroyami.kitecanvas.vector.GradientStop
 import io.github.yuroyami.kitecanvas.vector.Join
+import io.github.yuroyami.kitecanvas.vector.KiteColor
 import io.github.yuroyami.kitecanvas.vector.Paint
 import io.github.yuroyami.kitecanvas.vector.RasterSurface
 import io.github.yuroyami.kitecanvas.vector.StrokeStyle
@@ -76,7 +79,7 @@ class SvgReadBackTest {
     /** The share of pixels where one channel differs by more than 24 of 255. */
     private fun difference(scene: Scene): Double {
         val raster = RasterRenderer.renderToPixelBuffer(smooth(scene))
-        val surface = RasterSurface(raster.width, raster.height).apply { clear(-1) }
+        val surface = RasterSurface(raster.width, raster.height).apply { clear(KiteColor.argb(-1)) }
         SvgDocument.open(SvgRenderer.render(scene).encodeToByteArray()).pages.single().let { it.renderTo(SurfaceCanvas(surface), it.displayToDeviceBase()) }
         val svg = surface.toPixelBuffer()
         var far = 0
@@ -105,22 +108,22 @@ private class SurfaceCanvas(private val surface: RasterSurface) : KiteCanvas {
     override fun endPage() {}
 
     override fun fillPath(path: KitePath, ctm: KiteMatrix, color: RgbColor, evenOdd: Boolean, alpha: Double, blendMode: KiteBlendMode) =
-        surface.fill(path(path), matrix(ctm), Paint.Solid(argb(color, alpha)), evenOdd, blend(blendMode))
+        surface.fill(path(path), Paint.Solid(argb(color, alpha)), matrix(ctm), rule(evenOdd), blendMode = blend(blendMode))
 
     override fun strokePath(
         path: KitePath, ctm: KiteMatrix, color: RgbColor, lineWidth: Double, alpha: Double, blendMode: KiteBlendMode,
         dashArray: List<Double>?, dashPhase: Double, lineCap: Int, lineJoin: Int, miterLimit: Double,
     ) = surface.stroke(
-        path(path), matrix(ctm), Paint.Solid(argb(color, alpha)),
+        path(path), Paint.Solid(argb(color, alpha)),
         StrokeStyle(lineWidth, Cap.entries.first { it.name == listOf("Butt", "Round", "Square")[lineCap] }, Join.entries.first { it.name == listOf("Miter", "Round", "Bevel")[lineJoin] }, miterLimit, dashArray?.toDoubleArray(), dashPhase),
-        blend(blendMode),
+        matrix(ctm), blendMode = blend(blendMode),
     )
 
     override fun fillShading(shading: KiteShading, ctm: KiteMatrix, clipPath: KitePath?, alpha: Double, blendMode: KiteBlendMode) {
         val c = (shading as KiteShading.Axial).coords
         val stops = shading.sampleStops(64)!!
-        val paint = Paint.LinearGradient(c[0], c[1], c[2], c[3], stops.colors.indices.map { GradientStop(stops.offsets[it].toDouble(), argb(stops.colors[it], alpha)) })
-        surface.fill(path(clipPath!!), matrix(ctm), paint, false, blend(blendMode))
+        val paint = Paint.LinearGradient(c[0], c[1], c[2], c[3], GradientColors.Stops(stops.colors.indices.map { GradientStop(stops.offsets[it].toDouble(), argb(stops.colors[it], alpha)) }))
+        surface.fill(path(clipPath!!), paint, matrix(ctm), blendMode = blend(blendMode))
     }
 
     override fun drawGlyphs(
@@ -132,21 +135,25 @@ private class SurfaceCanvas(private val surface: RasterSurface) : KiteCanvas {
         val rgba = image.toRgbaBytes()!!
         fun at(i: Int) = rgba[i].toInt() and 255
         val pixels = IntArray(image.width * image.height) { (at(it * 4 + 3) shl 24) or (at(it * 4) shl 16) or (at(it * 4 + 1) shl 8) or at(it * 4 + 2) }
-        surface.drawPixels(PixelBuffer.ofInts(pixels, image.width, image.height, AlphaKind.Straight), matrix(ctm), alpha, image.interpolate)
+        // A PDF image fills the unit square, with its first row at the top, where y is 1.
+        val unit = SurfaceMatrix(1.0 / image.width, 0.0, 0.0, -1.0 / image.height, 0.0, 1.0)
+        surface.drawPixels(PixelBuffer.ofInts(pixels, image.width, image.height, AlphaKind.Straight), matrix(ctm).concat(unit), alpha, smooth = image.interpolate)
     }
 
-    override fun pushClip(path: KitePath, ctm: KiteMatrix, evenOdd: Boolean) = surface.pushClip(path(path), matrix(ctm), evenOdd)
+    override fun pushClip(path: KitePath, ctm: KiteMatrix, evenOdd: Boolean) = surface.pushClip(path(path), matrix(ctm), rule(evenOdd))
     override fun popClip() = surface.popClip()
     override fun beginTransparencyGroup(bbox: KiteRectangle, ctm: KiteMatrix, isolated: Boolean, knockout: Boolean, alpha: Double, blendMode: KiteBlendMode) =
         surface.pushLayer(alpha, blend(blendMode))
     override fun endTransparencyGroup() = surface.popLayer()
 
-    private fun argb(c: RgbColor, alpha: Double): Int {
+    private fun argb(c: RgbColor, alpha: Double): KiteColor {
         fun byte(v: Double) = (v * 255).roundToInt().coerceIn(0, 255)
-        return (byte(alpha) shl 24) or (byte(c.r) shl 16) or (byte(c.g) shl 8) or byte(c.b)
+        return KiteColor.argb((byte(alpha) shl 24) or (byte(c.r) shl 16) or (byte(c.g) shl 8) or byte(c.b))
     }
 
     private fun blend(mode: KiteBlendMode) = SurfaceBlend.entries.first { it.name == mode.name }
+    private fun rule(evenOdd: Boolean) = if (evenOdd) FillRule.EvenOdd else FillRule.NonZero
+
     private fun matrix(m: KiteMatrix) = SurfaceMatrix(m.a, m.b, m.c, m.d, m.e, m.f)
 
     private fun path(p: KitePath) = SurfacePath.Builder().apply {

@@ -14,3 +14,5 @@ plot {
 - `cldrLocaleTags` lists the languages.
 
 # Package io.github.yuroyami.kiteplot.locale
+
+`cldrLocale` and the list of its languages.

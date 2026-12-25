@@ -10,9 +10,11 @@ import io.github.yuroyami.imagekodec.WebpEncodeOptions
 import io.github.yuroyami.kitecanvas.pixels.AlphaKind
 import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
 import io.github.yuroyami.kitecanvas.vector.Cap
+import io.github.yuroyami.kitecanvas.vector.GradientColors
 import io.github.yuroyami.kitecanvas.vector.GradientStop
 import io.github.yuroyami.kitecanvas.vector.Join
 import io.github.yuroyami.kitecanvas.vector.KiteBlendMode
+import io.github.yuroyami.kitecanvas.vector.KiteColor
 import io.github.yuroyami.kitecanvas.vector.KiteMatrix
 import io.github.yuroyami.kitecanvas.vector.KitePath
 import io.github.yuroyami.kitecanvas.vector.Paint
@@ -78,7 +80,7 @@ public object RasterRenderer {
         val width = ceil(scene.width * pixelScale).toInt().coerceAtLeast(1)
         val height = ceil(scene.height * pixelScale).toInt().coerceAtLeast(1)
         val surface = RasterSurface(width, height)
-        background?.let { surface.clear(it.argb) }
+        background?.let { surface.clear(KiteColor.argb(it.argb)) }
         val painter = Painter(surface)
         val base = KiteMatrix.scaling(pixelScale.toDouble(), pixelScale.toDouble())
         for (layer in scene.layers) {
@@ -155,8 +157,8 @@ internal class Painter(private val surface: RasterSurface) {
         when (item) {
             is PathItem -> {
                 val path = path(item.path)
-                item.fill?.let { surface.fill(path, m, paint(it)) }
-                item.stroke?.let { surface.stroke(path, m, Paint.Solid(it.color.argb), style(it)) }
+                item.fill?.let { surface.fill(path, paint(it), m) }
+                item.stroke?.let { surface.stroke(path, solid(it.color.argb), style(it), m) }
             }
             is PolylineBatch -> {
                 val b = KitePath.Builder()
@@ -169,7 +171,7 @@ internal class Painter(private val surface: RasterSurface) {
                         if (i == 0) b.moveTo(x, y) else b.lineTo(x, y)
                     }
                 }
-                surface.stroke(b.build(), m, Paint.Solid(item.stroke.color.argb), style(item.stroke))
+                surface.stroke(b.build(), solid(item.stroke.color.argb), style(item.stroke), m)
             }
             is GradientPolyline -> {
                 // Each segment takes the mix of its two end colors.
@@ -179,7 +181,7 @@ internal class Painter(private val surface: RasterSurface) {
                         moveTo(item.points[i * 2].toDouble(), item.points[i * 2 + 1].toDouble())
                         lineTo(item.points[i * 2 + 2].toDouble(), item.points[i * 2 + 3].toDouble())
                     }.build()
-                    surface.stroke(seg, m, Paint.Solid(mix(item.colors[i], item.colors[i + 1])), style)
+                    surface.stroke(seg, solid(mix(item.colors[i], item.colors[i + 1])), style, m)
                 }
             }
             is PointBatch -> {
@@ -187,8 +189,8 @@ internal class Painter(private val surface: RasterSurface) {
                 for (i in 0 until item.count) {
                     val s = item.sizeAt(i).toDouble()
                     val at = m.concat(KiteMatrix(s, 0.0, 0.0, s, item.points[i * 2].toDouble(), item.points[i * 2 + 1].toDouble()))
-                    surface.fill(shape, at, Paint.Solid(item.fillAt(i).argb))
-                    item.stroke?.let { surface.stroke(shape, at, Paint.Solid(it.color.argb), style(it, perUnit = s)) }
+                    surface.fill(shape, solid(item.fillAt(i).argb), at)
+                    item.stroke?.let { surface.stroke(shape, solid(it.color.argb), style(it, perUnit = s), at) }
                 }
             }
             is RectBatch -> for (i in 0 until item.count) {
@@ -197,15 +199,15 @@ internal class Painter(private val surface: RasterSurface) {
                     maxOf(item.rects[i * 4], item.rects[i * 4 + 2]), maxOf(item.rects[i * 4 + 1], item.rects[i * 4 + 3]),
                 )
                 if (hidesAll(item, i, r, m)) {
-                    surface.clear(item.fillAt(i).argb)
+                    surface.clear(KiteColor.argb(item.fillAt(i).argb))
                     continue
                 }
                 val radius = item.radii?.let { if (it.size == 1) it[0] else it[i] } ?: 0f
                 val path = if (radius > 0f) roundRect(r, radius) else rect(r)
                 // A turned rectangle has no edge along the pixels.
-                if (item.isCrisp && radius == 0f && m.b == 0.0 && m.c == 0.0) surface.fill(snapped(r, m), KiteMatrix.IDENTITY, Paint.Solid(item.fillAt(i).argb))
-                else surface.fill(path, m, Paint.Solid(item.fillAt(i).argb))
-                item.stroke?.let { surface.stroke(path, m, Paint.Solid(it.color.argb), style(it)) }
+                if (item.isCrisp && radius == 0f && m.b == 0.0 && m.c == 0.0) surface.fill(snapped(r, m), solid(item.fillAt(i).argb))
+                else surface.fill(path, solid(item.fillAt(i).argb), m)
+                item.stroke?.let { surface.stroke(path, solid(it.color.argb), style(it), m) }
             }
             is TriangleMesh -> {
                 // Flat shading. A run of same-color triangles fills as one path, so shared edges leave no seam.
@@ -218,14 +220,15 @@ internal class Painter(private val surface: RasterSurface) {
                             close()
                         }
                     }.build()
-                    surface.fill(run, m, Paint.Solid(color))
+                    surface.fill(run, solid(color), m)
                 }
             }
             is RasterImage -> {
                 val buffer = PixelBuffer.ofInts(item.pixels, item.pixelWidth, item.pixelHeight, AlphaKind.Straight)
                 val d = item.destination
-                // Row 0 of the buffer sits at y = 1 of the unit square, so the y axis flips.
-                val place = KiteMatrix(d.width.toDouble(), 0.0, 0.0, -d.height.toDouble(), d.left.toDouble(), d.bottom.toDouble())
+                val place = KiteMatrix(
+                    d.width.toDouble() / item.pixelWidth, 0.0, 0.0, d.height.toDouble() / item.pixelHeight, d.left.toDouble(), d.top.toDouble(),
+                )
                 surface.drawPixels(buffer, m.concat(place), smooth = item.smooth)
             }
             is Group -> group(item.items, m.concat(RasterRenderer.matrix(item.transform)), item.clip, item.opacity, BlendMode.Normal)
@@ -239,11 +242,13 @@ internal class Painter(private val surface: RasterSurface) {
         depth == 0 && item.radii == null && item.stroke == null && item.fillAt(i).alpha == 255 && m.b == 0.0 && m.c == 0.0 && m.a > 0 && m.d > 0 &&
             m.a * r.left + m.e <= 0 && m.d * r.top + m.f <= 0 && m.a * r.right + m.e >= surface.width && m.d * r.bottom + m.f >= surface.height
 
+    private fun solid(argb: Int): Paint = Paint.Solid(KiteColor.argb(argb))
+
     private fun paint(fill: Fill): Paint = when (fill) {
-        is Fill.Solid -> Paint.Solid(fill.color.argb)
+        is Fill.Solid -> solid(fill.color.argb)
         is Fill.LinearGradient -> Paint.LinearGradient(
             fill.x0.toDouble(), fill.y0.toDouble(), fill.x1.toDouble(), fill.y1.toDouble(),
-            fill.colors.indices.map { GradientStop(fill.offsets[it].toDouble(), fill.colors[it]) },
+            GradientColors.Stops(fill.colors.indices.map { GradientStop(fill.offsets[it].toDouble(), KiteColor.argb(fill.colors[it])) }),
         )
     }
 

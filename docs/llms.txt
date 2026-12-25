@@ -11,26 +11,36 @@ Facts that are easy to get wrong:
 - `color(...)` in a mark block sets a color as it is, with no legend. `colorBy { }` maps a value and adds a legend.
 - Two layers of one plot can not have the same `name`.
 - `Plot(spec)` is the composable in `kiteplot-compose`. `spec.toSvg(width, height)` and `spec.toPng(width, height)` make files, as do `toWebp` and `toJpeg`.
-- Nothing is published to Maven Central yet.
+- A Compose app needs one dependency: `io.github.yuroyami:kiteplot-compose:0.1.0`. `toSvg` is in `kiteplot-render-svg`, and `toPng` is in `kiteplot-render-raster`.
+- Each mark is an extension function with an import of its own, such as `io.github.yuroyami.kiteplot.line`.
+- `toPng`, `toWebp` and `toJpeg` draw no text. The module `kiteplot-text` adds it from a font file.
+- There is no PDF output.
 
 ## Pages
 
 - [Get started](https://yuroyami.github.io/KitePlot/get-started/)
 - [Concepts](https://yuroyami.github.io/KitePlot/concepts/)
+- [Plots in Compose](https://yuroyami.github.io/KitePlot/compose/)
 - [Choosing a chart](https://yuroyami.github.io/KitePlot/choosing/)
+- [Axes](https://yuroyami.github.io/KitePlot/axes/)
+- [Color](https://yuroyami.github.io/KitePlot/color/)
+- [Labels and reference lines](https://yuroyami.github.io/KitePlot/labels/)
+- [Theming](https://yuroyami.github.io/KitePlot/theming/)
 - [Gallery](https://yuroyami.github.io/KitePlot/gallery/)
 - [Time and live data](https://yuroyami.github.io/KitePlot/time/)
 - [Large data](https://yuroyami.github.io/KitePlot/big-data/)
+- [Many plots at once](https://yuroyami.github.io/KitePlot/figures/)
 - [Dashboards](https://yuroyami.github.io/KitePlot/dashboards/)
 - [Scientific figures](https://yuroyami.github.io/KitePlot/science/)
 - [Finance](https://yuroyami.github.io/KitePlot/finance/)
 - [Maps](https://yuroyami.github.io/KitePlot/maps/)
-- [Theming](https://yuroyami.github.io/KitePlot/theming/)
-- [Languages](https://yuroyami.github.io/KitePlot/languages/)
-- [Testing](https://yuroyami.github.io/KitePlot/testing/)
-- [Performance](https://yuroyami.github.io/KitePlot/performance/)
-- [Many plots at once](https://yuroyami.github.io/KitePlot/figures/)
-- [Files and animations](https://yuroyami.github.io/KitePlot/export/)
+- [3D plots](https://yuroyami.github.io/KitePlot/3d/)
 - [Custom marks](https://yuroyami.github.io/KitePlot/custom-marks/)
-- [Accessibility](https://yuroyami.github.io/KitePlot/accessibility/)
+- [Files and animations](https://yuroyami.github.io/KitePlot/export/)
+- [Plots as JSON](https://yuroyami.github.io/KitePlot/json/)
 - [Notebooks](https://yuroyami.github.io/KitePlot/notebook/)
+- [Testing](https://yuroyami.github.io/KitePlot/testing/)
+- [Accessibility](https://yuroyami.github.io/KitePlot/accessibility/)
+- [Languages](https://yuroyami.github.io/KitePlot/languages/)
+- [Modules](https://yuroyami.github.io/KitePlot/modules/)
+- [Performance](https://yuroyami.github.io/KitePlot/performance/)

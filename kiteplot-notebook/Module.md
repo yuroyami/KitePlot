@@ -3,7 +3,7 @@
 Shows a plot as the result of a cell in Kotlin Notebook and in Jupyter with the Kotlin kernel. JVM only.
 
 ```kotlin
-@file:DependsOn("io.github.yuroyami:kiteplot-notebook:<version>")
+@file:DependsOn("io.github.yuroyami:kiteplot-notebook:0.1.0")
 ```
 
 ```kotlin

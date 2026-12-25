@@ -1,6 +1,6 @@
 # Module kiteplot-hierarchy
 
-Charts for data in a tree, such as folders on a disk or a budget with its parts.
+Charts for data in a tree, such as folders on a disk or a budget with its parts. Also clusters and sets.
 
 ```kotlin
 val tree = treeOf(rootFolder, children = { it.folders }, value = { it.ownBytes.toDouble() })
@@ -19,4 +19,4 @@ plot {
 
 # Package io.github.yuroyami.kiteplot.hierarchy
 
-Trees, their layouts and their charts.
+Trees, clusters and sets, their layouts and their charts.

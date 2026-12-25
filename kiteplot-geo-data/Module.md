@@ -17,3 +17,5 @@ plot {
 - The borders show who controls a place, and not who claims it. Read your own file with `GeoJson.parse` for another view.
 
 # Package io.github.yuroyami.kiteplot.geo.data
+
+`NaturalEarth`, the countries of the world.

@@ -64,16 +64,21 @@ class DocsTest {
     @Test
     fun everyPageUsesSectionsAndPicturesThatExist() {
         val pages = docs.listFiles { f -> f.extension == "md" }!!
-        val headings = Regex("""(?m)^#+ (.+)""").findAll(File(docs, "gallery.md").readText()).map { it.groupValues[1].lowercase().replace(' ', '-') }.toSet()
+        val headings = File(docs, "gallery").listFiles { f -> f.extension == "md" }!!.associate { page ->
+            page.nameWithoutExtension to Regex("""(?m)^#+ (.+)""").findAll(page.readText()).map { it.groupValues[1].lowercase().replace(' ', '-') }.toSet()
+        }
         val shown = HashSet<String>()
         for (page in pages) {
             val text = page.readText()
-            for (m in Regex("""--8<-- "([\w/]+\.kt):(\w+)"""").findAll(text)) {
+            for (m in Regex("""--8<-- "([\w/@]+\.kt):(\w+)"""").findAll(text)) {
                 val (file, section) = m.destructured
                 val source = File(docs.parentFile, file).readText()
                 assertTrue("[start:$section]" in source && "[end:$section]" in source, "${page.name}: $file has no section $section")
             }
-            for (m in Regex("""gallery\.md#([\w-]+)""").findAll(text)) assertTrue(m.groupValues[1] in headings, "${page.name}: the gallery has no heading ${m.value}")
+            for (m in Regex("""gallery/([\w-]+)\.md#([\w-]+)""").findAll(text)) {
+                val (group, heading) = m.destructured
+                assertTrue(heading in headings[group].orEmpty(), "${page.name}: the gallery has no heading ${m.value}")
+            }
             Regex("""\(images/(\w+)\.svg\)""").findAll(text).forEach { shown += it.groupValues[1] }
         }
         assertEquals(pictures.keys.sorted(), shown.sorted())

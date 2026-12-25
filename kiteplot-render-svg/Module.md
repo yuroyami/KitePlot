@@ -1,21 +1,20 @@
 # Module kiteplot-render-svg
 
-Writes a KitePlot scene as an SVG document. The SVG comes from the same scene that the screen and PNG output
-use, so all three show the same plot.
+Writes a plot as an SVG document. The screen and a PNG file draw the same scene, so all three show the same plot.
 
 ```kotlin
-val svg: String = SvgRenderer.render(scene, SvgOptions(title = "Steps per day", description = summary))
+val svg: String = spec.toSvg(640f, 400f)
 ```
 
 What the SVG holds:
+
 - Point markers as one `<symbol>` each, placed with `<use>`.
 - Path data in relative commands with two decimals.
 - Text as `<text>` elements. All strings are escaped for XML.
 - `role="img"`, a `<title>` and a `<desc>`, for screen readers.
 
-A line of more than 50,000 sorted points is reduced before it reaches the SVG (see `PlotPipeline`), so a line of
-one million points stays small.
+A line with more than 50,000 sorted points keeps only the points that can change a pixel, so the file stays small.
 
 # Package io.github.yuroyami.kiteplot.render.svg
 
-The SVG writer.
+`toSvg`, and `SvgRenderer` for a scene.

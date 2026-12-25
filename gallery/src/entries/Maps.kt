@@ -33,11 +33,11 @@ fun flightRoutes(): PlotSpec = plot {
 }
 
 fun globe(): PlotSpec = plot {
-    title = "The same islands from space"
+    title = "Continents"
     geoMap(Projection.orthographic(20.0, 25.0)) {
         sphere()
         graticule(15.0)
-        regions(islands) { colorBy { it.properties["name"] as String }; showInLegend = false }
+        regions(NaturalEarth.countries) { colorBy { it.properties["continent"] as String }; showInLegend = false }
     }
 }
 

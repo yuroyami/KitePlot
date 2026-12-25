@@ -66,17 +66,29 @@ class GalleryTest {
         assertEquals(emptyList(), faults)
     }
 
+    /** The page docs/gallery.md has a small picture of each chart, and one page for each group has the code. */
     @Test
-    fun theDocsPageShowsEveryEntry() {
-        val page = StringBuilder("# Gallery\n\nEach chart comes with the code that draws it. The classes and lists that several charts share are in\n")
-            .append("[Data.kt](https://github.com/yuroyami/KitePlot/blob/main/gallery/src/entries/Data.kt).\n")
-            .append("To try the charts yourself, run the gallery app: `./kotlin run -m gallery-desktop` opens a window. `gallery-web`, `gallery-android` and `gallery-ios` are the same app on the other platforms.\n")
-        for ((group, members) in entries.groupBy { it.group }) {
-            page.append("\n## $group\n")
+    fun theDocsPagesShowEveryEntry() {
+        val overview = StringBuilder("# Gallery\n\nEach picture leads to the code that draws it.\n")
+        val groups = entries.groupBy { it.group }
+        for ((group, members) in groups) {
+            overview.append("\n## $group\n\n<div class=\"kiteplot-gallery\" markdown>\n\n")
+            val page = StringBuilder("# $group\n\nThe classes and lists that several charts share are in\n")
+                .append("[Data.kt](https://github.com/yuroyami/KitePlot/blob/main/gallery/src/entries/Data.kt).\n")
             for (entry in members) {
-                page.append("\n### ${entry.name}\n\n![${entry.name}](gallery/${entry.id}.svg)\n\n```kotlin\n${code.getValue(entry.id)}\n```\n")
+                overview.append("[![](gallery/${entry.id}.svg){ loading=lazy }${entry.name}](gallery/${slug(group)}.md#${slug(entry.name)})\n")
+                page.append("\n## ${entry.name}\n\n![${entry.name}](${entry.id}.svg)\n\n```kotlin\n${code.getValue(entry.id)}\n```\n")
             }
+            overview.append("\n</div>\n")
+            check("docs/gallery/${slug(group)}.md", page.toString())
         }
-        check("docs/gallery.md", page.toString())
+        overview.append("\n## The gallery app\n\nThe same charts are in an app that also shows the zoom, the tooltips and the animations. Clone the repository, then run:\n\n")
+            .append("```sh\n./kotlin run -m gallery-desktop\n```\n\n`gallery-web`, `gallery-android` and `gallery-ios` are the same app on the other platforms.\n")
+        check("docs/gallery.md", overview.toString())
+        val pages = File(root, "docs/gallery").listFiles { f -> f.extension == "md" }!!.map { it.nameWithoutExtension }
+        assertEquals(groups.keys.map(::slug).sorted(), pages.sorted())
     }
+
+    /** The anchor that MkDocs makes from [heading]. */
+    private fun slug(heading: String) = heading.lowercase().replace(' ', '-')
 }

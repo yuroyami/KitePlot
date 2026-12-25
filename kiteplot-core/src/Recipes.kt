@@ -313,7 +313,8 @@ public fun <T> CartesianScope.raincloud(data: List<T>, group: (T) -> Any?, value
     })
     val values = data.mapNotNull { row -> val v = value(row).toDouble(); val n = group(row).toString(); if (v.isFinite() && n in rowOf) n to v else null }
     val boxes = names.map { n -> n to Distribution.box(values.filter { it.first == n }.map { it.second }.toDoubleArray()) }
-    val ink = PlotColor.rgb(0x424242)
+    // Readable on a light and on a dark background, at 3:1 or more.
+    val ink = PlotColor.rgb(0x808080)
     // The whiskers, then the box as a thick line over them, then the median as a white tick.
     addLayer(MarkKind.Segment, boxes, null, rowChannel<Pair<String, BoxStats>>({ it.second.low }, ScaleKind.Continuous),
         rowChannel<Pair<String, BoxStats>>({ rowOf.getValue(it.first) }, ScaleKind.Continuous), SegmentScope<Pair<String, BoxStats>>().apply {

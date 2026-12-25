@@ -1,32 +1,58 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="kite-hero" markdown>
+
 # KitePlot
 
-KitePlot is a 2D and 3D plotting library for Kotlin Multiplatform. One plot draws the same on screen, in an SVG file and in a PNG file.
+2D and 3D plots for Kotlin Multiplatform and Compose. One plot draws the same on screen, in an SVG file and in a PNG file.
 
-KitePlot is in early development. Nothing is published to Maven Central yet.
+<div class="kite-hero-actions" markdown>
+[Get started](get-started.md){ .kite-primary }
+[Gallery](gallery.md)
+[Choosing a chart](choosing.md)
+</div>
+
+</div>
+
+[![Two round waves that meet, drawn as a 3D surface from violet to yellow](readme/waves.svg#only-light){ .kiteplot-wide }![Two round waves that meet, drawn as a 3D surface from violet to yellow](readme/waves-dark.svg#only-dark){ .kiteplot-wide }](3d.md)
+
+## A plot is a value
+
+Describe it once. Then show it in Compose:
+
+<div class="kiteplot-pair" markdown>
+<div markdown>
 
 ```kotlin
---8<-- "samples/src/GetStarted.kt:color"
+--8<-- "gallery/src/docs/ReadmeSamples.kt:first"
 ```
 
-![Body mass against flipper length for three species, with a fit line for each](images/color.svg)
+</div>
+<div markdown>
 
-## Where to go next
+![Seven bars with the steps of each day of a week](readme/steps.svg#only-light)
+![Seven bars with the steps of each day of a week](readme/steps-dark.svg#only-dark)
 
-- [Get started](get-started.md): your first plot, step by step.
-- [Concepts](concepts.md): the few ideas behind every plot.
-- [Choosing a chart](choosing.md): from a question to a chart.
-- [Gallery](gallery.md): every chart with its code.
-- [Time and live data](time.md): time zones, formats and streams.
-- [Large data](big-data.md): a million points and more.
-- [Many plots at once](figures.md): facets and grids.
-- [Dashboards](dashboards.md): plots that zoom together.
-- [Scientific figures](science.md): math, error bars, fields and functions.
-- [Finance](finance.md): candles and indicators.
-- [Maps](maps.md): regions, routes and symbols on a globe.
-- [Theming](theming.md): colors, text and Material 3.
-- [Files and animations](export.md): SVG, PNG, GIF, APNG and WebP.
-- [Custom marks](custom-marks.md): draw your own shapes on the scales of KitePlot.
-- [Accessibility](accessibility.md): screen readers, the keyboard and sound.
-- [Notebooks](notebook.md): Kotlin Notebook, Jupyter and Kotlin DataFrame.
-- [Testing](testing.md): check what a plot draws.
-- [Performance](performance.md): the time and memory of one frame.
+</div>
+</div>
+
+Or save it to a file, with no user interface:
+
+```kotlin
+val svg: String = steps.toSvg(640f, 320f)
+```
+
+## Pick your way in
+
+<div class="kite-cards" markdown>
+[**Learn the basics** Axes, colors, labels and the few ideas behind every plot.](concepts.md){ .kite-card }
+[**Follow live data** Time zones, durations and streams from a sensor.](time.md){ .kite-card }
+[**Draw a million points** Long signals, and what keeps them fast.](big-data.md){ .kite-card }
+[**Build a dashboard** Plots that zoom and select together.](dashboards.md){ .kite-card }
+[**Draw a map** Regions, routes and symbols in ten projections.](maps.md){ .kite-card }
+[**Write a file** SVG, PNG, animations and video.](export.md){ .kite-card }
+</div>

@@ -46,6 +46,7 @@ theme:
 
 extra_css:
   - theme/kite.css
+  - theme/kiteplot.css
 
 markdown_extensions:
   - admonition
@@ -72,10 +73,27 @@ plugins:
 nav:
   - Home: index.md
   - Get started: get-started.md
-  - Concepts: concepts.md
-  - Choosing a chart: choosing.md
-  - Gallery: gallery.md
-  - Guides:
+  - Basics:
+      - Concepts: concepts.md
+      - Plots in Compose: compose.md
+      - Choosing a chart: choosing.md
+      - Axes: axes.md
+      - Color: color.md
+      - Labels and reference lines: labels.md
+      - Theming: theming.md
+  - Gallery:
+      - All charts: gallery.md
+      - Trends: gallery/trends.md
+      - Comparisons: gallery/comparisons.md
+      - Distributions: gallery/distributions.md
+      - Relations: gallery/relations.md
+      - Shares and cycles: gallery/shares-and-cycles.md
+      - Science: gallery/science.md
+      - Finance: gallery/finance.md
+      - Trees and networks: gallery/trees-and-networks.md
+      - Maps: gallery/maps.md
+      - 3D: gallery/3d.md
+  - Kinds of plots:
       - Time and live data: time.md
       - Large data: big-data.md
       - Many plots at once: figures.md
@@ -83,14 +101,17 @@ nav:
       - Scientific figures: science.md
       - Finance: finance.md
       - Maps: maps.md
-      - Theming: theming.md
-      - Languages: languages.md
+      - 3D plots: 3d.md
+      - Custom marks: custom-marks.md
+  - Files and tools:
       - Files and animations: export.md
       - Plots as JSON: json.md
-      - Custom marks: custom-marks.md
-      - Accessibility: accessibility.md
       - Notebooks: notebook.md
       - Testing: testing.md
-      - Performance: performance.md
+  - For every reader:
+      - Accessibility: accessibility.md
+      - Languages: languages.md
   - Reference:
+      - Modules: modules.md
+      - Performance: performance.md
       - API reference: https://yuroyami.github.io/KitePlot/api/

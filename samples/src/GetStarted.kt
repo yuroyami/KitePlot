@@ -13,16 +13,13 @@ import io.github.yuroyami.kiteplot.line
 import io.github.yuroyami.kiteplot.plot
 import io.github.yuroyami.kiteplot.point
 import io.github.yuroyami.kiteplot.smooth
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 
 // --8<-- [start:data]
 class Day(val date: LocalDate, val steps: Int)
 
-val days = listOf(6200, 8100, 7400, 11300, 9800, 12500, 4300).mapIndexed { i, steps ->
-    Day(LocalDate(2026, 3, 2).plus(DatePeriod(days = i)), steps)
-}
+val days = listOf(6200, 8100, 7400, 11300, 9800, 12500, 4300)
+    .mapIndexed { i, steps -> Day(LocalDate(2026, 3, 2 + i), steps) }
 // --8<-- [end:data]
 
 // --8<-- [start:first]

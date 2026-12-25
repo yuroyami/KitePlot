@@ -5,7 +5,7 @@
 Add `kiteplot-notebook` in the first cell. A plot then shows as the result of a cell, and the functions of KitePlot need no import:
 
 ```kotlin
-@file:DependsOn("io.github.yuroyami:kiteplot-notebook:<version>")
+@file:DependsOn("io.github.yuroyami:kiteplot-notebook:0.1.0")
 ```
 
 ```kotlin

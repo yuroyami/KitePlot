@@ -1,136 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-First version. Nothing is published yet.
+The first release. The [gallery](docs/gallery.md) shows every chart, and the [guide](docs/index.md) explains the parts.
 
-- `kiteplot-core`: data tables, scales, ticks, labels, colors, stats, the plot grammar with about 40 marks and 18 recipes,
-  figures and facets, live streams, math labels, and the scene that every renderer draws.
-- `kiteplot-3d` draws surfaces, meshes, points and lines into the same scene, seen from any side.
-- `describe { }` sets the text of a row for tooltips and screen readers, on every mark.
-- `shape` draws a filled shape with holes for each row, and a pointer finds the shape it is inside.
-- Screen readers and SVG labels include the marks made with `markOf`.
-- `kiteplot-geo` draws maps with regions, symbols, routes, hexagons, the tiles of a map server and a graticule. It has ten map projections that agree with PROJ, and a GeoJSON reader that never throws for a bad file.
-- `kiteplot-finance` has the common indicators, Heikin-Ashi candles, and Renko, Kagi, point and figure, volume profile and depth charts.
-- `kiteplot-hierarchy` draws trees as treemap, icicle, sunburst and circle packing charts. `cluster` and `dendrogram` show which rows are alike, and `clusteredHeatmap` puts them around a matrix.
-- Shapes can show their label inside, with `showLabels`.
-- Drawing tools for any plot with straight axes: `PlotState.tool` makes a drag draw a trend line, a horizontal line or Fibonacci levels. The drawings are part of the view.
-- `signal` draws hundreds of millions of evenly spaced samples as a line, or as an image of where they are.
-- A scatter of a million points pans about ten times faster, and `density` picks the colors of its image.
-- `toSvg`, `toPng`, `toWebp` and `toJpeg` take a `view`, so a file can show the zoom and the drawings of the screen.
-- `kiteplot-export-video` writes a moving plot as an MP4 file, one frame at a time, so it can be as long as you want.
-- `dashBy` works on segments, links and arrows too, with a dash for each row.
-- A pan of a line with a million points makes about 400 KB of new objects, also where the compiler does not remove boxed numbers. It was 2.6 MB there.
-- PNG, WebP and JPEG files take about a fifth less time, because the background no longer goes through the path renderer.
-- `PlotJson` writes a plot with column names as versioned JSON and reads it back. A JSON Schema describes the format.
-- On the web, a plot with more than 20,000 rows reads its data in slices of about 4 ms, so the page keeps moving. Large figures do so on every platform. `PlotPipeline.prepare` does the same outside of Compose.
-- `streamRaster` draws a live grid of colors from a `TimeSeriesRing`, such as a waterfall of spectra.
-- `Scene.rasterized(dpi)` turns heavy marks into an image, so an SVG with 100,000 points stays small and its axes and text stay vector.
-- `pixelHash` in `kiteplot-test` checks the pixels of a plot in common code, with one hash for the JVM, native code and Wasm.
-- Fix: a `raster` and an `image` no longer write "x" and "y" as axis titles.
-- Fix: `showInLegend = false` now also hides the categories, shapes and sizes of the layer.
-- `kiteplot-network` draws links as Sankey, alluvial, chord, arc and force-directed graph charts.
-- `kiteplot-sonify` turns a plot into sound: a high value is a high tone, and short cues mark the lowest and the highest value.
-- `kiteplot-compose-sound` plays that sound: with the S key, with a screen reader action, and one tone for each mark that the arrow keys reach.
-- `hideGrid()` turns off the grid lines of one axis.
-- `waffle` shows shares of a whole as squares that people can count, and `pictogram` shows amounts as rows of icons.
-- `vennDiagram` and `eulerDiagram` in `kiteplot-hierarchy` show what sets have in common.
-- `ternary`, `parallel` and `smithChart` add coordinate systems. `bodePlot`, `nyquist` and `nichols` show a frequency response.
-- A selection now shows: the marks outside of it fade to `Theme.unselectedAlpha`.
-- `PlotLink` joins plots, so they share a zoom, a selection and a line at the pointer.
-- The box of `BrushMode.Select` stays after the brush, with handles to move and resize it.
-- `BrushMode.Lasso` selects marks inside a free outline.
-- A long press on a legend entry shows only that series, and a mouse over it fades the others.
-- `abline` draws a reference line with a slope and an intercept.
-- `Duration` values get an axis in minutes, hours and days. `NumberFormat.duration` writes plain numbers the same way.
-- `colorSteps` and `colorQuantiles` show a color scale in flat steps, and `categoryColors` sets the color of a category.
-- Fix: panels of a figure that color by a number share one color scale. Before, the colorbar was right only for the first panel.
-- Fix: a region that its file cuts at 180 degrees shows no line there on a globe.
-- Fix: a Sankey diagram places its nodes as d3-sankey does, and a treemap box thinner than its padding keeps its other side.
-- Fix: tiles of a heatmap that touch show no light line between them.
-- `dashBy` gives the lines of each category a dash with a legend, and `alpha { }` sets the opacity of each row.
-- While the view moves, the margins of a plot only grow. They fit the labels again when the view rests.
-- `LocalPlotErrors` shows the message of a wrong spec in place of a crash. In a release build of an Android or Apple app that is the default.
-- A long category label wraps to two lines before it turns.
-- `minorTicks` sets the number of small ticks between two ticks, and `durationHistogram` shows how durations are spread.
-- `offset` shortens the labels of an axis with large values and a small range.
-- `drawAll` in `markOf` draws all rows of a mark at once, for a mark with very many rows.
-- `coordinates` takes a coordinate system of your own, and `PlotState.onAction` can change or drop what a gesture does.
-- `stagger` starts the marks of an animation one after another.
-- The sound of a plot marks gaps and the places where a series crosses zero, and plays the lines of different categories in turn.
-- A class that extends a type of KitePlot opts in to `KitePlotExtensionApi`, because a later version can add members to that type.
-- Fix: an axis picks the same ticks on every processor. Before, the last bit of a logarithm could change them.
-- `callout` writes a text about one place with a line to it, and `leader` draws such a line for each text of `text`.
-- `panelTags` puts (a), (b) and so on before the titles of the panels in a figure.
-- A colorbar has a pointed end where values lie beyond `colorRange`.
-- Tick labels use digits of one width, when the font has them.
-- `nudge` moves the texts of `text` away from their points, and `stack(centered = true)` makes a stream graph.
-- Fix: a text mark near the edge of the panel is no longer cut off.
-- `order` and `naturalOrder` on an axis set the order of its categories.
-- Enums, numbers and dates keep their order when each layer or panel holds only some of the categories. A `CategoryColumn` keeps the order of its levels.
-- A plot in Compose shows an `Instant` in the time zone of the device. `LocalPlotTimeZone` changes the zone for all plots inside it.
-- `calendar` on a time axis leaves out the hours when a market is closed.
-- `colorRange` sets the ends and the center of a color scale.
-- `pairPlot` and `correlationMatrix` give a first look at a table of numbers.
-- `kiteplot-render-raster` writes PNG files and `kiteplot-render-svg` writes SVG documents, both with no UI.
-- `PlotAnimation` writes a moving plot as a GIF, APNG or WebP file.
-- `kiteplot-dataframe` turns a Kotlin DataFrame into a table for a plot.
-- `kiteplot-notebook` shows plots in Kotlin Notebook and Jupyter.
-- An axis of whole days has no ticks for hours, and an axis of counts or whole numbers has no fractions.
-- Points on a time axis have room at both ends.
-- A live line draws a slope as a straight line.
-- A pan and an animation between two plots take much less memory and time. The text of a mark is written when somebody reads it.
-- `toPng`, `toWebp` and `toJpeg` write a plot or a figure as a file in one call.
-- `kiteplot-compose` draws a `Plot` or a `Figure` with zoom, pan, tooltips, selection, keyboard input and animation.
-- `kiteplot-compose-3d` shows a `Plot3D` that people turn, zoom and move with fingers, a mouse or the keyboard.
-- `kiteplot-test` compares scenes and images with stored ones.
-- A function shows over the whole range from `from` to `to`, also when no other mark fills that range.
-- The first and the last error bar have room for their caps.
-- A bump chart has no ticks between two ranks.
-- A colorbar has round labels, about five of them, in place of the lowest, middle and highest value.
-- With `equalAspect`, the title of the y axis stays beside the panel.
-- An SVG draws neighbors of one color in a filled contour or a 3D surface as one outline, so the file is much smaller.
-- The gallery shows every chart with its code: as a page of the docs, as a desktop app and as a web page.
-- The `Figure` composable takes the theme in `LocalPlotTheme`, so it follows `MaterialPlotTheme`.
-- A plot can animate into a plot with other kinds of axes, such as from dates to numbers. Before, this stopped the app.
-- A tooltip shows the name of a layer only when you gave it one. Before, a line without a name read "line 1: ...".
-- A `Figure` shows a tooltip for the mark under the mouse or under a tap. `FigureFrame.nearest` finds the mark in your own code.
-- The panels of a figure frame keep the order of the spec, also when an inset comes first. The summary covers insets too.
-- One named layer has a legend when it stands next to a layer of another color, such as a mean over candles.
-- The legend has no entry for a layer without a name. Before, a line with a color of its own showed as "line 2".
-- A 3D plot keeps turning for a moment after a quick drag. A press stops it, and `animate = false` turns it off.
-- A `Figure` has zoom, pan and a brush in each panel. The panels that share an axis zoom together. `FigureState` holds the zoom and the selection.
-- `FigurePipeline` keeps what it read from the data, so a new size or a zoom does not read the data again.
-- The names in `networkGraph` stay above their nodes, also when a node is large.
-- The gallery also shows price charts, trees, networks, maps and 3D plots.
-- A figure keeps the axis titles of small panels while there is room. Before, `pairPlot` did not name its variables at common sizes.
-- After a deep zoom, the tooltip of a large mark stays at the pointer. Before, it moved to the edge of the window.
-- `shareSelection` in a figure makes a selection cover the same rows in every panel. `pairPlot` uses it.
-- A selected bar, box or cell stands for the data rows in it, in a figure and in plots with a `PlotLink`. Before, the number of a bar selected an unrelated row in the other plots. `PlotFrame.rowIds` gives the rows in your own code.
-- The legend of a `Figure` hides, isolates and highlights a series in every panel, and the arrow keys move through the marks of all panels.
-- `legend = FigureLegend.PerPanel` in a figure gives each panel its own legend and its own colors.
-- `PlotLocale` sets how a plot writes numbers and dates. In Compose, a plot follows the language of the device, and `LocalPlotLocale` changes it. `platformLocale("de")` gives the locale of one language.
-- Large numbers take the short form of the language: `1.5M`, `1,5 Mio.` in German. `ShortForm.of` knows about 50 languages.
-- The currency sign stands where the language puts it, and Hindi numbers have groups of two digits.
-- `colorUnit` and `sizeUnit` name the unit of a color bar and a size legend. A table column brings its own.
-- A plot with a color bar also shows its size legend and its named series. The color bar hid them before.
-- `CalendarNames.standaloneMonths` holds the second form of a month name, for languages such as Russian.
-- `kiteplot-locale-cldr` has the number marks, month names and date orders of many languages, the same on every platform. `cldrLocale("de")` gives one.
-- The short forms of large numbers know the old language codes `iw`, `in` and `tl`.
-- A locale that runs from right to left puts the title and the y axis at the right and the legend at the left. `LegendPosition.Left` is new.
-- In a right-to-left app, a negative number keeps its minus sign in front.
-- `unit("m", prefix = true)` on an axis, and `withUnit` on a column of a table, name the unit in titles, tooltips and summaries, and show the SI multiple that fits.
-- `sharesColor()` gives a layer the color of the layer before it, for a band and its line. The mirror line of `nyquist` uses it.
-- An area with `yMin { }` has a line on both of its edges, unless the lower edge is flat.
-- The four prices in the tooltip of a candle have the same number of decimals.
-- `PlotWords` holds every word that a plot says to screen readers and in tooltips. Extend it to say them in another language.
-- Dates in tooltips and summaries follow the locale too: `Apr 6, 2026` in English. The crosshair of a time axis shows a date. Before, it showed a number of milliseconds.
-- A `NumberFormat` without symbols follows the locale of the plot.
-- The gallery runs on Android and iOS too. It has a switch for the language and shows the speed of drawing.
-- `kiteplot-gpu` draws the marks of a 3D plot on the GPU in the browser, with a depth buffer and smooth edges. `Plot3D(spec, renderer = gpuRenderer())` uses it. A `Renderer3D` of your own works in the same place.
-- Kotlin/JS builds can ask the browser for its number and date formats. Before, this stopped the app. Wasm builds were right.
-- `Plot3D` draws with a depth buffer on every platform, in plain Kotlin, so surfaces that cross each other are right. It is coarser while the view moves and sharp at rest. `SoftwareRenderer3D` does the same in `toScene`.
-- `volume` in a 3D plot shows a `ValueCube` as a cloud.
-- The tooltip of a surface with a million nodes takes a fraction of a millisecond after the first one in a view.
-- `kiteplot-geo-data` has the countries of the world, so a world map needs no file. `NaturalEarth.countries` goes right into `regions`.
-- `Colormap.Batlow`, a sequential colormap with even steps for every reader.
+- **Plots**: 2D marks from lines and bars to contours and vector fields, figures with several plots, and live data.
+- **3D**: surfaces, meshes, points, lines and volumes.
+- **More charts**: maps, finance, trees, networks and sets, each in a module of its own.
+- **Compose**: zoom, tooltips, selection, linked plots, keyboard control and screen reader support.
+- **Files**: SVG, PNG, WebP, JPEG, animated GIF, APNG and WebP, and MP4 video. There is no PDF output.
+- **Data**: your own objects, columns of numbers, Kotlin DataFrame, and plots as JSON.
+- **Languages**: numbers and dates in 76 languages, and right-to-left plots.
+
+An API with the marker `ExperimentalKitePlotApi` can change in any release.
