@@ -33,7 +33,7 @@ kite3d = "0.3.0"
 # Reads the SVG files of the gallery back in a test.
 kitepdf = "0.15.0"
 # The audio device for kiteplot-compose-sound.
-kiteaudio = "0.4.0"
+kiteaudio = "0.5.0"
 
 # Kotlin DataFrame for kiteplot-dataframe, and the notebook kernel API for kiteplot-notebook.
 dataframe = "1.0.0"
